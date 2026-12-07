@@ -132,8 +132,8 @@ const CORE_COLUMNS: DataTableColumn<WorklistRow>[] = [
     {
         key: 'origin',
         labelKey: 'Origin',
-        width: 160,
-        minWidth: 130,
+        width: 184,
+        minWidth: 180,
         renderType: 'custom',
         // Chu day du, khong phai ma Q1/Q3. Nguoi doc worklist khong phai ai cung
         // thuoc bang ma phan loai thong bao cua SAP.
@@ -148,7 +148,7 @@ const CORE_COLUMNS: DataTableColumn<WorklistRow>[] = [
                 <div className="min-w-0">
                     <span
                         className={cn(
-                            'inline-block rounded-full px-2.5 py-1 text-sm font-medium',
+                            'inline-block whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-medium',
                             q1 ? 'bg-destructive/10 text-destructive' : 'bg-info/10 text-info',
                         )}
                     >
