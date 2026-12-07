@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao lô lạnh cần cách ly?",
+      "answer": "Hai chuyến tối có đoạn tăng nhiệt khi chờ bàn giao."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao nhiệt tăng trong lúc chờ?",
+      "answer": "Kiểm tra giả thuyết cửa thùng mở kéo dài."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao xe chờ lâu?",
+      "answer": "Nhật ký ghi bàn giao chậm hơn tuyến đối chứng."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao bàn giao bị chậm?",
+      "answer": "Đối chiếu lịch đến với lịch có người trực."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao chậm giao có thể lặp lại?",
+      "answer": "Xác minh quy định xử lý khi xe đến ngoài khung nhận."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Đối chiếu ca người giao và người nhận.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "Kiểm tra máy lạnh và tình trạng cửa thùng.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "So lịch bàn giao thực tế với khung giờ hẹn.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Xác định các kiện cùng lô nằm gần cửa.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "Ghép thời điểm tăng nhiệt với thời gian chờ.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Hai chuyến tối cùng chờ ở bến nhận.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1044",
   "origin": "Q3 - Internal Defect",
   "symptomShortText": "Bánh lạnh tăng nhiệt trên tuyến giao tối",

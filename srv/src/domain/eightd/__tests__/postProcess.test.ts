@@ -442,6 +442,20 @@ describe('postProcess — backfill D4 từ CaseContext', () => {
         expect(repairs.some((x) => /thiếu answer/.test(x))).toBe(true);
     });
 
+    it('restores missing recorded why steps and replaces unassessed branches on re-analysis', () => {
+        const data = d4Data(ctxQ3);
+        data.rootCause.fiveWhy = data.rootCause.fiveWhy.slice(0, 1);
+        for (const row of data.rootCause.ishikawaBoard) row.finding = 'Not assessed';
+        const r = fullResult();
+        r.disciplines = r.disciplines.map(d => d.code === 'D4' ? { ...d, data } : d);
+        const root = rc(postProcess(r, ctxQ3).result);
+        expect(root.fiveWhy.map((row: any) => row.step)).toEqual(ctxQ3.fiveWhy.map(row => row.stepNo));
+        for (const source of ctxQ3.ishikawa) {
+            expect(root.ishikawaBoard.find((row: any) => row.category === source.category)?.finding)
+                .toContain(source.description.slice(0, 20));
+        }
+    });
+
     it('nhiều nhánh cùng mang cờ root cause thì chỉ giữ nhánh đã ghi', () => {
         const data = d4Data(ctxQ3);
         data.rootCause.ishikawaBoard = data.rootCause.ishikawaBoard.map((row) => ({ ...row, isRootCause: true }));

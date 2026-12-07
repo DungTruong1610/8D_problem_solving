@@ -27,3 +27,5 @@ if (!existsSync(target)) {
   }
 }
 console.log('SE215 SQLite: ' + target)
+const upgrade = spawnSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'retail/upgrade-d4.ts'], { cwd: root, stdio: 'inherit' })
+if (upgrade.status !== 0) throw new Error('Could not upgrade SE215 D4 seed data')

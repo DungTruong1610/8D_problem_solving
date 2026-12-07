@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao lô bị tạm giữ?",
+      "answer": "Phiếu nguyên liệu khác đặc tả mua hàng."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao có hai danh mục?",
+      "answer": "Nhà cung cấp đã đổi danh mục cho lô mới."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao kho chưa có bản duyệt tương ứng?",
+      "answer": "Sổ tiếp nhận thiếu xác nhận trước ngày nhận."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao thiếu xác nhận vẫn đến bước nhận?",
+      "answer": "Kiểm tra quy tắc chặn khi thay đổi đặc tả."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao thông báo có thể bị bỏ sót?",
+      "answer": "Đối chiếu chủ sở hữu phê duyệt ở cả hai bên."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Kiểm tra người nhận thông báo đổi nguyên liệu.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "So phiên bản đặc tả trên hệ thống mua hàng.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "Rà bước duyệt thay đổi trước khi nhận lô.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Phiếu lô NH-0919 khác đặc tả đang duyệt.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "Đối chiếu ngày duyệt với ngày nhận.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Khoanh vùng các điểm đã nhận nguyên liệu thay đổi.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1043",
   "origin": "Q2 - Supplier Defect",
   "symptomShortText": "Nhân hạt được đổi trước khi cập nhật hồ sơ",

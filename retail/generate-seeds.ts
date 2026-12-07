@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { mapCase } from '../srv/src/domain/eightd/caseMapper'
 import { DEFAULT_STEP_PROMPTS } from '../srv/src/domain/eightd/precedent/defaults'
 import cases from './cases.json'
+import { retailD4 } from './d4'
 
 type Row = Record<string, unknown>
 const tables: Record<string, Row[]> = Object.fromEntries(
@@ -68,7 +69,9 @@ for (const [index, c] of cases.entries()) {
       equipment: 'DC-BD/B',
       ...{ specUpperLimit: 65, specUom: '% RH', valuation: 'Rejected' },
     })
+  const analysis = retailD4(c.id)
   const raw = {
+    ...analysis.sourceFields,
     notificationId: c.id,
     origin,
     symptomShortText: c.title,
@@ -218,18 +221,8 @@ for (const [index, c] of cases.entries()) {
     {
       rootCause: {
         statement: c.investigation,
-        ishikawaBoard: main
-          ? [
-              { category: 'Machine', finding: c.evidence[2][1], isRootCause: false, source: 'proposed' },
-              {
-                category: 'Environment',
-                finding: c.evidence[1][1],
-                isRootCause: false,
-                source: 'recorded',
-              },
-            ]
-          : [],
-        fiveWhy: [],
+        ishikawaBoard: analysis.ishikawaBoard,
+        fiveWhy: analysis.fiveWhy,
         evidenceGaps: closed ? [] : [c.verification],
       },
     },
@@ -293,6 +286,7 @@ for (const [index, c] of cases.entries()) {
 }
 function csvCell(v: unknown) {
   if (v == null) return ''
+  if (typeof v === 'boolean') return v ? '1' : '0'
   const s = typeof v === 'object' ? JSON.stringify(v) : String(v)
   return '"' + s.replaceAll('"', '""') + '"'
 }

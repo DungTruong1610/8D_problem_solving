@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao hộp móp?",
+      "answer": "Ảnh bàn giao cho thấy hư hại tập trung ở tầng thấp."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao tầng thấp chịu ảnh hưởng?",
+      "answer": "Giả thuyết là tải nén từ các tầng trên."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao cùng hộp nhưng hai tuyến khác nhau?",
+      "answer": "Phiếu xuất ghi nhận mức xếp khác nhau."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao mức xếp thay đổi?",
+      "answer": "Kiểm tra hướng dẫn giới hạn chiều cao theo loại kiện."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao kiện quá tải có thể rời kho?",
+      "answer": "Xác minh bước bàn giao có kiểm và ghi chiều cao chồng kiện."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Đối chiếu kíp xếp và nhận kiện.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "Kiểm tra áp lực và khoảng trống trên xe.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "So chiều cao xếp chồng giữa hai tuyến.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Kiểm tra sức chịu tải của cùng quy cách hộp.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "Đối chiếu ảnh trước và sau bàn giao.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Khoanh vùng tầng thấp trong kiện trên tuyến Q.3.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1036",
   "origin": "Q1 - Customer Complaint",
   "symptomShortText": "Hộp bánh móp sau khi giao",

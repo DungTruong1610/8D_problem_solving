@@ -1,5 +1,5 @@
 ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summary;content;actionItems;sources;confidence;dataBacked;resultJson;formSchemaJson;validationJson;configVersion;aiGenerated;reviewStatus;reviewedBy;reviewedAt;reviewNote;confirmedFieldsJson;workState
-"8269181c-6cd2-50ab-a65c-a4011185023f";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D1";"1";"Establish the Team";"Chuyên viên chất lượng chuỗi";"Chuyên viên chất lượng chuỗi";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""team"":{""objective"":""Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026."",""roster"":[],""assignedRoster"":[{""partnerId"":""210000"",""partnerName"":""Chuyên viên chất lượng chuỗi"",""functionTitle"":""Chuyên viên chất lượng chuỗi"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+"8269181c-6cd2-50ab-a65c-a4011185023f";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D1";"1";"Establish the Team";"Chuyên viên chất lượng chuỗi";"Chuyên viên chất lượng chuỗi";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""team"":{""objective"":""Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026."",""roster"":[],""assignedRoster"":[{""partnerId"":""210000"",""partnerName"":""Chuyên viên chất lượng chuỗi"",""functionTitle"":""Chuyên viên chất lượng chuỗi"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -243,8 +243,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Chuyên viên chất lượng chuỗi";"2026-09-22T10:30:00.000Z";;;"Completed"
-"f1f4775e-04d8-57b8-a7e0-adba7582400f";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D2";"2";"Describe the Problem";"Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026.";"Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""problem"":{""statement"":""Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026."",""what"":""Bánh có đốm mốc trước hạn dùng"",""where"":""DC-BD · Q.1 · Q.3 · Q.7"",""when"":""2026-09-22"",""who"":""Chuyên viên chất lượng chuỗi"",""extent"":""41 hộp thuộc phạm vi điều tra"",""is"":[""Ba cửa hàng ghi nhận đốm mốc trước hạn trên cùng mã lô.""],""isNot"":[""Lô cùng mã ở khu A chưa ghi nhận phản ánh.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Approved";"Chuyên viên chất lượng chuỗi";"2026-09-22T10:30:00.000Z";;;"Completed"
+"f1f4775e-04d8-57b8-a7e0-adba7582400f";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D2";"2";"Describe the Problem";"Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026.";"Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""problem"":{""statement"":""Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026."",""what"":""Bánh có đốm mốc trước hạn dùng"",""where"":""DC-BD · Q.1 · Q.3 · Q.7"",""when"":""2026-09-22"",""who"":""Chuyên viên chất lượng chuỗi"",""extent"":""41 hộp thuộc phạm vi điều tra"",""is"":[""Ba cửa hàng ghi nhận đốm mốc trước hạn trên cùng mã lô.""],""isNot"":[""Lô cùng mã ở khu A chưa ghi nhận phản ánh.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -457,8 +457,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Chuyên viên chất lượng chuỗi";"2026-09-22T10:30:00.000Z";;;"Completed"
-"b7e4bd13-6910-50b4-a30f-d4aea9cda46d";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D3";"3";"Interim Containment Actions";"Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận.";"Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""containment"":{""actions"":[{""action"":""Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận."",""owner"":""Chuyên viên chất lượng chuỗi"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Approved";"Chuyên viên chất lượng chuỗi";"2026-09-22T10:30:00.000Z";;;"Completed"
+"b7e4bd13-6910-50b4-a30f-d4aea9cda46d";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D3";"3";"Interim Containment Actions";"Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận.";"Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""containment"":{""actions"":[{""action"":""Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận."",""owner"":""Chuyên viên chất lượng chuỗi"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -531,8 +531,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Chuyên viên chất lượng chuỗi";"2026-09-22T10:30:00.000Z";;;"Completed"
-"a70acc18-c0c6-5ee1-a8a8-6bc70bcded6d";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D4";"4";"Root Cause Analysis";"Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực.";"Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""rootCause"":{""statement"":""Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực."",""ishikawaBoard"":[{""category"":""Machine"",""finding"":""Máy hút ẩm khu B dừng 9 ngày. Hàng đối chứng cùng lô lưu khu A chưa ghi nhận phản ánh."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Khu A ghi 58% RH, khu B ghi 82% RH. Ngưỡng nội bộ của ca mô phỏng là 65%."",""isRootCause"":false,""source"":""recorded""}],""fiveWhy"":[],""evidenceGaps"":[""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Approved";"Chuyên viên chất lượng chuỗi";"2026-09-22T10:30:00.000Z";;;"Completed"
+"a70acc18-c0c6-5ee1-a8a8-6bc70bcded6d";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D4";"4";"Root Cause Analysis";"Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực.";"Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""rootCause"":{""statement"":""Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Ba cửa hàng cùng phản ánh. Đối chiếu người nhận và ca giao trước khi quy lỗi thao tác."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Máy hút ẩm khu B dừng 9 ngày theo phiếu bảo trì."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Kiểm tra quy trình chuyển hàng khi thiết bị dừng và ai nhận cảnh báo ngoài giờ."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Cùng lô L-2408-17 ở khu A chưa ghi nhận phản ánh. Cần kiểm tra độ kín bao bì."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Kiểm tra hiệu chuẩn ẩm kế và ghép giờ đo với thời gian lô lưu kho."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Khu B ghi 82% RH, cao hơn ngưỡng 65%; khu A ghi 58% RH."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao bánh có thể mốc trước hạn?"",""answer"":""Giả thuyết: bánh đã tiếp xúc với độ ẩm cao trong thời gian lưu kho. Cần đối chiếu vị trí từng kiện và tình trạng bao bì."",""step"":1,""isRootCause"":false},{""why"":""Vì sao ưu tiên kiểm tra khu B?"",""answer"":""Cảm biến ghi 82% RH tại B và 58% RH tại A. Hàng cùng lô ở A chưa có phản ánh."",""step"":2,""isRootCause"":false},{""why"":""Vì sao độ ẩm tại B có thể duy trì ở mức cao?"",""answer"":""Phiếu bảo trì ghi máy hút ẩm dừng 9 ngày. Cần ghép thời điểm dừng với lịch nhập và xuất lô."",""step"":3,""isRootCause"":false},{""why"":""Vì sao lô hàng có thể tiếp tục nằm ở B trong khoảng đó?"",""answer"":""Giả thuyết: cảnh báo chưa dẫn tới quyết định chuyển hàng. Kiểm tra lịch sử cảnh báo và bàn giao ca."",""step"":4,""isRootCause"":false},{""why"":""Vì sao cảnh báo có thể không dẫn đến hành động?"",""answer"":""Giả thuyết cần xác minh: quy trình chưa chỉ định người nhận thay và hạn phản hồi ngoài ca. Đối chiếu SOP với nhật ký xử lý."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -676,8 +676,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"c1d49a43-06f4-5bc2-ac20-791b8aea98c5";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D5";"5";"Permanent Corrective Actions";"Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng.";"Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""corrective"":{""actions"":[{""action"":""Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng."",""owner"":""Chuyên viên chất lượng chuỗi"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"c1d49a43-06f4-5bc2-ac20-791b8aea98c5";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D5";"5";"Permanent Corrective Actions";"Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng.";"Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""corrective"":{""actions"":[{""action"":""Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng."",""owner"":""Chuyên viên chất lượng chuỗi"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -744,8 +744,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"857f6ed2-3df6-53ec-aebf-f47a659422b1";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D6";"6";"Verify Effectiveness";"Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.";"Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""verification"":{""objective"":""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả."",""plan"":[{""measure"":""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả."",""signOff"":""Chuyên viên chất lượng chuỗi""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"857f6ed2-3df6-53ec-aebf-f47a659422b1";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D6";"6";"Verify Effectiveness";"Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.";"Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""verification"":{""objective"":""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả."",""plan"":[{""measure"":""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả."",""signOff"":""Chuyên viên chất lượng chuỗi""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -839,8 +839,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"942d84a7-7ce2-532d-a8a0-71320dcb431d";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D7";"7";"Prevent Recurrence";"Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho.";"Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""preventive"":{""actions"":[{""action"":""Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho."",""owner"":""Chuyên viên chất lượng chuỗi"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"942d84a7-7ce2-532d-a8a0-71320dcb431d";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D7";"7";"Prevent Recurrence";"Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho.";"Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""preventive"":{""actions"":[{""action"":""Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho."",""owner"":""Chuyên viên chất lượng chuỗi"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -933,8 +933,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"b2aeb0a2-551a-52fe-aac8-e65b0faa04f3";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D8";"8";"Closure and Recognition";"Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.";"Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả."",""Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"b2aeb0a2-551a-52fe-aac8-e65b0faa04f3";"2026-09-22T10:30:00.000Z";"SE215";"2026-09-22T10:30:00.000Z";"SE215";"3eb5448a-651d-5f9a-a5ff-a9e7401046cf";"D8";"8";"Closure and Recognition";"Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.";"Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả."",""Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2"",""inspections#3"",""inspections#4"",""inspections#5""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -1026,8 +1026,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"d7822266-fac3-5383-a6bf-2b3e2046be01";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D1";"1";"Establish the Team";"Phụ trách nhãn hàng";"Phụ trách nhãn hàng";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt."",""roster"":[],""assignedRoster"":[{""partnerId"":""210001"",""partnerName"":""Phụ trách nhãn hàng"",""functionTitle"":""Phụ trách nhãn hàng"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"d7822266-fac3-5383-a6bf-2b3e2046be01";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D1";"1";"Establish the Team";"Phụ trách nhãn hàng";"Phụ trách nhãn hàng";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt."",""roster"":[],""assignedRoster"":[{""partnerId"":""210001"",""partnerName"":""Phụ trách nhãn hàng"",""functionTitle"":""Phụ trách nhãn hàng"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -1271,8 +1271,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Phụ trách nhãn hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"c2fec517-c3a4-5abc-ab11-475b91631620";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D2";"2";"Describe the Problem";"Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt.";"Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt."",""what"":""Hộp quà thiếu cảnh báo dị ứng"",""where"":""Q.3 · Kho nhãn"",""when"":""2026-09-18"",""who"":""Phụ trách nhãn hàng"",""extent"":null,""is"":[""Hai hộp mang bản in V2 trong khi mẫu duyệt là V3.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Phụ trách nhãn hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"c2fec517-c3a4-5abc-ab11-475b91631620";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D2";"2";"Describe the Problem";"Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt.";"Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt."",""what"":""Hộp quà thiếu cảnh báo dị ứng"",""where"":""Q.3 · Kho nhãn"",""when"":""2026-09-18"",""who"":""Phụ trách nhãn hàng"",""extent"":null,""is"":[""Hai hộp mang bản in V2 trong khi mẫu duyệt là V3.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -1485,8 +1485,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Phụ trách nhãn hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"b0e46b55-375c-5a1b-aca3-56849a7f2848";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D3";"3";"Interim Containment Actions";"Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô.";"Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô."",""owner"":""Phụ trách nhãn hàng"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Phụ trách nhãn hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"b0e46b55-375c-5a1b-aca3-56849a7f2848";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D3";"3";"Interim Containment Actions";"Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô.";"Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô."",""owner"":""Phụ trách nhãn hàng"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -1559,8 +1559,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"1ae3e9c2-08ab-5395-a661-4bae90f2f11f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D4";"4";"Root Cause Analysis";"So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn.";"So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"1ae3e9c2-08ab-5395-a661-4bae90f2f11f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D4";"4";"Root Cause Analysis";"So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn.";"So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Rà chữ ký người duyệt bản in đầu lô."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Kiểm tra bản lưu trên máy in nhãn."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Đối chiếu bước thu hồi nhãn cũ khi V3 có hiệu lực."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Hai hộp kiểm tra dùng nhãn V2."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""So từng dòng thành phần trên mẫu V3 đã ký."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Kiểm tra vị trí cấp phát hai phiên bản trong kho."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao thiếu cảnh báo?"",""answer"":""Hai hộp dùng bản V2 thay vì V3 đã duyệt."",""step"":1,""isRootCause"":false},{""why"":""Vì sao V2 vẫn được lấy?"",""answer"":""Sổ cấp nhãn còn liệt kê cả hai phiên bản."",""step"":2,""isRootCause"":false},{""why"":""Vì sao hai bản có thể cấp cùng lúc?"",""answer"":""Kiểm tra giả thuyết V2 chưa bị khóa sau phê duyệt V3."",""step"":3,""isRootCause"":false},{""why"":""Vì sao lỗi lọt qua khi đóng gói?"",""answer"":""Cần đối chiếu mẫu đầu lô với bản ký duyệt."",""step"":4,""isRootCause"":false},{""why"":""Vì sao bước duyệt chưa chặn lỗi?"",""answer"":""Xác minh phiếu nghiệm thu có bắt buộc ghi mã phiên bản hay không."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -1704,8 +1704,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"41a22a36-c912-5108-ad47-291fcb25ca57";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D5";"5";"Permanent Corrective Actions";"Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô.";"Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô."",""owner"":""Phụ trách nhãn hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"41a22a36-c912-5108-ad47-291fcb25ca57";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D5";"5";"Permanent Corrective Actions";"Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô.";"Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô."",""owner"":""Phụ trách nhãn hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -1772,8 +1772,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"dbf618b1-b93b-5d51-a846-8fd2048d00d0";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D6";"6";"Verify Effectiveness";"Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.";"Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký."",""plan"":[{""measure"":""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký."",""signOff"":""Phụ trách nhãn hàng""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"dbf618b1-b93b-5d51-a846-8fd2048d00d0";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D6";"6";"Verify Effectiveness";"Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.";"Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký."",""plan"":[{""measure"":""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký."",""signOff"":""Phụ trách nhãn hàng""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -1867,8 +1867,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"a09ed01e-a60c-5029-a111-56786a2ad096";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D7";"7";"Prevent Recurrence";"Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho.";"Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho."",""owner"":""Phụ trách nhãn hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"a09ed01e-a60c-5029-a111-56786a2ad096";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D7";"7";"Prevent Recurrence";"Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho.";"Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho."",""owner"":""Phụ trách nhãn hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -1961,8 +1961,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"9228372b-efeb-5d74-af6f-4b93938dd5ba";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D8";"8";"Closure and Recognition";"Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.";"Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký."",""Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"9228372b-efeb-5d74-af6f-4b93938dd5ba";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"fc9c44b0-f112-5446-a75a-9d7966af4dbc";"D8";"8";"Closure and Recognition";"Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.";"Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Kiểm các lô in kế tiếp theo mẫu nhãn đã ký."",""Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -2054,8 +2054,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"32ca9040-a087-5ea4-aa36-f68f94ae91be";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D1";"1";"Establish the Team";"Điều phối giao nhận";"Điều phối giao nhận";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện."",""roster"":[],""assignedRoster"":[{""partnerId"":""210002"",""partnerName"":""Điều phối giao nhận"",""functionTitle"":""Điều phối giao nhận"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"32ca9040-a087-5ea4-aa36-f68f94ae91be";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D1";"1";"Establish the Team";"Điều phối giao nhận";"Điều phối giao nhận";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện."",""roster"":[],""assignedRoster"":[{""partnerId"":""210002"",""partnerName"":""Điều phối giao nhận"",""functionTitle"":""Điều phối giao nhận"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -2299,8 +2299,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
-"8daf28a4-dab2-54b5-a98b-4b5bd137461f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D2";"2";"Describe the Problem";"Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện.";"Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện."",""what"":""Hộp bánh móp sau khi giao"",""where"":""Tuyến DC → Q.3"",""when"":""2026-09-18"",""who"":""Điều phối giao nhận"",""extent"":null,""is"":[""Hộp móp tập trung ở tầng thấp.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
+"8daf28a4-dab2-54b5-a98b-4b5bd137461f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D2";"2";"Describe the Problem";"Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện.";"Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện."",""what"":""Hộp bánh móp sau khi giao"",""where"":""Tuyến DC → Q.3"",""when"":""2026-09-18"",""who"":""Điều phối giao nhận"",""extent"":null,""is"":[""Hộp móp tập trung ở tầng thấp.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -2513,8 +2513,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
-"fba0b505-de5a-5c4b-ab7f-6f095f03efab";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D3";"3";"Interim Containment Actions";"Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận.";"Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận."",""owner"":""Điều phối giao nhận"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
+"fba0b505-de5a-5c4b-ab7f-6f095f03efab";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D3";"3";"Interim Containment Actions";"Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận.";"Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận."",""owner"":""Điều phối giao nhận"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -2587,8 +2587,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
-"264152cd-3b6d-5157-a5a2-9dcac9d41a63";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D4";"4";"Root Cause Analysis";"Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp.";"Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""So tỷ lệ móp ở ba chuyến thử với các chuyến trước.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
+"264152cd-3b6d-5157-a5a2-9dcac9d41a63";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D4";"4";"Root Cause Analysis";"Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp.";"Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Đối chiếu kíp xếp và nhận kiện."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Kiểm tra áp lực và khoảng trống trên xe."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""So chiều cao xếp chồng giữa hai tuyến."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Kiểm tra sức chịu tải của cùng quy cách hộp."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Đối chiếu ảnh trước và sau bàn giao."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Khoanh vùng tầng thấp trong kiện trên tuyến Q.3."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao hộp móp?"",""answer"":""Ảnh bàn giao cho thấy hư hại tập trung ở tầng thấp."",""step"":1,""isRootCause"":false},{""why"":""Vì sao tầng thấp chịu ảnh hưởng?"",""answer"":""Giả thuyết là tải nén từ các tầng trên."",""step"":2,""isRootCause"":false},{""why"":""Vì sao cùng hộp nhưng hai tuyến khác nhau?"",""answer"":""Phiếu xuất ghi nhận mức xếp khác nhau."",""step"":3,""isRootCause"":false},{""why"":""Vì sao mức xếp thay đổi?"",""answer"":""Kiểm tra hướng dẫn giới hạn chiều cao theo loại kiện."",""step"":4,""isRootCause"":false},{""why"":""Vì sao kiện quá tải có thể rời kho?"",""answer"":""Xác minh bước bàn giao có kiểm và ghi chiều cao chồng kiện."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""So tỷ lệ móp ở ba chuyến thử với các chuyến trước.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -2732,8 +2732,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
-"49d612dc-a3ce-5591-a08d-3dcb845301df";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D5";"5";"Permanent Corrective Actions";"Giới hạn chiều cao chồng kiện, thử vách ngăn.";"Giới hạn chiều cao chồng kiện, thử vách ngăn.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Giới hạn chiều cao chồng kiện, thử vách ngăn."",""owner"":""Điều phối giao nhận"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối giao nhận";"2026-09-18T10:30:00.000Z";;;"Completed"
+"49d612dc-a3ce-5591-a08d-3dcb845301df";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D5";"5";"Permanent Corrective Actions";"Giới hạn chiều cao chồng kiện, thử vách ngăn.";"Giới hạn chiều cao chồng kiện, thử vách ngăn.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Giới hạn chiều cao chồng kiện, thử vách ngăn."",""owner"":""Điều phối giao nhận"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -2800,8 +2800,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"f679e643-9120-5494-ab47-577ff05b568b";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D6";"6";"Verify Effectiveness";"So tỷ lệ móp ở ba chuyến thử với các chuyến trước.";"So tỷ lệ móp ở ba chuyến thử với các chuyến trước.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""So tỷ lệ móp ở ba chuyến thử với các chuyến trước."",""plan"":[{""measure"":""So tỷ lệ móp ở ba chuyến thử với các chuyến trước."",""signOff"":""Điều phối giao nhận""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"f679e643-9120-5494-ab47-577ff05b568b";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D6";"6";"Verify Effectiveness";"So tỷ lệ móp ở ba chuyến thử với các chuyến trước.";"So tỷ lệ móp ở ba chuyến thử với các chuyến trước.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""So tỷ lệ móp ở ba chuyến thử với các chuyến trước."",""plan"":[{""measure"":""So tỷ lệ móp ở ba chuyến thử với các chuyến trước."",""signOff"":""Điều phối giao nhận""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -2895,8 +2895,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"48ed38de-d5f9-58a4-a16e-fac65fdb8337";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D7";"7";"Prevent Recurrence";"Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến.";"Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến."",""owner"":""Điều phối giao nhận"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"48ed38de-d5f9-58a4-a16e-fac65fdb8337";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D7";"7";"Prevent Recurrence";"Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến.";"Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến."",""owner"":""Điều phối giao nhận"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -2989,8 +2989,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"338b106f-faff-5bd7-af31-1d9b454459ad";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D8";"8";"Closure and Recognition";"Lưu biên bản thử tuyến và quy cách đóng kiện.";"Lưu biên bản thử tuyến và quy cách đóng kiện.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""So tỷ lệ móp ở ba chuyến thử với các chuyến trước."",""Lưu biên bản thử tuyến và quy cách đóng kiện.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"338b106f-faff-5bd7-af31-1d9b454459ad";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"b72ce819-608e-5619-aacb-c6b849901547";"D8";"8";"Closure and Recognition";"Lưu biên bản thử tuyến và quy cách đóng kiện.";"Lưu biên bản thử tuyến và quy cách đóng kiện.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""So tỷ lệ móp ở ba chuyến thử với các chuyến trước."",""Lưu biên bản thử tuyến và quy cách đóng kiện.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -3082,8 +3082,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"56748623-044f-5a33-adde-f7686dcdaa76";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D1";"1";"Establish the Team";"Quản lý ngành hàng";"Quản lý ngành hàng";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá."",""roster"":[],""assignedRoster"":[{""partnerId"":""210003"",""partnerName"":""Quản lý ngành hàng"",""functionTitle"":""Quản lý ngành hàng"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"56748623-044f-5a33-adde-f7686dcdaa76";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D1";"1";"Establish the Team";"Quản lý ngành hàng";"Quản lý ngành hàng";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá."",""roster"":[],""assignedRoster"":[{""partnerId"":""210003"",""partnerName"":""Quản lý ngành hàng"",""functionTitle"":""Quản lý ngành hàng"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -3327,8 +3327,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"6c830764-716e-51bc-aac5-3026dcb8d1f0";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D2";"2";"Describe the Problem";"Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá.";"Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá."",""what"":""Giá trên kệ khác giá thanh toán"",""where"":""Q.1 · Q.5"",""when"":""2026-09-18"",""who"":""Quản lý ngành hàng"",""extent"":null,""is"":[""Cùng SKU, cùng thời điểm nhưng hiển thị hai giá.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"6c830764-716e-51bc-aac5-3026dcb8d1f0";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D2";"2";"Describe the Problem";"Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá.";"Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá."",""what"":""Giá trên kệ khác giá thanh toán"",""where"":""Q.1 · Q.5"",""when"":""2026-09-18"",""who"":""Quản lý ngành hàng"",""extent"":null,""is"":[""Cùng SKU, cùng thời điểm nhưng hiển thị hai giá.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -3541,8 +3541,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"4e008037-3bdc-59ad-a635-1dc8469953c7";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D3";"3";"Interim Containment Actions";"Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng.";"Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng."",""owner"":""Quản lý ngành hàng"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"4e008037-3bdc-59ad-a635-1dc8469953c7";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D3";"3";"Interim Containment Actions";"Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng.";"Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng."",""owner"":""Quản lý ngành hàng"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -3615,8 +3615,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"b80af505-f34e-569d-a5ce-1139665ac211";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D4";"4";"Root Cause Analysis";"Đợt đổi giá phát hành trước giờ xác nhận đã thay tem.";"Đợt đổi giá phát hành trước giờ xác nhận đã thay tem.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""Đợt đổi giá phát hành trước giờ xác nhận đã thay tem."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"b80af505-f34e-569d-a5ce-1139665ac211";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D4";"4";"Root Cause Analysis";"Đợt đổi giá phát hành trước giờ xác nhận đã thay tem.";"Đợt đổi giá phát hành trước giờ xác nhận đã thay tem.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""Đợt đổi giá phát hành trước giờ xác nhận đã thay tem."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Đối chiếu người xác nhận thay tem tại hai điểm."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""POS đã chuyển sang đợt giá mới."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Lịch kích hoạt giá đi trước xác nhận thay tem."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Tem tại kệ vẫn ghi giá đợt trước."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Biên lai và ảnh tem cùng SKU cho hai giá khác nhau."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Hai điểm bán cùng bị ảnh hưởng trong đợt đổi giá."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao khách thấy hai giá?"",""answer"":""Tem kệ và POS hiển thị hai giá cho cùng SKU."",""step"":1,""isRootCause"":false},{""why"":""Vì sao giá kệ cũ?"",""answer"":""Hai điểm bán chưa thay tem khi giá mới hoạt động."",""step"":2,""isRootCause"":false},{""why"":""Vì sao POS đổi trước?"",""answer"":""Giờ kích hoạt giá đi trước xác nhận tại cửa hàng."",""step"":3,""isRootCause"":false},{""why"":""Vì sao hai công việc lệch nhau?"",""answer"":""Quy trình cũ chưa ràng buộc lịch kích hoạt với bước thay tem."",""step"":4,""isRootCause"":false},{""why"":""Vì sao lỗi có thể lặp ở nhiều điểm?"",""answer"":""Cùng quy trình đổi giá được áp dụng toàn chuỗi; thử lại ở cả hai điểm sau sửa."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -3760,8 +3760,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"5bcfdf83-c116-598b-a610-cd4d880af452";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D5";"5";"Permanent Corrective Actions";"Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán.";"Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán."",""owner"":""Quản lý ngành hàng"",""status"":""Completed""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"5bcfdf83-c116-598b-a610-cd4d880af452";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D5";"5";"Permanent Corrective Actions";"Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán.";"Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán."",""owner"":""Quản lý ngành hàng"",""status"":""Completed""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -3828,8 +3828,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"a3d15a48-2b35-5ad1-a70f-ce5527d1b165";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D6";"6";"Verify Effectiveness";"Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm.";"Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm."",""plan"":[{""measure"":""Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm."",""signOff"":""Quản lý ngành hàng""}],""evidenceStatus"":""Verified""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"a3d15a48-2b35-5ad1-a70f-ce5527d1b165";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D6";"6";"Verify Effectiveness";"Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm.";"Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm."",""plan"":[{""measure"":""Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm."",""signOff"":""Quản lý ngành hàng""}],""evidenceStatus"":""Verified""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -3923,8 +3923,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"5dd48312-8006-5c58-a6e0-fc9880a7d66f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D7";"7";"Prevent Recurrence";"Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi.";"Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi."",""owner"":""Quản lý ngành hàng"",""status"":""Completed""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"5dd48312-8006-5c58-a6e0-fc9880a7d66f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D7";"7";"Prevent Recurrence";"Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi.";"Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi."",""owner"":""Quản lý ngành hàng"",""status"":""Completed""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -4017,8 +4017,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"70ff4c56-9d97-577a-ab8b-4543d6ab3c22";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D8";"8";"Closure and Recognition";"Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt.";"Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":""Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt."",""openItems"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"70ff4c56-9d97-577a-ab8b-4543d6ab3c22";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4cf1e3d8-0d9e-5b0a-ae0b-a52102630eba";"D8";"8";"Closure and Recognition";"Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt.";"Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":""Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt."",""openItems"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -4110,8 +4110,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"d8d1a2d2-8f48-5203-a249-955265091f90";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D1";"1";"Establish the Team";"Quản lý vận hành";"Quản lý vận hành";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh."",""roster"":[],""assignedRoster"":[{""partnerId"":""210004"",""partnerName"":""Quản lý vận hành"",""functionTitle"":""Quản lý vận hành"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý ngành hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"d8d1a2d2-8f48-5203-a249-955265091f90";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D1";"1";"Establish the Team";"Quản lý vận hành";"Quản lý vận hành";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh."",""roster"":[],""assignedRoster"":[{""partnerId"":""210004"",""partnerName"":""Quản lý vận hành"",""functionTitle"":""Quản lý vận hành"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -4355,8 +4355,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý vận hành";"2026-09-18T10:30:00.000Z";;;"Completed"
-"14d96e09-3c04-5513-a4d5-0dcefcccf6fb";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D2";"2";"Describe the Problem";"Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh.";"Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh."",""what"":""Thiếu bánh tại Q.1 trước Trung thu"",""where"":""Q.1 · Q.7 · Q.11"",""when"":""2026-09-18"",""who"":""Quản lý vận hành"",""extent"":null,""is"":[""Q.1 còn 25 hộp; Q.7 có thể điều chuyển tối đa 80 hộp.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý vận hành";"2026-09-18T10:30:00.000Z";;;"Completed"
+"14d96e09-3c04-5513-a4d5-0dcefcccf6fb";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D2";"2";"Describe the Problem";"Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh.";"Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh."",""what"":""Thiếu bánh tại Q.1 trước Trung thu"",""where"":""Q.1 · Q.7 · Q.11"",""when"":""2026-09-18"",""who"":""Quản lý vận hành"",""extent"":null,""is"":[""Q.1 còn 25 hộp; Q.7 có thể điều chuyển tối đa 80 hộp.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -4569,8 +4569,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý vận hành";"2026-09-18T10:30:00.000Z";;;"Completed"
-"d7196353-fa6d-58bf-a5c8-e55f29ff47da";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D3";"3";"Interim Containment Actions";"Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận.";"Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận."",""owner"":""Quản lý vận hành"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý vận hành";"2026-09-18T10:30:00.000Z";;;"Completed"
+"d7196353-fa6d-58bf-a5c8-e55f29ff47da";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D3";"3";"Interim Containment Actions";"Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận.";"Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận."",""owner"":""Quản lý vận hành"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -4643,8 +4643,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"4f0f2ef8-e676-57d9-a4ab-693fc1f73b4d";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D4";"4";"Root Cause Analysis";"Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng.";"Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"4f0f2ef8-e676-57d9-a4ab-693fc1f73b4d";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D4";"4";"Root Cause Analysis";"Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng.";"Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Kiểm tra lịch người duyệt đặt bù trong ngày cao điểm."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Đối chiếu thời điểm cập nhật giữa POS và kho."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Thử giả thuyết ngưỡng đặt bù cố định phản ứng chậm."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Q.1 còn 25 hộp; Q.7 có thể chuyển tối đa 80 hộp."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Q.11 thiếu số liệu xác minh, chưa dùng làm đối chứng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Nhu cầu tại Q.1 tăng trước Trung thu."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao Q.1 có nguy cơ hết hàng?"",""answer"":""Dự báo tại 10:30 cho thấy tồn hiện tại chỉ đủ khoảng 12 giờ."",""step"":1,""isRootCause"":false},{""why"":""Vì sao có nguy cơ dù Q.7 còn hàng?"",""answer"":""Hàng nằm ở điểm bán khác và cần thời gian duyệt, vận chuyển."",""step"":2,""isRootCause"":false},{""why"":""Vì sao cần điều chuyển gấp?"",""answer"":""Kiểm tra liệu đợt đặt bù trước có diễn ra sau lúc tốc độ bán tăng."",""step"":3,""isRootCause"":false},{""why"":""Vì sao tín hiệu đặt bù có thể đến muộn?"",""answer"":""Giả thuyết là ngưỡng cố định không phản ánh tốc độ bán theo giờ."",""step"":4,""isRootCause"":false},{""why"":""Vì sao quy tắc chưa phù hợp dịp lễ?"",""answer"":""Đối chiếu quyền đổi ngưỡng và lịch rà soát trước mùa cao điểm."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -4788,8 +4788,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"9ae51bbe-d926-56de-a04a-b7495f420e2b";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D5";"5";"Permanent Corrective Actions";"Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm.";"Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm."",""owner"":""Quản lý vận hành"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"9ae51bbe-d926-56de-a04a-b7495f420e2b";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D5";"5";"Permanent Corrective Actions";"Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm.";"Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm."",""owner"":""Quản lý vận hành"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -4856,8 +4856,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"2bc225ae-d888-591c-a68f-37bc8a7ad192";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D6";"6";"Verify Effectiveness";"Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.";"Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận."",""plan"":[{""measure"":""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận."",""signOff"":""Quản lý vận hành""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"2bc225ae-d888-591c-a68f-37bc8a7ad192";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D6";"6";"Verify Effectiveness";"Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.";"Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận."",""plan"":[{""measure"":""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận."",""signOff"":""Quản lý vận hành""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -4951,8 +4951,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"990a0d8a-0c91-58cd-a87f-b00870b73873";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D7";"7";"Prevent Recurrence";"Quy định người duyệt thay đổi ngưỡng theo mùa vụ.";"Quy định người duyệt thay đổi ngưỡng theo mùa vụ.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Quy định người duyệt thay đổi ngưỡng theo mùa vụ."",""owner"":""Quản lý vận hành"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"990a0d8a-0c91-58cd-a87f-b00870b73873";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D7";"7";"Prevent Recurrence";"Quy định người duyệt thay đổi ngưỡng theo mùa vụ.";"Quy định người duyệt thay đổi ngưỡng theo mùa vụ.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Quy định người duyệt thay đổi ngưỡng theo mùa vụ."",""owner"":""Quản lý vận hành"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -5045,8 +5045,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"7fe5d08b-a30a-5c9f-ac65-288459b3c5af";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D8";"8";"Closure and Recognition";"Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.";"Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận."",""Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"7fe5d08b-a30a-5c9f-ac65-288459b3c5af";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"ab8768fa-0db8-59fe-aa7e-f1fb65ef6463";"D8";"8";"Closure and Recognition";"Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.";"Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận."",""Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -5138,8 +5138,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"164c59d9-41ea-503a-ae96-7656f05927c8";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D1";"1";"Establish the Team";"Phụ trách thu mua";"Phụ trách thu mua";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt."",""roster"":[],""assignedRoster"":[{""partnerId"":""210005"",""partnerName"":""Phụ trách thu mua"",""functionTitle"":""Phụ trách thu mua"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"164c59d9-41ea-503a-ae96-7656f05927c8";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D1";"1";"Establish the Team";"Phụ trách thu mua";"Phụ trách thu mua";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt."",""roster"":[],""assignedRoster"":[{""partnerId"":""210005"",""partnerName"":""Phụ trách thu mua"",""functionTitle"":""Phụ trách thu mua"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -5383,8 +5383,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Phụ trách thu mua";"2026-09-18T10:30:00.000Z";;;"Completed"
-"bbcdf40d-9e95-543b-a9f7-9ada2c85be71";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D2";"2";"Describe the Problem";"Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt.";"Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt."",""what"":""Nhân hạt được đổi trước khi cập nhật hồ sơ"",""where"":""Kho nhận · Nhà cung cấp A"",""when"":""2026-09-18"",""who"":""Phụ trách thu mua"",""extent"":null,""is"":[""Danh mục của lô NH-0919 có thay đổi so với bản mua hàng.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Phụ trách thu mua";"2026-09-18T10:30:00.000Z";;;"Completed"
+"bbcdf40d-9e95-543b-a9f7-9ada2c85be71";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D2";"2";"Describe the Problem";"Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt.";"Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt."",""what"":""Nhân hạt được đổi trước khi cập nhật hồ sơ"",""where"":""Kho nhận · Nhà cung cấp A"",""when"":""2026-09-18"",""who"":""Phụ trách thu mua"",""extent"":null,""is"":[""Danh mục của lô NH-0919 có thay đổi so với bản mua hàng.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -5597,8 +5597,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"efe035a3-0e40-5b9c-ae6a-256071d36b0c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D3";"3";"Interim Containment Actions";"Tạm giữ lô và rà danh sách điểm đã nhận.";"Tạm giữ lô và rà danh sách điểm đã nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Tạm giữ lô và rà danh sách điểm đã nhận."",""owner"":""Phụ trách thu mua"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"efe035a3-0e40-5b9c-ae6a-256071d36b0c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D3";"3";"Interim Containment Actions";"Tạm giữ lô và rà danh sách điểm đã nhận.";"Tạm giữ lô và rà danh sách điểm đã nhận.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Tạm giữ lô và rà danh sách điểm đã nhận."",""owner"":""Phụ trách thu mua"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -5671,8 +5671,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"ad8c6630-10ee-5f68-a941-a6612722557b";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D4";"4";"Root Cause Analysis";"Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi.";"Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""Kiểm tra hồ sơ ba lần nhận kế tiếp.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"ad8c6630-10ee-5f68-a941-a6612722557b";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D4";"4";"Root Cause Analysis";"Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi.";"Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Kiểm tra người nhận thông báo đổi nguyên liệu."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""So phiên bản đặc tả trên hệ thống mua hàng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Rà bước duyệt thay đổi trước khi nhận lô."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Phiếu lô NH-0919 khác đặc tả đang duyệt."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Đối chiếu ngày duyệt với ngày nhận."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Khoanh vùng các điểm đã nhận nguyên liệu thay đổi."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao lô bị tạm giữ?"",""answer"":""Phiếu nguyên liệu khác đặc tả mua hàng."",""step"":1,""isRootCause"":false},{""why"":""Vì sao có hai danh mục?"",""answer"":""Nhà cung cấp đã đổi danh mục cho lô mới."",""step"":2,""isRootCause"":false},{""why"":""Vì sao kho chưa có bản duyệt tương ứng?"",""answer"":""Sổ tiếp nhận thiếu xác nhận trước ngày nhận."",""step"":3,""isRootCause"":false},{""why"":""Vì sao thiếu xác nhận vẫn đến bước nhận?"",""answer"":""Kiểm tra quy tắc chặn khi thay đổi đặc tả."",""step"":4,""isRootCause"":false},{""why"":""Vì sao thông báo có thể bị bỏ sót?"",""answer"":""Đối chiếu chủ sở hữu phê duyệt ở cả hai bên."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Kiểm tra hồ sơ ba lần nhận kế tiếp.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -5816,8 +5816,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"78ee144a-225a-54d2-a2e0-8b54f4aa0e43";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D5";"5";"Permanent Corrective Actions";"Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi.";"Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi."",""owner"":""Phụ trách thu mua"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"78ee144a-225a-54d2-a2e0-8b54f4aa0e43";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D5";"5";"Permanent Corrective Actions";"Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi.";"Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi."",""owner"":""Phụ trách thu mua"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -5884,8 +5884,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"4526237c-559a-5196-af91-0faa00c6b5dd";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D6";"6";"Verify Effectiveness";"Kiểm tra hồ sơ ba lần nhận kế tiếp.";"Kiểm tra hồ sơ ba lần nhận kế tiếp.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Kiểm tra hồ sơ ba lần nhận kế tiếp."",""plan"":[{""measure"":""Kiểm tra hồ sơ ba lần nhận kế tiếp."",""signOff"":""Phụ trách thu mua""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"4526237c-559a-5196-af91-0faa00c6b5dd";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D6";"6";"Verify Effectiveness";"Kiểm tra hồ sơ ba lần nhận kế tiếp.";"Kiểm tra hồ sơ ba lần nhận kế tiếp.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Kiểm tra hồ sơ ba lần nhận kế tiếp."",""plan"":[{""measure"":""Kiểm tra hồ sơ ba lần nhận kế tiếp."",""signOff"":""Phụ trách thu mua""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -5979,8 +5979,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"3dc947a2-0261-5872-a59e-f1834e69f8a9";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D7";"7";"Prevent Recurrence";"Bổ sung người duyệt thay đổi của cả hai bên.";"Bổ sung người duyệt thay đổi của cả hai bên.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Bổ sung người duyệt thay đổi của cả hai bên."",""owner"":""Phụ trách thu mua"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"3dc947a2-0261-5872-a59e-f1834e69f8a9";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D7";"7";"Prevent Recurrence";"Bổ sung người duyệt thay đổi của cả hai bên.";"Bổ sung người duyệt thay đổi của cả hai bên.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Bổ sung người duyệt thay đổi của cả hai bên."",""owner"":""Phụ trách thu mua"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -6073,8 +6073,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"59091c92-a0c4-5a9e-a37e-f6c2bc2532b4";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D8";"8";"Closure and Recognition";"Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.";"Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Kiểm tra hồ sơ ba lần nhận kế tiếp."",""Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"59091c92-a0c4-5a9e-a37e-f6c2bc2532b4";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"4ab92894-a55d-5ffe-afaa-3add12930406";"D8";"8";"Closure and Recognition";"Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.";"Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Kiểm tra hồ sơ ba lần nhận kế tiếp."",""Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -6166,8 +6166,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"da1e5c42-58a8-5b52-a39f-48ac574b5d56";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D1";"1";"Establish the Team";"Giám sát kho lạnh";"Giám sát kho lạnh";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao."",""roster"":[],""assignedRoster"":[{""partnerId"":""210006"",""partnerName"":""Giám sát kho lạnh"",""functionTitle"":""Giám sát kho lạnh"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"da1e5c42-58a8-5b52-a39f-48ac574b5d56";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D1";"1";"Establish the Team";"Giám sát kho lạnh";"Giám sát kho lạnh";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao."",""roster"":[],""assignedRoster"":[{""partnerId"":""210006"",""partnerName"":""Giám sát kho lạnh"",""functionTitle"":""Giám sát kho lạnh"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -6411,8 +6411,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Giám sát kho lạnh";"2026-09-18T10:30:00.000Z";;;"Completed"
-"5fa08bb8-df3a-5112-a99c-1705ec6c67a8";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D2";"2";"Describe the Problem";"Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao.";"Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao."",""what"":""Bánh lạnh tăng nhiệt trên tuyến giao tối"",""where"":""Kho lạnh · Q.7"",""when"":""2026-09-18"",""who"":""Giám sát kho lạnh"",""extent"":null,""is"":[""Hai đoạn tăng nhiệt trong khung giao tối.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Giám sát kho lạnh";"2026-09-18T10:30:00.000Z";;;"Completed"
+"5fa08bb8-df3a-5112-a99c-1705ec6c67a8";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D2";"2";"Describe the Problem";"Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao.";"Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao."",""what"":""Bánh lạnh tăng nhiệt trên tuyến giao tối"",""where"":""Kho lạnh · Q.7"",""when"":""2026-09-18"",""who"":""Giám sát kho lạnh"",""extent"":null,""is"":[""Hai đoạn tăng nhiệt trong khung giao tối.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -6625,8 +6625,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Giám sát kho lạnh";"2026-09-18T10:30:00.000Z";;;"Completed"
-"58023272-3609-58be-a1b7-1d1c32640734";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D3";"3";"Interim Containment Actions";"Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá.";"Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá."",""owner"":""Giám sát kho lạnh"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Giám sát kho lạnh";"2026-09-18T10:30:00.000Z";;;"Completed"
+"58023272-3609-58be-a1b7-1d1c32640734";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D3";"3";"Interim Containment Actions";"Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá.";"Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá."",""owner"":""Giám sát kho lạnh"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -6699,8 +6699,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"8ed05762-3234-56b1-a4e3-bec74a603b58";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D4";"4";"Root Cause Analysis";"So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến.";"So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""Đối chiếu nhật ký các chuyến thử trên cùng tuyến.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"8ed05762-3234-56b1-a4e3-bec74a603b58";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D4";"4";"Root Cause Analysis";"So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến.";"So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Đối chiếu ca người giao và người nhận."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Kiểm tra máy lạnh và tình trạng cửa thùng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""So lịch bàn giao thực tế với khung giờ hẹn."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Xác định các kiện cùng lô nằm gần cửa."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Ghép thời điểm tăng nhiệt với thời gian chờ."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Hai chuyến tối cùng chờ ở bến nhận."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao lô lạnh cần cách ly?"",""answer"":""Hai chuyến tối có đoạn tăng nhiệt khi chờ bàn giao."",""step"":1,""isRootCause"":false},{""why"":""Vì sao nhiệt tăng trong lúc chờ?"",""answer"":""Kiểm tra giả thuyết cửa thùng mở kéo dài."",""step"":2,""isRootCause"":false},{""why"":""Vì sao xe chờ lâu?"",""answer"":""Nhật ký ghi bàn giao chậm hơn tuyến đối chứng."",""step"":3,""isRootCause"":false},{""why"":""Vì sao bàn giao bị chậm?"",""answer"":""Đối chiếu lịch đến với lịch có người trực."",""step"":4,""isRootCause"":false},{""why"":""Vì sao chậm giao có thể lặp lại?"",""answer"":""Xác minh quy định xử lý khi xe đến ngoài khung nhận."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Đối chiếu nhật ký các chuyến thử trên cùng tuyến.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -6844,8 +6844,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"6cc0a27b-8425-57cf-a28f-a8fee2e9d163";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D5";"5";"Permanent Corrective Actions";"Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài.";"Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài."",""owner"":""Giám sát kho lạnh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"6cc0a27b-8425-57cf-a28f-a8fee2e9d163";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D5";"5";"Permanent Corrective Actions";"Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài.";"Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài."",""owner"":""Giám sát kho lạnh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -6912,8 +6912,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"2fbe6c13-e318-5340-a952-852c64fa9bac";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D6";"6";"Verify Effectiveness";"Đối chiếu nhật ký các chuyến thử trên cùng tuyến.";"Đối chiếu nhật ký các chuyến thử trên cùng tuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Đối chiếu nhật ký các chuyến thử trên cùng tuyến."",""plan"":[{""measure"":""Đối chiếu nhật ký các chuyến thử trên cùng tuyến."",""signOff"":""Giám sát kho lạnh""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"2fbe6c13-e318-5340-a952-852c64fa9bac";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D6";"6";"Verify Effectiveness";"Đối chiếu nhật ký các chuyến thử trên cùng tuyến.";"Đối chiếu nhật ký các chuyến thử trên cùng tuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Đối chiếu nhật ký các chuyến thử trên cùng tuyến."",""plan"":[{""measure"":""Đối chiếu nhật ký các chuyến thử trên cùng tuyến."",""signOff"":""Giám sát kho lạnh""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -7007,8 +7007,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"22653612-d33c-5fcf-aeac-d14abd6b1d0c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D7";"7";"Prevent Recurrence";"Chuẩn hóa lịch nhận và phân công xử lý cảnh báo.";"Chuẩn hóa lịch nhận và phân công xử lý cảnh báo.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Chuẩn hóa lịch nhận và phân công xử lý cảnh báo."",""owner"":""Giám sát kho lạnh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"22653612-d33c-5fcf-aeac-d14abd6b1d0c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D7";"7";"Prevent Recurrence";"Chuẩn hóa lịch nhận và phân công xử lý cảnh báo.";"Chuẩn hóa lịch nhận và phân công xử lý cảnh báo.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Chuẩn hóa lịch nhận và phân công xử lý cảnh báo."",""owner"":""Giám sát kho lạnh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -7101,8 +7101,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"71412780-2d37-5186-a486-153edcf6ea92";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D8";"8";"Closure and Recognition";"Lưu kết quả đánh giá lô và biên bản thử tuyến.";"Lưu kết quả đánh giá lô và biên bản thử tuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đối chiếu nhật ký các chuyến thử trên cùng tuyến."",""Lưu kết quả đánh giá lô và biên bản thử tuyến.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"71412780-2d37-5186-a486-153edcf6ea92";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"e7a2d2cd-5e6a-566b-ae1e-d9ab32fdbead";"D8";"8";"Closure and Recognition";"Lưu kết quả đánh giá lô và biên bản thử tuyến.";"Lưu kết quả đánh giá lô và biên bản thử tuyến.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đối chiếu nhật ký các chuyến thử trên cùng tuyến."",""Lưu kết quả đánh giá lô và biên bản thử tuyến.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -7194,8 +7194,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"467a245f-dcd9-5363-a445-185cba82267c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D1";"1";"Establish the Team";"Điều phối POS";"Điều phối POS";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh."",""roster"":[],""assignedRoster"":[{""partnerId"":""210007"",""partnerName"":""Điều phối POS"",""functionTitle"":""Điều phối POS"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"467a245f-dcd9-5363-a445-185cba82267c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D1";"1";"Establish the Team";"Điều phối POS";"Điều phối POS";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh."",""roster"":[],""assignedRoster"":[{""partnerId"":""210007"",""partnerName"":""Điều phối POS"",""functionTitle"":""Điều phối POS"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -7439,8 +7439,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối POS";"2026-09-18T10:30:00.000Z";;;"Completed"
-"0e0268b8-c4ef-5d91-a4b2-06c4250d9dbc";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D2";"2";"Describe the Problem";"Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh.";"Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh."",""what"":""Combo bánh tính sai giá giờ cao điểm"",""where"":""Q.1 · Q.10"",""when"":""2026-09-18"",""who"":""Điều phối POS"",""extent"":null,""is"":[""Hai mã ưu đãi cùng áp dụng lên một dòng combo.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối POS";"2026-09-18T10:30:00.000Z";;;"Completed"
+"0e0268b8-c4ef-5d91-a4b2-06c4250d9dbc";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D2";"2";"Describe the Problem";"Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh.";"Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh."",""what"":""Combo bánh tính sai giá giờ cao điểm"",""where"":""Q.1 · Q.10"",""when"":""2026-09-18"",""who"":""Điều phối POS"",""extent"":null,""is"":[""Hai mã ưu đãi cùng áp dụng lên một dòng combo.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -7653,8 +7653,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối POS";"2026-09-18T10:30:00.000Z";;;"Completed"
-"f90a235c-ca34-5e48-af97-2d4060a275eb";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D3";"3";"Interim Containment Actions";"Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan.";"Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan."",""owner"":""Điều phối POS"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối POS";"2026-09-18T10:30:00.000Z";;;"Completed"
+"f90a235c-ca34-5e48-af97-2d4060a275eb";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D3";"3";"Interim Containment Actions";"Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan.";"Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan."",""owner"":""Điều phối POS"",""status"":""Completed""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -7727,8 +7727,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối POS";"2026-09-18T10:30:00.000Z";;;"Completed"
-"7aa10768-6f14-5a9d-a855-e1489954e459";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D4";"4";"Root Cause Analysis";"Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi.";"Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""So hóa đơn thử tại hai điểm trước và sau đồng bộ.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối POS";"2026-09-18T10:30:00.000Z";;;"Completed"
+"7aa10768-6f14-5a9d-a855-e1489954e459";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D4";"4";"Root Cause Analysis";"Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi.";"Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Xác minh người ký xác nhận sau cập nhật POS."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Hai máy còn bộ quy tắc đợt trước."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Kiểm tra bước vô hiệu hóa ưu đãi cũ."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Cùng mã combo kích hoạt hai ưu đãi."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""So biên lai với giỏ hàng thử chuẩn."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Đối chứng máy đã đồng bộ ở hai điểm."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao combo tính sai?"",""answer"":""Biên lai thử có hai ưu đãi trên một dòng."",""step"":1,""isRootCause"":false},{""why"":""Vì sao cả hai ưu đãi hoạt động?"",""answer"":""Hai máy còn quy tắc khuyến mãi cũ."",""step"":2,""isRootCause"":false},{""why"":""Vì sao phiên bản cũ vẫn áp dụng?"",""answer"":""Kiểm tra điều kiện hết hiệu lực khi đồng bộ."",""step"":3,""isRootCause"":false},{""why"":""Vì sao lỗi chưa lộ lúc phát hành?"",""answer"":""Rà giỏ hàng thử có chứa combo bị trùng."",""step"":4,""isRootCause"":false},{""why"":""Vì sao thiếu kiểm tra hồi quy?"",""answer"":""Đối chiếu danh mục tổ hợp ưu đãi bắt buộc trước phát hành."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""So hóa đơn thử tại hai điểm trước và sau đồng bộ.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -7872,8 +7872,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"36076f8d-5430-5ca9-a9f3-d2b18d1d69b7";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D5";"5";"Permanent Corrective Actions";"Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu.";"Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu."",""owner"":""Điều phối POS"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"36076f8d-5430-5ca9-a9f3-d2b18d1d69b7";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D5";"5";"Permanent Corrective Actions";"Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu.";"Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu."",""owner"":""Điều phối POS"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -7940,8 +7940,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"3b694ae2-5b1c-5750-a928-9bc521b33674";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D6";"6";"Verify Effectiveness";"So hóa đơn thử tại hai điểm trước và sau đồng bộ.";"So hóa đơn thử tại hai điểm trước và sau đồng bộ.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""So hóa đơn thử tại hai điểm trước và sau đồng bộ."",""plan"":[{""measure"":""So hóa đơn thử tại hai điểm trước và sau đồng bộ."",""signOff"":""Điều phối POS""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"3b694ae2-5b1c-5750-a928-9bc521b33674";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D6";"6";"Verify Effectiveness";"So hóa đơn thử tại hai điểm trước và sau đồng bộ.";"So hóa đơn thử tại hai điểm trước và sau đồng bộ.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""So hóa đơn thử tại hai điểm trước và sau đồng bộ."",""plan"":[{""measure"":""So hóa đơn thử tại hai điểm trước và sau đồng bộ."",""signOff"":""Điều phối POS""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -8035,8 +8035,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"8a7d3de9-721e-52ee-a293-a3bd39f11f68";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D7";"7";"Prevent Recurrence";"Thêm bài kiểm tra combo vào quy trình phát hành.";"Thêm bài kiểm tra combo vào quy trình phát hành.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Thêm bài kiểm tra combo vào quy trình phát hành."",""owner"":""Điều phối POS"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"8a7d3de9-721e-52ee-a293-a3bd39f11f68";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D7";"7";"Prevent Recurrence";"Thêm bài kiểm tra combo vào quy trình phát hành.";"Thêm bài kiểm tra combo vào quy trình phát hành.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Thêm bài kiểm tra combo vào quy trình phát hành."",""owner"":""Điều phối POS"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -8129,8 +8129,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"88f7e078-49b5-5101-a3ff-9964dd8b055f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D8";"8";"Closure and Recognition";"Lưu phiên bản cấu hình và hóa đơn đối chứng.";"Lưu phiên bản cấu hình và hóa đơn đối chứng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""So hóa đơn thử tại hai điểm trước và sau đồng bộ."",""Lưu phiên bản cấu hình và hóa đơn đối chứng.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"88f7e078-49b5-5101-a3ff-9964dd8b055f";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"f7b61105-5b9b-5b7f-ab55-5ec5ec949358";"D8";"8";"Closure and Recognition";"Lưu phiên bản cấu hình và hóa đơn đối chứng.";"Lưu phiên bản cấu hình và hóa đơn đối chứng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""So hóa đơn thử tại hai điểm trước và sau đồng bộ."",""Lưu phiên bản cấu hình và hóa đơn đối chứng.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -8222,8 +8222,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"e21857d0-a173-51a1-a94f-8ece263acffc";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D1";"1";"Establish the Team";"Điều phối đa kênh";"Điều phối đa kênh";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng."",""roster"":[],""assignedRoster"":[{""partnerId"":""210008"",""partnerName"":""Điều phối đa kênh"",""functionTitle"":""Điều phối đa kênh"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"e21857d0-a173-51a1-a94f-8ece263acffc";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D1";"1";"Establish the Team";"Điều phối đa kênh";"Điều phối đa kênh";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng."",""roster"":[],""assignedRoster"":[{""partnerId"":""210008"",""partnerName"":""Điều phối đa kênh"",""functionTitle"":""Điều phối đa kênh"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -8467,8 +8467,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối đa kênh";"2026-09-18T10:30:00.000Z";;;"Completed"
-"6bd052fc-d6e8-5440-a625-95fafdcf85ed";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D2";"2";"Describe the Problem";"Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng.";"Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng."",""what"":""Đơn nhận tại quầy đã bán hết dù báo còn"",""where"":""Q.3 · Kênh online"",""when"":""2026-09-18"",""who"":""Điều phối đa kênh"",""extent"":null,""is"":[""Ba đơn đã xác nhận thiếu hộp khi bàn giao.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối đa kênh";"2026-09-18T10:30:00.000Z";;;"Completed"
+"6bd052fc-d6e8-5440-a625-95fafdcf85ed";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D2";"2";"Describe the Problem";"Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng.";"Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng."",""what"":""Đơn nhận tại quầy đã bán hết dù báo còn"",""where"":""Q.3 · Kênh online"",""when"":""2026-09-18"",""who"":""Điều phối đa kênh"",""extent"":null,""is"":[""Ba đơn đã xác nhận thiếu hộp khi bàn giao.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -8681,8 +8681,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Điều phối đa kênh";"2026-09-18T10:30:00.000Z";;;"Completed"
-"d550d2b2-3e7d-5b40-ae29-d76350a71800";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D3";"3";"Interim Containment Actions";"Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng.";"Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng."",""owner"":""Điều phối đa kênh"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Điều phối đa kênh";"2026-09-18T10:30:00.000Z";;;"Completed"
+"d550d2b2-3e7d-5b40-ae29-d76350a71800";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D3";"3";"Interim Containment Actions";"Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng.";"Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng."",""owner"":""Điều phối đa kênh"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -8755,8 +8755,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"11f6ef1c-5066-5972-a4f5-d9f5ea467ade";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D4";"4";"Root Cause Analysis";"So thời điểm giữ hàng, cập nhật online và bán tại POS.";"So thời điểm giữ hàng, cập nhật online và bán tại POS.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""So thời điểm giữ hàng, cập nhật online và bán tại POS."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"11f6ef1c-5066-5972-a4f5-d9f5ea467ade";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D4";"4";"Root Cause Analysis";"So thời điểm giữ hàng, cập nhật online và bán tại POS.";"So thời điểm giữ hàng, cập nhật online và bán tại POS.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""So thời điểm giữ hàng, cập nhật online và bán tại POS."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""Đối chiếu ca nhận đơn và ca bán tại quầy."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""So đồng hồ máy POS với hệ thống đơn."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Kiểm tra bước giữ hàng lúc xác nhận online."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Ba đơn nhận cùng dòng hộp quà thiếu hàng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Đo độ trễ giữa giao dịch và tồn khả dụng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Đối chiếu kênh online với quầy Q.3."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao khách đến quầy không nhận được hàng?"",""answer"":""Ba đơn đã xác nhận nhưng quầy thiếu hộp."",""step"":1,""isRootCause"":false},{""why"":""Vì sao số tồn ở quầy giảm?"",""answer"":""POS ghi giao dịch trong lúc chờ cập nhật."",""step"":2,""isRootCause"":false},{""why"":""Vì sao đơn online vẫn được xác nhận?"",""answer"":""Giả thuyết hệ thống đọc tồn trước giao dịch tại quầy."",""step"":3,""isRootCause"":false},{""why"":""Vì sao một hộp có thể phục vụ hai đơn?"",""answer"":""Kiểm tra thời điểm giữ tồn so với xác nhận đơn."",""step"":4,""isRootCause"":false},{""why"":""Vì sao sai lệch chưa bị chặn?"",""answer"":""Xác minh điều kiện cảnh báo khi dữ liệu tồn quá hạn."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -8900,8 +8900,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"d20d15e1-77c3-58f1-a9e9-5f85a63bbaac";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D5";"5";"Permanent Corrective Actions";"Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy.";"Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy."",""owner"":""Điều phối đa kênh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"d20d15e1-77c3-58f1-a9e9-5f85a63bbaac";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D5";"5";"Permanent Corrective Actions";"Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy.";"Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy."",""owner"":""Điều phối đa kênh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -8968,8 +8968,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"0ff9a5ab-033b-57fc-af2d-6262da7c12e2";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D6";"6";"Verify Effectiveness";"Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.";"Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử."",""plan"":[{""measure"":""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử."",""signOff"":""Điều phối đa kênh""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"0ff9a5ab-033b-57fc-af2d-6262da7c12e2";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D6";"6";"Verify Effectiveness";"Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.";"Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử."",""plan"":[{""measure"":""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử."",""signOff"":""Điều phối đa kênh""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -9063,8 +9063,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"bbf9fbb2-36f6-5b56-a439-557403db4380";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D7";"7";"Prevent Recurrence";"Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi.";"Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi."",""owner"":""Điều phối đa kênh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"bbf9fbb2-36f6-5b56-a439-557403db4380";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D7";"7";"Prevent Recurrence";"Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi.";"Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi."",""owner"":""Điều phối đa kênh"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -9157,8 +9157,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"066f0977-00af-52ae-ac21-0d47e712cac8";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D8";"8";"Closure and Recognition";"Lưu số đơn bị ảnh hưởng cùng kết quả thử.";"Lưu số đơn bị ảnh hưởng cùng kết quả thử.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử."",""Lưu số đơn bị ảnh hưởng cùng kết quả thử.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"066f0977-00af-52ae-ac21-0d47e712cac8";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"39ef5416-abd3-5023-a0af-43ced133e5c8";"D8";"8";"Closure and Recognition";"Lưu số đơn bị ảnh hưởng cùng kết quả thử.";"Lưu số đơn bị ảnh hưởng cùng kết quả thử.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử."",""Lưu số đơn bị ảnh hưởng cùng kết quả thử.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -9250,8 +9250,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"fd48e25e-77b7-542b-a9bc-cf25171399f6";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D1";"1";"Establish the Team";"Quản lý cửa hàng";"Quản lý cửa hàng";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""team"":{""objective"":""Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh."",""roster"":[],""assignedRoster"":[{""partnerId"":""210009"",""partnerName"":""Quản lý cửa hàng"",""functionTitle"":""Quản lý cửa hàng"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"fd48e25e-77b7-542b-a9bc-cf25171399f6";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D1";"1";"Establish the Team";"Quản lý cửa hàng";"Quản lý cửa hàng";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""team"":{""objective"":""Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh."",""roster"":[],""assignedRoster"":[{""partnerId"":""210009"",""partnerName"":""Quản lý cửa hàng"",""functionTitle"":""Quản lý cửa hàng"",""partnerRole"":""8D Team Leader""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""team.objective"",
@@ -9495,8 +9495,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Approved";"Quản lý cửa hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
-"d3877f15-b600-5639-adab-9654aa65c142";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D2";"2";"Describe the Problem";"Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh.";"Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""problem"":{""statement"":""Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh."",""what"":""Dấu vết côn trùng tái xuất ở kho hộp quà"",""where"":""Kho sau quầy Q.5"",""when"":""2026-09-18"",""who"":""Quản lý cửa hàng"",""extent"":null,""is"":[""Hai lần ghi nhận tại cùng vị trí.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Approved";"Quản lý cửa hàng";"2026-09-18T10:30:00.000Z";;;"Completed"
+"d3877f15-b600-5639-adab-9654aa65c142";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D2";"2";"Describe the Problem";"Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh.";"Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""problem"":{""statement"":""Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh."",""what"":""Dấu vết côn trùng tái xuất ở kho hộp quà"",""where"":""Kho sau quầy Q.5"",""when"":""2026-09-18"",""who"":""Quản lý cửa hàng"",""extent"":null,""is"":[""Hai lần ghi nhận tại cùng vị trí.""],""isNot"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""problem.complaintReference"",
@@ -9709,8 +9709,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"InProgress"
-"866a9f5f-92be-5574-a4de-5abcda3a4b87";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D3";"3";"Interim Containment Actions";"Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra.";"Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""containment"":{""actions"":[{""action"":""Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra."",""owner"":""Quản lý cửa hàng"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"InProgress"
+"866a9f5f-92be-5574-a4de-5abcda3a4b87";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D3";"3";"Interim Containment Actions";"Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra.";"Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""containment"":{""actions"":[{""action"":""Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra."",""owner"":""Quản lý cửa hàng"",""status"":""Planned""}],""gaps"":[]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""containment.actions"",
@@ -9783,8 +9783,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"a03237a6-0fe8-556a-a41a-289105d3124c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D4";"4";"Root Cause Analysis";"Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh.";"Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""rootCause"":{""statement"":""Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh."",""ishikawaBoard"":[],""fiveWhy"":[],""evidenceGaps"":[""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"a03237a6-0fe8-556a-a41a-289105d3124c";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D4";"4";"Root Cause Analysis";"Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh.";"Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""rootCause"":{""statement"":""Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh."",""ishikawaBoard"":[{""category"":""Man"",""finding"":""So người bàn giao và người ký kiểm từng ca."",""isRootCause"":false,""source"":""proposed""},{""category"":""Machine"",""finding"":""Kiểm tra gioăng và khe cửa nhận hàng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Method"",""finding"":""Rà vùng vệ sinh sau kệ và lịch tái kiểm."",""isRootCause"":false,""source"":""proposed""},{""category"":""Material"",""finding"":""Kiểm tra mặt dưới thùng và pallet gần cửa."",""isRootCause"":false,""source"":""proposed""},{""category"":""Measurement"",""finding"":""Hai lần ghi nhận cùng vị trí; so vùng đối chứng."",""isRootCause"":false,""source"":""proposed""},{""category"":""Environment"",""finding"":""Kệ nằm cạnh cửa nhận hàng của kho."",""isRootCause"":false,""source"":""proposed""}],""fiveWhy"":[{""why"":""Vì sao cần mở lại điều tra?"",""answer"":""Dấu vết tái xuất cùng vị trí sau vệ sinh."",""step"":1,""isRootCause"":false},{""why"":""Vì sao cùng góc kho bị ảnh hưởng?"",""answer"":""Kệ gần cửa nhận hàng; cần xác minh đường xâm nhập."",""step"":2,""isRootCause"":false},{""why"":""Vì sao vệ sinh chưa ngăn tái diễn?"",""answer"":""Giả thuyết khe hở vẫn còn sau khi dọn."",""step"":3,""isRootCause"":false},{""why"":""Vì sao khe hở có thể bị bỏ qua?"",""answer"":""Đối chiếu sơ đồ kiểm tra với vùng khuất sau kệ."",""step"":4,""isRootCause"":false},{""why"":""Vì sao chưa có hành động khắc phục?"",""answer"":""Kiểm tra sổ bàn giao có giao người xử lý và hẹn tái kiểm."",""step"":5,""isRootCause"":false}],""evidenceGaps"":[""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""rootCause.statement"",
@@ -9928,8 +9928,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"05aa8285-062d-506f-a2db-9a872f005a93";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D5";"5";"Permanent Corrective Actions";"Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra.";"Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""corrective"":{""actions"":[{""action"":""Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra."",""owner"":""Quản lý cửa hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"05aa8285-062d-506f-a2db-9a872f005a93";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D5";"5";"Permanent Corrective Actions";"Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra.";"Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""corrective"":{""actions"":[{""action"":""Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra."",""owner"":""Quản lý cửa hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""corrective.actions"",
@@ -9996,8 +9996,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"2dc4a262-4595-53c9-aae5-e375f58cf6e1";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D6";"6";"Verify Effectiveness";"Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.";"Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""verification"":{""objective"":""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng."",""plan"":[{""measure"":""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng."",""signOff"":""Quản lý cửa hàng""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"2dc4a262-4595-53c9-aae5-e375f58cf6e1";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D6";"6";"Verify Effectiveness";"Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.";"Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""verification"":{""objective"":""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng."",""plan"":[{""measure"":""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng."",""signOff"":""Quản lý cửa hàng""}],""evidenceStatus"":""Pending""},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""verification.objective"",
@@ -10091,8 +10091,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"b65f268f-d704-5a30-a05d-3737501a80ec";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D7";"7";"Prevent Recurrence";"Cập nhật sơ đồ kiểm tra và sổ bàn giao ca.";"Cập nhật sơ đồ kiểm tra và sổ bàn giao ca.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""preventive"":{""actions"":[{""action"":""Cập nhật sơ đồ kiểm tra và sổ bàn giao ca."",""owner"":""Quản lý cửa hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"b65f268f-d704-5a30-a05d-3737501a80ec";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D7";"7";"Prevent Recurrence";"Cập nhật sơ đồ kiểm tra và sổ bàn giao ca.";"Cập nhật sơ đồ kiểm tra và sổ bàn giao ca.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""preventive"":{""actions"":[{""action"":""Cập nhật sơ đồ kiểm tra và sổ bàn giao ca."",""owner"":""Quản lý cửa hàng"",""status"":""Planned""}]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""preventive.actions"",
@@ -10185,8 +10185,8 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
-"db67f880-2733-55a0-a399-a75341e672c5";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D8";"8";"Closure and Recognition";"Lưu kết quả tái kiểm trước khi đóng hồ sơ.";"Lưu kết quả tái kiểm trước khi đóng hồ sơ.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;"true";"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng."",""Lưu kết quả tái kiểm trước khi đóng hồ sơ.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
+}";;;0;"Draft";;;;;"NotStarted"
+"db67f880-2733-55a0-a399-a75341e672c5";"2026-09-18T10:30:00.000Z";"SE215";"2026-09-18T10:30:00.000Z";"SE215";"345a0221-0302-5bef-a3e1-5cfb42b57b00";"D8";"8";"Closure and Recognition";"Lưu kết quả tái kiểm trước khi đóng hồ sơ.";"Lưu kết quả tái kiểm trước khi đóng hồ sơ.";"[]";"[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]";;1;"{""closure"":{""lessonsWhatWorked"":"""",""openItems"":[""Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng."",""Lưu kết quả tái kiểm trước khi đóng hồ sơ.""]},""sources"":[""header.symptomShortText"",""product.batchId"",""inspections#1"",""inspections#2""]}";"{
   ""fields"": [
     {
       ""key"": ""closure.gate"",
@@ -10278,4 +10278,4 @@ ID;createdAt;createdBy;modifiedAt;modifiedBy;report_ID;code;sequence;title;summa
       ""order"": 10
     }
   ]
-}";;;"false";"Draft";;;;;"NotStarted"
+}";;;0;"Draft";;;;;"NotStarted"

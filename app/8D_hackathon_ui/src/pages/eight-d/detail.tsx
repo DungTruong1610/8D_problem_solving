@@ -38,7 +38,7 @@ import { DisciplineReviewBox } from './review-controls';
 import { ActionChecklist, parseCaseActions } from './action-checklist';
 import { EvidenceTab } from './evidence-tab';
 import { CaseStepper } from './case-stepper';
-import { CaseCommitments } from './case-commitments';
+import { CaseOverview } from './case-overview';
 import { AuditTrailPanel } from './audit-trail-panel';
 import { StopsButton } from './stops-panel';
 import { export8DToExcel } from './export-8d-excel';
@@ -64,22 +64,6 @@ import { useTourControl } from '@/components/walkthrough';
  * 3 giây vẫn đủ "trực tiếp": một đợt bước mất 6–16 giây mới xong.
  */
 const POLL_INTERVAL_MS = 3_000;
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-    return (
-        <div>
-            <div className="text-sm font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-            <div className="text-sm mt-0.5">{children ?? '-'}</div>
-        </div>
-    );
-}
-
-function formatEur(v: number | null) {
-    if (v == null) return '-';
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency', currency: 'EUR', maximumFractionDigits: 0,
-    }).format(v);
-}
 
 type MainTab = 'disciplines' | 'evidence' | 'summary';
 
@@ -460,66 +444,7 @@ export function EightDDetailPage() {
                 {/* ── Tab 3: Case Overview & AI Insights ── */}
                 <TabsContent value="summary" className="mt-0 space-y-6 outline-none" data-tour="case-tab-panel">
                     {/* ── Thông tin case ── */}
-                    <Card className="p-5">
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                            <Field label="Origin">{report.origin}</Field>
-                            <Field label="Defect status">{report.sapStatus}</Field>
-                            <Field label="Found">{report.foundDate ?? '-'}</Field>
-                            {/*
-                              Ưu tiên số + đơn vị; câu mô tả chỉ là đường lui cho các
-                              case tạo trước khi hai cột đó tồn tại.
-                            */}
-                            <Field label="Extent">
-                                {report.defectQuantity != null
-                                    ? `${report.defectQuantity}${report.defectQuantityUom ? ` ${report.defectQuantityUom}` : ''}`
-                                    : (report.quantityExtent || '-')}
-                            </Field>
-
-                            <Field label="Material">
-                                <span className="font-mono text-sm">{report.materialId}</span>
-                                <div className="text-sm text-muted-foreground">{report.materialDesc}</div>
-                                {report.plant && (
-                                    <div className="text-sm text-muted-foreground">Plant {report.plant}</div>
-                                )}
-                            </Field>
-                            <Field label="Batch"><span className="font-mono text-sm">{report.batchId}</span></Field>
-                            {/*
-                              Nhóm mã đứng TRƯỚC mã, ngăn cách bằng "/": mã lỗi chỉ
-                              duy nhất trong nhóm của nó, nên hiện mã một mình là
-                              hiện một khoá thiếu vế. Case cũ không có nhóm thì chỉ
-                              hiện mã — không bịa nhóm vào.
-                            */}
-                            <Field label="Defect">
-                                <span className="font-mono text-sm">
-                                    {report.defectCodeGroup ? `${report.defectCodeGroup} / ` : ''}{report.defectCode}
-                                </span>
-                                <div className="text-sm text-muted-foreground">{report.defectText}</div>
-                                {report.defectClass && (
-                                    <div className="text-sm text-muted-foreground">
-                                        Severity: {report.defectClass}
-                                    </div>
-                                )}
-                            </Field>
-                            <Field label="Work center">
-                                <span className="font-mono text-sm">{report.workCenterId}</span>
-                                <div className="text-sm text-muted-foreground">{report.workCenterDesc}</div>
-                            </Field>
-
-                            <Field label="Root cause">{report.rootCauseCategory ?? '-'}</Field>
-                            <Field label="Cost of poor quality">{formatEur(report.copqEur)}</Field>
-                            <Field label="FMEA">{report.fmeaId ?? '-'}</Field>
-                            <Field label="Team size">{report.teamSize ?? '-'}</Field>
-                            <Field label="Reference no.">
-                                <span className="font-mono text-sm">{report.referenceNumber || '-'}</span>
-                            </Field>
-                            {/*
-                              Hai ô CUỐI vì chúng là hai ô duy nhất sửa được, và
-                              gài một ô sửa được vào giữa mười ô chỉ đọc là mời
-                              người dùng thử bấm vào những ô còn lại.
-                            */}
-                            <CaseCommitments report={report} customerFacing={customerFacing} />
-                        </div>
-                    </Card>
+                    <CaseOverview report={report} customerFacing={customerFacing} />
 
                     {/* ── Tóm tắt AI ── */}
                     {(report.internalSummary || report.customerSummary) && (
@@ -593,10 +518,10 @@ export function EightDDetailPage() {
 
             {/* ── Dialog Audit Log ── */}
             <Dialog open={showAudit} onOpenChange={setShowAudit}>
-                <DialogContent className="sm:max-w-2xl">
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <History className="w-4 h-4 text-primary" />
+                            <span className="rounded-lg bg-primary/10 p-2"><History className="size-5 text-primary" /></span>
                             Audit Trail - {report.notificationId}
                         </DialogTitle>
                         <DialogDescription>

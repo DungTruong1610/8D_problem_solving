@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao bánh có thể mốc trước hạn?",
+      "answer": "Giả thuyết: bánh đã tiếp xúc với độ ẩm cao trong thời gian lưu kho. Cần đối chiếu vị trí từng kiện và tình trạng bao bì."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao ưu tiên kiểm tra khu B?",
+      "answer": "Cảm biến ghi 82% RH tại B và 58% RH tại A. Hàng cùng lô ở A chưa có phản ánh."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao độ ẩm tại B có thể duy trì ở mức cao?",
+      "answer": "Phiếu bảo trì ghi máy hút ẩm dừng 9 ngày. Cần ghép thời điểm dừng với lịch nhập và xuất lô."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao lô hàng có thể tiếp tục nằm ở B trong khoảng đó?",
+      "answer": "Giả thuyết: cảnh báo chưa dẫn tới quyết định chuyển hàng. Kiểm tra lịch sử cảnh báo và bàn giao ca."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao cảnh báo có thể không dẫn đến hành động?",
+      "answer": "Giả thuyết cần xác minh: quy trình chưa chỉ định người nhận thay và hạn phản hồi ngoài ca. Đối chiếu SOP với nhật ký xử lý."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Ba cửa hàng cùng phản ánh. Đối chiếu người nhận và ca giao trước khi quy lỗi thao tác.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "Máy hút ẩm khu B dừng 9 ngày theo phiếu bảo trì.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "Kiểm tra quy trình chuyển hàng khi thiết bị dừng và ai nhận cảnh báo ngoài giờ.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Cùng lô L-2408-17 ở khu A chưa ghi nhận phản ánh. Cần kiểm tra độ kín bao bì.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "Kiểm tra hiệu chuẩn ẩm kế và ghép giờ đo với thời gian lô lưu kho.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Khu B ghi 82% RH, cao hơn ngưỡng 65%; khu A ghi 58% RH.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1039",
   "origin": "Q1 - Customer Complaint",
   "symptomShortText": "Bánh có đốm mốc trước hạn dùng",

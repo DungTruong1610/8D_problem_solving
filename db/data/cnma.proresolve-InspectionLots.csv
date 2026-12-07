@@ -1,3 +1,3 @@
 ID;lotId;materialId;characteristic;equipment;workCenterId;measuredValue;unit;conforming;lotDate;plant
-"ce3ad53b-81bc-5b87-a85a-ff3c88ce10e4";"DC-BD-A";"BTN-150";"Độ ẩm khu A";"DC-BD/A";"RT-1039";"58";"% RH";"true";"2026-09-22";"1000"
-"ccbb13a3-d309-55aa-ac69-5ad8497b3615";"DC-BD-B";"BTN-150";"Độ ẩm khu B";"DC-BD/B";"RT-1039";"82";"% RH";"false";"2026-09-22";"1000"
+"ce3ad53b-81bc-5b87-a85a-ff3c88ce10e4";"DC-BD-A";"BTN-150";"Độ ẩm khu A";"DC-BD/A";"RT-1039";"58";"% RH";1;"2026-09-22";"1000"
+"ccbb13a3-d309-55aa-ac69-5ad8497b3615";"DC-BD-B";"BTN-150";"Độ ẩm khu B";"DC-BD/B";"RT-1039";"82";"% RH";0;"2026-09-22";"1000"

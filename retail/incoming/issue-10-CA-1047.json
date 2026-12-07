@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao cần mở lại điều tra?",
+      "answer": "Dấu vết tái xuất cùng vị trí sau vệ sinh."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao cùng góc kho bị ảnh hưởng?",
+      "answer": "Kệ gần cửa nhận hàng; cần xác minh đường xâm nhập."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao vệ sinh chưa ngăn tái diễn?",
+      "answer": "Giả thuyết khe hở vẫn còn sau khi dọn."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao khe hở có thể bị bỏ qua?",
+      "answer": "Đối chiếu sơ đồ kiểm tra với vùng khuất sau kệ."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao chưa có hành động khắc phục?",
+      "answer": "Kiểm tra sổ bàn giao có giao người xử lý và hẹn tái kiểm."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "So người bàn giao và người ký kiểm từng ca.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "Kiểm tra gioăng và khe cửa nhận hàng.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "Rà vùng vệ sinh sau kệ và lịch tái kiểm.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Kiểm tra mặt dưới thùng và pallet gần cửa.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "Hai lần ghi nhận cùng vị trí; so vùng đối chứng.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Kệ nằm cạnh cửa nhận hàng của kho.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1047",
   "origin": "Q3 - Internal Defect",
   "symptomShortText": "Dấu vết côn trùng tái xuất ở kho hộp quà",

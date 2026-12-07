@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao khách đến quầy không nhận được hàng?",
+      "answer": "Ba đơn đã xác nhận nhưng quầy thiếu hộp."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao số tồn ở quầy giảm?",
+      "answer": "POS ghi giao dịch trong lúc chờ cập nhật."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao đơn online vẫn được xác nhận?",
+      "answer": "Giả thuyết hệ thống đọc tồn trước giao dịch tại quầy."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao một hộp có thể phục vụ hai đơn?",
+      "answer": "Kiểm tra thời điểm giữ tồn so với xác nhận đơn."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao sai lệch chưa bị chặn?",
+      "answer": "Xác minh điều kiện cảnh báo khi dữ liệu tồn quá hạn."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Đối chiếu ca nhận đơn và ca bán tại quầy.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "So đồng hồ máy POS với hệ thống đơn.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "Kiểm tra bước giữ hàng lúc xác nhận online.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Ba đơn nhận cùng dòng hộp quà thiếu hàng.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "Đo độ trễ giữa giao dịch và tồn khả dụng.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Đối chiếu kênh online với quầy Q.3.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1046",
   "origin": "Q1 - Customer Complaint",
   "symptomShortText": "Đơn nhận tại quầy đã bán hết dù báo còn",

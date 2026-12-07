@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Spinner, cn } from '@cnma/react-ui';
-import { AlertTriangle, ArrowRight } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, History } from 'lucide-react';
 import { getReviewTrail, type ReviewEvent } from '@/services/eightd-service';
 
 /**
@@ -131,6 +131,7 @@ const LABEL: Record<string, string> = {
 };
 
 function EventCard({ event, latest }: { event: ReviewEvent; latest: boolean }) {
+    const DecisionIcon = event.eventType === 'approve' || event.toStatus === 'Approved' ? CheckCircle2 : History;
     const snapshot = parse(event.inputSnapshotJson);
     const changes = parse(event.beforeAfterJson);
     const reason = event.reason ?? event.note;
@@ -144,18 +145,43 @@ function EventCard({ event, latest }: { event: ReviewEvent; latest: boolean }) {
             : [];
 
     return (
-        <li className={cn('min-w-0 border-l-2 py-3 pl-3.5', latest ? 'border-l-primary' : 'border-l-border')}>
+        <li className={cn('relative min-w-0 rounded-lg border bg-card p-4 shadow-sm', latest && 'border-l-4 border-l-primary')}>
             {/* Hành động */}
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                <span className="text-sm font-semibold text-foreground">{describe(event)}</span>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                <span className="flex items-center gap-2 text-base font-semibold text-foreground"><DecisionIcon className={cn('size-5', DecisionIcon === CheckCircle2 ? 'text-success' : 'text-primary')}/>{describe(event)}</span>
                 <span className="text-xs tabular-nums text-muted-foreground">{formatTime(event.at)}</span>
             </div>
             <p className="text-xs text-muted-foreground">by <span className="font-medium text-foreground">{event.actor || 'System'}</span></p>
 
-            <dl className="mt-2 space-y-1.5 text-sm">
+            <dl className="mt-3 grid gap-3 border-t pt-3 text-sm">
+                {/* Lý do */}
+                <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
+                    <dt className="text-xs font-semibold text-muted-foreground pt-0.5">Reason</dt>
+                    <dd className="min-w-0 whitespace-pre-line break-words text-foreground/90">
+                        {reason || <span className="italic text-muted-foreground">{event.eventType === 'approve' || event.toStatus === 'Approved' ? 'No note - the step evidence above is the basis.' : 'No reason recorded.'}</span>}
+                    </dd>
+                </div>
+
+                {/* Trước / sau */}
+                {changeList.length > 0 && (
+                    <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
+                        <dt className="text-xs font-semibold text-muted-foreground pt-0.5">Before / after</dt>
+                        <dd className="flex min-w-0 flex-wrap gap-1.5">
+                            {changeList.map(([field, value]) => (
+                                <span key={field} className="inline-flex items-center gap-1 rounded border bg-muted/40 px-1.5 py-0.5 text-xs">
+                                    <span className="text-muted-foreground">{LABEL[field] ?? field}</span>
+                                    <span>{String(value?.before ?? '-')}</span>
+                                    <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                                    <span className="rounded bg-background px-1 font-semibold text-foreground">{String(value?.after ?? '-')}</span>
+                                </span>
+                            ))}
+                        </dd>
+                    </div>
+                )}
+
                 {/* Dữ kiện đầu vào */}
-                <div className="grid grid-cols-[108px_1fr] gap-x-3">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground pt-0.5">Input data</dt>
+                <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
+                    <dt className="text-xs font-semibold text-muted-foreground pt-0.5">Input data</dt>
                     <dd className="min-w-0 text-foreground/90">
                         {snapshot ? (
                             <ul className="space-y-0.5">
@@ -173,34 +199,9 @@ function EventCard({ event, latest }: { event: ReviewEvent; latest: boolean }) {
                     </dd>
                 </div>
 
-                {/* Lý do */}
-                <div className="grid grid-cols-[108px_1fr] gap-x-3">
-                    <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground pt-0.5">Reason</dt>
-                    <dd className="min-w-0 whitespace-pre-line break-words text-foreground/90">
-                        {reason || <span className="italic text-muted-foreground">{event.eventType === 'approve' || event.toStatus === 'Approved' ? 'No note - the step evidence above is the basis.' : 'No reason recorded.'}</span>}
-                    </dd>
-                </div>
-
-                {/* Trước / sau */}
-                {changeList.length > 0 && (
-                    <div className="grid grid-cols-[108px_1fr] gap-x-3">
-                        <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground pt-0.5">Before / after</dt>
-                        <dd className="flex min-w-0 flex-wrap gap-1.5">
-                            {changeList.map(([field, value]) => (
-                                <span key={field} className="inline-flex items-center gap-1 rounded border bg-muted/40 px-1.5 py-0.5 text-xs">
-                                    <span className="text-muted-foreground">{LABEL[field] ?? field}</span>
-                                    <span>{String(value?.before ?? '-')}</span>
-                                    <ArrowRight className="h-3 w-3 text-muted-foreground" />
-                                    <span className="font-medium text-foreground">{String(value?.after ?? '-')}</span>
-                                </span>
-                            ))}
-                        </dd>
-                    </div>
-                )}
-
                 {event.traceId && (
-                    <div className="grid grid-cols-[108px_1fr] gap-x-3">
-                        <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground pt-0.5">AI run</dt>
+                    <div className="grid gap-1 sm:grid-cols-[7rem_1fr] sm:gap-3">
+                        <dt className="text-xs font-semibold text-muted-foreground pt-0.5">AI run</dt>
                         <dd className="min-w-0 break-all font-mono text-xs text-muted-foreground">{event.traceId}</dd>
                     </div>
                 )}
@@ -285,7 +286,7 @@ export function AuditTrailPanel({ reportID }: { reportID: string }) {
 
     return (
         <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-3 border-b pb-2.5">
+            <div className="flex flex-wrap items-center gap-3 pb-2">
                 <FilterSelect label="Step" value={step} options={steps} onChange={setStep} />
                 <FilterSelect label="Actor" value={actor} options={actors} onChange={setActor} />
                 <span className="ml-auto text-xs tabular-nums text-muted-foreground">
@@ -295,7 +296,7 @@ export function AuditTrailPanel({ reportID }: { reportID: string }) {
             {visible.length === 0 ? (
                 <p className="px-1 py-4 text-sm text-muted-foreground">No entries match these filters.</p>
             ) : (
-                <ol className="max-h-[60vh] min-w-0 overflow-y-auto pr-1">
+                <ol className="max-h-[60vh] min-w-0 space-y-3 overflow-y-auto rounded-lg bg-muted/35 p-2">
                     {visible.map((event, index) => (
                         <EventCard key={event.ID} event={event} latest={index === 0 && step === ALL && actor === ALL} />
                     ))}

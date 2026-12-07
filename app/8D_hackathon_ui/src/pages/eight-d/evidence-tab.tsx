@@ -41,21 +41,26 @@ function EvidenceRow({ fact }: { fact: EvidenceFact }) {
     const [open, setOpen] = useState(false);
     const { title, source } = describeEvidence(fact.path, fact.value);
 
+    const record = fact.state === 'resolved' && /^inspections#/.test(fact.path)
+        ? fact.value as { characteristic?: string; measuredValue?: string; specValue?: string } | null : null;
+    const reading = record?.measuredValue ? [record.measuredValue, record.specValue].filter(Boolean).join(' · ') : summarizeValue(fact.value);
+
     return (
         <div className="min-w-0 border-b border-border/60 last:border-b-0">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1 px-1 py-2.5">
+            <div className="grid min-w-0 items-baseline gap-x-5 gap-y-1 py-3 sm:grid-cols-[minmax(8rem,0.30fr)_minmax(0,1fr)_auto]">
                 <span className="shrink-0 text-xs font-semibold text-muted-foreground">
-                    {title}
+                    {record?.characteristic || title}
                 </span>
 
                 {fact.state === 'resolved' ? (
                     <button
                         type="button"
                         onClick={() => setOpen((v) => !v)}
+                        aria-expanded={open}
                         title="Show the exact record this came from"
-                        className="group inline-flex min-w-0 max-w-full items-center gap-1 rounded text-left text-sm font-medium text-primary underline decoration-primary/35 underline-offset-[3px] transition-colors hover:decoration-primary cursor-pointer"
+                        className="group inline-flex min-w-0 max-w-full items-start justify-between gap-2 rounded text-left text-sm leading-relaxed text-foreground hover:text-primary focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                     >
-                        <span className="min-w-0 break-words">{summarizeValue(fact.value)}</span>
+                        <span className="min-w-0 break-words">{reading}</span>
                         <ChevronDown
                             className={cn(
                                 'h-3.5 w-3.5 shrink-0 opacity-50 transition-transform group-hover:opacity-100',
@@ -87,7 +92,7 @@ function EvidenceRow({ fact }: { fact: EvidenceFact }) {
                     </span>
                 )}
 
-                <span className="flex-1" />
+
 
                 <span
                     title={source.detail}
@@ -130,40 +135,33 @@ export function EvidenceTab({
     const index = useMemo(() => buildEvidenceIndex(disciplines, report), [disciplines, report]);
 
     const handledSeq = useRef(0);
-    const groupRefs = useRef<Record<string, HTMLElement | null>>({});
-    const [highlight, setHighlight] = useState<string | null>(null);
-
+    const [selected, setSelected] = useState<string | null>(null);
     useEffect(() => {
-        if (!focus || focus.seq === handledSeq.current) return;
-        handledSeq.current = focus.seq;
-        setHighlight(focus.code);
-        groupRefs.current[focus.code]?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (focus && focus.seq !== handledSeq.current) {
+            handledSeq.current = focus.seq;
+            setSelected(focus.code);
+        }
     }, [focus]);
 
     const snapshotTime = formatSnapshotTime(report.analyzedAt);
     const groups = index.groups.filter((g) => g.facts.length > 0 || !g.dataBacked);
 
+    const current = disciplines.find(d => d.workState === 'InProgress')?.code;
+    const active = [selected, current, groups[0]?.code].find(code => groups.some(g => g.code === code));
+
     return (
-        <div className="min-w-0 space-y-5">
+        <div className="min-w-0 space-y-4">
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted-foreground">
-                    {index.resolvedCount} of {index.facts.length} records the AI cited can be opened
-                    here{snapshotTime && <> · case captured <span className="tabular-nums">{snapshotTime}</span></>}
-                </p>
-                <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={cn('rounded border px-1.5 py-0.5 font-mono text-[10.5px]', SOURCE_STYLE.sap)}>
-                        Verified Fact
-                    </span>
-                    <span className={cn('rounded border px-1.5 py-0.5 font-mono text-[10.5px]', SOURCE_STYLE.external)}>
-                        ⚠ External / Assumed
-                    </span>
-                    <span className={cn('rounded border px-1.5 py-0.5 font-mono text-[10.5px]', SOURCE_STYLE.derived)}>
-                        Worked out
-                    </span>
+            <Card className="flex flex-col gap-4 border-l-4 border-l-primary p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="flex items-center gap-2 text-xl font-semibold"><Database className="size-5 text-primary"/>Evidence register</h2>
+                    <span className="text-sm text-muted-foreground"><strong className="text-foreground">{index.resolvedCount} / {index.facts.length}</strong> records available{snapshotTime && ' · ' + snapshotTime}</span>
                 </div>
-            </div>
-
+                <nav className="flex flex-wrap gap-2" aria-label="Evidence by discipline">
+                    {groups.map(g => <button type="button" key={g.code} aria-pressed={active === g.code} title={g.title} onClick={() => setSelected(g.code)}
+                        className={cn('rounded-md border px-4 py-1.5 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary', active === g.code ? 'border-primary bg-primary text-primary-foreground' : 'bg-card hover:bg-muted')}>{g.code}</button>)}
+                </nav>
+            </Card>
             {index.parseError && (
                 <p className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
                     <TriangleAlert className="mt-px h-4 w-4 shrink-0" />
@@ -181,18 +179,14 @@ export function EvidenceTab({
                     </p>
                 </Card>
             ) : (
-                groups.map((group) => (
+                groups.filter(group => group.code === active).map((group) => (
                     <Card
                         key={group.code}
-                        ref={(el: HTMLElement | null) => { groupRefs.current[group.code] = el; }}
-                        className={cn(
-                            'min-w-0 scroll-mt-4 overflow-hidden p-0 transition-colors',
-                            highlight === group.code && 'ring-2 ring-primary/40',
-                        )}
+                        className="min-w-0 overflow-hidden p-0"
                     >
-                        <div className="flex flex-wrap items-center gap-2 border-b bg-muted/30 px-4 py-2.5">
-                            <span className="font-mono text-xs font-bold">{group.code}</span>
-                            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-5 py-3">
+                            <span className="rounded bg-primary/10 px-2 py-1 font-mono text-sm font-bold text-primary">{group.code}</span>
+                            <span className="min-w-0 flex-1 text-base font-semibold">
                                 {group.title}
                             </span>
                             {group.facts.length > 0 && (
@@ -211,7 +205,7 @@ export function EvidenceTab({
                             )}
                         </div>
 
-                        <div className="px-3 py-1">
+                        <div className="px-5">
                             {group.facts.length === 0 ? (
                                 <p className="px-1 py-3 text-xs italic text-muted-foreground">
                                     Nothing in the case backs this step - it is a suggestion, not

@@ -1,4 +1,69 @@
 {
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao thiếu cảnh báo?",
+      "answer": "Hai hộp dùng bản V2 thay vì V3 đã duyệt."
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao V2 vẫn được lấy?",
+      "answer": "Sổ cấp nhãn còn liệt kê cả hai phiên bản."
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao hai bản có thể cấp cùng lúc?",
+      "answer": "Kiểm tra giả thuyết V2 chưa bị khóa sau phê duyệt V3."
+    },
+    {
+      "stepNo": 4,
+      "question": "Vì sao lỗi lọt qua khi đóng gói?",
+      "answer": "Cần đối chiếu mẫu đầu lô với bản ký duyệt."
+    },
+    {
+      "stepNo": 5,
+      "question": "Vì sao bước duyệt chưa chặn lỗi?",
+      "answer": "Xác minh phiếu nghiệm thu có bắt buộc ghi mã phiên bản hay không."
+    }
+  ],
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Rà chữ ký người duyệt bản in đầu lô.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Machine",
+      "description": "Kiểm tra bản lưu trên máy in nhãn.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Method",
+      "description": "Đối chiếu bước thu hồi nhãn cũ khi V3 có hiệu lực.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Material",
+      "description": "Hai hộp kiểm tra dùng nhãn V2.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Measurement",
+      "description": "So từng dòng thành phần trên mẫu V3 đã ký.",
+      "isRootCause": false,
+      "source": "proposed"
+    },
+    {
+      "category": "Environment",
+      "description": "Kiểm tra vị trí cấp phát hai phiên bản trong kho.",
+      "isRootCause": false,
+      "source": "proposed"
+    }
+  ],
   "notificationId": "CA-1040",
   "origin": "Q3 - Internal Defect",
   "symptomShortText": "Hộp quà thiếu cảnh báo dị ứng",

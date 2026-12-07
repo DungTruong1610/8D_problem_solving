@@ -118,6 +118,7 @@ function backfillRootCause(
                 why: row.question,
                 answer: row.answer,
                 evidence: row.evidenceCitation,
+                isRootCause: !!row.isRootCauseStep,
             }));
             repairs.push('D4: rootCause.fiveWhy trống; chép lại chuỗi 5-Why đã ghi từ CaseContext.');
         } else {
@@ -129,7 +130,11 @@ function backfillRootCause(
                 if (!String(row.evidence ?? '').trim()) row.evidence = recorded.evidenceCitation;
             }
             if (patched) repairs.push(`D4: ${patched} bước 5-Why thiếu answer; điền lại từ bản ghi.`);
-            root.fiveWhy = modelRows;
+            const present = new Set(modelRows.map(row => Number(row.step)));
+            for (const row of context.fiveWhy) {
+                if (!present.has(row.stepNo)) modelRows.push({ step: row.stepNo, why: row.question, answer: row.answer, evidence: row.evidenceCitation, isRootCause: !!row.isRootCauseStep });
+            }
+            root.fiveWhy = modelRows.sort((a, b) => Number(a.step) - Number(b.step));
         }
     } else if (findingChain.length && (!modelRows.length || !chainComplete)) {
         root.fiveWhy = findingChain;
@@ -156,7 +161,7 @@ function backfillRootCause(
     for (const recorded of context.ishikawa) {
         if (!(ISHIKAWA_CATEGORIES as readonly string[]).includes(recorded.category)) continue;
         const existing = byCategory.get(recorded.category);
-        if (existing && String(existing.finding ?? '').trim()) continue;
+        if (existing && String(existing.finding ?? '').trim() && !/^not assessed[.!]?$/i.test(String(existing.finding).trim())) continue;
         const verdict = [recorded.description, recorded.metricValue ? `(${recorded.metricValue})` : '']
             .filter(Boolean).join(' ').slice(0, D4_FINDING_MAX);
         byCategory.set(recorded.category, {

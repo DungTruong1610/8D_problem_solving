@@ -1,0 +1,322 @@
+{
+  "CA-1039": {
+    "ishikawa": {
+      "Man": "Ba cửa hàng cùng phản ánh. Đối chiếu người nhận và ca giao trước khi quy lỗi thao tác.",
+      "Machine": "Máy hút ẩm khu B dừng 9 ngày theo phiếu bảo trì.",
+      "Method": "Kiểm tra quy trình chuyển hàng khi thiết bị dừng và ai nhận cảnh báo ngoài giờ.",
+      "Material": "Cùng lô L-2408-17 ở khu A chưa ghi nhận phản ánh. Cần kiểm tra độ kín bao bì.",
+      "Measurement": "Kiểm tra hiệu chuẩn ẩm kế và ghép giờ đo với thời gian lô lưu kho.",
+      "Environment": "Khu B ghi 82% RH, cao hơn ngưỡng 65%; khu A ghi 58% RH."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao bánh có thể mốc trước hạn?",
+        "answer": "Giả thuyết: bánh đã tiếp xúc với độ ẩm cao trong thời gian lưu kho. Cần đối chiếu vị trí từng kiện và tình trạng bao bì."
+      },
+      {
+        "why": "Vì sao ưu tiên kiểm tra khu B?",
+        "answer": "Cảm biến ghi 82% RH tại B và 58% RH tại A. Hàng cùng lô ở A chưa có phản ánh."
+      },
+      {
+        "why": "Vì sao độ ẩm tại B có thể duy trì ở mức cao?",
+        "answer": "Phiếu bảo trì ghi máy hút ẩm dừng 9 ngày. Cần ghép thời điểm dừng với lịch nhập và xuất lô."
+      },
+      {
+        "why": "Vì sao lô hàng có thể tiếp tục nằm ở B trong khoảng đó?",
+        "answer": "Giả thuyết: cảnh báo chưa dẫn tới quyết định chuyển hàng. Kiểm tra lịch sử cảnh báo và bàn giao ca."
+      },
+      {
+        "why": "Vì sao cảnh báo có thể không dẫn đến hành động?",
+        "answer": "Giả thuyết cần xác minh: quy trình chưa chỉ định người nhận thay và hạn phản hồi ngoài ca. Đối chiếu SOP với nhật ký xử lý."
+      }
+    ]
+  },
+  "CA-1040": {
+    "ishikawa": {
+      "Man": "Rà chữ ký người duyệt bản in đầu lô.",
+      "Machine": "Kiểm tra bản lưu trên máy in nhãn.",
+      "Method": "Đối chiếu bước thu hồi nhãn cũ khi V3 có hiệu lực.",
+      "Material": "Hai hộp kiểm tra dùng nhãn V2.",
+      "Measurement": "So từng dòng thành phần trên mẫu V3 đã ký.",
+      "Environment": "Kiểm tra vị trí cấp phát hai phiên bản trong kho."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao thiếu cảnh báo?",
+        "answer": "Hai hộp dùng bản V2 thay vì V3 đã duyệt."
+      },
+      {
+        "why": "Vì sao V2 vẫn được lấy?",
+        "answer": "Sổ cấp nhãn còn liệt kê cả hai phiên bản."
+      },
+      {
+        "why": "Vì sao hai bản có thể cấp cùng lúc?",
+        "answer": "Kiểm tra giả thuyết V2 chưa bị khóa sau phê duyệt V3."
+      },
+      {
+        "why": "Vì sao lỗi lọt qua khi đóng gói?",
+        "answer": "Cần đối chiếu mẫu đầu lô với bản ký duyệt."
+      },
+      {
+        "why": "Vì sao bước duyệt chưa chặn lỗi?",
+        "answer": "Xác minh phiếu nghiệm thu có bắt buộc ghi mã phiên bản hay không."
+      }
+    ]
+  },
+  "CA-1036": {
+    "ishikawa": {
+      "Man": "Đối chiếu kíp xếp và nhận kiện.",
+      "Machine": "Kiểm tra áp lực và khoảng trống trên xe.",
+      "Method": "So chiều cao xếp chồng giữa hai tuyến.",
+      "Material": "Kiểm tra sức chịu tải của cùng quy cách hộp.",
+      "Measurement": "Đối chiếu ảnh trước và sau bàn giao.",
+      "Environment": "Khoanh vùng tầng thấp trong kiện trên tuyến Q.3."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao hộp móp?",
+        "answer": "Ảnh bàn giao cho thấy hư hại tập trung ở tầng thấp."
+      },
+      {
+        "why": "Vì sao tầng thấp chịu ảnh hưởng?",
+        "answer": "Giả thuyết là tải nén từ các tầng trên."
+      },
+      {
+        "why": "Vì sao cùng hộp nhưng hai tuyến khác nhau?",
+        "answer": "Phiếu xuất ghi nhận mức xếp khác nhau."
+      },
+      {
+        "why": "Vì sao mức xếp thay đổi?",
+        "answer": "Kiểm tra hướng dẫn giới hạn chiều cao theo loại kiện."
+      },
+      {
+        "why": "Vì sao kiện quá tải có thể rời kho?",
+        "answer": "Xác minh bước bàn giao có kiểm và ghi chiều cao chồng kiện."
+      }
+    ]
+  },
+  "CA-1031": {
+    "ishikawa": {
+      "Man": "Đối chiếu người xác nhận thay tem tại hai điểm.",
+      "Machine": "POS đã chuyển sang đợt giá mới.",
+      "Method": "Lịch kích hoạt giá đi trước xác nhận thay tem.",
+      "Material": "Tem tại kệ vẫn ghi giá đợt trước.",
+      "Measurement": "Biên lai và ảnh tem cùng SKU cho hai giá khác nhau.",
+      "Environment": "Hai điểm bán cùng bị ảnh hưởng trong đợt đổi giá."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao khách thấy hai giá?",
+        "answer": "Tem kệ và POS hiển thị hai giá cho cùng SKU."
+      },
+      {
+        "why": "Vì sao giá kệ cũ?",
+        "answer": "Hai điểm bán chưa thay tem khi giá mới hoạt động."
+      },
+      {
+        "why": "Vì sao POS đổi trước?",
+        "answer": "Giờ kích hoạt giá đi trước xác nhận tại cửa hàng."
+      },
+      {
+        "why": "Vì sao hai công việc lệch nhau?",
+        "answer": "Quy trình cũ chưa ràng buộc lịch kích hoạt với bước thay tem."
+      },
+      {
+        "why": "Vì sao lỗi có thể lặp ở nhiều điểm?",
+        "answer": "Cùng quy trình đổi giá được áp dụng toàn chuỗi; thử lại ở cả hai điểm sau sửa."
+      }
+    ]
+  },
+  "CA-1042": {
+    "ishikawa": {
+      "Man": "Kiểm tra lịch người duyệt đặt bù trong ngày cao điểm.",
+      "Machine": "Đối chiếu thời điểm cập nhật giữa POS và kho.",
+      "Method": "Thử giả thuyết ngưỡng đặt bù cố định phản ứng chậm.",
+      "Material": "Q.1 còn 25 hộp; Q.7 có thể chuyển tối đa 80 hộp.",
+      "Measurement": "Q.11 thiếu số liệu xác minh, chưa dùng làm đối chứng.",
+      "Environment": "Nhu cầu tại Q.1 tăng trước Trung thu."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao Q.1 có nguy cơ hết hàng?",
+        "answer": "Dự báo tại 10:30 cho thấy tồn hiện tại chỉ đủ khoảng 12 giờ."
+      },
+      {
+        "why": "Vì sao có nguy cơ dù Q.7 còn hàng?",
+        "answer": "Hàng nằm ở điểm bán khác và cần thời gian duyệt, vận chuyển."
+      },
+      {
+        "why": "Vì sao cần điều chuyển gấp?",
+        "answer": "Kiểm tra liệu đợt đặt bù trước có diễn ra sau lúc tốc độ bán tăng."
+      },
+      {
+        "why": "Vì sao tín hiệu đặt bù có thể đến muộn?",
+        "answer": "Giả thuyết là ngưỡng cố định không phản ánh tốc độ bán theo giờ."
+      },
+      {
+        "why": "Vì sao quy tắc chưa phù hợp dịp lễ?",
+        "answer": "Đối chiếu quyền đổi ngưỡng và lịch rà soát trước mùa cao điểm."
+      }
+    ]
+  },
+  "CA-1043": {
+    "ishikawa": {
+      "Man": "Kiểm tra người nhận thông báo đổi nguyên liệu.",
+      "Machine": "So phiên bản đặc tả trên hệ thống mua hàng.",
+      "Method": "Rà bước duyệt thay đổi trước khi nhận lô.",
+      "Material": "Phiếu lô NH-0919 khác đặc tả đang duyệt.",
+      "Measurement": "Đối chiếu ngày duyệt với ngày nhận.",
+      "Environment": "Khoanh vùng các điểm đã nhận nguyên liệu thay đổi."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao lô bị tạm giữ?",
+        "answer": "Phiếu nguyên liệu khác đặc tả mua hàng."
+      },
+      {
+        "why": "Vì sao có hai danh mục?",
+        "answer": "Nhà cung cấp đã đổi danh mục cho lô mới."
+      },
+      {
+        "why": "Vì sao kho chưa có bản duyệt tương ứng?",
+        "answer": "Sổ tiếp nhận thiếu xác nhận trước ngày nhận."
+      },
+      {
+        "why": "Vì sao thiếu xác nhận vẫn đến bước nhận?",
+        "answer": "Kiểm tra quy tắc chặn khi thay đổi đặc tả."
+      },
+      {
+        "why": "Vì sao thông báo có thể bị bỏ sót?",
+        "answer": "Đối chiếu chủ sở hữu phê duyệt ở cả hai bên."
+      }
+    ]
+  },
+  "CA-1044": {
+    "ishikawa": {
+      "Man": "Đối chiếu ca người giao và người nhận.",
+      "Machine": "Kiểm tra máy lạnh và tình trạng cửa thùng.",
+      "Method": "So lịch bàn giao thực tế với khung giờ hẹn.",
+      "Material": "Xác định các kiện cùng lô nằm gần cửa.",
+      "Measurement": "Ghép thời điểm tăng nhiệt với thời gian chờ.",
+      "Environment": "Hai chuyến tối cùng chờ ở bến nhận."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao lô lạnh cần cách ly?",
+        "answer": "Hai chuyến tối có đoạn tăng nhiệt khi chờ bàn giao."
+      },
+      {
+        "why": "Vì sao nhiệt tăng trong lúc chờ?",
+        "answer": "Kiểm tra giả thuyết cửa thùng mở kéo dài."
+      },
+      {
+        "why": "Vì sao xe chờ lâu?",
+        "answer": "Nhật ký ghi bàn giao chậm hơn tuyến đối chứng."
+      },
+      {
+        "why": "Vì sao bàn giao bị chậm?",
+        "answer": "Đối chiếu lịch đến với lịch có người trực."
+      },
+      {
+        "why": "Vì sao chậm giao có thể lặp lại?",
+        "answer": "Xác minh quy định xử lý khi xe đến ngoài khung nhận."
+      }
+    ]
+  },
+  "CA-1045": {
+    "ishikawa": {
+      "Man": "Xác minh người ký xác nhận sau cập nhật POS.",
+      "Machine": "Hai máy còn bộ quy tắc đợt trước.",
+      "Method": "Kiểm tra bước vô hiệu hóa ưu đãi cũ.",
+      "Material": "Cùng mã combo kích hoạt hai ưu đãi.",
+      "Measurement": "So biên lai với giỏ hàng thử chuẩn.",
+      "Environment": "Đối chứng máy đã đồng bộ ở hai điểm."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao combo tính sai?",
+        "answer": "Biên lai thử có hai ưu đãi trên một dòng."
+      },
+      {
+        "why": "Vì sao cả hai ưu đãi hoạt động?",
+        "answer": "Hai máy còn quy tắc khuyến mãi cũ."
+      },
+      {
+        "why": "Vì sao phiên bản cũ vẫn áp dụng?",
+        "answer": "Kiểm tra điều kiện hết hiệu lực khi đồng bộ."
+      },
+      {
+        "why": "Vì sao lỗi chưa lộ lúc phát hành?",
+        "answer": "Rà giỏ hàng thử có chứa combo bị trùng."
+      },
+      {
+        "why": "Vì sao thiếu kiểm tra hồi quy?",
+        "answer": "Đối chiếu danh mục tổ hợp ưu đãi bắt buộc trước phát hành."
+      }
+    ]
+  },
+  "CA-1046": {
+    "ishikawa": {
+      "Man": "Đối chiếu ca nhận đơn và ca bán tại quầy.",
+      "Machine": "So đồng hồ máy POS với hệ thống đơn.",
+      "Method": "Kiểm tra bước giữ hàng lúc xác nhận online.",
+      "Material": "Ba đơn nhận cùng dòng hộp quà thiếu hàng.",
+      "Measurement": "Đo độ trễ giữa giao dịch và tồn khả dụng.",
+      "Environment": "Đối chiếu kênh online với quầy Q.3."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao khách đến quầy không nhận được hàng?",
+        "answer": "Ba đơn đã xác nhận nhưng quầy thiếu hộp."
+      },
+      {
+        "why": "Vì sao số tồn ở quầy giảm?",
+        "answer": "POS ghi giao dịch trong lúc chờ cập nhật."
+      },
+      {
+        "why": "Vì sao đơn online vẫn được xác nhận?",
+        "answer": "Giả thuyết hệ thống đọc tồn trước giao dịch tại quầy."
+      },
+      {
+        "why": "Vì sao một hộp có thể phục vụ hai đơn?",
+        "answer": "Kiểm tra thời điểm giữ tồn so với xác nhận đơn."
+      },
+      {
+        "why": "Vì sao sai lệch chưa bị chặn?",
+        "answer": "Xác minh điều kiện cảnh báo khi dữ liệu tồn quá hạn."
+      }
+    ]
+  },
+  "CA-1047": {
+    "ishikawa": {
+      "Man": "So người bàn giao và người ký kiểm từng ca.",
+      "Machine": "Kiểm tra gioăng và khe cửa nhận hàng.",
+      "Method": "Rà vùng vệ sinh sau kệ và lịch tái kiểm.",
+      "Material": "Kiểm tra mặt dưới thùng và pallet gần cửa.",
+      "Measurement": "Hai lần ghi nhận cùng vị trí; so vùng đối chứng.",
+      "Environment": "Kệ nằm cạnh cửa nhận hàng của kho."
+    },
+    "fiveWhy": [
+      {
+        "why": "Vì sao cần mở lại điều tra?",
+        "answer": "Dấu vết tái xuất cùng vị trí sau vệ sinh."
+      },
+      {
+        "why": "Vì sao cùng góc kho bị ảnh hưởng?",
+        "answer": "Kệ gần cửa nhận hàng; cần xác minh đường xâm nhập."
+      },
+      {
+        "why": "Vì sao vệ sinh chưa ngăn tái diễn?",
+        "answer": "Giả thuyết khe hở vẫn còn sau khi dọn."
+      },
+      {
+        "why": "Vì sao khe hở có thể bị bỏ qua?",
+        "answer": "Đối chiếu sơ đồ kiểm tra với vùng khuất sau kệ."
+      },
+      {
+        "why": "Vì sao chưa có hành động khắc phục?",
+        "answer": "Kiểm tra sổ bàn giao có giao người xử lý và hẹn tái kiểm."
+      }
+    ]
+  }
+}
