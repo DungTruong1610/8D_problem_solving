@@ -1,0 +1,87 @@
+{
+  "notificationId": "CA-1039",
+  "origin": "Q1 - Customer Complaint",
+  "symptomShortText": "Bánh có đốm mốc trước hạn dùng",
+  "status": "In Process",
+  "foundDate": "2026-09-22",
+  "completionDate": null,
+  "quantityExtent": "41 hộp thuộc phạm vi điều tra",
+  "referenceNumber": "CA-1039",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "BTN-150",
+    "description": "Bánh nướng thập cẩm 150 g",
+    "materialGroup": "Chất lượng sản phẩm"
+  },
+  "batch": {
+    "batchId": "L-2408-17",
+    "materialId": "BTN-150"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1039",
+    "description": "DC-BD · Q.1 · Q.3 · Q.7"
+  },
+  "defect": {
+    "defectCode": "RT-1039",
+    "defectCodeGroup": "RT",
+    "defectText": "Bánh có đốm mốc trước hạn dùng",
+    "defectClass": "Critical"
+  },
+  "inspections": [
+    {
+      "characteristic": "Phiếu phản ánh CC-2026-0412",
+      "measuredValue": "Ba cửa hàng ghi nhận đốm mốc trước hạn trên cùng mã lô.",
+      "equipment": "DC-BD · Q.1 · Q.3 · Q.7"
+    },
+    {
+      "characteristic": "Nhật ký cảm biến DC-BD",
+      "measuredValue": "Khu A ghi 58% RH, khu B ghi 82% RH. Ngưỡng nội bộ của ca mô phỏng là 65%.",
+      "equipment": "DC-BD · Q.1 · Q.3 · Q.7"
+    },
+    {
+      "characteristic": "Phiếu bảo trì và sơ đồ phân lô",
+      "measuredValue": "Máy hút ẩm khu B dừng 9 ngày. Hàng đối chứng cùng lô lưu khu A chưa ghi nhận phản ánh.",
+      "equipment": "DC-BD · Q.1 · Q.3 · Q.7"
+    },
+    {
+      "characteristic": "Biên bản kiểm chứng sau sửa",
+      "measuredValue": "Chưa có đủ chuỗi đo 14 ngày và kết quả kiểm mẫu lô kế tiếp.",
+      "equipment": "DC-BD · Q.1 · Q.3 · Q.7"
+    },
+    {
+      "characteristic": "Độ ẩm khu B",
+      "measuredValue": "82% RH",
+      "equipment": "DC-BD/B",
+      "specUpperLimit": 65,
+      "specUom": "% RH",
+      "valuation": "Rejected"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210000",
+      "partnerName": "Chuyên viên chất lượng chuỗi",
+      "functionTitle": "Chuyên viên chất lượng chuỗi",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Chuyên viên chất lượng chuỗi",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": {
+    "complaintReference": "CC-2026-0412",
+    "customerPlantContact": "DC-BD · Q.1 · Q.3 · Q.7"
+  },
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận.",
+      "status": "Completed"
+    }
+  ],
+  "lessonsLearned": null
+}

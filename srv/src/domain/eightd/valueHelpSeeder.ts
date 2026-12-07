@@ -18,6 +18,7 @@
  */
 
 import cds from '@sap/cds';
+import retailCases from '../../../../retail/cases.json';
 
 import { TASK_CODES, TASK_CODE_GROUPS } from '../../../../shared/task-catalogue';
 import { ADDITIONAL_Q_DEFECTS } from './sampleDefects';
@@ -52,105 +53,23 @@ export const VALUE_HELP_IDS = {
     characteristic: 'INSPECTION_CHARACTERISTIC',
 } as const;
 
-/**
- * Danh sách nhà máy — CHỖ DÀNH SẴN, không phải master data thật.
- *
- * App này không có nguồn plant nào: không trong `HistoricalCases`, không trong
- * mock dataset, không trong schema. Bốn dòng dưới đây tồn tại để ô chọn có thứ
- * để chọn ngay hôm nay; sửa chúng bằng cách sửa `staticEntries` của dòng
- * `PLANT`, hoặc trỏ sang S/4 như mọi F4 khác.
- *
- * Ghi rõ ra đây thay vì giấu trong code giao diện: chỗ này là chỗ người vận hành
- * sẽ tìm khi họ muốn đổi danh sách.
- *
- * ── Vì sao khoá là `1000` chứ không `PL-1000` ──
- * Bản đầu tôi đặt `PL-1000` cho dễ đọc. Sai hai lần: WERKS của SAP là CHAR(4) số
- * trần, và mọi lô kiểm tra đang có trong app đều mang `plant: '1000'` (xem
- * `scripts/generate-comprehensive-seed.mjs`). F4 cứng với khoá `PL-1000` sẽ biến
- * TOÀN BỘ dữ liệu đang có thành không lưu lại được — danh mục phải theo dữ liệu,
- * không phải ngược lại.
- */
 const PLACEHOLDER_PLANTS = [
-    { key: '1000', text: '1000 - Main Manufacturing' },
-    { key: '2000', text: '2000 - Machining Centre' },
-    { key: '3000', text: '3000 - Assembly' },
-    { key: '4000', text: '4000 - Spare Parts' },
+    {
+        "key": "1000",
+        "text": "Chuỗi cửa hàng Trung thu"
+    }
 ];
 
-/**
- * Nhóm mã lỗi — tầng trên của catalog type 9 trong SAP.
- *
- * SAP không cho chọn mã lỗi từ một danh sách phẳng: catalog profile quyết định
- * nhóm nào dùng được, rồi trong nhóm mới tới mã. Bốn nhóm dưới đây phân loại
- * đúng 25 mã đang có theo BẢN CHẤT của lỗi, không phải theo tiền tố mã.
- */
 export const DEFECT_CODE_GROUPS = [
-    { key: 'QM-DIM', text: 'Dimensional / geometry' },
-    { key: 'QM-SUR', text: 'Surface finish' },
-    { key: 'QM-MAT', text: 'Material / structural' },
-    { key: 'QM-ASM', text: 'Assembly / joining' },
+    {
+        "key": "RT",
+        "text": "Sự cố bán lẻ"
+    }
 ];
 
-/**
- * 25 mã lỗi, kèm NHÓM và MỨC NGHIÊM TRỌNG — phủ trọn kho case.
- *
- * ── Vì sao defectClass nằm ở đây chứ không phải người dùng chọn ──
- * Trong SAP QM, chọn một defect code thì hệ thống TỰ gán defect class theo cấu
- * hình catalog type 9. Mức nghiêm trọng là thuộc tính của MÃ, không phải ý kiến
- * của người đang ghi nhận lỗi — hai người gặp cùng một lỗi phải ra cùng một mức.
- *
- * ── Cơ sở phân loại, nói rõ để cãi được ──
- *   Critical  lỗi có thể tới tay khách hàng dưới dạng hỏng chức năng hoặc rò rỉ:
- *             rỗ khí mặt bích làm kín, bong keo kết cấu, nứt khi tạo hình
- *   Major     sai kích thước hoặc siết lực ngoài dung sai — lắp được nhưng tuổi
- *             thọ và khả năng lắp lẫn bị ảnh hưởng
- *   Minor     khuyết tật bề mặt và ngoại quan, không ảnh hưởng chức năng
- *
- * ── Phân loại theo MÃ, không theo vụ việc ──
- * `DEF-0220` (côn đường kính ngoài) từng làm kẹt chuyền của khách, nhưng vẫn là
- * Major: mức nghiêm trọng là thuộc tính của mã, còn "đã tới tay khách hàng" là
- * thuộc tính của vụ việc. Cho phép vụ việc nâng mức là phá đúng cái tính chất
- * làm cho việc suy ra mức từ mã có giá trị — hai người ghi cùng một lỗi ra cùng
- * một mức.
- *
- * ── Hai chỗ dễ bị chất vấn, trả lời trước ──
- *   `DEF-0104` Major còn `DEF-0902` Minor, dù cả hai đều là vết rung. Khác nhau ở
- *   chỗ 0104 là độ nhám Ra có dung sai trên MẶT BÍCH LÀM KÍN — một đặc tính chức
- *   năng đo được; 0902 là vết trên mặt mài không kèm chức năng nào được nêu.
- *   `DEF-0318` xếp QM-MAT chứ không QM-SUR: mã có kèm nứt tế vi ở mép, đó là
- *   khuyết tật cấu trúc, không phải hoàn thiện bề mặt.
- *
- * Đây là một GIẢ ĐỊNH ĐƯỢC GHI RÕ, không phải dữ liệu từ hệ thống chất lượng của
- * nhà máy. Sửa ở đúng chỗ này khi có catalogue thật, hoặc trỏ `DEFECT_CODE` sang
- * S/4 bằng `sourceType: 'external'` và mọi thứ dưới đây thành thừa.
- */
-export const DEFECT_CODES = [
-    { key: 'DEF-0104', text: 'Chatter marks and surface waviness on milled flange', codeGroup: 'QM-SUR', defectClass: 'Major' },
-    { key: 'DEF-0220', text: 'Outer diameter taper out of tolerance on CNC lathe', codeGroup: 'QM-DIM', defectClass: 'Major' },
-    { key: 'DEF-0318', text: 'Excessive burr and edge micro-cracks on stamped sheet', codeGroup: 'QM-MAT', defectClass: 'Major' },
-    { key: 'DEF-0377', text: 'Shaft diameter below lower tolerance', codeGroup: 'QM-DIM', defectClass: 'Major' },
-    { key: 'DEF-0440', text: 'Sink mark and internal void on cosmetic injection molded surface', codeGroup: 'QM-SUR', defectClass: 'Minor' },
-    { key: 'DEF-0489', text: 'Flange edge burr above limit', codeGroup: 'QM-SUR', defectClass: 'Major' },
-    { key: 'DEF-0512', text: 'Porosity at sealing flange face', codeGroup: 'QM-MAT', defectClass: 'Critical' },
-    { key: 'DEF-0580', text: 'Solder bridging short circuit on fine-pitch QFN package', codeGroup: 'QM-ASM', defectClass: 'Critical' },
-    { key: 'DEF-0601', text: 'Coating layer peeling', codeGroup: 'QM-SUR', defectClass: 'Minor' },
-    { key: 'DEF-0630', text: 'Stripped plastic thread boss during automated screwdriving', codeGroup: 'QM-ASM', defectClass: 'Critical' },
-    { key: 'DEF-0714', text: 'Pitting corrosion and dark discoloration on anodized aluminum bezel', codeGroup: 'QM-SUR', defectClass: 'Minor' },
-    { key: 'DEF-0723', text: 'Bolt torque below specification', codeGroup: 'QM-ASM', defectClass: 'Major' },
-    { key: 'DEF-0810', text: 'Adhesive bond failure', codeGroup: 'QM-ASM', defectClass: 'Critical' },
-    { key: 'DEF-0822', text: 'Insufficient case depth after induction hardening', codeGroup: 'QM-MAT', defectClass: 'Critical' },
-    { key: 'DEF-0902', text: 'Chatter marks on ground surface', codeGroup: 'QM-SUR', defectClass: 'Minor' },
-    { key: 'DEF-0910', text: 'Internal porosity in robotic fiber laser welded lap joint', codeGroup: 'QM-MAT', defectClass: 'Critical' },
-    { key: 'DEF-1015', text: 'Port thread depth insufficient', codeGroup: 'QM-DIM', defectClass: 'Major' },
-    { key: 'DEF-1020', text: 'Hydraulic pressure test leak due to O-ring seal extrusion', codeGroup: 'QM-ASM', defectClass: 'Critical' },
-    { key: 'DEF-1120', text: 'Retainer cracking during forming', codeGroup: 'QM-MAT', defectClass: 'Critical' },
-    { key: 'DEF-1140', text: 'Grinding burn and micro-cracks on precision linear guideway', codeGroup: 'QM-MAT', defectClass: 'Critical' },
-    { key: 'DEF-1233', text: 'Bore position out of true position', codeGroup: 'QM-DIM', defectClass: 'Major' },
-    { key: 'DEF-1250', text: 'Coordinate Measuring Machine false rejection on bolt circle true position', codeGroup: 'QM-DIM', defectClass: 'Major' },
-    { key: 'DEF-1340', text: 'Pocket depth inconsistent across units', codeGroup: 'QM-DIM', defectClass: 'Major' },
-    { key: 'DEF-1455', text: 'Paint gloss out of specification', codeGroup: 'QM-SUR', defectClass: 'Minor' },
-    { key: 'DEF-1610', text: 'Raised metal ridge at bore mouth', codeGroup: 'QM-SUR', defectClass: 'Major' },
-];
+export const DEFECT_CODES = retailCases.map(c => ({
+    key: 'RT-' + c.id.slice(3), text: c.title, codeGroup: 'RT', defectClass: c.risk === 'Cao' ? 'Critical' : 'Major',
+}));
 
 /** Đơn vị đo — cố định theo chuẩn, không đổi theo nhà máy nên để static. */
 const UNITS_OF_MEASURE = [
@@ -171,155 +90,36 @@ const UNITS_OF_MEASURE = [
 /**
  * Danh sách lô sản xuất/vật tư mẫu gắn với từng Material — phục vụ F4 có cascading theo materialId.
  */
-/**
- * Danh sách lô sản xuất/vật tư mẫu gắn với từng Material — phục vụ F4 có cascading theo materialId.
- * Cấu trúc: Plant (1000) -> Material ID (MAT-...) -> Batch ID (B-...)
- */
-export const BATCHES = [
-    // MAT-10247 (Bracket Housing X240)
-    { key: 'B-49172', text: 'Bracket Housing X240 - Lot 2026-01-A (Quarantined: Surface Chatter & Burr)', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', plant: '1000', status: 'Quarantined', batchDate: '2026-01-15' },
-    { key: 'B-50231', text: 'Bracket Housing X240 - Lot 2026-02-A (Quarantined: Internal Porosity Void)', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', plant: '1000', status: 'Quarantined', batchDate: '2026-02-10' },
-    { key: 'B-51004', text: 'Bracket Housing X240 - Lot 2026-02-B (Unrestricted: Conforming Final Lot)', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-28' },
-    { key: 'B-51288', text: 'Bracket Housing X240 - Lot 2026-03-A (Unrestricted: Released for Assembly)', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', plant: '1000', status: 'Unrestricted', batchDate: '2026-03-01' },
-    // MAT-88301 (Shaft Pinion SP-90)
-    { key: 'B-55901', text: 'Shaft Pinion SP-90 - Lot 2026-01-SP (Quarantined: Pinion Taper Angle Out of Spec)', materialId: 'MAT-88301', materialDesc: 'Shaft Pinion SP-90', plant: '1000', status: 'Quarantined', batchDate: '2026-01-20' },
-    { key: 'B-55902', text: 'Shaft Pinion SP-90 - Lot 2026-02-SP (Unrestricted: Hardness & Dimensions Passed)', materialId: 'MAT-88301', materialDesc: 'Shaft Pinion SP-90', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-05' },
-    // MAT-30911 (Brake Caliper Piston)
-    { key: 'B-38290', text: 'Caliper Piston - Lot 2026-01-CP (Quarantined: Outer Diameter Scoring Scratch)', materialId: 'MAT-30911', materialDesc: 'Brake Caliper Piston', plant: '1000', status: 'Quarantined', batchDate: '2026-01-18' },
-    { key: 'B-38291', text: 'Caliper Piston - Lot 2026-02-CP (Unrestricted: Polished Chrome Plating Conforming)', materialId: 'MAT-30911', materialDesc: 'Brake Caliper Piston', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-12' },
-    // MAT-11500 (Sprocket Hub H22)
-    { key: 'B-40112', text: 'Sprocket Hub H22 - Lot 2026-02-SH (Quarantined: Central Bore Oversized +0.05mm)', materialId: 'MAT-11500', materialDesc: 'Sprocket Hub H22', plant: '1000', status: 'Quarantined', batchDate: '2026-02-14' },
-    { key: 'B-40115', text: 'Sprocket Hub H22 - Lot 2026-02-SH2 (Unrestricted: Keyway & Bore Tolerance Normal)', materialId: 'MAT-11500', materialDesc: 'Sprocket Hub H22', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-20' },
-    // MAT-10318 (Pump Housing P90)
-    { key: 'B-60318', text: 'Pump Housing P90 - Lot 2026-02-PH (Quarantined: Casting Micro-crack at Flange)', materialId: 'MAT-10318', materialDesc: 'Pump Housing P90', plant: '1000', status: 'Quarantined', batchDate: '2026-02-01' },
-    { key: 'B-60320', text: 'Pump Housing P90 - Lot 2026-02-PH2 (Unrestricted: Hydrostatic Pressure Test Passed)', materialId: 'MAT-10318', materialDesc: 'Pump Housing P90', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-25' },
-    // MAT-10402 (Drive Shaft S150)
-    { key: 'B-70402', text: 'Drive Shaft S150 - Lot 2026-02-DS (Quarantined: Runout & Total Wobble Above 0.08mm)', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', plant: '1000', status: 'Quarantined', batchDate: '2026-02-08' },
-    { key: 'B-70405', text: 'Drive Shaft S150 - Lot 2026-02-DS2 (Unrestricted: Dynamic Balancing Verified)', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-22' },
-    // MAT-88410 (Fuel Regulator Housing Valve)
-    { key: 'B-88411', text: 'Fuel Regulator Valve - Lot 2026-02-FR (Quarantined: High Pressure Helium Leakage)', materialId: 'MAT-88410', materialDesc: 'Fuel Regulator Housing Valve', plant: '1000', status: 'Quarantined', batchDate: '2026-02-15' },
-    { key: 'B-88412', text: 'Fuel Regulator Valve - Lot 2026-02-FR2 (Unrestricted: Sealing Integrity 100% Passed)', materialId: 'MAT-88410', materialDesc: 'Fuel Regulator Housing Valve', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-26' },
-    // MAT-10555 (Cylinder Head CH-50)
-    { key: 'B-90551', text: 'Cylinder Head CH-50 - Lot 2026-01-CH (Quarantined: Warpage on Gasket Surface)', materialId: 'MAT-10555', materialDesc: 'Cylinder Head CH-50', plant: '1000', status: 'Quarantined', batchDate: '2026-01-25' },
-    { key: 'B-90552', text: 'Cylinder Head CH-50 - Lot 2026-02-CH (Unrestricted: CMM Surface Flatness Verified)', materialId: 'MAT-10555', materialDesc: 'Cylinder Head CH-50', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-18' },
-    // MAT-10611 (Transmission Gear TG-12)
-    { key: 'B-91611', text: 'Transmission Gear TG-12 - Lot 2026-01-TG (Quarantined: Tooth Profile Involute Deviation)', materialId: 'MAT-10611', materialDesc: 'Transmission Gear TG-12', plant: '1000', status: 'Quarantined', batchDate: '2026-02-03' },
-    { key: 'B-91612', text: 'Transmission Gear TG-12 - Lot 2026-02-TG (Unrestricted: Carburized & Quenched Passed)', materialId: 'MAT-10611', materialDesc: 'Transmission Gear TG-12', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-27' },
-    // MAT-10744 (Manifold Valve MV-04)
-    { key: 'B-92741', text: 'Manifold Valve MV-04 - Lot 2026-01-MV (Quarantined: O-ring Sealing Groove Depth Defect)', materialId: 'MAT-10744', materialDesc: 'Manifold Valve MV-04', plant: '1000', status: 'Quarantined', batchDate: '2026-02-06' },
-    { key: 'B-92742', text: 'Manifold Valve MV-04 - Lot 2026-02-MV (Unrestricted: Pressure Hold Tested)', materialId: 'MAT-10744', materialDesc: 'Manifold Valve MV-04', plant: '1000', status: 'Unrestricted', batchDate: '2026-02-24' },
+export const BATCHES = retailCases.map(c => ({
+    key: c.lot, text: c.lot + ' · ' + c.product, materialId: c.sku, materialDesc: c.product,
+    plant: '1000', status: 'Demo', batchDate: '2026-09-18',
+}));
 
-    // Lô của 10 tiền lệ 8D-10049140..330 và 10 case input `mock-data/happycase-full/`.
-    // Mô tả vật tư lấy theo kho case (`cases_clean.py`), không theo các dòng phía trên.
-    { key: 'B-52640', text: 'Sensor Mount Bracket S22 - Lot 2026-05-SM (Closed 8D: DISPENSER1 Off-Ratio Mix)', materialId: 'MAT-10744', materialDesc: 'Sensor Mount Bracket S22', plant: '1000', status: 'Unrestricted', batchDate: '2026-05-08' },
-    { key: 'B-52705', text: 'Sensor Mount Bracket S22 - Lot 2026-09-SM (Quarantined: Low Lap Shear Strength)', materialId: 'MAT-10744', materialDesc: 'Sensor Mount Bracket S22', plant: '1000', status: 'Quarantined', batchDate: '2026-09-24' },
-    { key: 'B-60290', text: 'Pump Housing P90 - Lot 2026-05-PH (Closed 8D: DIE1 Vent Blockage)', materialId: 'MAT-10318', materialDesc: 'Pump Housing P90', plant: '1000', status: 'Unrestricted', batchDate: '2026-05-20' },
-    { key: 'B-70380', text: 'Drive Shaft S150 - Lot 2026-06-DS (Closed 8D: Undersize after Insert Change)', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', plant: '1000', status: 'Unrestricted', batchDate: '2026-06-09' },
-    { key: 'B-70395', text: 'Drive Shaft S150 - Lot 2026-07-DS (Closed 8D: Shallow Case Depth COIL1)', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', plant: '1000', status: 'Unrestricted', batchDate: '2026-07-10' },
-    { key: 'B-70410', text: 'Drive Shaft S150 - Lot 2026-09-DS (Quarantined: Case Depth below Minimum)', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', plant: '1000', status: 'Quarantined', batchDate: '2026-09-28' },
-    { key: 'B-50470', text: 'Control Board PCBA-900 - Lot 2026-06-CB (Closed 8D: Paste Smear PRINTER1)', materialId: 'MAT-10840', materialDesc: 'Control Board PCBA-900', plant: '1000', status: 'Unrestricted', batchDate: '2026-06-01' },
-    { key: 'B-50495', text: 'Control Board PCBA-900 - Lot 2026-09-CB (Quarantined: QFN Solder Bridges)', materialId: 'MAT-10840', materialDesc: 'Control Board PCBA-900', plant: '1000', status: 'Quarantined', batchDate: '2026-09-29' },
-    { key: 'B-50440', text: 'Electronic Enclosure EE-50 - Lot 2026-06-EE (Closed 8D: Cavity 1 Cooling)', materialId: 'MAT-10730', materialDesc: 'Electronic Enclosure EE-50', plant: '1000', status: 'Unrestricted', batchDate: '2026-06-18' },
-    { key: 'B-50460', text: 'Electronic Enclosure EE-50 - Lot 2026-09-EE (Quarantined: Sink Mark Cavity 1)', materialId: 'MAT-10730', materialDesc: 'Electronic Enclosure EE-50', plant: '1000', status: 'Quarantined', batchDate: '2026-09-22' },
-    { key: 'B-50540', text: 'Bezel Frame BF-10 - Lot 2026-07-BF (Closed 8D: Rinse Tank 3 Chloride)', materialId: 'MAT-11060', materialDesc: 'Bezel Frame BF-10', plant: '1000', status: 'Unrestricted', batchDate: '2026-07-16' },
-    { key: 'B-50575', text: 'Bezel Frame BF-10 - Lot 2026-09-BF (Quarantined: Surface Pitting)', materialId: 'MAT-11060', materialDesc: 'Bezel Frame BF-10', plant: '1000', status: 'Quarantined', batchDate: '2026-09-25' },
-    { key: 'B-50700', text: 'Guide Rail GR-200 - Lot 2026-07-GR (Closed 8D: WHEEL1 Coolant Nozzle)', materialId: 'MAT-11280', materialDesc: 'Guide Rail GR-200', plant: '1000', status: 'Unrestricted', batchDate: '2026-07-27' },
-    { key: 'B-50725', text: 'Guide Rail GR-200 - Lot 2026-10-GR (Quarantined: Raceway Grinding Burn)', materialId: 'MAT-11280', materialDesc: 'Guide Rail GR-200', plant: '1000', status: 'Quarantined', batchDate: '2026-10-01' },
-    { key: 'B-53720', text: 'Spring Retainer SR8 - Lot 2026-08-SR (Closed 8D: Worn Draw Punch TOOL1)', materialId: 'MAT-11002', materialDesc: 'Spring Retainer SR8', plant: '1000', status: 'Unrestricted', batchDate: '2026-08-10' },
-    { key: 'B-53760', text: 'Spring Retainer SR8 - Lot 2026-09-SR (Quarantined: Flange Radius Cracks)', materialId: 'MAT-11002', materialDesc: 'Spring Retainer SR8', plant: '1000', status: 'Quarantined', batchDate: '2026-09-30' },
-    { key: 'B-52330', text: 'Gearbox End Cap G45 - Lot 2026-08-GE (Closed 8D: SPINDLE1 Transducer Drift)', materialId: 'MAT-10611', materialDesc: 'Gearbox End Cap G45', plant: '1000', status: 'Unrestricted', batchDate: '2026-08-14' },
-    { key: 'B-52360', text: 'Gearbox End Cap G45 - Lot 2026-09-GE (Quarantined: Low Bolt Torque)', materialId: 'MAT-10611', materialDesc: 'Gearbox End Cap G45', plant: '1000', status: 'Quarantined', batchDate: '2026-09-26' },
-];
-
-/**
- * Danh mục phòng ban tiêu chuẩn (ISO 9001 / IATF 16949).
- * Đơn vị tổ chức cha trực tiếp của các Coordinator.
- */
 export const DEPARTMENTS = [
-    { key: 'QA', text: 'Quality Assurance', plant: '1000', lead: 'Heli (QE)' },
-    { key: 'PRD', text: 'Production Shop Floor', plant: '1000', lead: 'Sarah Connor' },
-    { key: 'ENG', text: 'Process Engineering', plant: '1000', lead: 'Frank Castle' },
-    { key: 'MAINT', text: 'Maintenance & Tooling', plant: '1000', lead: 'Dave Miller' },
-    { key: 'SCM', text: 'Supply Chain & Logistics', plant: '1000', lead: 'Grace Hopper' },
-    { key: 'CS', text: 'Customer Quality & Field Service', plant: '1000', lead: 'Alex Murphy' },
+    {
+        "key": "OPS",
+        "text": "Vận hành chuỗi",
+        "plant": "1000",
+        "lead": "Quản lý vận hành"
+    }
 ];
 
-/**
- * Danh mục điều phối viên thông báo lỗi (Notification Coordinators) chuẩn.
- * Nhân sự trực thuộc từng phòng ban (Department) tương ứng.
- */
-export const COORDINATORS = [
-    { key: 'BP-QA-01', text: 'Heli (QE)', department: 'Quality Assurance', functionTitle: 'Lead Quality Assurance Engineer', email: 'heli.qe@example.com', phone: '+84 901 234 567' },
-    { key: 'BP-QA-02', text: 'Minh Dinh', department: 'Quality Assurance', functionTitle: 'Senior QM Coordinator & 8D Champion', email: 'minh.dinh@example.com', phone: '+84 902 345 678' },
-    { key: 'BP-PRD-01', text: 'Sarah Connor', department: 'Production Shop Floor', functionTitle: 'Production Section Coordinator', email: 'sarah.c@example.com', phone: '+84 903 456 789' },
-    { key: 'BP-PRD-02', text: 'Marcus Wright', department: 'Production Shop Floor', functionTitle: 'Shift Supervisor & Assembly Lead', email: 'marcus.w@example.com', phone: '+84 903 888 999' },
-    { key: 'BP-ENG-01', text: 'Frank Castle', department: 'Process Engineering', functionTitle: 'Senior Process & Tooling Engineer', email: 'frank.c@example.com', phone: '+84 904 567 890' },
-    { key: 'BP-MAINT-01', text: 'Dave Miller', department: 'Maintenance & Tooling', functionTitle: 'Tooling & Machine Maintenance Specialist', email: 'dave.m@example.com', phone: '+84 905 678 901' },
-    { key: 'BP-SCM-01', text: 'Grace Hopper', department: 'Supply Chain & Logistics', functionTitle: 'Supplier Quality Assurance Lead', email: 'grace.h@example.com', phone: '+84 906 789 012' },
-    { key: 'BP-CS-01', text: 'Alex Murphy', department: 'Customer Quality & Field Service', functionTitle: 'Customer Complaint Lead & Field Liaison', email: 'alex.m@example.com', phone: '+84 907 111 222' },
-];
+export const COORDINATORS = retailCases.map((c, i) => ({
+    key: 'BP-' + (210000 + i), text: c.owner, department: 'Vận hành chuỗi', functionTitle: c.owner, email: '', phone: '',
+}));
 
-/**
- * Danh mục đặc tính đo kiểm chuẩn (Master Inspection Characteristics - SAP QPMK).
- * Gắn với từng Material (hoặc chung) kèm dung sai thiết kế và thiết bị đo chuẩn.
- */
 export const INSPECTION_CHARACTERISTICS = [
-    // MAT-10247 (Bracket Housing X240)
-    { key: 'MIC-FLAT-01', text: 'Flange Face Flatness', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', specLowerLimit: '0.0000', specUpperLimit: '0.0800', specUom: 'mm', defaultEquipment: 'CMM-ZEISS-01', charType: 'Quantitative' },
-    { key: 'MIC-BURR-01', text: 'Flange Edge Burr Height', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', specLowerLimit: '0.0000', specUpperLimit: '0.0500', specUom: 'mm', defaultEquipment: 'OPTICAL-COMP-01', charType: 'Quantitative' },
-    { key: 'MIC-DIST-01', text: 'Bolt Hole Pitch Distance', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', specLowerLimit: '120.0000', specUpperLimit: '120.1500', specUom: 'mm', defaultEquipment: 'CMM-ZEISS-01', charType: 'Quantitative' },
-    { key: 'MIC-PORO-01', text: 'Porosity Void Area Ratio', materialId: 'MAT-10247', materialDesc: 'Bracket Housing X240', specLowerLimit: '0.0000', specUpperLimit: '1.5000', specUom: '%', defaultEquipment: 'XRAY-SCAN-01', charType: 'Quantitative' },
-
-    // MAT-88301 (Shaft Pinion SP-90)
-    { key: 'MIC-TAPER-01', text: 'Pinion Taper Angle', materialId: 'MAT-88301', materialDesc: 'Shaft Pinion SP-90', specLowerLimit: '15.0000', specUpperLimit: '15.0500', specUom: 'deg', defaultEquipment: 'PROFILE-PROJ-02', charType: 'Quantitative' },
-    { key: 'MIC-HARD-01', text: 'Surface Hardness Rockwell C', materialId: 'MAT-88301', materialDesc: 'Shaft Pinion SP-90', specLowerLimit: '58.0000', specUpperLimit: '62.0000', specUom: 'HRC', defaultEquipment: 'ROCKWELL-HR-01', charType: 'Quantitative' },
-    { key: 'MIC-TOOTH-01', text: 'Gear Tooth Involute Error', materialId: 'MAT-88301', materialDesc: 'Shaft Pinion SP-90', specLowerLimit: '0.0000', specUpperLimit: '0.0120', specUom: 'mm', defaultEquipment: 'GEAR-TESTER-01', charType: 'Quantitative' },
-
-    // MAT-30911 (Brake Caliper Piston)
-    { key: 'MIC-OD-01', text: 'Piston Outer Diameter (OD)', materialId: 'MAT-30911', materialDesc: 'Brake Caliper Piston', specLowerLimit: '45.0000', specUpperLimit: '45.0200', specUom: 'mm', defaultEquipment: 'AIR-GAUGE-02', charType: 'Quantitative' },
-    { key: 'MIC-COAT-01', text: 'Chrome Plating Thickness', materialId: 'MAT-30911', materialDesc: 'Brake Caliper Piston', specLowerLimit: '15.0000', specUpperLimit: '25.0000', specUom: 'µm', defaultEquipment: 'EDDY-CURRENT-01', charType: 'Quantitative' },
-    { key: 'MIC-ROUGH-02', text: 'Piston Skirt Roughness Ra', materialId: 'MAT-30911', materialDesc: 'Brake Caliper Piston', specLowerLimit: '0.0000', specUpperLimit: '0.2000', specUom: 'µm', defaultEquipment: 'SURF-TESTER-01', charType: 'Quantitative' },
-
-    // MAT-11500 (Sprocket Hub H22)
-    { key: 'MIC-BORE-01', text: 'Central Bore Diameter', materialId: 'MAT-11500', materialDesc: 'Sprocket Hub H22', specLowerLimit: '22.0000', specUpperLimit: '22.0300', specUom: 'mm', defaultEquipment: 'BORE-MICROMETER-01', charType: 'Quantitative' },
-    { key: 'MIC-KEY-01', text: 'Keyway Width', materialId: 'MAT-11500', materialDesc: 'Sprocket Hub H22', specLowerLimit: '6.0000', specUpperLimit: '6.0400', specUom: 'mm', defaultEquipment: 'PLUG-GAUGE-GO-NOGO', charType: 'Quantitative' },
-
-    // MAT-10318 (Pump Housing P90)
-    { key: 'MIC-ROUGH-01', text: 'Sealing Face Roughness Ra', materialId: 'MAT-10318', materialDesc: 'Pump Housing P90', specLowerLimit: '0.0000', specUpperLimit: '0.8000', specUom: 'µm', defaultEquipment: 'MITUTOYO-SJ410', charType: 'Quantitative' },
-    { key: 'MIC-BURST-01', text: 'Hydrostatic Burst Pressure', materialId: 'MAT-10318', materialDesc: 'Pump Housing P90', specLowerLimit: '120.0000', specUpperLimit: '150.0000', specUom: 'bar', defaultEquipment: 'HYDRO-BENCH-01', charType: 'Quantitative' },
-
-    // MAT-10402 (Drive Shaft S150)
-    { key: 'MIC-RUNOUT-01', text: 'Total Radial Runout / Wobble', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', specLowerLimit: '0.0000', specUpperLimit: '0.0400', specUom: 'mm', defaultEquipment: 'DIAL-INDICATOR-BENCH', charType: 'Quantitative' },
-    { key: 'MIC-BAL-01', text: 'Dynamic Balance Imbalance', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', specLowerLimit: '0.0000', specUpperLimit: '1.5000', specUom: 'g·cm', defaultEquipment: 'SHENK-BALANCING-01', charType: 'Quantitative' },
-
-    // MAT-88410 (Fuel Regulator Housing Valve)
-    { key: 'MIC-LEAK-01', text: 'Helium Leak Rate', materialId: 'MAT-88410', materialDesc: 'Fuel Regulator Housing Valve', specLowerLimit: '0.0000', specUpperLimit: '1.0000', specUom: 'sccm', defaultEquipment: 'PFEIFFER-HELIUM-01', charType: 'Quantitative' },
-    { key: 'MIC-CRACK-01', text: 'Valve Cracking Pressure', materialId: 'MAT-88410', materialDesc: 'Fuel Regulator Housing Valve', specLowerLimit: '3.4000', specUpperLimit: '3.6000', specUom: 'bar', defaultEquipment: 'TEST-STAND-FRV', charType: 'Quantitative' },
-
-    // MAT-10555 (Cylinder Head CH-50)
-    { key: 'MIC-WARP-01', text: 'Cylinder Deck Face Warpage', materialId: 'MAT-10555', materialDesc: 'Cylinder Head CH-50', specLowerLimit: '0.0000', specUpperLimit: '0.0500', specUom: 'mm', defaultEquipment: 'CMM-ZEISS-01', charType: 'Quantitative' },
-
-    // MAT-10611 (Transmission Gear TG-12)
-    { key: 'MIC-BACK-01', text: 'Gear Mesh Backlash', materialId: 'MAT-10611', materialDesc: 'Transmission Gear TG-12', specLowerLimit: '0.0800', specUpperLimit: '0.1500', specUom: 'mm', defaultEquipment: 'DIAL-GAUGE-02', charType: 'Quantitative' },
-
-    // MAT-10744 (Manifold Valve MV-04)
-    { key: 'MIC-GROOVE-01', text: 'O-ring Sealing Groove Depth', materialId: 'MAT-10744', materialDesc: 'Manifold Valve MV-04', specLowerLimit: '2.4000', specUpperLimit: '2.5000', specUom: 'mm', defaultEquipment: 'DEPTH-MICROMETER-01', charType: 'Quantitative' },
-
-    // Đặc tính chính của 10 case `mock-data/happycase-full/` — `text` trùng TỪNG CHỮ
-    // với `characteristic` trong InspectionLots, vì Is/Is-Not so chuỗi.
-    { key: 'MIC-SHEAR-01', text: 'Lap shear strength', materialId: 'MAT-10744', materialDesc: 'Sensor Mount Bracket S22', specLowerLimit: '12.0000', specUpperLimit: '', specUom: 'MPa', defaultEquipment: 'PT-05', charType: 'Quantitative' },
-    { key: 'MIC-LEAK-02', text: 'Helium leak rate', materialId: 'MAT-10318', materialDesc: 'Pump Housing P90', specLowerLimit: '0.0000', specUpperLimit: '5.0000', specUom: 'mbar*l/s', defaultEquipment: 'HLT-03', charType: 'Quantitative' },
-    { key: 'MIC-OD-02', text: 'Outer diameter', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', specLowerLimit: '24.9500', specUpperLimit: '25.0000', specUom: 'mm', defaultEquipment: 'AG-0207', charType: 'Quantitative' },
-    { key: 'MIC-CASE-01', text: 'Effective case depth', materialId: 'MAT-10402', materialDesc: 'Drive Shaft S150', specLowerLimit: '1.8000', specUpperLimit: '2.4000', specUom: 'mm', defaultEquipment: 'MH-02', charType: 'Quantitative' },
-    { key: 'MIC-PASTE-01', text: 'Solder paste volume', materialId: 'MAT-10840', materialDesc: 'Control Board PCBA-900', specLowerLimit: '80.0000', specUpperLimit: '120.0000', specUom: '%', defaultEquipment: 'SPI-02', charType: 'Quantitative' },
-    { key: 'MIC-SINK-01', text: 'Sink mark depth', materialId: 'MAT-10730', materialDesc: 'Electronic Enclosure EE-50', specLowerLimit: '0.0000', specUpperLimit: '0.0500', specUom: 'mm', defaultEquipment: 'DG-0315', charType: 'Quantitative' },
-    { key: 'MIC-PIT-01', text: 'Pit count per frame', materialId: 'MAT-11060', materialDesc: 'Bezel Frame BF-10', specLowerLimit: '0.0000', specUpperLimit: '0.0000', specUom: 'count', defaultEquipment: 'OPTICAL-MICROSCOPE', charType: 'Quantitative' },
-    { key: 'MIC-BARK-01', text: 'Barkhausen noise peak', materialId: 'MAT-11280', materialDesc: 'Guide Rail GR-200', specLowerLimit: '0.0000', specUpperLimit: '35.0000', specUom: 'mp', defaultEquipment: 'BN-01', charType: 'Quantitative' },
-    { key: 'MIC-THIN-01', text: 'Flange radius wall thinning', materialId: 'MAT-11002', materialDesc: 'Spring Retainer SR8', specLowerLimit: '0.0000', specUpperLimit: '15.0000', specUom: '%', defaultEquipment: 'UT-04', charType: 'Quantitative' },
-    { key: 'MIC-TORQ-01', text: 'Bolt seating torque', materialId: 'MAT-10611', materialDesc: 'Gearbox End Cap G45', specLowerLimit: '34.0000', specUpperLimit: '38.0000', specUom: 'Nm', defaultEquipment: 'TW-11', charType: 'Quantitative' },
-
-    // Đặc tính chung (General / Across Materials)
-    { key: 'MIC-VISUAL-01', text: 'Surface Cosmetic Defect / Scratch', materialId: '', materialDesc: 'General (All Materials)', specLowerLimit: '0.0000', specUpperLimit: '0.0000', specUom: 'visual', defaultEquipment: 'OPTICAL-MICROSCOPE', charType: 'Qualitative' },
+    {
+        "key": "RH-DC",
+        "text": "Độ ẩm khu lưu trữ",
+        "materialId": "BTN-150",
+        "materialDesc": "Bánh nướng thập cẩm 150 g",
+        "specLowerLimit": "",
+        "specUpperLimit": "65",
+        "specUom": "% RH",
+        "defaultEquipment": "DC-BD/B",
+        "charType": "Quantitative"
+    }
 ];
 
 interface ValueHelpSeed {
@@ -357,14 +157,14 @@ const SEEDS: ValueHelpSeed[] = [
         valueHelpID: VALUE_HELP_IDS.material,
         description: 'Materials seen on closed 8D cases. Selecting one fills the description and the material group.',
         sourceType: 'reference',
-        referenceTable: 'HistoricalCases',
+        referenceTable: 'Defects',
         keyColumn: 'materialId',
         textColumn: 'materialDesc',
         // Mô tả và nhóm vật tư được DÁN vào, không gõ tay — đúng cách một F4 của
         // SAP hoạt động, và cũng là cách duy nhất để nhóm vật tư đúng với mã.
         returnMapping: JSON.stringify([
             { sourceColumn: 'materialDesc', targetField: 'materialDesc' },
-            { sourceColumn: 'materialFamily', targetField: 'materialGroup' },
+            { sourceColumn: 'materialGroup', targetField: 'materialGroup' },
         ]),
         displayFormat: 'textOnly',
         sortBy: 'key',
@@ -373,7 +173,7 @@ const SEEDS: ValueHelpSeed[] = [
         valueHelpID: VALUE_HELP_IDS.workCenter,
         description: 'Work centres seen on closed 8D cases. Selecting one fills the description.',
         sourceType: 'reference',
-        referenceTable: 'HistoricalCases',
+        referenceTable: 'Defects',
         keyColumn: 'workCenterId',
         textColumn: 'workCenterDesc',
         returnMapping: JSON.stringify([
@@ -871,29 +671,9 @@ async function upgradeDefectCodeToStatic(db: any): Promise<void> {
     LOG.info('Đã nâng DEFECT_CODE từ reference lên static (kèm defectClass và codeGroup)');
 }
 
-export const STANDARD_TEAM_DIRECTORY = [
-    { partnerId: '100000', partnerName: 'Local Developer', functionTitle: '8D Team Leader & Quality Champion', partnerRole: '8D Team Leader', email: 'developer@proresolve.com', phone: '+49 89 2018 0000' },
-    { partnerId: '100001', partnerName: 'Heli Weber', functionTitle: 'Quality Engineer & 8D Facilitator', partnerRole: '8D Team Leader', email: 'heli.weber@proresolve.com', phone: '+49 89 2018 0001' },
-    { partnerId: '100011', partnerName: 'Quyen La', functionTitle: 'Quality Technician & Line Inspector', partnerRole: '8D Team Member', email: 'quyen.la@proresolve.com', phone: '+49 89 2018 0011' },
-    { partnerId: '100012', partnerName: 'Minh Dinh', functionTitle: 'CNC Machining Process Engineer', partnerRole: '8D Team Member', email: 'minh.dinh@proresolve.com', phone: '+49 89 2018 0012' },
-    { partnerId: '100014', partnerName: 'Karl Wagner', functionTitle: 'Maintenance Technician & Mechanical Specialist', partnerRole: '8D Team Member', email: 'karl.wagner@proresolve.com', phone: '+49 89 2018 0014' },
-    { partnerId: '100023', partnerName: 'Luis Moreno', functionTitle: 'Foundry & Casting Process Engineer', partnerRole: '8D Team Member', email: 'luis.moreno@proresolve.com', phone: '+49 89 2018 0023' },
-    { partnerId: '100031', partnerName: 'Sara Klein', functionTitle: 'Supplier Quality Engineer', partnerRole: '8D Team Member', email: 'sara.klein@proresolve.com', phone: '+49 89 2018 0031' },
-    { partnerId: '100045', partnerName: 'Ingo Braun', functionTitle: 'Manufacturing & Assembly Engineer', partnerRole: '8D Team Member', email: 'ingo.braun@proresolve.com', phone: '+49 89 2018 0045' },
-    { partnerId: '100052', partnerName: 'Petra Vogel', functionTitle: 'Document Control Officer', partnerRole: '8D Team Member', email: 'petra.vogel@proresolve.com', phone: '+49 89 2018 0052' },
-    { partnerId: '100061', partnerName: 'Anh Pham', functionTitle: 'Tooling & Fixture Engineer', partnerRole: '8D Team Member', email: 'anh.pham@proresolve.com', phone: '+49 89 2018 0061' },
-    { partnerId: '100067', partnerName: 'Marek Nowak', functionTitle: 'Process Engineer - Coating & Surface Treatment', partnerRole: '8D Team Member', email: 'marek.nowak@proresolve.com', phone: '+49 89 2018 0067' },
-    { partnerId: '100072', partnerName: 'Stefan Wolf', functionTitle: 'Electrical & Controls Automation Technician', partnerRole: '8D Team Member', email: 'stefan.wolf@proresolve.com', phone: '+49 89 2018 0072' },
-    { partnerId: '100088', partnerName: 'Rita Fischer', functionTitle: 'Assembly Supervisor', partnerRole: '8D Team Member', email: 'rita.fischer@proresolve.com', phone: '+49 89 2018 0088' },
-    { partnerId: '100095', partnerName: 'Elena Rostova', functionTitle: 'Materials & Metallurgy Specialist', partnerRole: '8D Team Member', email: 'elena.rostova@proresolve.com', phone: '+49 89 2018 0095' },
-    { partnerId: '100102', partnerName: 'Dario Conti', functionTitle: 'Bonding Process Engineer', partnerRole: '8D Team Member', email: 'dario.conti@proresolve.com', phone: '+49 89 2018 0102' },
-    { partnerId: '100112', partnerName: 'Thomas Meyer', functionTitle: 'Mechanical Maintenance Technician', partnerRole: '8D Team Member', email: 'thomas.meyer@proresolve.com', phone: '+49 89 2018 0112' },
-    { partnerId: '100115', partnerName: 'Eva Lindqvist', functionTitle: 'Facilities Engineer', partnerRole: '8D Team Member', email: 'eva.lindqvist@proresolve.com', phone: '+49 89 2018 0115' },
-    { partnerId: '100125', partnerName: 'Christian Bauer', functionTitle: 'Powder Coating & Painting Specialist', partnerRole: '8D Team Member', email: 'christian.bauer@proresolve.com', phone: '+49 89 2018 0125' },
-    { partnerId: '100133', partnerName: 'Ola Nyberg', functionTitle: 'Press Shop Engineer', partnerRole: '8D Team Member', email: 'ola.nyberg@proresolve.com', phone: '+49 89 2018 0133' },
-    { partnerId: '100138', partnerName: 'Tobias Berg', functionTitle: 'Milling & Machining Specialist', partnerRole: '8D Team Member', email: 'tobias.berg@proresolve.com', phone: '+49 89 2018 0138' },
-    { partnerId: '100147', partnerName: 'Lena Hoffmann', functionTitle: 'Metrology Specialist & CMM Inspector', partnerRole: '8D Team Member', email: 'lena.hoffmann@proresolve.com', phone: '+49 89 2018 0147' },
-];
+export const STANDARD_TEAM_DIRECTORY = retailCases.map((c, i) => ({
+    partnerId: String(210000 + i), partnerName: c.owner, functionTitle: c.owner, partnerRole: '8D Team Leader', email: '', phone: '',
+}));
 
 export async function seedStandardTeamDirectory(db: any): Promise<void> {
     try {

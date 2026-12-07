@@ -1,0 +1,68 @@
+{
+  "notificationId": "CA-1031",
+  "origin": "Q3 - Internal Defect",
+  "symptomShortText": "Giá trên kệ khác giá thanh toán",
+  "status": "Closed",
+  "foundDate": "2026-09-18",
+  "completionDate": "2026-09-18",
+  "quantityExtent": null,
+  "referenceNumber": "CA-1031",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "BTN-151",
+    "description": "Bánh nướng trà xanh",
+    "materialGroup": "Giá và khuyến mãi"
+  },
+  "batch": {
+    "batchId": "Đợt giá T9",
+    "materialId": "BTN-151"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1031",
+    "description": "Q.1 · Q.5"
+  },
+  "defect": {
+    "defectCode": "RT-1031",
+    "defectCodeGroup": "RT",
+    "defectText": "Giá trên kệ khác giá thanh toán",
+    "defectClass": "Major"
+  },
+  "inspections": [
+    {
+      "characteristic": "Biên lai và ảnh tem",
+      "measuredValue": "Cùng SKU, cùng thời điểm nhưng hiển thị hai giá.",
+      "equipment": "Q.1 · Q.5"
+    },
+    {
+      "characteristic": "Biên bản kiểm tra lại",
+      "measuredValue": "Giá kệ và POS khớp ở cả hai cửa hàng sau lần triển khai thử.",
+      "equipment": "Q.1 · Q.5"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210003",
+      "partnerName": "Quản lý ngành hàng",
+      "functionTitle": "Quản lý ngành hàng",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Quản lý ngành hàng",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": null,
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng.",
+      "status": "Completed"
+    }
+  ],
+  "lessonsLearned": {
+    "whatWorked": "Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "notificationId": "CA-1043",
+  "origin": "Q2 - Supplier Defect",
+  "symptomShortText": "Nhân hạt được đổi trước khi cập nhật hồ sơ",
+  "status": "In Process",
+  "foundDate": "2026-09-18",
+  "completionDate": null,
+  "quantityExtent": null,
+  "referenceNumber": "CA-1043",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "BNH-160",
+    "description": "Bánh ngũ hạt",
+    "materialGroup": "Nhà cung cấp"
+  },
+  "batch": {
+    "batchId": "NH-0919",
+    "materialId": "BNH-160"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1043",
+    "description": "Kho nhận · Nhà cung cấp A"
+  },
+  "defect": {
+    "defectCode": "RT-1043",
+    "defectCodeGroup": "RT",
+    "defectText": "Nhân hạt được đổi trước khi cập nhật hồ sơ",
+    "defectClass": "Critical"
+  },
+  "inspections": [
+    {
+      "characteristic": "Phiếu nguyên liệu",
+      "measuredValue": "Danh mục của lô NH-0919 có thay đổi so với bản mua hàng.",
+      "equipment": "Kho nhận · Nhà cung cấp A"
+    },
+    {
+      "characteristic": "Sổ tiếp nhận",
+      "measuredValue": "Chưa tìm thấy xác nhận thay đổi trước ngày nhận.",
+      "equipment": "Kho nhận · Nhà cung cấp A"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210005",
+      "partnerName": "Phụ trách thu mua",
+      "functionTitle": "Phụ trách thu mua",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Phụ trách thu mua",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": null,
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Tạm giữ lô và rà danh sách điểm đã nhận.",
+      "status": "Planned"
+    }
+  ],
+  "lessonsLearned": null
+}

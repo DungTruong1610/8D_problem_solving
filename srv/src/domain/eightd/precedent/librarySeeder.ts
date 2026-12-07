@@ -524,7 +524,7 @@ export async function seedLibraryFromBundle(): Promise<SeedReport | null> {
 
     let bundleDir = BUNDLE_DIR;
     if (!fs.existsSync(bundleDir)) {
-        const fallback = path.resolve(__dirname, '../../../../../../mock-data/clean');
+        const fallback = path.resolve(__dirname, '../../../../../../retail/library');
         if (fs.existsSync(fallback)) bundleDir = fallback;
     }
 

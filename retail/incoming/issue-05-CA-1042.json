@@ -1,0 +1,66 @@
+{
+  "notificationId": "CA-1042",
+  "origin": "Q3 - Internal Defect",
+  "symptomShortText": "Thiếu bánh tại Q.1 trước Trung thu",
+  "status": "In Process",
+  "foundDate": "2026-09-18",
+  "completionDate": null,
+  "quantityExtent": null,
+  "referenceNumber": "CA-1042",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "BTT-001",
+    "description": "Bánh Trung thu đặc biệt",
+    "materialGroup": "Tồn kho"
+  },
+  "batch": {
+    "batchId": "Phân bổ mùa vụ",
+    "materialId": "BTT-001"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1042",
+    "description": "Q.1 · Q.7 · Q.11"
+  },
+  "defect": {
+    "defectCode": "RT-1042",
+    "defectCodeGroup": "RT",
+    "defectText": "Thiếu bánh tại Q.1 trước Trung thu",
+    "defectClass": "Critical"
+  },
+  "inspections": [
+    {
+      "characteristic": "Ảnh chụp tồn lúc 10:30",
+      "measuredValue": "Q.1 còn 25 hộp; Q.7 có thể điều chuyển tối đa 80 hộp.",
+      "equipment": "Q.1 · Q.7 · Q.11"
+    },
+    {
+      "characteristic": "Phiếu đối chiếu Q.11",
+      "measuredValue": "Thiếu số tồn đã xác minh; không dùng Q.11 làm nguồn.",
+      "equipment": "Q.1 · Q.7 · Q.11"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210004",
+      "partnerName": "Quản lý vận hành",
+      "functionTitle": "Quản lý vận hành",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Quản lý vận hành",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": null,
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận.",
+      "status": "Planned"
+    }
+  ],
+  "lessonsLearned": null
+}

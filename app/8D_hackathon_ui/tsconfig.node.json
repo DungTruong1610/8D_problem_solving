@@ -6,7 +6,6 @@
             "ES2023"
         ],
         "module": "ESNext",
-        "allowJs": true,
         "skipLibCheck": true,
         /* Bundler mode */
         "moduleResolution": "bundler",

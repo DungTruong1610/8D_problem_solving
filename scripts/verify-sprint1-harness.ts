@@ -114,7 +114,7 @@ async function initDatabaseConnection() {
         // Fallback to local SQLite database (db.sqlite)
         (cds.env.requires as any).db = {
             kind: 'sqlite',
-            credentials: { url: 'db.sqlite' },
+            credentials: { url: 'retail/cap-se215.sqlite' },
         };
         if (!cds.model) {
             (cds.model as any) = await cds.load('*');

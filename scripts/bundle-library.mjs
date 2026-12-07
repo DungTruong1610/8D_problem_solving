@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = path.join(ROOT, 'mock-data', 'clean');
+const SRC = path.join(ROOT, 'retail', 'library');
 const DEST = path.join(ROOT, 'srv', 'data', 'case-library');
 
 if (!fs.existsSync(SRC)) {
@@ -69,7 +69,7 @@ if (fs.existsSync(TC_SRC)) {
 // Gói vào `public/` để bundle UI mang theo; approuter phục vụ chúng như tài
 // nguyên tĩnh bình thường.
 // ─────────────────────────────────────────────────────────────────────────────
-const INCOMING = path.join(ROOT, 'mock-data', 'incoming');
+const INCOMING = path.join(ROOT, 'retail', 'incoming');
 const SAMPLES = path.join(ROOT, 'app', '8D_hackathon_ui', 'public', 'samples');
 
 if (fs.existsSync(INCOMING)) {

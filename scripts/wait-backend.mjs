@@ -10,7 +10,7 @@
  * VẪN cho Vite chạy — proxy tự hồi khi BE lên, và chặn hẳn FE vì BE trục trặc
  * thì tệ hơn là ồn console.
  */
-const url = process.env.BACKEND_HEALTH_URL ?? 'http://127.0.0.1:4008/health';
+const url = process.env.BACKEND_HEALTH_URL ?? 'http://127.0.0.1:4015/health';
 const deadlineMs = 120_000;
 const start = Date.now();
 

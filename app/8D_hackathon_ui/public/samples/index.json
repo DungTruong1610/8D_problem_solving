@@ -1,29 +1,92 @@
 [
   {
-    "file": "issue-A-internal-milling.json",
-    "notificationId": "8D-10049001",
-    "origin": "Q3 - Internal Defect",
-    "symptom": "Operator stopped the line - rough edge felt on bracket flange after milling",
-    "workCenter": "WC-MILL-07",
-    "material": "MAT-10247",
-    "investigated": false
-  },
-  {
-    "file": "issue-B-customer-leak.json",
-    "notificationId": "8D-10049002",
+    "file": "issue-01-CA-1039.json",
+    "notificationId": "CA-1039",
     "origin": "Q1 - Customer Complaint",
-    "symptom": "Customer reports coolant weeping from pump housing joint after 200 operating hours",
-    "workCenter": "WC-CAST-03",
-    "material": "MAT-10318",
-    "investigated": false
+    "symptom": "Bánh có đốm mốc trước hạn dùng",
+    "workCenter": "RT-1039",
+    "material": "BTN-150",
+    "investigated": true
   },
   {
-    "file": "issue-C-new-welding.json",
-    "notificationId": "8D-10049003",
+    "file": "issue-02-CA-1040.json",
+    "notificationId": "CA-1040",
     "origin": "Q3 - Internal Defect",
-    "symptom": "Laser welding porosity on machined housing cover flange",
-    "workCenter": "WC-MILL-07",
-    "material": "MAT-10247",
-    "investigated": false
+    "symptom": "Hộp quà thiếu cảnh báo dị ứng",
+    "workCenter": "RT-1040",
+    "material": "HQ-004",
+    "investigated": true
+  },
+  {
+    "file": "issue-03-CA-1036.json",
+    "notificationId": "CA-1036",
+    "origin": "Q1 - Customer Complaint",
+    "symptom": "Hộp bánh móp sau khi giao",
+    "workCenter": "RT-1036",
+    "material": "BTD-120",
+    "investigated": true
+  },
+  {
+    "file": "issue-04-CA-1031.json",
+    "notificationId": "CA-1031",
+    "origin": "Q3 - Internal Defect",
+    "symptom": "Giá trên kệ khác giá thanh toán",
+    "workCenter": "RT-1031",
+    "material": "BTN-151",
+    "investigated": true
+  },
+  {
+    "file": "issue-05-CA-1042.json",
+    "notificationId": "CA-1042",
+    "origin": "Q3 - Internal Defect",
+    "symptom": "Thiếu bánh tại Q.1 trước Trung thu",
+    "workCenter": "RT-1042",
+    "material": "BTT-001",
+    "investigated": true
+  },
+  {
+    "file": "issue-06-CA-1043.json",
+    "notificationId": "CA-1043",
+    "origin": "Q2 - Supplier Defect",
+    "symptom": "Nhân hạt được đổi trước khi cập nhật hồ sơ",
+    "workCenter": "RT-1043",
+    "material": "BNH-160",
+    "investigated": true
+  },
+  {
+    "file": "issue-07-CA-1044.json",
+    "notificationId": "CA-1044",
+    "origin": "Q3 - Internal Defect",
+    "symptom": "Bánh lạnh tăng nhiệt trên tuyến giao tối",
+    "workCenter": "RT-1044",
+    "material": "BTK-090",
+    "investigated": true
+  },
+  {
+    "file": "issue-08-CA-1045.json",
+    "notificationId": "CA-1045",
+    "origin": "Q3 - Internal Defect",
+    "symptom": "Combo bánh tính sai giá giờ cao điểm",
+    "workCenter": "RT-1045",
+    "material": "CB-004",
+    "investigated": true
+  },
+  {
+    "file": "issue-09-CA-1046.json",
+    "notificationId": "CA-1046",
+    "origin": "Q1 - Customer Complaint",
+    "symptom": "Đơn nhận tại quầy đã bán hết dù báo còn",
+    "workCenter": "RT-1046",
+    "material": "HQT-006",
+    "investigated": true
+  },
+  {
+    "file": "issue-10-CA-1047.json",
+    "notificationId": "CA-1047",
+    "origin": "Q3 - Internal Defect",
+    "symptom": "Dấu vết côn trùng tái xuất ở kho hộp quà",
+    "workCenter": "RT-1047",
+    "material": "HQ-008",
+    "investigated": true
   }
 ]

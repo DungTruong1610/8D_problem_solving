@@ -318,7 +318,7 @@ export const SAMPLE_JUDGE_OUT_OF_DOMAIN = {
 };
 
 /** Case the guide points at whenever it needs "a real, finished 8D" to open. */
-export const BENCHMARK_NOTIFICATION_ID = '8D-10048412';
+export const BENCHMARK_NOTIFICATION_ID = 'CA-1039';
 
 // ── Tabs ─────────────────────────────────────────────────────────────────────
 

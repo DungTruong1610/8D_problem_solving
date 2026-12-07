@@ -3,7 +3,7 @@
     "db": {
       "kind": "sqlite",
       "credentials": {
-        "url": "db.sqlite"
+        "url": "retail/cap-se215.sqlite"
       }
     },
     "auth": {

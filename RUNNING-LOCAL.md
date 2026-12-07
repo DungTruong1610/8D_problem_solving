@@ -1,19 +1,14 @@
-# Chạy bản SE215 trên máy
+# Chạy hai phiên bản trên cùng máy
 
-## Khởi động
+| Worktree | Giao diện | CAP API | DB SQLite (tính từ thư mục gốc từng worktree) |
+|---|---|---|---|
+| main · sản xuất | http://localhost:5544 | http://localhost:4008 | db.sqlite |
+| SE215-main · bán lẻ | http://localhost:5545 | http://localhost:4015 | retail/cap-se215.sqlite |
 
-Tại thư mục gốc của nhánh `SE215-main`, dùng Node.js 22.20.0 và cài frontend một lần:
+Chạy `npm run dev` trong worktree muốn mở. Cài dependencies theo [README](README.md) lần đầu. Giữ mỗi tiến trình trong terminal riêng. Tệp SQLite của bản SE215 được tạo từ các CSV của nhánh nếu chưa tồn tại. Các lần khởi động sau tiếp tục dùng cùng DB, bao gồm các quyết định người dùng đã lưu. Không cần chép DB từ main. Có thể dùng chế độ AI mô phỏng mặc định của dự án.
 
-```powershell
-npm ci --prefix app/8D_hackathon_ui --legacy-peer-deps
-npm run dev
-```
-
-Truy cập [8D Retail Copilot](http://127.0.0.1:5544/). `npm start`, `npm run dev:local` và `.\start-dev.ps1` cũng mở bản retail. Cổng 5544 phải trống. Ứng dụng dùng SQLite tích hợp trong Node và chạy được mà không cần khoá AI hoặc máy chủ SAP.
-
-## Dữ liệu và kiểm chứng
-
-- `retail/cases.json` là bộ dữ liệu phát hành cùng nhánh. `retail/se215.sqlite` là DB cục bộ được tạo khi chạy. Có thể tạo DB trước bằng `npm run seed:sqlite`. Chạy lại chỉ thêm mã ca còn thiếu.
-- API đọc danh sách tại `/api/retail/cases`. Nhật ký theo ca nằm ở `/api/retail/cases/CA-1039/reviews`. Quyết định và bước mới được ghi trong cùng giao dịch SQLite.
-- Muốn chạy thử trên DB riêng, đặt biến môi trường `SE215_DB_PATH` thành đường dẫn tệp SQLite mới trước khi khởi động. Các tệp DB sản xuất mô phỏng của dự án đời trước không được dùng trong luồng retail.
-- Chạy `npm run test:retail` để kiểm tra seed, chuyển bước, tình huống D6 không đạt và lưu lại sau khi mở DB lần nữa. Chạy `npm run build` rồi `npm run preview --prefix app/8D_hackathon_ui` để xem bản build có API cục bộ.
+- `npm run deploy:sqlite` khởi tạo DB bán lẻ nếu thiếu.
+- `npm run seed:sqlite` nạp cấu hình và tiền lệ bán lẻ.
+- Nguồn cho 10 ca là `retail/cases.json`. Sau khi sửa dữ liệu nguồn để phát hành cho DB mới, chạy `npx tsx retail/generate-seeds.ts` và `npm run bundle:library` để tạo CSV CAP, tệp nhập mẫu và kho tiền lệ.
+- API OData của giao diện: `http://localhost:5545/api/cnma/EIGHTD_SRV/Reports`. CA-1039 mở ở D4. CA-1031 là ca đã đóng để tra tiền lệ.
+- Trang hướng dẫn và các fixture kiểm thử kỹ thuật kế thừa từ dự án gốc. Chúng tách khỏi danh sách báo cáo demo trong DB.

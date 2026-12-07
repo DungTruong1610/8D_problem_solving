@@ -1,0 +1,66 @@
+{
+  "notificationId": "CA-1045",
+  "origin": "Q3 - Internal Defect",
+  "symptomShortText": "Combo bánh tính sai giá giờ cao điểm",
+  "status": "In Process",
+  "foundDate": "2026-09-18",
+  "completionDate": null,
+  "quantityExtent": null,
+  "referenceNumber": "CA-1045",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "CB-004",
+    "description": "Combo thưởng trăng",
+    "materialGroup": "Hệ thống POS"
+  },
+  "batch": {
+    "batchId": "Chiến dịch TT26",
+    "materialId": "CB-004"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1045",
+    "description": "Q.1 · Q.10"
+  },
+  "defect": {
+    "defectCode": "RT-1045",
+    "defectCodeGroup": "RT",
+    "defectText": "Combo bánh tính sai giá giờ cao điểm",
+    "defectClass": "Major"
+  },
+  "inspections": [
+    {
+      "characteristic": "Biên lai thử",
+      "measuredValue": "Hai mã ưu đãi cùng áp dụng lên một dòng combo.",
+      "equipment": "Q.1 · Q.10"
+    },
+    {
+      "characteristic": "Lịch phát hành",
+      "measuredValue": "Hai máy còn bộ quy tắc đợt trước.",
+      "equipment": "Q.1 · Q.10"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210007",
+      "partnerName": "Điều phối POS",
+      "functionTitle": "Điều phối POS",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Điều phối POS",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": null,
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan.",
+      "status": "Completed"
+    }
+  ],
+  "lessonsLearned": null
+}

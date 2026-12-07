@@ -1,0 +1,69 @@
+{
+  "notificationId": "CA-1036",
+  "origin": "Q1 - Customer Complaint",
+  "symptomShortText": "Hộp bánh móp sau khi giao",
+  "status": "In Process",
+  "foundDate": "2026-09-18",
+  "completionDate": null,
+  "quantityExtent": null,
+  "referenceNumber": "CA-1036",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "BTD-120",
+    "description": "Bánh dẻo đậu xanh",
+    "materialGroup": "Vận chuyển"
+  },
+  "batch": {
+    "batchId": "DX-0917",
+    "materialId": "BTD-120"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1036",
+    "description": "Tuyến DC → Q.3"
+  },
+  "defect": {
+    "defectCode": "RT-1036",
+    "defectCodeGroup": "RT",
+    "defectText": "Hộp bánh móp sau khi giao",
+    "defectClass": "Major"
+  },
+  "inspections": [
+    {
+      "characteristic": "Ảnh bàn giao Q.3",
+      "measuredValue": "Hộp móp tập trung ở tầng thấp.",
+      "equipment": "Tuyến DC → Q.3"
+    },
+    {
+      "characteristic": "Phiếu xuất kho",
+      "measuredValue": "Cùng quy cách hộp trên hai tuyến có mức xếp khác nhau.",
+      "equipment": "Tuyến DC → Q.3"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210002",
+      "partnerName": "Điều phối giao nhận",
+      "functionTitle": "Điều phối giao nhận",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Điều phối giao nhận",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": {
+    "complaintReference": "CC-1036",
+    "customerPlantContact": "Tuyến DC → Q.3"
+  },
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận.",
+      "status": "Completed"
+    }
+  ],
+  "lessonsLearned": null
+}

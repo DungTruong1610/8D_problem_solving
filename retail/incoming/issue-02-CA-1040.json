@@ -1,0 +1,66 @@
+{
+  "notificationId": "CA-1040",
+  "origin": "Q3 - Internal Defect",
+  "symptomShortText": "Hộp quà thiếu cảnh báo dị ứng",
+  "status": "In Process",
+  "foundDate": "2026-09-18",
+  "completionDate": null,
+  "quantityExtent": null,
+  "referenceNumber": "CA-1040",
+  "entryMode": "outside-inspection",
+  "plant": "1000",
+  "material": {
+    "materialId": "HQ-004",
+    "description": "Hộp quà bốn bánh",
+    "materialGroup": "Nhãn và bao bì"
+  },
+  "batch": {
+    "batchId": "HQ-0920",
+    "materialId": "HQ-004"
+  },
+  "workCenter": {
+    "workCenterId": "RT-1040",
+    "description": "Q.3 · Kho nhãn"
+  },
+  "defect": {
+    "defectCode": "RT-1040",
+    "defectCodeGroup": "RT",
+    "defectText": "Hộp quà thiếu cảnh báo dị ứng",
+    "defectClass": "Critical"
+  },
+  "inspections": [
+    {
+      "characteristic": "Mẫu hộp tại Q.3",
+      "measuredValue": "Hai hộp mang bản in V2 trong khi mẫu duyệt là V3.",
+      "equipment": "Q.3 · Kho nhãn"
+    },
+    {
+      "characteristic": "Sổ cấp nhãn",
+      "measuredValue": "Cả hai phiên bản còn trong danh mục cấp phát.",
+      "equipment": "Q.3 · Kho nhãn"
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "210001",
+      "partnerName": "Phụ trách nhãn hàng",
+      "functionTitle": "Phụ trách nhãn hàng",
+      "partnerRole": "8D Team Leader"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "Quản lý ca",
+    "coordinator": "Phụ trách nhãn hàng",
+    "department": "Vận hành chuỗi"
+  },
+  "customerReference": null,
+  "actions": [
+    {
+      "lineNo": 1,
+      "actionType": "Containment",
+      "actionText": "Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô.",
+      "status": "Planned"
+    }
+  ],
+  "lessonsLearned": null
+}

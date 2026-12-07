@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DB_FILE = path.join(ROOT, process.argv[2] ?? 'db.sqlite');
+const DB_FILE = path.join(ROOT, process.argv[2] ?? 'retail/cap-se215.sqlite');
 const OUT_DIR = path.join(ROOT, 'db', 'data');
 
 const TABLES = [

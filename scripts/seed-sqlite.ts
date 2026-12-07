@@ -18,7 +18,7 @@ async function main() {
     // Ensure database profile is sqlite
     (cds.env.requires as any).db = {
         kind: 'sqlite',
-        credentials: { url: 'db.sqlite' }
+        credentials: { url: 'retail/cap-se215.sqlite' }
     };
 
     (cds.model as any) = await cds.load('*');
@@ -43,7 +43,7 @@ async function main() {
     await seedDefaultModelsIfEmpty();
 
     // 5. Seed Complete 8D Case Library from Bundle
-    console.log('[5/5] Seeding 25 Full 8D Precedent Cases from Bundle...');
+    console.log('[5/5] Seeding SE215 retail precedents from Bundle...');
     const report = await seedLibraryFromBundle();
     if (report) {
         console.log(`[PASS] Seeded cases — Inserted: ${report.inserted}, Replaced: ${report.replaced}, Skipped: ${report.skipped.length}, Total: ${report.total}`);
