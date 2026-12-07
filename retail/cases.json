@@ -1,0 +1,300 @@
+[
+  {
+    "id": "CA-1039",
+    "title": "Bánh có đốm mốc trước hạn dùng",
+    "category": "Chất lượng sản phẩm",
+    "product": "Bánh nướng thập cẩm 150 g",
+    "sku": "BTN-150",
+    "lot": "L-2408-17",
+    "location": "DC-BD · Q.1 · Q.3 · Q.7",
+    "owner": "Chuyên viên chất lượng chuỗi",
+    "risk": "Cao",
+    "stage": 4,
+    "problem": "Ba cửa hàng phản ánh cùng lô trong hai ngày. 41 hộp nằm trong phạm vi điều tra. Hạn dùng trên nhãn là 25/09/2026.",
+    "containment": "Tạm giữ lô tại kho và các điểm nhận. Đối chiếu lượng đã bán, đã giữ và còn thiếu xác nhận.",
+    "investigation": "Đối chiếu cùng lô ở khu A và B. Kiểm tra giả thuyết máy hút ẩm khu B ngừng hoạt động và lý do cảnh báo không đến người trực.",
+    "correction": "Khôi phục thiết bị và thử đường báo lỗi tới trưởng ca. Chỉ giải phóng hàng theo quyết định riêng của bộ phận chất lượng.",
+    "verification": "Đối chiếu nhật ký ẩm trong 14 ngày và kết quả kiểm mẫu lô kế tiếp trước khi xác nhận hiệu quả.",
+    "prevention": "Bổ sung người nhận cảnh báo dự phòng và lịch thử cảnh báo vào sổ bàn giao kho.",
+    "closure": "Lưu đối chứng A/B, kết quả kiểm mẫu và xác nhận của quản lý chất lượng vào hồ sơ lô.",
+    "evidence": [
+      [
+        "Phiếu phản ánh CC-2026-0412",
+        "Ba cửa hàng ghi nhận đốm mốc trước hạn trên cùng mã lô."
+      ],
+      [
+        "Nhật ký cảm biến DC-BD",
+        "Khu A ghi 58% RH, khu B ghi 82% RH. Ngưỡng nội bộ của ca mô phỏng là 65%."
+      ],
+      [
+        "Phiếu bảo trì và sơ đồ phân lô",
+        "Máy hút ẩm khu B dừng 9 ngày. Hàng đối chứng cùng lô lưu khu A chưa ghi nhận phản ánh."
+      ],
+      [
+        "Biên bản kiểm chứng sau sửa",
+        "Chưa có đủ chuỗi đo 14 ngày và kết quả kiểm mẫu lô kế tiếp."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1040",
+    "title": "Hộp quà thiếu cảnh báo dị ứng",
+    "category": "Nhãn và bao bì",
+    "product": "Hộp quà bốn bánh",
+    "sku": "HQ-004",
+    "lot": "HQ-0920",
+    "location": "Q.3 · Kho nhãn",
+    "owner": "Phụ trách nhãn hàng",
+    "risk": "Cao",
+    "stage": 3,
+    "problem": "Hai mẫu hộp quà có nhân chứa hạt nhưng thiếu dòng cảnh báo đã duyệt.",
+    "containment": "Giữ các hộp dùng phiên bản nhãn nghi vấn, đối chiếu nơi nhận theo lô.",
+    "investigation": "So bản in với bản đã duyệt và kiểm tra bước nghiệm thu nhãn.",
+    "correction": "Khóa phiên bản cũ và bổ sung đối chiếu bản in đầu lô.",
+    "verification": "Kiểm các lô in kế tiếp theo mẫu nhãn đã ký.",
+    "prevention": "Gắn mã phiên bản vào phiếu cấp nhãn tại mọi kho.",
+    "closure": "Lưu bản duyệt và xác nhận phạm vi hàng đã xử lý.",
+    "evidence": [
+      [
+        "Mẫu hộp tại Q.3",
+        "Hai hộp mang bản in V2 trong khi mẫu duyệt là V3."
+      ],
+      [
+        "Sổ cấp nhãn",
+        "Cả hai phiên bản còn trong danh mục cấp phát."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1036",
+    "title": "Hộp bánh móp sau khi giao",
+    "category": "Vận chuyển",
+    "product": "Bánh dẻo đậu xanh",
+    "sku": "BTD-120",
+    "lot": "DX-0917",
+    "location": "Tuyến DC → Q.3",
+    "owner": "Điều phối giao nhận",
+    "risk": "Vừa",
+    "stage": 5,
+    "problem": "Ba chuyến cùng tuyến có hộp móp ở tầng dưới của kiện.",
+    "containment": "Giữ riêng kiện bị móp và đối chiếu ảnh khi xuất và khi nhận.",
+    "investigation": "Kiểm tra liên hệ giữa cách xếp chồng và vị trí hộp bị móp.",
+    "correction": "Giới hạn chiều cao chồng kiện, thử vách ngăn.",
+    "verification": "So tỷ lệ móp ở ba chuyến thử với các chuyến trước.",
+    "prevention": "Thêm hình mẫu cách xếp vào phiếu bàn giao tuyến.",
+    "closure": "Lưu biên bản thử tuyến và quy cách đóng kiện.",
+    "evidence": [
+      [
+        "Ảnh bàn giao Q.3",
+        "Hộp móp tập trung ở tầng thấp."
+      ],
+      [
+        "Phiếu xuất kho",
+        "Cùng quy cách hộp trên hai tuyến có mức xếp khác nhau."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1031",
+    "title": "Giá trên kệ khác giá thanh toán",
+    "category": "Giá và khuyến mãi",
+    "product": "Bánh nướng trà xanh",
+    "sku": "BTN-151",
+    "lot": "Đợt giá T9",
+    "location": "Q.1 · Q.5",
+    "owner": "Quản lý ngành hàng",
+    "risk": "Vừa",
+    "stage": 9,
+    "problem": "Hai cửa hàng còn hiển thị giá đợt trước sau khi POS đổi giá.",
+    "containment": "Đối chiếu giá tại quầy, kệ và các giao dịch bị ảnh hưởng.",
+    "investigation": "Đợt đổi giá phát hành trước giờ xác nhận đã thay tem.",
+    "correction": "Ghép lịch kích hoạt giá với xác nhận thay tem tại điểm bán.",
+    "verification": "Đối chiếu giỏ hàng thử và tem mới ở cả hai điểm.",
+    "prevention": "Thêm xác nhận thay tem vào quy trình đổi giá toàn chuỗi.",
+    "closure": "Lưu bằng chứng đối chiếu và lịch thay tem đã duyệt.",
+    "evidence": [
+      [
+        "Biên lai và ảnh tem",
+        "Cùng SKU, cùng thời điểm nhưng hiển thị hai giá."
+      ],
+      [
+        "Biên bản kiểm tra lại",
+        "Giá kệ và POS khớp ở cả hai cửa hàng sau lần triển khai thử."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1042",
+    "title": "Thiếu bánh tại Q.1 trước Trung thu",
+    "category": "Tồn kho",
+    "product": "Bánh Trung thu đặc biệt",
+    "sku": "BTT-001",
+    "lot": "Phân bổ mùa vụ",
+    "location": "Q.1 · Q.7 · Q.11",
+    "owner": "Quản lý vận hành",
+    "risk": "Cao",
+    "stage": 3,
+    "problem": "Q.1 còn 25 hộp, dự kiến hết sau 12 giờ. Q.7 có thể cấp tối đa 80 hộp; Q.11 chưa xác minh.",
+    "containment": "Trình đề xuất điều chuyển tối đa 80 hộp từ Q.7 sang Q.1, ghi riêng lúc duyệt và lúc nhận.",
+    "investigation": "Đối chiếu tốc độ bán với lịch đặt bù trước khi kết luận ngưỡng cố định gây thiếu hàng.",
+    "correction": "Thử ngưỡng đặt bù theo tốc độ bán trong ngày cao điểm.",
+    "verification": "Đo giờ trống kệ và hàng dư ở cả điểm gửi lẫn điểm nhận.",
+    "prevention": "Quy định người duyệt thay đổi ngưỡng theo mùa vụ.",
+    "closure": "Lưu kết quả phân bổ và điều kiện áp dụng cho mùa sau.",
+    "evidence": [
+      [
+        "Ảnh chụp tồn lúc 10:30",
+        "Q.1 còn 25 hộp; Q.7 có thể điều chuyển tối đa 80 hộp."
+      ],
+      [
+        "Phiếu đối chiếu Q.11",
+        "Thiếu số tồn đã xác minh; không dùng Q.11 làm nguồn."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1043",
+    "title": "Nhân hạt được đổi trước khi cập nhật hồ sơ",
+    "category": "Nhà cung cấp",
+    "product": "Bánh ngũ hạt",
+    "sku": "BNH-160",
+    "lot": "NH-0919",
+    "location": "Kho nhận · Nhà cung cấp A",
+    "owner": "Phụ trách thu mua",
+    "risk": "Cao",
+    "stage": 2,
+    "problem": "Hồ sơ nguyên liệu đi cùng lô mới khác đặc tả đang được phê duyệt.",
+    "containment": "Tạm giữ lô và rà danh sách điểm đã nhận.",
+    "investigation": "Đối chiếu lịch thay nguyên liệu với nhật ký thông báo và duyệt thay đổi.",
+    "correction": "Yêu cầu đối soát đặc tả trước mỗi lần tiếp nhận thay đổi.",
+    "verification": "Kiểm tra hồ sơ ba lần nhận kế tiếp.",
+    "prevention": "Bổ sung người duyệt thay đổi của cả hai bên.",
+    "closure": "Lưu xác nhận nhà cung cấp và kết quả nghiệm thu.",
+    "evidence": [
+      [
+        "Phiếu nguyên liệu",
+        "Danh mục của lô NH-0919 có thay đổi so với bản mua hàng."
+      ],
+      [
+        "Sổ tiếp nhận",
+        "Chưa tìm thấy xác nhận thay đổi trước ngày nhận."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1044",
+    "title": "Bánh lạnh tăng nhiệt trên tuyến giao tối",
+    "category": "Kho lạnh",
+    "product": "Bánh trung thu kem",
+    "sku": "BTK-090",
+    "lot": "K-0916",
+    "location": "Kho lạnh · Q.7",
+    "owner": "Giám sát kho lạnh",
+    "risk": "Cao",
+    "stage": 3,
+    "problem": "Nhật ký hai chuyến tối có khoảng tăng nhiệt trùng thời gian chờ bàn giao.",
+    "containment": "Cách ly kiện liên quan, chuyển hồ sơ nhiệt cho chất lượng đánh giá.",
+    "investigation": "So thời gian mở cửa thùng và nhật ký chờ bàn giao giữa các chuyến.",
+    "correction": "Thử khung giờ bàn giao có người nhận và cảnh báo mở cửa kéo dài.",
+    "verification": "Đối chiếu nhật ký các chuyến thử trên cùng tuyến.",
+    "prevention": "Chuẩn hóa lịch nhận và phân công xử lý cảnh báo.",
+    "closure": "Lưu kết quả đánh giá lô và biên bản thử tuyến.",
+    "evidence": [
+      [
+        "Thiết bị ghi nhiệt K-09",
+        "Hai đoạn tăng nhiệt trong khung giao tối."
+      ],
+      [
+        "Nhật ký bến nhận",
+        "Cả hai chuyến chờ người nhận lâu hơn tuyến đối chứng."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1045",
+    "title": "Combo bánh tính sai giá giờ cao điểm",
+    "category": "Hệ thống POS",
+    "product": "Combo thưởng trăng",
+    "sku": "CB-004",
+    "lot": "Chiến dịch TT26",
+    "location": "Q.1 · Q.10",
+    "owner": "Điều phối POS",
+    "risk": "Vừa",
+    "stage": 4,
+    "problem": "Hai máy tính thêm ưu đãi cũ khi quét combo bốn bánh.",
+    "containment": "Tạm dừng mã ưu đãi bị chồng và rà biên lai liên quan.",
+    "investigation": "Tái hiện giỏ hàng trên hai phiên bản quy tắc khuyến mãi.",
+    "correction": "Gỡ điều kiện chồng lấn và kiểm thử giỏ hàng mẫu.",
+    "verification": "So hóa đơn thử tại hai điểm trước và sau đồng bộ.",
+    "prevention": "Thêm bài kiểm tra combo vào quy trình phát hành.",
+    "closure": "Lưu phiên bản cấu hình và hóa đơn đối chứng.",
+    "evidence": [
+      [
+        "Biên lai thử",
+        "Hai mã ưu đãi cùng áp dụng lên một dòng combo."
+      ],
+      [
+        "Lịch phát hành",
+        "Hai máy còn bộ quy tắc đợt trước."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1046",
+    "title": "Đơn nhận tại quầy đã bán hết dù báo còn",
+    "category": "Dịch vụ khách hàng",
+    "product": "Hộp trăng rằm",
+    "sku": "HQT-006",
+    "lot": "Đơn nhận tại quầy",
+    "location": "Q.3 · Kênh online",
+    "owner": "Điều phối đa kênh",
+    "risk": "Vừa",
+    "stage": 3,
+    "problem": "Ba khách có xác nhận đặt hộp nhưng đến quầy không còn hàng.",
+    "containment": "Liên hệ các đơn bị ảnh hưởng và kiểm đếm tồn khả dụng.",
+    "investigation": "So thời điểm giữ hàng, cập nhật online và bán tại POS.",
+    "correction": "Thử giữ tồn ngay khi xác nhận đơn nhận tại quầy.",
+    "verification": "Đối chiếu đơn xác nhận với số hộp bàn giao trong tuần thử.",
+    "prevention": "Theo dõi độ trễ đồng bộ và phân công người xử lý đơn lỗi.",
+    "closure": "Lưu số đơn bị ảnh hưởng cùng kết quả thử.",
+    "evidence": [
+      [
+        "Danh sách đơn nhận hàng",
+        "Ba đơn đã xác nhận thiếu hộp khi bàn giao."
+      ],
+      [
+        "Nhật ký POS",
+        "Có giao dịch tại quầy trong khoảng chờ cập nhật tồn."
+      ]
+    ]
+  },
+  {
+    "id": "CA-1047",
+    "title": "Dấu vết côn trùng tái xuất ở kho hộp quà",
+    "category": "Vệ sinh điểm bán",
+    "product": "Hộp quà đoàn viên",
+    "sku": "HQ-008",
+    "lot": "KV-KHO-02",
+    "location": "Kho sau quầy Q.5",
+    "owner": "Quản lý cửa hàng",
+    "risk": "Cao",
+    "stage": 2,
+    "problem": "Hai lần kiểm tra ghi nhận dấu vết ở cùng góc kho sau vệ sinh.",
+    "containment": "Khoanh vùng kệ và chuyển lô liên quan cho phụ trách chất lượng kiểm tra.",
+    "investigation": "Đối chiếu sơ đồ kệ, điểm tiếp giáp cửa và lịch vệ sinh.",
+    "correction": "Khắc phục khe hở đã xác minh và bố trí lại điểm kiểm tra.",
+    "verification": "Theo dõi các lần kiểm tra liên tiếp tại vùng ảnh hưởng và vùng đối chứng.",
+    "prevention": "Cập nhật sơ đồ kiểm tra và sổ bàn giao ca.",
+    "closure": "Lưu kết quả tái kiểm trước khi đóng hồ sơ.",
+    "evidence": [
+      [
+        "Sổ vệ sinh",
+        "Hai lần ghi nhận tại cùng vị trí."
+      ],
+      [
+        "Sơ đồ kho",
+        "Kệ nằm cạnh cửa nhận hàng; nguyên nhân đang xác minh."
+      ]
+    ]
+  }
+]
