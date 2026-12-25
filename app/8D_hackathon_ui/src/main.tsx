@@ -6,23 +6,15 @@ import '@/styles/index.css';
 import './i18n';
 import App from '@/App';
 import { queryClient } from '@/query-client';
-import { FioriThemeProvider } from '@/contexts/fiori-theme-context';
-import { initFLPMessageListener } from '@/hooks/use-flpsync';
-import { registerAiRegistry } from '@/config/ai-registry';
-
+import { initFLPMessageListener } from '@/lib/flpsync';
 
 // Initialize FLP postMessage listener for BTP Workzone iframe communication
 initFLPMessageListener();
 
-// Registry AI của CDK là theo từng bundle — bundle UI phải tự đăng ký.
-registerAiRegistry();
-
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
-            <FioriThemeProvider>
-                <App />
-            </FioriThemeProvider>
+            <App />
         </QueryClientProvider>
-    </StrictMode>
+    </StrictMode>,
 );

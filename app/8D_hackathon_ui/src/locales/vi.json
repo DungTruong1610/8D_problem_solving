@@ -1,0 +1,16 @@
+{
+    "app": {
+        "title": "8D Healthcare Copilot",
+        "description": "Điều tra chất lượng và sự cố thiết bị bệnh viện"
+    },
+    "nav": {
+        "dashboard": "Tổng quan",
+        "incidents": "Sự cố",
+        "investigations": "Điều tra 8D",
+        "library": "Kho tri thức",
+        "equipment": "Thiết bị & bảo trì",
+        "workflow": "Cấu hình AI",
+        "guide": "Hướng dẫn",
+        "logOut": "Đăng xuất"
+    }
+}

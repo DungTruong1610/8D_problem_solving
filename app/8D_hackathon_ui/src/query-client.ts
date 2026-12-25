@@ -1,12 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 
 export const queryClient = new QueryClient({
     defaultOptions: {
         queries: {
-            staleTime: 5 * 60 * 1000, // 5 minutes
+            staleTime: 30_000,
+            // Client errors (401, 403, 404, validation) do not get better by retrying.
             retry: (failureCount, error) => {
-                // Never retry 403 — authorization issue, not transient
-                if ((error as any)?.response?.status === 403) return false;
+                const status = isAxiosError(error) ? error.response?.status : undefined;
+                if (status && status < 500) return false;
                 return failureCount < 1;
             },
             refetchOnWindowFocus: false,

@@ -1,69 +1,91 @@
-import { HashRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { useEffect, useRef } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, type ReactNode } from 'react';
+import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { Toaster } from 'sonner';
-import { MainLayout } from '@/components/layouts';
-import { ErrorBoundary } from '@/components/common';
-import { WalkthroughProvider } from '@/components/walkthrough';
-import { useFLPSyncDirect, getInitialFLPRoute } from '@/hooks/use-flpsync';
+import { Button } from '@cnma/react-ui';
+import { Layout } from '@/components/layout';
+import { Loading } from '@/components/ui';
+import { AuthProvider, useAuth } from '@/lib/auth';
+import { getInitialFLPRoute, useFLPSyncDirect } from '@/lib/flpsync';
+import { LoginPage } from '@/pages/login';
 
-import {
-    WorkflowPage,
-    EightDListPage,
-    EightDDetailPage,
-    MasterDataPage,
-    GuidePage,
-} from '@/pages';
- 
-// Sync React Router navigation with parent FLP shell URL
+const Dashboard = lazy(() => import('@/pages/dashboard'));
+const IncidentList = lazy(() => import('@/pages/incidents/list'));
+const IncidentNew = lazy(() => import('@/pages/incidents/new'));
+const IncidentDetail = lazy(() => import('@/pages/incidents/detail'));
+const EightDList = lazy(() => import('@/pages/eightd/list'));
+const EightDDetail = lazy(() => import('@/pages/eightd/detail'));
+const LibraryPage = lazy(() => import('@/pages/library'));
+const EquipmentPage = lazy(() => import('@/pages/equipment'));
+const AiConfig = lazy(() => import('@/pages/ai-config'));
+const Guide = lazy(() => import('@/pages/guide'));
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+    state = { failed: false };
+
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+
+    render() {
+        if (!this.state.failed) return this.props.children;
+        return (
+            <div role="alert" className="mx-auto max-w-md p-8 text-center">
+                <h1 className="text-lg font-semibold">Màn hình gặp lỗi</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Tải lại trang. Nếu vẫn lỗi, báo cho quản trị hệ thống.</p>
+                <Button type="button" className="mt-3" onClick={() => window.location.reload()}>Tải lại trang</Button>
+            </div>
+        );
+    }
+}
+
+/** Keeps the BTP Work Zone shell URL in step when the app runs inside it. */
 function ShellSync() {
     useFLPSyncDirect();
+    const navigate = useNavigate();
+    const done = useRef(false);
+    useEffect(() => {
+        if (done.current) return;
+        done.current = true;
+        const route = getInitialFLPRoute();
+        if (route && route !== '/') navigate(route, { replace: true });
+    }, [navigate]);
     return null;
 }
 
-// Navigate to initial deep-link route from BTP Workzone on first load
-function InitialRouteNavigator() {
-    const navigate = useNavigate();
-    const hasNavigated = useRef(false);
-
-    useEffect(() => {
-        if (hasNavigated.current) return;
-        hasNavigated.current = true;
-        const initialRoute = getInitialFLPRoute();
-        if (initialRoute && initialRoute !== '/') {
-            navigate(initialRoute, { replace: true });
-        }
-    }, [navigate]);
-
-    return null;
+function Protected() {
+    const { user } = useAuth();
+    const { pathname, search } = useLocation();
+    if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+    return <Layout />;
 }
 
 export default function App() {
     return (
         <HashRouter>
-            <ShellSync />
-            <InitialRouteNavigator />
-            <div className="min-h-screen bg-background">
+            <AuthProvider>
+                <ShellSync />
                 <ErrorBoundary>
-                    <WalkthroughProvider>
+                    <Suspense fallback={<Loading />}>
                         <Routes>
-                            <Route element={<MainLayout />}>
-                                {/* ─── Application Routes ─── */}
-                                <Route path="/" element={<Navigate to="/8d" replace />} />
-                                <Route path="/8d" element={<EightDListPage />} />
-                                <Route path="/8d/:id" element={<EightDDetailPage />} />
-                                <Route path="/master-data" element={<MasterDataPage />} />
-                                <Route path="/workflow" element={<WorkflowPage />} />
-                                <Route path="/guide" element={<GuidePage />} />
-                                <Route path="/verify" element={<Navigate to="/guide" replace />} />
-
-                                <Route path="*" element={<Navigate to="/8d" replace />} />
+                            <Route path="/login" element={<LoginPage />} />
+                            <Route element={<Protected />}>
+                                <Route path="/" element={<Dashboard />} />
+                                <Route path="/incidents" element={<IncidentList />} />
+                                <Route path="/incidents/new" element={<IncidentNew />} />
+                                <Route path="/incidents/:id" element={<IncidentDetail />} />
+                                <Route path="/8d" element={<EightDList />} />
+                                <Route path="/8d/:id" element={<EightDDetail />} />
+                                <Route path="/library" element={<LibraryPage />} />
+                                <Route path="/equipment" element={<EquipmentPage />} />
+                                <Route path="/ai-config" element={<AiConfig />} />
+                                <Route path="/guide" element={<Guide />} />
+                                <Route path="*" element={<Navigate to="/" replace />} />
                             </Route>
                         </Routes>
-                    </WalkthroughProvider>
+                    </Suspense>
                 </ErrorBoundary>
-                <Toaster richColors closeButton />
-            </div>
+                <Toaster richColors closeButton toastOptions={{ closeButtonAriaLabel: 'Đóng thông báo' }} containerAriaLabel="Thông báo" />
+            </AuthProvider>
         </HashRouter>
     );
 }
-

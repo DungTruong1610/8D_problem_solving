@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2026-0902",
+  "symptomShortText": "Máy sinh hóa A03 dừng báo áp suất bơm rửa thấp, có nước đọng dưới khoang bơm",
+  "description": "Máy dừng giữa ca, phát hiện nước rò dưới khoang bơm rửa.",
+  "recordStatus": "Completed",
+  "severity": "High",
+  "foundDate": "2026-12-01",
+  "completionDate": "2026-12-15",
+  "referenceNumber": "PBSC-2026-0902",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A03",
+    "name": "Máy sinh hóa A03",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-450 (giả lập)",
+    "location": "Phòng máy sinh hóa 2"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "E-PMP-12",
+  "operationalImpact": {
+    "description": "Chuyển mẫu sang máy khác, chậm trả kết quả",
+    "affectedCount": 31,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A03",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A03 (LAB-A03)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 01/12/2026 10:26\nThời điểm gửi báo cáo: 01/12/2026 10:35\nMô tả: Máy A03 dừng, dưới máy có vệt nước phía khoang bơm.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-A03",
+      "text": "Nhật ký thiết bị LAB-A03 ngày 01/12/2026\n01/12/2026 10:10 Áp suất bơm rửa dao động 0.8–1.3 bar\n01/12/2026 10:25 E-PMP-12 Áp suất bơm rửa thấp, dừng máy\n01/12/2026 11:40 Kỹ sư thiết bị mở khoang bơm, phát hiện ống bơm nứt\n01/12/2026 12:30 Thay ống bơm\n01/12/2026 13:00 Áp suất bơm rửa 1.4 bar ổn định, không rò",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì LAB-A03",
+      "text": "Ống bơm rửa nứt do mỏi, đã vượt số giờ khuyến nghị của thiết bị.\nPhòng vật tư không theo dõi số giờ chạy của máy, lịch thay ống tính theo năm.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Số giờ chạy được ghi hằng tháng trong 3 tháng; ống thay đúng mốc, không lặp lại E-PMP-12.\nNgười xác minh: Chuyên viên QLCL 1, ngày 15/12/2026.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2026-12-01T10:25:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2026-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2026-12-01T10:26:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2026-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2026-12-01T10:35:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2026-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2026-12-01T13:00:00+07:00",
+      "locator": "dòng 6",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2026-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-A03",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2026-12-15T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Áp suất bơm rửa",
+      "reading": "0.8",
+      "lowerLimit": 1.2,
+      "upperLimit": 1.6,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-A03"
+    },
+    {
+      "checkItem": "Chênh áp qua lọc đường rửa",
+      "reading": "0.1",
+      "lowerLimit": null,
+      "upperLimit": 0.2,
+      "uom": "bar",
+      "result": "Pass",
+      "equipmentId": "LAB-A03"
+    },
+    {
+      "checkItem": "Ống bơm rửa",
+      "reading": "Nứt, rò nước",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "LAB-A03"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Lịch thay ống bơm rửa tính theo năm, không theo số giờ chạy",
+      "metricValue": "Ống vượt số giờ khuyến nghị",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Material",
+      "description": "Bộ lọc đường rửa bị tắc",
+      "metricValue": "Chênh áp qua lọc 0.1 bar",
+      "isRootCause": false,
+      "source": "S2"
+    },
+    {
+      "category": "Machine",
+      "description": "Động cơ bơm hỏng",
+      "metricValue": "Thay ống xong áp suất đạt",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao áp suất thấp?",
+      "answer": "Ống bơm rửa nứt và rò.",
+      "evidenceCitation": "checks#3"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao ống nứt?",
+      "answer": "Ống đã dùng quá số giờ khuyến nghị.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao không thay đúng hạn? (nguyên nhân gốc)",
+      "answer": "Lịch thay theo năm, không theo dõi giờ chạy.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Chuyển mẫu sang LAB-A01 và LAB-A02, lau khô khoang bơm trước khi mở điện",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2026-12-01",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay ống bơm và ghi số giờ chạy tại thời điểm thay",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2026-12-15",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Lịch thay linh kiện hao mòn theo số giờ chạy cho máy sinh hóa",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2026-12-15",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Áp suất thấp kèm rò nước trên LAB-A03, lọc sạch",
+    "isNot": "Trường hợp LAB-A02 trước đó do tắc lọc, không rò",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-CHEM-01",
+    "description": "Tắc hoặc suy giảm đường rửa làm máy sinh hóa dừng giữa ca"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Kiểm tra chênh áp qua lọc giúp loại nhanh giả thuyết tắc lọc",
+    "whatDidnt": "Số giờ chạy phải lấy từ máy vì không có sổ theo dõi"
+  }
+}
