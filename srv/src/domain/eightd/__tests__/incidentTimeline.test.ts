@@ -1,4 +1,4 @@
-import { applyResolution, computeTimeline, parseInstant, type Observation, hospitalDate } from '../../../../../shared/incident-timeline';
+import { applyResolution, computeTimeline, parseInstant, type Observation, hospitalDate, readableInstant } from '../../../../../shared/incident-timeline';
 
 const obs = (observationId: string, field: Observation['field'], value: string, extra: Partial<Observation> = {}): Observation => ({
     observationId, sourceId: `S-${observationId}`, field, value, status: 'recorded', ...extra,
@@ -89,5 +89,12 @@ describe('hospitalDate', () => {
     it('lấy ngày theo giờ Việt Nam, không theo UTC', () => {
         expect(hospitalDate('2026-12-25T18:44:00.000Z')).toBe('2026-12-26');
         expect(hospitalDate('2026-12-26T16:59:00.000Z')).toBe('2026-12-26');
+    });
+});
+
+describe('readableInstant', () => {
+    it('đổi mốc ISO sang giờ phút ngày theo múi giờ đã ghi, giữ nguyên chữ khác', () => {
+        expect(readableInstant('2026-12-20T08:15:00+07:00')).toBe('08:15 20/12/2026');
+        expect(readableInstant('LAB-A01')).toBe('LAB-A01');
     });
 });

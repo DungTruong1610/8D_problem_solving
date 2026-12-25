@@ -173,3 +173,7 @@ export function applyResolution(observations: readonly Observation[], r: Resolut
 /** Calendar date in hospital time (UTC+7). The server may run in UTC. */
 export const hospitalDate = (at: string | number | Date = Date.now()): string =>
     new Date(new Date(at).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
+
+/** `2026-11-05T10:15:00+07:00` → `10:15 05/11/2026`, in the offset it was written in. Other text passes through. */
+export const readableInstant = (value: unknown): string =>
+    String(value ?? '').trim().replace(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2}).*$/, '$4 $3/$2/$1');

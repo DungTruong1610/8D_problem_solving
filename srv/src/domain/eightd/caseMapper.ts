@@ -6,7 +6,7 @@
  * downtime and conflicts come from `computeTimeline` and nowhere else.
  */
 
-import { computeTimeline, FIELD_LABEL, OBSERVED_FIELDS, type Observation, type Timeline } from '../../../../shared/incident-timeline';
+import { computeTimeline, FIELD_LABEL, OBSERVED_FIELDS, readableInstant, type Observation, type Timeline } from '../../../../shared/incident-timeline';
 import {
     ACTION_TYPE_TO_STEP,
     ISHIKAWA_CATEGORIES,
@@ -194,7 +194,7 @@ function timelineGaps(timeline: Timeline): string[] {
     const gaps: string[] = [];
     for (const field of OBSERVED_FIELDS) {
         const state = timeline.fields[field];
-        const values = state.candidates.map((o) => `${o.sourceId || '?'}: ${o.value}`).join('; ');
+        const values = state.candidates.map((o) => `${o.sourceId || '?'}: ${readableInstant(o.value)}`).join('; ');
         if (state.state === 'conflict') {
             gaps.push(`Mâu thuẫn về ${FIELD_LABEL[field].toLowerCase()} (${values}); cần người có thẩm quyền xác nhận.`);
         } else if (state.state === 'invalid') {
