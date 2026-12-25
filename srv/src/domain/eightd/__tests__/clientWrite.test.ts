@@ -66,8 +66,12 @@ describe('giá trị sai kiểu không được xóa dữ liệu đã lưu', () 
         expect(() => guardClientValue('preventive.maintenancePlan', value, '{}', false)).toThrow(/không hợp lệ/);
     });
 
-    it('hai việc không được dùng chung một mã', () => {
-        expect(() => save([task(), task()], [])).toThrow(/mã riêng/);
+    it.each([
+        ['trùng hẳn', [task(), task()]],
+        ['chỉ khác khoảng trắng', [task(), task({ id: 't1 ' })]],
+        ['mã tự điền trùng mã khai', [task({ id: 'task-1' }), task({ id: undefined })]],
+    ])('hai việc không được dùng chung một mã: %s', (_name, value) => {
+        expect(() => save(value, [])).toThrow(/mã riêng/);
     });
 });
 
@@ -89,6 +93,12 @@ describe('sửa sự cố khi các nguồn đang mâu thuẫn', () => {
     it('không bỏ được một trong hai số đo', () => {
         expect(droppedConflict(both, [both[1]])).toBe('stoppedAt');
         expect(droppedConflict(both, [both[0], { ...both[1], value: '2026-12-20T08:15:00+07:00' }])).toBe('stoppedAt');
+    });
+
+    it('thêm giá trị không đọc được hoặc bỏ múi giờ không mở đường xóa', () => {
+        const unreadable = [...both, at('O3', 'S3', 'khoảng tám giờ')];
+        expect(droppedConflict(unreadable, [unreadable[1], unreadable[2]])).toBe('stoppedAt');
+        expect(droppedConflict(both, [{ ...both[0], value: '2026-12-20T08:15:00' }, both[1]])).toBe('stoppedAt');
     });
 
     it('giữ đủ hai số đo thì sửa được phần khác; không mâu thuẫn thì sửa tự do', () => {

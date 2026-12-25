@@ -142,16 +142,19 @@ export async function loadIncidentPayload(tx: any, incident: Record<string, any>
     return buildIncidentPayload(incident, sources ?? [], observations ?? [], checks ?? [], hospital?.name);
 }
 
+/** Instants compare by value only when both name their zone; anything else must match as text. */
 const reading = (value: unknown) => {
     const text = String(value ?? '').trim();
-    return /^\d{4}-\d{2}-\d{2}T/.test(text) ? String(Date.parse(text)) : text.toUpperCase();
+    return /^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:?\d{2})$/i.test(text) ? String(Date.parse(text)) : text.toUpperCase();
 };
 
-/** The conflicted field that would lose one of its recorded readings, or null. */
+/** The field with disagreeing readings that would lose one of them, or null. */
 export function droppedConflict(stored: Observation[], next: Array<{ field?: unknown; value?: unknown }>): ObservedField | null {
     const kept = new Set(next.map((o) => `${o.field}|${reading(o.value)}`));
-    return computeTimeline(stored).conflicts.find((field) =>
-        stored.some((o) => o.field === field && o.status !== 'rejected' && !kept.has(`${o.field}|${reading(o.value)}`))) ?? null;
+    const recorded = stored.filter((o) => o.status !== 'rejected');
+    const lost = recorded.find((o) => !kept.has(`${o.field}|${reading(o.value)}`)
+        && new Set(recorded.filter((x) => x.field === o.field).map((x) => reading(x.value))).size > 1);
+    return (lost?.field as ObservedField | undefined) ?? null;
 }
 
 /** Server-side rules for POST/PATCH/PUT on `Incidents`. Mutates `data` in place. */

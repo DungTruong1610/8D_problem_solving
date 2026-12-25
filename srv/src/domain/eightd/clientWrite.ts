@@ -35,7 +35,8 @@ function assignedActions(value: unknown, stored: unknown, approved: boolean): un
         throw fail('Danh sách việc phải là một mảng các việc.', 400);
     }
     // Evidence is matched by task id, so one file would satisfy every task sharing it.
-    const ids = value.map((task: Data) => String(task.id ?? '')).filter(Boolean);
+    // Compared as they will be read back: trimmed, and with the ids filled in for tasks without one.
+    const ids = normalizeTasks(value).map((task) => String(task.id).trim());
     if (new Set(ids).size !== ids.length) throw fail('Mỗi việc phải có mã riêng.', 400);
     const before = Array.isArray(stored) ? stored as Data[] : [];
     if (approved && JSON.stringify(plan(value)) !== JSON.stringify(plan(before))) {
