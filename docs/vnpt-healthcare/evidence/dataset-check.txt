@@ -1,0 +1,5 @@
+$ npx tsx data/healthcare/validate.mjs
+# node v22.20.0, 2026-12-26 03:01, commit 8eef319
+{"library":36,"rootCauses":{"Method":15,"Environment":6,"Material":7,"Measurement":4,"Man":2,"Machine":2},"Hospitals":1,"Departments":7,"MedicalEquipment":24,"Incidents":14,"IncidentSources":29,"IncidentObservations":65,"IncidentChecks":21,"EquipmentCheckRecords":64,"RiskRegister":8,"NumberRanges":2,"fixtures":11,"samples":4,"sop":5,"filesScanned":72}
+PASS
+# exit 0

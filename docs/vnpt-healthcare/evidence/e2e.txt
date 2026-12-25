@@ -1,0 +1,146 @@
+$ node scripts/e2e-run.mjs
+# node v22.20.0, 2026-12-26 03:01, commit 8eef319
+
+=== security
+PASS  security: anonymous request is 401
+PASS  security: old judge harness is gone
+PASS  security: unknown origin gets no CORS grant
+PASS  security: getCurrentUser returns the role
+
+=== demoA
+PASS  INC-2026-0001: seeded incident is readable
+PASS  INC-2026-0001: startEightD
+PASS  INC-2026-0001: analysis finished
+PASS  INC-2026-0001: provider is labelled mock
+PASS  INC-2026-0001: eight disciplines
+PASS  A: downtime is 42 minutes
+PASS  A: every observation points at a source
+PASS  A: precedents found, current case excluded
+PASS  A: Reporter cannot approve
+PASS  A: Engineer cannot approve
+PASS  A: D4 cannot be approved before D3
+PASS  A: D1 needs a named team leader
+PASS  A: save D1 team
+PASS  A: approve D1
+PASS  A: approve D2
+PASS  A: save D3 task
+PASS  A: approve D3
+PASS  A: person marks the root cause
+PASS  A: approve D4
+PASS  A: typed attachments are not evidence
+PASS  A: save D5 task
+PASS  A: approve D5
+PASS  A: D6 blocked while the task is open and has no evidence
+PASS  A: evidence record
+PASS  A: a stalled upload does not block other readers
+PASS  A: a file that is not a PDF is refused
+PASS  A: a refused file does not complete the task
+PASS  A: evidence upload
+PASS  A: the uploaded file completes the open task
+PASS  A: uploaded evidence cannot be replaced
+PASS  A: evidence cannot be smuggled into the create call
+PASS  A: a 2 MB evidence file uploads
+PASS  A: D5 task marked done
+PASS  A: priority and success criterion survive the save
+PASS  A: D6 still blocked without an effectiveness verdict
+PASS  A: record effectiveness
+PASS  A: approve D6
+PASS  A: an approved D5 task cannot be rewritten after D6
+PASS  A: D5 evidence cannot be deleted after D6
+PASS  A: an approved task plan cannot be rewritten
+PASS  A: approved D5 tasks cannot be wiped with null
+PASS  A: approved D5 tasks cannot be wiped with "xoa"
+PASS  A: a rerun cannot wipe approvals
+PASS  A: a downstream rerun cannot wipe approvals
+PASS  A: D8 blocked before D7
+PASS  A: save D7 task
+PASS  A: a plan sent as text is refused
+PASS  A: a saved preview cannot approve a proposal
+PASS  A: approve D7
+PASS  A: Quality cannot close (Manager only)
+PASS  A: Manager closes the record
+PASS  A: report is Closed with closedAt
+PASS  A: the incident is Completed too
+PASS  A: D8 cannot be approved twice (closing date stays)
+PASS  A: a completed incident cannot be rewritten
+PASS  A: audit trail recorded the approvals
+PASS  A: closed case written to the knowledge base once
+PASS  A: library keeps the person-marked cause
+PASS  A: library cases cannot be edited
+PASS  A: a second investigation of one incident is refused
+PASS  A: a closed record cannot be edited before D8 is reopened
+PASS  A: only a Manager reopens D8
+PASS  A: Manager reopens D8
+PASS  A: reopened case leaves the knowledge base
+PASS  A: the incident goes back to InProcess
+
+=== demoB
+PASS  INC-2026-0002: seeded incident is readable
+PASS  INC-2026-0002: startEightD
+PASS  INC-2026-0002: analysis finished
+PASS  INC-2026-0002: provider is labelled mock
+PASS  INC-2026-0002: eight disciplines
+PASS  B: stop-time conflict detected
+PASS  B: no downtime is chosen
+PASS  B: both sources are shown
+PASS  B: blocking stop on D4
+PASS  B: D3 can still be approved
+PASS  B: server refuses to approve D4 while sources disagree
+PASS  B: a note alone does not clear the conflict
+PASS  B: resolution needs a reason
+PASS  B: Reporter cannot resolve
+PASS  B: engineer resolves with a reason
+PASS  B: downtime re-computed to 42
+PASS  B: 08:15 kept as the report time
+PASS  B: edit history recorded
+PASS  B: D2-D8 returned to draft for re-review
+PASS  B: report columns updated
+PASS  B: incident row updated
+PASS  B: conflict stop is gone
+
+=== demoC
+PASS  INC-2026-0003: seeded incident is readable
+PASS  INC-2026-0003: startEightD
+PASS  INC-2026-0003: analysis finished
+PASS  INC-2026-0003: provider is labelled mock
+PASS  INC-2026-0003: eight disciplines
+PASS  C: no precedent is invented
+PASS  C: says why there is none
+PASS  C: downtime unknown, not zero
+PASS  C: AI does not mark a root cause
+PASS  C: D4 blocked for lack of evidence
+PASS  C: cannot be closed
+
+=== intake
+PASS  intake: JSON import accepted
+PASS  intake: a client cannot claim a time was confirmed
+PASS  intake: incomplete JSON is refused
+PASS  intake: broken JSON is refused
+PASS  intake: the demo-a sample can be imported
+PASS  intake: the demo-b sample can be imported
+PASS  intake: the demo-c sample can be imported
+PASS  intake: the sample-investigated sample can be imported
+PASS  intake: JSON cannot overwrite existing INC-2026-0001
+PASS  intake: JSON cannot overwrite existing INC-2026-0004
+PASS  intake: reporter records an incident
+PASS  intake: server issues the number and ignores a client downtime
+PASS  vnpt: SmartReader reports mock mode
+PASS  vnpt: OCR mock is labelled mock
+PASS  intake: a 9.5 MB scan is accepted
+PASS  intake: over 10 MB is refused with a readable message
+PASS  vnpt: speech mock is labelled mock
+PASS  vnpt: SOP lookup cites a document
+
+=== bypass
+PASS  bypass: no write through a navigation path
+PASS  bypass: the incident is untouched
+PASS  bypass: a disagreeing reading cannot be dropped
+PASS  bypass: PUT without observations keeps both readings
+
+=== dashboard
+PASS  dashboard: total equals incidents in the database
+PASS  dashboard: downtime is the sum of known values only
+PASS  dashboard: every KPI has a definition
+
+127 passed, 0 failed
+# exit 0

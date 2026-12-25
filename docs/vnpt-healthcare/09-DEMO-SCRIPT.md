@@ -1,0 +1,43 @@
+# 09 — Kịch bản demo (10 phút)
+
+Trước khi diễn: tạo lại DB, khởi động, rồi `npm run seed:demo` (xem 12). Mỗi lần diễn nên bắt đầu từ DB mới.
+
+Tài khoản (mật khẩu `demo`): `reporter`, `engineer`, `quality`, `manager`.
+
+Nói ngay từ đầu: dữ liệu giả lập; AI và VNPT đang ở chế độ **MOCK** (nhãn hiện trên màn hình).
+
+## A — Một sự cố từ đầu đến đóng hồ sơ (5 phút)
+
+1. `engineer` → **Sự cố** → INC-2026-0001 (LAB-A01). Chỉ hai nguồn và các mốc giờ.
+2. Mở 8D. Tab **Dòng thời gian**: ngừng 08:05, khôi phục 08:47, **42 phút** do mã tính; mỗi mốc bấm ra nguồn.
+3. Tab **Sự cố tương tự**: chỉ ra vì sao khớp (mã lỗi, loại thiết bị) và hồ sơ đang xét không nằm trong đó.
+4. **D1**: chốt trưởng nhóm. `quality` đăng nhập, duyệt D1–D3 (thử duyệt D4 trước D3 để thấy bị chặn).
+5. **D4**: AI Referee là ý kiến riêng; người đánh dấu nguyên nhân rồi mới duyệt được.
+6. **D5/D6**: giao việc; D6 bị chặn khi chưa có bằng chứng PDF và chưa ghi hiệu quả. Tải PDF, ghi "hiệu quả".
+7. **D7**, rồi `manager` duyệt **D8**. Sự cố chuyển "Hoàn tất", hồ sơ vào **Kho tri thức**. Xem **Nhật ký**, xuất Excel.
+8. Nói rõ: đóng hồ sơ không phải cho phép máy chạy lại.
+
+## B — Hai nguồn mâu thuẫn (3 phút)
+
+1. INC-2026-0002: biên bản ghi 08:15, nhật ký ghi 08:05. Hệ thống hiện cả hai, không tự chọn, thời gian ngừng để trống.
+2. Thử duyệt D4: bị chặn. Ghi chú không gỡ được.
+3. `engineer` → **Dòng thời gian** → chọn 08:05 là giờ ngừng, đổi 08:15 thành giờ báo, nhập căn cứ.
+4. Thời gian ngừng tính lại 42 phút; lịch sử quyết định còn nguyên; D2 trở đi phải duyệt lại.
+
+## C — Thiết bị mới, thiếu bằng chứng (2 phút)
+
+1. INC-2026-0003 (MIC-ID01). **Sự cố tương tự**: "Không có tiền lệ đủ điều kiện", kèm lý do.
+2. AI Referee: chưa đủ bằng chứng. D4 không duyệt được; **Điểm dừng** nói còn thiếu gì.
+
+## Nếu có thời gian
+
+`reporter` → ghi sự cố mới bằng tệp PDF (OCR mock): xem trước, người dùng xác nhận rồi mới lưu.
+
+## Câu hỏi khó, trả lời thẳng
+
+| Câu hỏi | Trả lời |
+|---|---|
+| VNPT chạy thật chưa? | Chưa. Có mã cho SmartReader, SmartVoice; chưa có khóa. SmartBot chưa tích hợp. |
+| AI chính xác bao nhiêu? | Chưa đo trên dữ liệu y tế. |
+| Bệnh viện nào dùng? | Chưa có. |
+| Dữ liệu có rời bệnh viện? | Với mô hình đám mây thì có. Phương án tại chỗ có mã, chưa kiểm thử. |

@@ -1,0 +1,3 @@
+$ node node_modules/typescript/bin/tsc --noEmit
+# node v22.20.0, 2026-12-26 03:00, commit 8eef319
+# exit 0

@@ -1,0 +1,57 @@
+$ node node_modules/jest/bin/jest.js --ci --silent
+# node v22.20.0, 2026-12-26 03:00, commit 8eef319
+PASS srv/src/domain/eightd/__tests__/disciplineCompletion.test.ts
+PASS srv/src/domain/eightd/__tests__/disciplineGuide.test.ts
+PASS srv/src/domain/eightd/__tests__/stepGraph.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/semanticScoring.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/sourceFields.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/profileRepository.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/reranker.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/reranker-cache.test.ts
+PASS srv/src/domain/eightd/__tests__/postProcess.test.ts
+PASS srv/src/domain/eightd/__tests__/blindEvidence.test.ts
+PASS srv/src/domain/__tests__/numberRange.test.ts
+PASS srv/src/domain/eightd/__tests__/pipeline.test.ts
+PASS srv/src/domain/eightd/__tests__/closedCaseWriteBack.test.ts
+PASS srv/src/domain/eightd/__tests__/incidentCatalogue.test.ts
+PASS srv/src/domain/eightd/__tests__/caseMapper.test.ts
+PASS srv/src/integrations/vnpt/__tests__/vnpt.test.ts
+PASS srv/src/domain/eightd/__tests__/runtimeConfig.test.ts
+PASS srv/src/domain/eightd/__tests__/clientWrite.test.ts
+PASS srv/src/domain/eightd/__tests__/stepDataSchema.test.ts
+PASS srv/src/domain/eightd/__tests__/jsonExtract.test.ts
+PASS srv/src/domain/eightd/__tests__/auditTrail.test.ts
+PASS srv/src/domain/eightd/__tests__/schemaBounded.test.ts
+PASS srv/src/domain/eval/__tests__/evalScoring.test.ts
+PASS srv/src/domain/eightd/__tests__/worklistFields.test.ts
+PASS srv/src/domain/eightd/__tests__/incidentTimeline.test.ts
+PASS srv/src/domain/__tests__/incidentPayload.test.ts
+PASS srv/src/domain/eightd/__tests__/maintenance.test.ts
+PASS srv/src/domain/eightd/__tests__/stops.test.ts
+PASS srv/src/domain/eightd/__tests__/stepStatus.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/stepPrecedents.test.ts
+PASS srv/src/domain/eightd/__tests__/taskEvidence.test.ts
+PASS srv/src/domain/eightd/__tests__/taskCodingContract.test.ts
+PASS srv/src/domain/eval/__tests__/judge.test.ts
+PASS srv/src/domain/eightd/__tests__/sourceVocabulary.test.ts
+PASS srv/src/domain/eval/__tests__/compliance.test.ts
+PASS srv/src/domain/eightd/__tests__/evidencePath.test.ts
+PASS srv/src/domain/eightd/__tests__/taskCatalogue.test.ts
+PASS srv/src/domain/eightd/__tests__/dirtyData.test.ts
+PASS srv/src/domain/eightd/__tests__/progressiveAnalyzer.test.ts
+PASS srv/src/domain/eightd/__tests__/formSchemaWidgets.test.ts
+PASS srv/src/domain/eightd/__tests__/datasetValidator.test.ts
+PASS srv/src/domain/eightd/__tests__/review.test.ts
+PASS srv/src/domain/eightd/__tests__/retrievalEngine.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/scoring.test.ts
+PASS srv/src/domain/eightd/__tests__/actionTask.test.ts
+PASS srv/src/domain/eightd/__tests__/precedentShape.test.ts
+PASS srv/src/domain/eightd/__tests__/isIsNot.test.ts
+PASS srv/src/domain/eightd/__tests__/fieldConfirm.test.ts
+PASS srv/src/core/ai/__tests__/llmClient.test.ts
+
+Test Suites: 49 passed, 49 total
+Tests:       879 passed, 879 total
+Snapshots:   0 total
+Time:        6.169 s
+# exit 0

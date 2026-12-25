@@ -1,0 +1,36 @@
+# 07 — Báo cáo kiểm thử
+
+Đo ngày 26/12/2026 trên Windows 11, Node 22.20.0, mock AI và mock VNPT. Đầu ra thô trong `evidence/`, mỗi tệp ghi commit đã đo.
+
+| Kiểm tra | Kết quả | Tệp |
+|---|---|---|
+| Typecheck | 0 lỗi | `evidence/typecheck.txt` |
+| Unit/integration (Jest) | 879 pass, 49 suite, 0 fail | `evidence/unit-tests.txt` |
+| E2E qua API (DB mới) | 127 pass, 0 fail | `evidence/e2e.txt` |
+| Dữ liệu | PASS | `evidence/dataset-check.txt` |
+| Build backend, build UI | Đạt | `evidence/build-*.txt` |
+| `npm audit` production | Backend 0; UI 2 (1 cao, 1 vừa) | `evidence/audit-*.txt` |
+| Kịch bản trên trình duyệt | A, B, C, nhập liệu đạt (chạy ở `0de5174`; sau đó chỉ siết hai phép kiểm ở server, có unit test) | `evidence/browser-demos.txt` |
+
+## So với bản gốc
+
+`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 879. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
+
+## E2E phủ gì
+
+Ba kịch bản demo; thứ tự và quyền duyệt; đóng và mở lại; JSON giả mạo, thiếu, hỏng; trùng sự cố; bằng chứng (không phải PDF, thay tệp, xóa sau duyệt, tải treo); ghi qua đường dẫn liên kết; phân tích lại đè phê duyệt; kho tiền lệ; tệp 9,5 MB và quá 10 MB; bảng tổng quan khớp CSDL.
+
+`vnpt.test.ts` phủ chế độ mock/live/unavailable, timeout, thử lại, lỗi HTTP, không rơi về mock (dùng `fetch` giả).
+
+## Đã kiểm thủ công trên trình duyệt
+
+Khởi động lại backend giữ nguyên dữ liệu; 5 khổ màn hình; nhập sai loại tệp; gửi form trống.
+
+## Chưa kiểm
+
+- Dịch vụ VNPT và mô hình thật.
+- Tải đồng thời, hiệu năng, phục hồi sau mất điện giữa giao dịch.
+- Kiểm thử xâm nhập với xác thực thật.
+- Trợ năng bằng công cụ; trình duyệt ngoài Chrome.
+- Cài từ bản clone sạch; PostgreSQL; triển khai.
+- Test trình duyệt là kịch bản ngoài repo, không chạy trong CI.

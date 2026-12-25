@@ -1,0 +1,51 @@
+# browser walkthrough (Playwright + Chrome, mock providers), commit 0de5174, 2026-12-26 02:51
+### A
+no problems
+== D1 approved
+== D2 approved
+== D3 approved
+== D4 approved
+== D5 approved
+== D6 approved
+== D7 approved
+== D8 approved
+no problems
+[MOCK] Văn bản mô phỏng tạo bằng quy tắc từ dữ liệu hồ sơ, không phải kết quả của mô hình AI. Sự cố INC-2026-0001: Máy sinh hóa LAB-A01 ngừng giữa ca, báo áp suất bơm rửa thấp (LAB-A01). Thời gian ngừng theo timeline: 42 phút. Nguyên nhân gốc chưa được ghi nhận.
+EXPORT 8D-INC-2026-0001.xlsx 41935
+no problems
+----- INCIDENT -----
+← Danh sách sự cố
+Máy sinh hóa LAB-A01 ngừng giữa ca, báo áp suất bơm rửa thấp
+INC-2026-0001
+{"@odata.context":"$metadata#Incidents","value":[{"incidentId":"INC-2026-0001","status":"Completed","completionDate":"2026-12-26","ID":"10000000-0000-4000-8000-000000000001"}]}
+### B
+Mâu thuẫn
+Mâu thuẫn về thời điểm thiết bị ngừng (S1: 08:15 20/12/2026; S2: 08:05 20/12/2026); cần người có thẩm quyền xác nhận.
+[MOCK] Văn bản mô phỏng tạo bằng quy tắc từ dữ liệu hồ sơ, không phải kết quả của mô hình AI. Sự cố INC-2026-0002: Máy sinh hóa LAB-A01 ngừng giữa ca (LAB-A01). Thời gian ngừng: chưa xác định. Nguyên nhân gốc chưa được ghi nhận.
+no problems
+== D1 approved
+== D2 approved
+== D3 approved
+== D4 BLOCKED
+Điểm dừng chưa gỡ: Mốc nào đúng? Xác nhận trên trục thời gian kèm căn cứ.
+Lịch sử quyết định
+no problems
+== D2 approved
+== D3 approved
+== D4 approved
+### C
+[MOCK] Văn bản mô phỏng tạo bằng quy tắc từ dữ liệu hồ sơ, không phải kết quả của mô hình AI. Sự cố INC-2026-0003: Hệ thống vi sinh ID01 mới đưa vào sử dụng ngừng nhận khay, cửa nạp không đóng khít (MIC-ID01). Thời gian ngừng: chưa xác định. Nguyên nhân gốc chưa được ghi nhận.
+Không có tiền lệ đủ điều kiện
+no problems
+== D1 approved
+== D2 approved
+== D3 approved
+== D4 BLOCKED
+Chưa thể duyệt D4
+Điểm dừng chưa gỡ: Đã kiểm tra gì trên thiết bị, kết quả bao nhiêu? Đính kèm số đo hoặc nhật ký.
+### intake
+EMPTY SUBMIT ->  * | Nhập mô tả ngắn của sự cố. | Chọn mức độ. | Chọn khoa/phòng.
+WRONG TYPE -> Chỉ nhận tệp PDF, JPG, PNG hoặc HEIC. |  * | Nhập mô tả ngắn của sự cố. | Chọn mức độ. | Chọn khoa/phòng. | true
+AFTER SAVE url /incidents/2bfb52f9-624d-462d-9282-1d710c5536fe | errors: 
+IMPORT demo-a.json: url=/8d/9b84e23d-64ae-45b8-8410-d8cd27965a99 dialog=closed
+no problems

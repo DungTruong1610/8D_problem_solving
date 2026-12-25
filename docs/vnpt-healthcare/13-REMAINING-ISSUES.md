@@ -1,0 +1,30 @@
+# 13 — Vấn đề còn lại
+
+## Chặn việc nộp hoặc triển khai
+
+| # | Vấn đề | Ai xử lý |
+|---|---|---|
+| R-01 | Sáu gói `@cnma/*` là mã đóng của Conarum (`UNLICENSED`). Thể lệ cần văn bản cho phép. | Chủ dự án |
+| R-02 | Proposal chưa có tên đội, thành viên. Chưa đăng ký, chưa nộp. | Chủ dự án |
+| R-03 | Xác thực là `mocked` với mật khẩu `demo`; `render.yaml` cũng vậy. **Không đưa lên địa chỉ công khai.** | Trước khi triển khai |
+
+## Chưa kiểm chứng
+
+- VNPT SmartReader, SmartVoice: chưa gọi thật. SmartBot: chưa tích hợp.
+- Mô hình ngôn ngữ thật và embedding trên dữ liệu y tế.
+- PostgreSQL, SAP BTP, triển khai bất kỳ.
+- Cài từ bản clone sạch.
+- Chuyên gia thiết bị y tế/xét nghiệm đánh giá quy trình và dữ liệu giả lập.
+
+## Giới hạn đã biết
+
+- Bộ lọc đầu ra AI và luật vượt thẩm quyền dựa trên mẫu câu tiếng Việt; diễn đạt khác có thể lọt.
+- Trước khi mở 8D, sửa một số đo không mâu thuẫn không lưu lịch sử giá trị cũ (chỉ có người và giờ sửa cuối).
+- Sự cố đã có 8D không sửa được dữ kiện ngoài mốc thời gian.
+- Phân tích lại giữ việc người đã ghi nhưng thay phần văn bản; không chạy được khi còn bước đã duyệt.
+- Xóa hồ sơ bởi `admin` không để lại nhật ký riêng.
+- Ghi qua đường dẫn của dịch vụ identity chưa được thử.
+- Một kết nối CSDL SQLite: không phù hợp nhiều người dùng đồng thời.
+- Giao diện: `npm audit` còn 2 lỗ hổng (`xlsx` mức cao, chưa có bản vá, chỉ dùng để ghi tệp xuất; `i18next` mức vừa, cần nâng phá tương thích). Công cụ phát triển còn `tar`.
+- Chuỗi JS 776 kB; chưa kiểm trợ năng.
+- Tài liệu và cấu hình của bản sản xuất còn nằm trong nhánh (xem 06).

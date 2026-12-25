@@ -1,0 +1,4 @@
+$ npm audit --omit=dev
+# node v22.20.0, 2026-12-26 03:02, commit 8eef319
+found 0 vulnerabilities
+# exit 0

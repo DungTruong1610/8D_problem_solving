@@ -1,0 +1,55 @@
+$ npm run build
+# node v22.20.0, 2026-12-26 03:01, commit 8eef319
+
+> 8d_hackathon@0.0.1 build
+> cds build --production && npm run compile:srv
+
+building project with {
+  versions: { cds: '8.9.10', compiler: '5.9.16', dk: '8.9.19' },
+  target: 'gen',
+  tasks: [
+    { for: 'hana', src: 'db', options: { model: [ 'db', 'srv', 'app' ] } },
+    { for: 'nodejs', src: 'srv', options: { model: [ 'db', 'srv', 'app' ] } }
+  ]
+}
+done > wrote output to:
+   gen\db\.gitkeep
+   gen\db\.hdiignore
+   gen\db\package.json
+   gen\db\schema\.gitkeep
+   gen\db\src\gen\.hdiconfig
+   gen\db\src\gen\.hdinamespace
+   gen\db\src\gen\AiAdminService.AIModels.hdbview
+   gen\db\src\gen\AiAdminService.ProfileCriteria.hdbview
+   gen\db\src\gen\AiAdminService.RetrievalProfiles.hdbview
+   gen\db\src\gen\AiAdminService.RetrievalSettings.hdbview
+   gen\db\src\gen\AiAdminService.SimilarityCriteria.hdbview
+   gen\db\src\gen\AiAdminService.StepPrompts.hdbview
+   gen\db\src\gen\AiAdminService.StepRetrievalBindings.hdbview
+   gen\db\src\gen\AiAdminService.SuggestionAudit.hdbview
+   gen\db\src\gen\EightDService.Departments.hdbview
+   gen\db\src\gen\EightDService.Disciplines.hdbview
+   gen\db\src\gen\EightDService.EquipmentCheckRecords.hdbview
+   gen\db\src\gen\EightDService.HistoricalActions.hdbview
+   gen\db\src\gen\EightDService.HistoricalCases.hdbview
+   gen\db\src\gen\EightDService.HistoricalTeamMembers.hdbview
+   gen\db\src\gen\EightDService.Hospitals.hdbview
+   gen\db\src\gen\EightDService.IncidentChecks.hdbview
+   gen\db\src\gen\EightDService.IncidentObservations.hdbview
+   gen\db\src\gen\EightDService.IncidentSources.hdbview
+   gen\db\src\gen\EightDService.Incidents.hdbview
+   gen\db\src\gen\EightDService.MedicalEquipment.hdbview
+   gen\db\src\gen\EightDService.Reports.hdbview
+   gen\db\src\gen\EightDService.RiskRegister.hdbview
+   gen\db\src\gen\EightDService.TaskEvidences.hdbview
+   gen\db\src\gen\IdentityAdminService.GroupMembers.hdbview
+   ... 243 more. Run with DEBUG=build to show all files.
+
+[WARNING] srv\AiAdminService.cds:190:12: No OData navigation property generated, target “cnma.proresolve.Reports” is outside of service “AiAdminService” (in entity:“AiAdminService.SuggestionAudit”/element:“report”)
+build completed in 2857 ms
+
+> 8d_hackathon@0.0.1 compile:srv
+> node scripts/compile-srv.mjs
+
+[compile-srv] Đã biên dịch 77 file .js, xoá 127 file .ts khỏi artifact.
+# exit 0

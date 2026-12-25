@@ -1,0 +1,26 @@
+$ npm audit --omit=dev --prefix app/8D_hackathon_ui
+# node v22.20.0, 2026-12-26 03:02, commit 8eef319
+# npm audit report
+
+i18next  <26.3.4
+Severity: moderate
+i18next deepExtend recurses into inherited built-ins, allowing corruption of shared built-in objects (DoS) - https://github.com/advisories/GHSA-6jcc-5g8w-32mx
+fix available via `npm audit fix --force`
+Will install i18next@27.2.17, which is a breaking change
+node_modules/i18next
+
+xlsx  *
+Severity: high
+Prototype Pollution in sheetJS - https://github.com/advisories/GHSA-4r6h-8v6p-xvw6
+SheetJS Regular Expression Denial of Service (ReDoS) - https://github.com/advisories/GHSA-5pgg-2g8v-p4x9
+No fix available
+node_modules/xlsx
+
+2 vulnerabilities (1 moderate, 1 high)
+
+To address all issues possible (including breaking changes), run:
+  npm audit fix --force
+
+Some issues need review, and may require choosing
+a different dependency.
+# exit 1
