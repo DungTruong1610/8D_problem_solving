@@ -110,8 +110,8 @@ export default function IncidentListPage() {
                             empty={<Empty title={filtered ? 'Không có sự cố khớp bộ lọc' : 'Chưa có sự cố nào'} hint={filtered ? 'Thử bỏ bớt điều kiện lọc.' : 'Ghi nhận sự cố đầu tiên để bắt đầu.'} />}
                             columns={[
                                 { header: 'Mã sự cố', render: (r) => <span className="whitespace-nowrap">{r.incidentId}</span> },
-                                { header: 'Mô tả', render: (r) => r.symptomShortText || '—' },
-                                { header: 'Thiết bị', render: (r) => <>{r.equipmentName || '—'}<span className="block text-xs text-muted-foreground">{[r.equipmentId, r.departmentName].filter(Boolean).join(' · ')}</span></> },
+                                { header: 'Mô tả', className: 'min-w-44', render: (r) => r.symptomShortText || '—' },
+                                { header: 'Thiết bị', className: 'min-w-36', render: (r) => <>{r.equipmentName || '—'}<span className="block text-xs text-muted-foreground">{[r.equipmentId, r.departmentName].filter(Boolean).join(' · ')}</span></> },
                                 { header: 'Mức độ', render: (r) => <SeverityPill value={r.severity} /> },
                                 { header: 'Trạng thái', render: (r) => <IncidentStatusPill value={r.status} /> },
                                 { header: 'Phụ trách', render: (r) => reportOf(r.incidentId)?.teamLeader || reportOf(r.incidentId)?.coordinator || r.coordinator || 'Chưa giao' },

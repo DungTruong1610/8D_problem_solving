@@ -1336,8 +1336,9 @@ async function reopenCase(reportID: string): Promise<void> {
 /** The incident the report was opened from follows the report. */
 async function setIncidentStatus(reportID: string, patch: Record<string, string | null>): Promise<void> {
     const report = await SELECT.one.from(REPORTS).columns('sourceIncidentId').where({ ID: reportID });
-    const ID = (report as { sourceIncidentId?: string | null } | null)?.sourceIncidentId;
-    if (ID) await UPDATE(INCIDENTS).set(patch).where({ ID });
+    // `sourceIncidentId` is the incident's business number, not its UUID.
+    const incidentId = (report as { sourceIncidentId?: string | null } | null)?.sourceIncidentId;
+    if (incidentId) await UPDATE(INCIDENTS).set(patch).where({ incidentId });
 }
 
 export async function assertReportOpen(reportID: string | null | undefined): Promise<void> {

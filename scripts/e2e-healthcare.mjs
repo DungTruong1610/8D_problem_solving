@@ -183,6 +183,9 @@ async function demoA() {
     check('A: Manager closes the record', r.status === 200, r.error);
     const closed = await report(id);
     check('A: report is Closed with closedAt', closed.status === 'Closed' && !!closed.closedAt, `${closed.status} ${closed.closedAt}`);
+    const incidentOf = async () => (await rows('quality', "Incidents?$filter=incidentId eq 'INC-2026-0001'"))[0];
+    let incident = await incidentOf();
+    check('A: the incident is Completed too', incident.status === 'Completed' && !!incident.completionDate, `${incident.status} ${incident.completionDate}`);
 
     const trail = (await func('quality', 'getReviewTrail', { reportID: id })).value;
     check('A: audit trail recorded the approvals', JSON.stringify(trail).length > 500, JSON.stringify(trail));
@@ -204,6 +207,8 @@ async function demoA() {
     check('A: Manager reopens D8', r.status === 200, r.error);
     lib = await rows('quality', "HistoricalCases?$filter=incidentId eq 'INC-2026-0001'");
     check('A: reopened case leaves the knowledge base', lib.length === 0, lib.length);
+    incident = await incidentOf();
+    check('A: the incident goes back to InProcess', incident.status === 'InProcess' && !incident.completionDate, `${incident.status} ${incident.completionDate}`);
 }
 
 async function demoB() {

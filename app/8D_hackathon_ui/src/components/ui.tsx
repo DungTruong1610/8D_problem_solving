@@ -291,12 +291,13 @@ export function DataTable<T>({ columns, rows, rowKey, href, caption, empty }: {
     return (
         <>
             <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-sm">
+                {/* Wide tables scroll inside their card instead of squeezing text to one word a line. */}
+                <table className={cn('w-full text-left text-sm', columns.length > 5 && 'min-w-[52rem]')}>
                     <caption className="sr-only">{caption}</caption>
                     <thead className="border-b border-border bg-muted/60">
                         <tr>
                             {columns.map((c) => (
-                                <th key={c.header} scope="col" className={cn('px-3 py-2 font-semibold whitespace-nowrap text-muted-foreground', c.className)}>
+                                <th key={c.header} scope="col" className={cn('px-2 py-2 font-semibold whitespace-nowrap text-muted-foreground', c.className)}>
                                     {c.header}
                                 </th>
                             ))}
@@ -306,7 +307,7 @@ export function DataTable<T>({ columns, rows, rowKey, href, caption, empty }: {
                         {rows.map((row) => (
                             <tr key={rowKey(row)} className="hover:bg-muted/40">
                                 {columns.map((c, i) => (
-                                    <td key={c.header} className={cn('px-3 py-2.5 align-top', c.className)}>
+                                    <td key={c.header} className={cn('px-2 py-2.5 align-top', c.className)}>
                                         {i === 0 ? first(row) : c.render(row)}
                                     </td>
                                 ))}

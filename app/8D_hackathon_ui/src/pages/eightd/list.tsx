@@ -69,8 +69,8 @@ export default function EightDListPage() {
                         empty={<Empty title={all.length ? 'Không có hồ sơ khớp bộ lọc' : 'Chưa có hồ sơ 8D'} hint="Chọn một sự cố và bấm “Bắt đầu điều tra 8D”." />}
                         columns={[
                             { header: 'Mã sự cố', render: (r) => <span className="whitespace-nowrap">{r.incidentId}</span> },
-                            { header: 'Mô tả', render: (r) => r.symptomShortText || '—' },
-                            { header: 'Thiết bị', render: (r) => <>{r.equipmentName || r.equipmentId || '—'}<span className="block text-xs text-muted-foreground">{r.departmentName}</span></> },
+                            { header: 'Mô tả', className: 'min-w-44', render: (r) => r.symptomShortText || '—' },
+                            { header: 'Thiết bị', className: 'min-w-36', render: (r) => <>{r.equipmentName || r.equipmentId || '—'}<span className="block text-xs text-muted-foreground">{r.departmentName}</span></> },
                             { header: 'Mức độ', render: (r) => <SeverityPill value={r.severity} /> },
                             { header: 'Trạng thái', render: (r) => <span className="flex flex-wrap gap-1"><ReportStatusPill value={r.status} />{r.aiProvider === 'mock' && <Pill tone="warning">MOCK</Pill>}</span> },
                             { header: 'Bước đã duyệt', render: (r) => `${approvedCount(r)}/8` },

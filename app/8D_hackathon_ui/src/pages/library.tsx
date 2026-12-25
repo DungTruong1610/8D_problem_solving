@@ -105,8 +105,8 @@ export default function LibraryPage() {
                             empty={<Empty title={query.data?.length ? 'Không có hồ sơ khớp tìm kiếm' : 'Kho chưa có hồ sơ'} />}
                             columns={[
                                 { header: 'Mã sự cố', render: (r) => <span className="whitespace-nowrap">{r.incidentId}</span> },
-                                { header: 'Mô tả', render: (r) => r.symptomShortText },
-                                { header: 'Thiết bị', render: (r) => r.equipmentName || r.equipmentId || '—' },
+                                { header: 'Mô tả', className: 'min-w-44', render: (r) => r.symptomShortText },
+                                { header: 'Thiết bị', className: 'min-w-36', render: (r) => r.equipmentName || r.equipmentId || '—' },
                                 { header: 'Nguyên nhân', render: (r) => label(ISHIKAWA, r.rootCauseCategory) },
                                 { header: 'Đóng ngày', render: (r) => fmtDate(r.completionDate) },
                                 { header: 'Chi tiết', render: (r) => <Button type="button" size="sm" variant="outline" onClick={() => setSelected(r)} aria-label={`Xem ${r.incidentId}`}>Xem</Button> },
