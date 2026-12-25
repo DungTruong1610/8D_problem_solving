@@ -45,6 +45,7 @@ import {
     isTaskWorkOpen,
     listTaskEvidence,
     markAnalyzing,
+    recordReviewEvent,
     markFailed,
     markTaskStatusInResultJson,
     reviewDiscipline,
@@ -285,11 +286,16 @@ export function registerEightDHandlers(srv: any): void {
         // Nạp cấu hình model vào cache trong transaction ngắn của request, để
         // job nền không phải chạm DB giữa chừng.
         await getGlobalModelConfig();
+        await recordAnalysisRun(req, reportID, `Mở hồ sơ 8D từ JSON nhập vào, sự cố ${incident.incidentId}.`);
         runInBackground(reportID, payloadJson);
 
         LOG.info(`Report ${reportID} (sự cố ${context.incidentId}) đã xếp lịch phân tích`);
         return reportID;
     });
+
+    /** Who asked for an AI draft. Which provider answered is on the report itself. */
+    const recordAnalysisRun = (req: any, reportID: string, reason: string) =>
+        recordReviewEvent({ reportID, disciplineCode: 'D1–D8', eventType: 'analysis-run', reason, actor: req.user?.id });
 
     // ── startEightD ──────────────────────────────────────────────────────────
     //
@@ -336,6 +342,7 @@ export function registerEightDHandlers(srv: any): void {
             coordinator: String(req.data?.coordinator ?? '').trim() || null,
         });
         await tx.run(UPDATE(INCIDENTS).set({ status: 'InProcess' }).where({ ID: row.ID }));
+        await recordAnalysisRun(req, reportID, `Mở hồ sơ 8D từ sự cố ${row.incidentId}.`);
 
         await getGlobalModelConfig();
         runInBackground(reportID, payload);
@@ -386,6 +393,7 @@ export function registerEightDHandlers(srv: any): void {
         const { reportID, row } = source;
 
         await markAnalyzing(reportID);
+        await recordAnalysisRun(req, reportID, 'Chạy lại toàn bộ phân tích; bản nháp cũ được thay.');
         await getGlobalModelConfig();
 
         // `saveResult` xoá disciplines cũ rồi mới ghi bộ mới. Không merge: trộn
@@ -420,6 +428,7 @@ export function registerEightDHandlers(srv: any): void {
         }
 
         await markAnalyzing(reportID);
+        await recordAnalysisRun(req, reportID, `Chạy lại phân tích từ ${fromCode}.`);
         await getGlobalModelConfig();
 
         runDownstreamInBackground(reportID, row.sourcePayload!, existingDisciplines, fromStep);

@@ -34,6 +34,7 @@ import {
 } from './fieldConfirm';
 import { assignedFieldFor, normalizeActionStatus, normalizeTasks } from '../../../../shared/action-task';
 import { describeBlockers, evaluateDisciplineCompletion } from '../../../../shared/discipline-completion';
+import { hospitalDate } from '../../../../shared/incident-timeline';
 import {
     BEFORE_AFTER_MAX_CHARS,
     SNAPSHOT_MAX_CHARS,
@@ -1302,10 +1303,10 @@ async function closeCase(reportID: string, at: string): Promise<NonNullable<Revi
         // `status` là trạng thái pipeline, `recordStatus` là trạng thái hồ sơ sự cố;
         // kho tiền lệ lọc theo cột thứ hai.
         recordStatus: 'Completed',
-        completionDate: at.slice(0, 10),
+        completionDate: hospitalDate(at),
         closedAt: at,
     }).where({ ID: reportID });
-    await setIncidentStatus(reportID, { status: 'Completed', completionDate: at.slice(0, 10), closedAt: at });
+    await setIncidentStatus(reportID, { status: 'Completed', completionDate: hospitalDate(at), closedAt: at });
 
     try {
         const libraryWrite = await writeClosedCaseToLibrary(reportID);

@@ -4,6 +4,7 @@
  * reported as unknown, never added as zero.
  */
 
+import { hospitalDate } from '../../../../shared/incident-timeline';
 import { assignedFieldFor, normalizeActionStatus, normalizeTasks } from '../../../../shared/action-task';
 
 export interface DashboardIncident {
@@ -139,8 +140,7 @@ export async function loadDashboard(fromDate: string | null, toDate: string | nu
     const disciplines = await SELECT.from('cnma.proresolve.Disciplines')
         .columns('report_ID', 'code', 'reviewStatus', 'resultJson')
         .where({ code: { in: ['D3', 'D5', 'D6', 'D7'] } });
-    // Hospital time: the server may run in UTC.
-    const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+    const today = hospitalDate();
     return computeDashboard(
         { incidents: incidents as any[], reports: reports as any[], disciplines: disciplines as any[] },
         { from: fromDate, to: toDate },

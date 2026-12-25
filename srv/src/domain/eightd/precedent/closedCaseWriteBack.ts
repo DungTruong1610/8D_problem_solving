@@ -18,6 +18,7 @@ import type {
 } from '../types';
 import { actionLabel, type SuggestedAction } from '../../../../../shared/action-task';
 import { personRootCause } from '../personInput';
+import { hospitalDate } from '../../../../../shared/incident-timeline';
 import { removeHistoricalCase, writeHistoricalCase } from './librarySeeder';
 
 const LOG = cds.log('closed-case-writeback');
@@ -293,7 +294,7 @@ export async function writeClosedCaseToLibrary(reportID: string): Promise<WriteB
 
     const completionDate = report.completionDate
         ? String(report.completionDate)
-        : new Date().toISOString().slice(0, 10);
+        : hospitalDate();
 
     const { ID, replaced } = await writeHistoricalCase(db, ctx, raw ?? { incidentId, reportID }, {
         provenance: 'closed-in-app',

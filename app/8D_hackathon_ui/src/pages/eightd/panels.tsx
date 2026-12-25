@@ -254,9 +254,18 @@ interface Similar {
     completionDate?: string | null;
     equipmentName?: string | null;
     equipmentId?: string | null;
+    departmentName?: string | null;
     severity?: string | null;
     rootCauseCategory?: string | null;
     actions?: { actionType: string; actionText: string }[];
+}
+
+/** The score breakdown carries stored codes; show their names. */
+function matchedLabel(criterion: string, value: string, departmentName?: string | null): string {
+    if (criterion === 'equipmentClass') return label(EQUIPMENT_CLASS, value);
+    if (criterion === 'incidentType') return label(INCIDENT_TYPE, value);
+    if (criterion === 'department') return departmentName || value;
+    return value;
 }
 
 export function SimilarTab({ report }: { report: Report }) {
@@ -293,10 +302,10 @@ export function SimilarTab({ report }: { report: Report }) {
                                 <h3 className="font-semibold">Vì sao giống</h3>
                                 <ul className="list-disc pl-5">
                                     {p.breakdown?.filter((b) => b.level !== 'none').map((b) => (
-                                        <li key={b.criterionKey}>{b.label}{b.matchedOn ? `: ${b.matchedOn}` : ''} (+{b.points})</li>
+                                        <li key={b.criterionKey}>{b.label}{b.matchedOn ? `: ${matchedLabel(b.criterionKey, b.matchedOn, p.departmentName)}` : ''} (+{b.points})</li>
                                     ))}
                                 </ul>
-                                {(p.rerankReason || p.explanation) && <p>{p.rerankReason || p.explanation}</p>}
+                                {p.rerankReason && <p>{p.rerankReason}</p>}
                             </div>
                             {!!p.actions?.length && (
                                 <details>

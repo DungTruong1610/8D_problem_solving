@@ -100,3 +100,21 @@ describe('resolveEvidencePath', () => {
         expect(out.map((r) => r.path)).toEqual(['origin', 'nope', 'fiveWhy#2']);
     });
 });
+
+describe('trích dẫn nguồn và dữ kiện bằng mã', () => {
+    const context = {
+        sources: [{ sourceId: 'S1', text: 'phiếu' }, { sourceId: 'S2', text: 'nhật ký' }],
+        observations: [{ observationId: 'O1', sourceId: 'S2', field: 'stoppedAt' }],
+    };
+
+    it('giải được `sources.S2` và `observations.O1`', () => {
+        expect(resolveEvidencePath(context, 'sources.S2').value).toEqual(context.sources[1]);
+        expect(resolveEvidencePath(context, 'observations.O1').value).toEqual(context.observations[0]);
+    });
+
+    it('mã không có thật thì vẫn là không tìm thấy', () => {
+        // `observations.S2` phải trượt: S2 là nguồn của một dữ kiện, không phải mã của nó.
+        expect(resolveEvidencePath(context, 'sources.S9').found).toBe(false);
+        expect(resolveEvidencePath(context, 'observations.S2').found).toBe(false);
+    });
+});

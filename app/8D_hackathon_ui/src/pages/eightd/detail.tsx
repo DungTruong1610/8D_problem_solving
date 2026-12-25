@@ -10,12 +10,12 @@ import {
 } from '@/components/ui';
 import { callAction, errorMessage } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
-import { fmtDate, fmtMinutes, fmtNumber } from '@/lib/format';
+import { fmtDate, fmtMinutes, fmtNumber, parseJson } from '@/lib/format';
 import { CLOSURE_NOTICE } from '@/lib/labels';
 import type { Report } from '@/lib/types';
 import { GateList } from './closing';
 import { exportReport } from './export-excel';
-import { contextOf, effectivenessOf, useEvidence, useReport, useStops, useWrite } from './model';
+import { contextOf, effectivenessOf, getPath, useEvidence, useReport, useStops, useWrite, type Data } from './model';
 import { AuditTab, EvidenceTab, RefereeTab, SimilarTab, StopList, TimelineTab } from './panels';
 import { StepsTab } from './steps';
 
@@ -43,11 +43,29 @@ function CommitmentsDialog({ report, onClose }: { report: Report; onClose: () =>
     );
 }
 
+/** Gaps were noted when the analysis ran; drop the ones the D-steps have covered since. */
+function openGaps(report: Report, gaps: string[]): string[] {
+    const assigned = (code: string, key: string) => {
+        const result = parseJson<Data>(report.disciplines?.find((d) => d.code === code)?.resultJson, {});
+        const tasks = getPath(result, `${key}.assignedActions`);
+        return Array.isArray(tasks) && tasks.length > 0;
+    };
+    const covered: [RegExp, boolean][] = [
+        [/nguyên nhân gốc được người/, Boolean(report.rootCauseCategory)],
+        [/biện pháp tạm thời/, assigned('D3', 'containment')],
+        [/hành động khắc phục/, assigned('D5', 'corrective')],
+        [/hành động phòng ngừa/, assigned('D7', 'preventive')],
+        [/nhóm điều tra/, Boolean(report.teamLeader)],
+    ];
+    return gaps.filter((gap) => !covered.some(([pattern, done]) => done && pattern.test(gap)));
+}
+
 function Overview({ report }: { report: Report }) {
     const context = contextOf(report);
     const timeline = computeTimeline(context.observations);
     const all = report.disciplines ?? [];
     const effect = effectivenessOf(all.find((d) => d.code === 'D6'));
+    const gaps = openGaps(report, context.gaps ?? []);
     return (
         <div className="space-y-4">
             <Section title="Tóm tắt hồ sơ">
@@ -67,14 +85,14 @@ function Overview({ report }: { report: Report }) {
                     ]}
                 />
             </Section>
-            {!!context.gaps?.length && (
+            {!!gaps.length && (
                 <Notice tone="warning">
                     <strong>Dữ liệu còn thiếu hoặc cần chú ý</strong>
-                    <ul className="list-disc pl-5">{context.gaps.map((g, i) => <li key={i}>{g}</li>)}</ul>
+                    <ul className="list-disc pl-5">{gaps.map((g, i) => <li key={i}>{g}</li>)}</ul>
                 </Notice>
             )}
             {report.internalSummary && (
-                <Section title="Tóm tắt do AI soạn" actions={report.aiProvider === 'mock' ? <Pill tone="warning">MOCK</Pill> : undefined}>
+                <Section title="Tóm tắt do AI soạn" description="Soạn tại thời điểm phân tích; không cập nhật theo các bước duyệt sau đó." actions={report.aiProvider === 'mock' ? <Pill tone="warning">MOCK</Pill> : undefined}>
                     <div className="text-sm"><Markdown>{report.internalSummary}</Markdown></div>
                 </Section>
             )}

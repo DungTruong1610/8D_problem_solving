@@ -1,4 +1,4 @@
-import { applyResolution, computeTimeline, parseInstant, type Observation } from '../../../../../shared/incident-timeline';
+import { applyResolution, computeTimeline, parseInstant, type Observation, hospitalDate } from '../../../../../shared/incident-timeline';
 
 const obs = (observationId: string, field: Observation['field'], value: string, extra: Partial<Observation> = {}): Observation => ({
     observationId, sourceId: `S-${observationId}`, field, value, status: 'recorded', ...extra,
@@ -82,5 +82,12 @@ describe('applyResolution', () => {
 
     it('refuses an observation of another field', () => {
         expect(() => applyResolution(conflicting, { ...base, observationId: 'O3' })).toThrow();
+    });
+});
+
+describe('hospitalDate', () => {
+    it('lấy ngày theo giờ Việt Nam, không theo UTC', () => {
+        expect(hospitalDate('2026-12-25T18:44:00.000Z')).toBe('2026-12-26');
+        expect(hospitalDate('2026-12-26T16:59:00.000Z')).toBe('2026-12-26');
     });
 });

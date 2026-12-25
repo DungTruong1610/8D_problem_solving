@@ -19,7 +19,7 @@
 
 export const AUDIT_EVENT_TYPES = [
     'approve', 'request-change', 'reopen', 'task-done', 'stop-resolved', 'maintenance-decision',
-    'timeline-resolved', 'effectiveness-recorded',
+    'timeline-resolved', 'effectiveness-recorded', 'analysis-run',
 ] as const;
 export type AuditEventType = typeof AUDIT_EVENT_TYPES[number];
 

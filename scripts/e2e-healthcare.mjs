@@ -63,6 +63,13 @@ async function open(incidentId, extra = {}) {
     return { id, rep, incident };
 }
 
+const nameTeam = async (rep) => {
+    await start(rep, 'D1');
+    return save(rep, 'D1', 'team.assignedRoster', [{
+        partnerId: 'U-1', partnerName: 'Kỹ sư thiết bị 1', functionTitle: 'Kỹ sư thiết bị y tế', partnerRole: '8D Team Leader',
+    }]);
+};
+
 async function approve(user, rep, code) {
     const d = step(rep, code);
     await action('engineer', 'setDisciplineWorkState', { disciplineID: d.ID, workState: 'InProgress' });
@@ -107,6 +114,9 @@ async function demoA() {
     const early = await approve('quality', rep, 'D4');
     check('A: D4 cannot be approved before D3', early.status >= 400, early.status);
 
+    const unnamed = await approve('quality', rep, 'D1');
+    check('A: D1 needs a named team leader', unnamed.status === 400, `${unnamed.status} ${unnamed.error}`);
+    check('A: save D1 team', (await nameTeam(rep)).status === 200);
     for (const code of ['D1', 'D2']) {
         const r = await approve('quality', rep, code);
         check(`A: approve ${code}`, r.status === 200, r.error);
@@ -206,6 +216,7 @@ async function demoB() {
     const timeStop = blocking(stops).find((s) => s.step === 'D4' && /conflict|mâu thuẫn/i.test(`${s.rule} ${s.reason}`));
     check('B: blocking stop on D4', !!timeStop, JSON.stringify(stops));
 
+    await nameTeam(rep);
     for (const code of ['D1', 'D2']) await approve('quality', rep, code);
     await start(rep, 'D3');
     await save(rep, 'D3', 'containment.assignedActions', [task('c1', 'Chuyển mẫu sang máy dự phòng theo quy trình')]);

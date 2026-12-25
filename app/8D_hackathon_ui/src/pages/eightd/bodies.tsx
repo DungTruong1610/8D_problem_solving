@@ -57,9 +57,11 @@ export function TeamBody({ report, discipline, editable }: BodyProps) {
                     <h4 className="mb-2 text-sm font-semibold">Vai trò được đề xuất</h4>
                     <ul className="space-y-2">
                         {suggested.map((s, i) => {
-                            const name = asText(s.name) || asText(s.partnerName) || 'Chưa phân công';
+                            // "Unassigned" is the token the pipeline checks; people read Vietnamese.
+                            const raw = asText(s.name) || asText(s.partnerName);
+                            const name = !raw || raw === 'Unassigned' ? 'Chưa phân công' : raw;
                             const title = asText(s.organizationalRole) || asText(s.functionTitle);
-                            const added = rows.some((r) => r.partnerName === name && r.functionTitle === title);
+                            const added = rows.some((r) => r.functionTitle === title && (name === 'Chưa phân công' || r.partnerName === name));
                             return (
                                 <li key={i} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                                     <span className="min-w-0 flex-1 basis-56">
@@ -70,7 +72,7 @@ export function TeamBody({ report, discipline, editable }: BodyProps) {
                                         </span>
                                     </span>
                                     {added ? <Pill tone="success">Đã trong nhóm</Pill> : editable && (
-                                        <Button type="button" size="sm" variant="outline" onClick={() => add(name, title, /leader|trưởng/i.test(asText(s.assigned8DRole)) && !rows.some((r) => r.partnerRole === '8D Team Leader') ? '8D Team Leader' : '8D Team Member')}>
+                                        <Button type="button" size="sm" variant="outline" onClick={() => add(name === 'Chưa phân công' ? '' : name, title, /leader|trưởng/i.test(asText(s.assigned8DRole)) && !rows.some((r) => r.partnerRole === '8D Team Leader') ? '8D Team Leader' : '8D Team Member')}>
                                             Thêm vào nhóm
                                         </Button>
                                     )}

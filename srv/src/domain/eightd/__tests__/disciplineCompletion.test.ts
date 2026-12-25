@@ -168,8 +168,8 @@ describe('evaluateDisciplineCompletion — D6 quản lý thực thi task của D
         expect(d6([]).blockers.map((b) => b.issue)).toEqual(['prerequisite-open']);
     });
 
-    it('D1/D2/D4/D8 không có luật task', () => {
-        for (const code of ['D1', 'D2', 'D4', 'D8']) {
+    it('D2/D8 không có luật task', () => {
+        for (const code of ['D2', 'D8']) {
             expect(evaluateDisciplineCompletion({ code, resultJson: '{}' }).canApprove).toBe(true);
         }
     });
@@ -185,5 +185,35 @@ describe('describeBlockers', () => {
 
     it('rỗng khi không có gì chặn', () => {
         expect(describeBlockers([])).toBe('');
+    });
+});
+
+describe('D4 — người điều tra phải đánh dấu nguyên nhân gốc', () => {
+    const d4 = (result: unknown) => evaluateDisciplineCompletion({ code: 'D4', resultJson: JSON.stringify(result) });
+
+    it('bản nháp AI, kể cả có cờ gốc trên bảng đề xuất, chưa đủ để duyệt', () => {
+        const verdict = d4({ rootCause: { ishikawaBoard: [{ category: 'Method', isRootCause: true }] } });
+        expect(verdict.canApprove).toBe(false);
+        expect(verdict.blockers[0].issue).toBe('no-root-cause');
+    });
+
+    it('nhánh người chọn hoặc đúng một dòng người đánh dấu thì duyệt được', () => {
+        expect(d4({ confirmedRootCategory: 'Method' }).canApprove).toBe(true);
+        expect(d4({ rootCause: { ishikawa: [{ category: 'Machine', isRootCause: true }] } }).canApprove).toBe(true);
+    });
+});
+
+describe('D1 — phải có trưởng nhóm được nêu tên', () => {
+    const d1 = (assignedRoster: unknown[]) =>
+        evaluateDisciplineCompletion({ code: 'D1', resultJson: JSON.stringify({ team: { assignedRoster } }) });
+
+    it('chỗ giữ chỗ "Chưa phân công" và nhóm không có trưởng đều chưa đủ', () => {
+        expect(d1([]).blockers[0].issue).toBe('no-team');
+        expect(d1([{ partnerName: 'Chưa phân công', partnerRole: '8D Team Leader' }]).canApprove).toBe(false);
+        expect(d1([{ partnerName: 'Kỹ sư thiết bị 1', partnerRole: '8D Team Member' }]).canApprove).toBe(false);
+    });
+
+    it('một trưởng nhóm có tên thì duyệt được', () => {
+        expect(d1([{ partnerName: 'Kỹ sư thiết bị 1', partnerRole: '8D Team Leader' }]).canApprove).toBe(true);
     });
 });

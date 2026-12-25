@@ -97,7 +97,7 @@ export const REVIEW_STATUS: Record<string, string> = { Draft: 'Bản nháp', App
 export const AUDIT_EVENT: Record<string, string> = {
     approve: 'Duyệt bước', 'request-change': 'Yêu cầu sửa', reopen: 'Mở lại bước', 'task-done': 'Hoàn thành công việc',
     'stop-resolved': 'Gỡ điểm dừng', 'maintenance-decision': 'Quyết định đề xuất bảo trì',
-    'timeline-resolved': 'Xác nhận mốc thời gian', 'effectiveness-recorded': 'Kết luận hiệu quả',
+    'timeline-resolved': 'Xác nhận mốc thời gian', 'effectiveness-recorded': 'Kết luận hiệu quả', 'analysis-run': 'Chạy phân tích AI',
 };
 export const CONTROL_TYPE: Record<string, string> = {
     'preventive-maintenance': 'Bảo trì phòng ngừa',

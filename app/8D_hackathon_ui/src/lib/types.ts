@@ -78,6 +78,7 @@ export interface Report {
     dueDate: string | null;
     coordinator: string | null;
     teamLeader: string | null;
+    rootCauseCategory: string | null;
     departmentName: string | null;
     equipmentId: string | null;
     equipmentName: string | null;

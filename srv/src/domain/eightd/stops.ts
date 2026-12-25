@@ -120,6 +120,10 @@ function triggers(action: string, patterns: RegExp[]): boolean {
     });
 }
 
+/** `2026-11-05T10:15:00+07:00` → `10:15 05/11/2026`, in the offset it was written in. */
+const readableValue = (value: unknown) =>
+    text(value).replace(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2}).*$/, '$4 $3/$2/$1');
+
 const digest = (facts: string[]) => createHash('sha256').update(facts.join('\n')).digest('hex').slice(0, 8);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -149,7 +153,7 @@ export function evaluateStops(input: StopInput): Stop[] {
     const observations: Observation[] = Array.isArray(ctx.observations) ? ctx.observations : [];
     const timeline = computeTimeline(observations);
     const describe = (field: keyof typeof timeline.fields) => timeline.fields[field].candidates
-        .map((o) => `${o.observationId} (${o.sourceId || 'không rõ nguồn'}): ${o.value}`);
+        .map((o) => `${o.observationId} (${o.sourceId || 'không rõ nguồn'}): ${readableValue(o.value)}`);
 
     const conflictedTimes = timeline.conflicts.filter((f) => f !== 'equipmentId');
     if (conflictedTimes.length) {

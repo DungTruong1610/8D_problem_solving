@@ -11,6 +11,7 @@
  *   - dấu chấm cho field:            header.quantityExtent
  *   - #N cho phần tử mảng, ĐẾM TỪ 1: fiveWhy#2 · actions.containment#1
  *   - tên category tra mảng Ishikawa: ishikawa.Machine
+ *   - mã nguồn / mã dữ kiện: sources.S2 · observations.O1
  *   - cả nút cũng hợp lệ:            team · rootCause · gaps
  */
 
@@ -45,11 +46,9 @@ function lookupInArray(list: unknown[], key: string): unknown {
     return list.find((item) => {
         const row = asRecord(item);
         if (!row) return false;
-        for (const field of ['category', 'code', 'key', 'name']) {
-            const value = row[field];
-            if (typeof value === 'string' && value.trim().toLowerCase() === needle) return true;
-        }
-        return false;
+        // An observation also carries a sourceId; its own identity is observationId.
+        return [row.observationId ?? row.sourceId, row.category, row.code, row.key, row.name]
+            .some((value) => typeof value === 'string' && value.trim().toLowerCase() === needle);
     });
 }
 

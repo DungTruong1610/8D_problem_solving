@@ -9,6 +9,7 @@
     "start": "cds-serve",
     "deploy:sqlite": "cds deploy --to sqlite:db.healthcare.sqlite",
     "seed:sqlite": "tsx scripts/seed-sqlite.ts",
+    "seed:demo": "node scripts/seed-demo.mjs",
     "deploy:pg": "cds deploy --profile postgres",
     "seed:pg": "tsx scripts/seed-postgres.ts",
     "db:up": "docker compose up -d",

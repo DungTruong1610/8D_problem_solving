@@ -169,3 +169,7 @@ export function applyResolution(observations: readonly Observation[], r: Resolut
         return { ...o, ...stamp, status: same ? ('confirmed' as const) : ('rejected' as const) };
     });
 }
+
+/** Calendar date in hospital time (UTC+7). The server may run in UTC. */
+export const hospitalDate = (at: string | number | Date = Date.now()): string =>
+    new Date(new Date(at).getTime() + 7 * 3_600_000).toISOString().slice(0, 10);

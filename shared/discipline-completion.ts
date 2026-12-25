@@ -52,7 +52,9 @@ export type CompletionIssue =
     | 'no-assignee'
     | 'evidence-missing'
     | 'prerequisite-open'
-    | 'not-effective';
+    | 'not-effective'
+    | 'no-root-cause'
+    | 'no-team';
 
 export interface CompletionBlocker {
     /** Bước đang bị chặn. */
@@ -189,6 +191,31 @@ export function evaluateDisciplineCompletion(input: CompletionInput): Completion
             });
         }
         blockers.push(...taskExecutionBlockers(code, code, tasks, input.evidenceTaskIds));
+    }
+
+    // An approved D1 names who answers for the investigation; placeholders do not count.
+    if (code === 'D1') {
+        const named = (result?.team?.assignedRoster ?? []).some((r: any) => r?.partnerRole === '8D Team Leader'
+            && !['', 'Chưa phân công', 'Unassigned'].includes(String(r?.partnerName ?? '').trim()));
+        if (!named) {
+            blockers.push({
+                code,
+                issue: 'no-team',
+                message: 'D1 chưa chốt nhóm: cần một trưởng nhóm có tên trong “Nhóm điều tra đã chốt”.',
+            });
+        }
+    }
+
+    // The same rule as `personRootCause`: a chosen category, or exactly one row a person marked.
+    if (code === 'D4') {
+        const marked = (result?.rootCause?.ishikawa ?? []).filter((r: any) => r?.isRootCause === true);
+        if (!String(result?.confirmedRootCategory ?? '').trim() && marked.length !== 1) {
+            blockers.push({
+                code,
+                issue: 'no-root-cause',
+                message: 'D4 chưa có nguyên nhân gốc do người điều tra đánh dấu. Bản nháp AI không được tính; nếu chưa đủ bằng chứng thì chưa duyệt D4.',
+            });
+        }
     }
 
     if (code === 'D6') {
