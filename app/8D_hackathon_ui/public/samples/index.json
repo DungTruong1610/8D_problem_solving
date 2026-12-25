@@ -1,7 +1,7 @@
 [
   {
     "file": "demo-a.json",
-    "incidentId": "INC-2026-0001",
+    "label": "Mẫu A",
     "symptom": "Máy sinh hóa LAB-A01 ngừng giữa ca, báo áp suất bơm rửa thấp",
     "department": "Khoa Hóa sinh",
     "equipment": "LAB-A01",
@@ -9,7 +9,7 @@
   },
   {
     "file": "demo-b.json",
-    "incidentId": "INC-2026-0002",
+    "label": "Mẫu B",
     "symptom": "Máy sinh hóa LAB-A01 ngừng giữa ca",
     "department": "Khoa Hóa sinh",
     "equipment": "LAB-A01",
@@ -17,7 +17,7 @@
   },
   {
     "file": "demo-c.json",
-    "incidentId": "INC-2026-0003",
+    "label": "Mẫu C",
     "symptom": "Hệ thống vi sinh ID01 mới đưa vào sử dụng ngừng nhận khay, cửa nạp không đóng khít",
     "department": "Khoa Vi sinh",
     "equipment": "MIC-ID01",
@@ -25,7 +25,7 @@
   },
   {
     "file": "sample-investigated.json",
-    "incidentId": "INC-2026-0902",
+    "label": "Mẫu đã điều tra",
     "symptom": "Máy sinh hóa A03 dừng báo áp suất bơm rửa thấp, có nước đọng dưới khoang bơm",
     "department": "Khoa Hóa sinh",
     "equipment": "LAB-A03",

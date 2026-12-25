@@ -160,7 +160,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
                             value={sample}
                             onChange={(e) => void pickSample(e.target.value)}
                             placeholder="Chọn mẫu…"
-                            options={(samples.data ?? []).map((s) => [s.file, `${s.incidentId} · ${s.symptom}`])}
+                            options={(samples.data ?? []).map((s) => [s.file, `${s.label} · ${s.symptom}`])}
                         />
                     </Field>
                     <div className="self-end">
@@ -175,7 +175,7 @@ export function ImportDialog({ onClose }: { onClose: () => void }) {
                         <h3 className="mb-2 text-sm font-semibold">Xem trước</h3>
                         <Facts
                             items={[
-                                ['Mã sự cố', payload.incidentId],
+                                ['Mã sự cố', 'Hệ thống cấp khi nhập'],
                                 ['Mô tả', payload.symptomShortText],
                                 ['Mức độ', <SeverityPill value={payload.severity} />],
                                 ['Khoa/phòng', payload.department?.name],

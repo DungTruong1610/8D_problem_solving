@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hc-1",
-  "incidentId": "INC-2026-0001",
+  "incidentId": "",
   "symptomShortText": "Máy sinh hóa LAB-A01 ngừng giữa ca, báo áp suất bơm rửa thấp",
   "description": "Máy đang chạy mẫu sáng thì dừng. Người vận hành chuyển mẫu sang máy khác và gửi phiếu báo sự cố.",
   "recordStatus": "Open",

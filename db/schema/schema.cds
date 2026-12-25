@@ -37,9 +37,3 @@ using from './equipment-records';
 // ── Dải số do server cấp (thay cho max()+1 trong trình duyệt) ────────────────
 using from './number-ranges';
 
-// ── Application Entities ──────────────────────────────────────────────────────
-entity SampleEntity : cuid, managed {
-    name        : String(255);
-    description : String(1000);
-    status      : String(20) default 'Draft';
-}

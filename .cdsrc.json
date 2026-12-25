@@ -1,4 +1,9 @@
 {
+  "server": {
+    "body_parser": {
+      "limit": "15mb"
+    }
+  },
   "requires": {
     "db": {
       "kind": "sqlite",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hc-1",
-  "incidentId": "INC-2026-0003",
+  "incidentId": "",
   "symptomShortText": "Hệ thống vi sinh ID01 mới đưa vào sử dụng ngừng nhận khay, cửa nạp không đóng khít",
   "description": "Thiết bị mới, chưa có lịch sử sự cố. Chưa có nhật ký máy và chưa kiểm tra thiết bị.",
   "recordStatus": "Open",

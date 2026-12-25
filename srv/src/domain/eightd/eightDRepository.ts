@@ -610,6 +610,15 @@ export function isTaskWorkOpen(
  * Doc-sua-ghi o SERVER chu khong nhan ca cuc `resultJson` tu client: nhan ca cuc
  * nghia la mot tab mo tu truoc bam Save se lang le keo moi thu khac ve ban cu.
  */
+/** D6 verifies the work D5 assigned: once approved, neither the tasks nor their files may move. */
+export async function assertNotVerified(reportID: string, code: string): Promise<void> {
+    if (code !== 'D5') return;
+    const d6 = await SELECT.one.from(DISCIPLINES).columns('reviewStatus').where({ report_ID: reportID, code: 'D6' });
+    if (normalizeStatus((d6 as { reviewStatus?: string } | null)?.reviewStatus) === 'Approved') {
+        throw Object.assign(new Error('D6 đã duyệt công việc của D5. Mở lại D6 trước khi thay đổi.'), { code: 409 });
+    }
+}
+
 export async function saveDisciplineFieldValue(
     disciplineID: string,
     fieldKey: string,
@@ -637,6 +646,8 @@ export async function saveDisciplineFieldValue(
             { code: 400 },
         );
     }
+
+    if (isTaskActionUpdate) await assertNotVerified(String((row as any).report_ID), String(row.code));
 
     const allowed = HUMAN_WRITABLE_FIELDS[String(row.code)];
     if (!allowed?.has(fieldKey)) {
@@ -771,7 +782,7 @@ export async function confirmDisciplineField(
             const disciplineCode = String(row.code ?? '');
             const evidences = await SELECT.from(TASK_EVIDENCES)
                 .columns('taskId')
-                .where({ reportID, disciplineCode });
+                .where({ reportID, disciplineCode, content: { '!=': null } });
             const evidenceTaskIds = new Set(evidences.map((e: any) => String(e.taskId)));
             const missingEvidence = doneTasks.filter((t) => !evidenceTaskIds.has(t.id));
             if (missingEvidence.length > 0) {
@@ -1147,6 +1158,14 @@ export async function reviewDiscipline(
     }
     // Sau khi đóng, chỉ thao tác trên D8 (mở lại hồ sơ) mới được phép.
     if (code !== 'D8') await assertReportOpen(reportID);
+    const running = await SELECT.one.from(REPORTS).columns('status').where({ ID: reportID });
+    if ((running as { status?: string } | null)?.status === 'Analyzing') {
+        throw Object.assign(new Error('Hồ sơ đang được phân tích. Đợi xong rồi duyệt.'), { code: 409 });
+    }
+    // Approving twice would rewrite who decided and, for D8, when the record closed.
+    if (toStatus === 'Approved' && fromStatus === 'Approved') {
+        throw Object.assign(new Error(`${code} đã được duyệt.`), { code: 409 });
+    }
 
     // Dữ kiện của chính bước này + của case — dùng cho cả cổng duyệt lẫn bản chụp
     // lưu vào vết. Đọc MỘT lần, trước khi ghi, để bản chụp là đúng thứ người
@@ -1154,7 +1173,8 @@ export async function reviewDiscipline(
     const [self, evidence, report] = await Promise.all([
         SELECT.one.from(DISCIPLINES).columns('resultJson', 'summary').where({ ID: disciplineID }),
         // D6 duyệt task của D5, và bằng chứng của chúng lưu dưới mã D5.
-        SELECT.from(TASK_EVIDENCES).columns('taskId').where({ reportID, disciplineCode: code === 'D6' ? 'D5' : code }),
+        SELECT.from(TASK_EVIDENCES).columns('taskId')
+            .where({ reportID, disciplineCode: code === 'D6' ? 'D5' : code, content: { '!=': null } }),
         SELECT.one.from(REPORTS)
             .columns('incidentId', 'caseContext', 'precedentsJson', 'rootCauseCategory', 'aiRootCause', 'aiModelAnalyze', 'analyzedAt')
             .where({ ID: reportID }),

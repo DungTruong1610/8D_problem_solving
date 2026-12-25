@@ -106,12 +106,11 @@ export async function isIncidentIdUsed(tx: any, incidentId: string): Promise<boo
 }
 
 /**
- * The stored incident a pasted payload refers to, or null for a new one.
- * One incident has one investigation, and a finished one is not reopened by
- * pasting its JSON again.
+ * A pasted payload only creates new incidents. Reusing a known number would
+ * investigate the pasted facts instead of the recorded ones, so it is refused.
  */
-export async function claimIncident(tx: any, given: string): Promise<Record<string, any> | null> {
-    if (!given) return null;
+export async function refuseKnownIncident(tx: any, given: string): Promise<void> {
+    if (!given) return;
     for (const where of [{ incidentId: given }, { sourceIncidentId: given }]) {
         if (await tx.run(SELECT.one.from(REPORTS).columns('ID').where(where))) {
             throw fail(409, `Sự cố ${given} đã có hồ sơ 8D.`);
@@ -120,9 +119,9 @@ export async function claimIncident(tx: any, given: string): Promise<Record<stri
     if (await tx.run(SELECT.one.from(HISTORICAL_CASES).columns('ID').where({ incidentId: given }))) {
         throw fail(409, `Mã ${given} thuộc một hồ sơ đã đóng trong kho. Bỏ trống incidentId để tạo sự cố mới.`);
     }
-    const row = await tx.run(SELECT.one.from(INCIDENTS).where({ incidentId: given }));
-    if (row?.status === 'Completed') throw fail(409, `Sự cố ${given} đã hoàn tất.`);
-    return row ?? null;
+    if (await tx.run(SELECT.one.from(INCIDENTS).columns('ID').where({ incidentId: given }))) {
+        throw fail(409, `Sự cố ${given} đã được ghi nhận. Mở sự cố để bắt đầu 8D, hoặc bỏ trống incidentId để tạo sự cố mới.`);
+    }
 }
 
 /** `key` is the technical UUID or the business number. */
@@ -155,12 +154,9 @@ export async function prepareNewIncident(tx: any, data: Record<string, any>): Pr
 export async function prepareIncidentChange(tx: any, data: Record<string, any>): Promise<void> {
     const row = await tx.run(SELECT.one.from(INCIDENTS).columns('ID', ...SERVER_OWNED).where({ ID: data.ID }));
     if (!row) return; // CAP answers 404
-    const children = ['sources', 'observations', 'checks'].filter((k) => data[k] !== undefined);
-    if (children.length) {
-        const report = await tx.run(SELECT.one.from(REPORTS).columns('ID').where({ sourceIncidentId: row.incidentId }));
-        if (report) {
-            throw fail(409, 'Sự cố đã có hồ sơ 8D. Mốc thời gian chỉ sửa trên trục thời gian của hồ sơ; nguồn và kết quả kiểm tra giữ nguyên.');
-        }
+    if (row.status === 'Completed') throw fail(409, 'Sự cố đã hoàn tất, không sửa được.');
+    if (await tx.run(SELECT.one.from(REPORTS).columns('ID').where({ sourceIncidentId: row.incidentId }))) {
+        throw fail(409, 'Sự cố đã có hồ sơ 8D. Mốc thời gian chỉ sửa trên trục thời gian của hồ sơ; các dữ kiện khác giữ nguyên.');
     }
     const problem = unknownObservationField(data.observations);
     if (problem) throw fail(400, problem);

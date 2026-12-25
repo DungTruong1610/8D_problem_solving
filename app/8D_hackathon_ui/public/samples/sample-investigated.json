@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hc-1",
-  "incidentId": "INC-2026-0902",
+  "incidentId": "",
   "symptomShortText": "Máy sinh hóa A03 dừng báo áp suất bơm rửa thấp, có nước đọng dưới khoang bơm",
   "description": "Máy dừng giữa ca, phát hiện nước rò dưới khoang bơm rửa.",
   "recordStatus": "Completed",

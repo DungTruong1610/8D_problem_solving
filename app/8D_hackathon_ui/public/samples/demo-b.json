@@ -1,6 +1,6 @@
 {
   "schemaVersion": "hc-1",
-  "incidentId": "INC-2026-0002",
+  "incidentId": "",
   "symptomShortText": "Máy sinh hóa LAB-A01 ngừng giữa ca",
   "description": "Biên bản bàn giao và nhật ký máy ghi thời điểm ngừng khác nhau.",
   "recordStatus": "Open",

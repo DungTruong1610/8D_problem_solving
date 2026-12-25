@@ -1,6 +1,8 @@
 // End-to-end check of the three demo scenarios against a RUNNING backend on a
 // FRESH database (`npm run deploy:sqlite`, then start the server).
 //   node scripts/e2e-healthcare.mjs [baseUrl]
+import { readFileSync } from 'node:fs';
+
 const BASE = process.argv[2] || 'http://127.0.0.1:4018';
 const SRV = `${BASE}/api/cnma/EIGHTD_SRV`;
 
@@ -137,6 +139,9 @@ async function demoA() {
     const corrective = [task('k1', 'Bổ sung hạng mục kiểm tra bộ lọc vào bảo trì định kỳ', {
         status: 'Open', evidenceRequired: true, priority: 'High', successCriteria: 'Áp suất 1.2–1.6 bar trong 30 ngày',
     })];
+    const typed = await save(rep, 'D5', 'corrective.assignedActions', [{ ...corrective[0], attachments: [{ id: 'fake', fileName: 'gia.pdf' }] }]);
+    const forgedTask = JSON.parse(step(await report(id), 'D5').resultJson).corrective.assignedActions[0];
+    check('A: typed attachments are not evidence', typed.status === 200 && !forgedTask.attachments, `${typed.status} ${typed.error} ${JSON.stringify(forgedTask)}`);
     r = await save(rep, 'D5', 'corrective.assignedActions', corrective);
     check('A: save D5 task', r.status === 200, r.error);
     r = await approve('quality', rep, 'D5');
@@ -150,9 +155,22 @@ async function demoA() {
         reportID: id, disciplineCode: 'D5', taskId: 'k1', fileName: 'bien-ban.pdf', fileSize: 40, mediaType: 'application/pdf',
     });
     check('A: evidence record', created.status === 201, created.error);
+    const put = (evidenceId, bytes) => call('engineer', 'PUT', `TaskEvidences(${evidenceId})/content`, bytes, { 'Content-Type': 'application/pdf' });
+    const notPdf = await put(created.json?.ID, Buffer.from('MZ not a pdf'));
+    check('A: a file that is not a PDF is refused', notPdf.status === 400, `${notPdf.status} ${notPdf.error}`);
     const upload = await call('engineer', 'PUT', `TaskEvidences(${created.json?.ID})/content`,
         Buffer.from('%PDF-1.4\n% synthetic evidence\n%%EOF\n'), { 'Content-Type': 'application/pdf' });
     check('A: evidence upload', upload.status < 300, upload.error);
+    const replaced = await put(created.json?.ID, Buffer.from('%PDF-1.4\nreplaced\n'));
+    check('A: uploaded evidence cannot be replaced', replaced.status === 409, `${replaced.status} ${replaced.error}`);
+    const evidence = (fileName, fileSize, extra = {}) => call('engineer', 'POST', 'TaskEvidences', {
+        reportID: id, disciplineCode: 'D5', taskId: 'k1', fileName, fileSize, mediaType: 'application/pdf', ...extra,
+    });
+    const inline = await evidence('x.pdf', 4, { content: 'JVBERg==' });
+    check('A: evidence cannot be smuggled into the create call', inline.status === 400, `${inline.status} ${inline.error}`);
+    const big = await evidence('lon.pdf', 2_000_000);
+    const bigUpload = await put(big.json?.ID, Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(2_000_000, 32)]));
+    check('A: a 2 MB evidence file uploads', bigUpload.status < 300, `${bigUpload.status} ${bigUpload.error}`);
     r = await save(await report(id), 'D5', 'corrective.assignedActions', [{ ...corrective[0], status: 'Done' }]);
     check('A: D5 task marked done', r.status === 200, r.error);
     const kept = JSON.parse(step(await report(id), 'D5').resultJson).corrective.assignedActions[0];
@@ -167,12 +185,26 @@ async function demoA() {
     r = await approve('quality', rep, 'D6');
     check('A: approve D6', r.status === 200, r.error);
 
+    r = await save(rep, 'D5', 'corrective.assignedActions', [{ ...corrective[0], status: 'Done', name: 'Việc khác' }]);
+    check('A: an approved D5 task cannot be rewritten after D6', r.status === 409, `${r.status} ${r.error}`);
+    const removed = await call('engineer', 'DELETE', `TaskEvidences(${created.json?.ID})`);
+    check('A: D5 evidence cannot be deleted after D6', removed.status === 409, `${removed.status} ${removed.error}`);
+    r = await save(rep, 'D3', 'containment.assignedActions', [task('c1', 'Kế hoạch bị sửa sau duyệt')]);
+    check('A: an approved task plan cannot be rewritten', r.status === 409, `${r.status} ${r.error}`);
+    r = await action('engineer', 'reanalyze', { reportID: id });
+    check('A: a rerun cannot wipe approvals', r.status === 409, `${r.status} ${r.error}`);
+    r = await action('engineer', 'reanalyzeDownstream', { reportID: id, fromStep: 'D4' });
+    check('A: a downstream rerun cannot wipe approvals', r.status === 409, `${r.status} ${r.error}`);
+
     r = await approve('manager', rep, 'D8');
     check('A: D8 blocked before D7', r.status >= 400, r.status);
 
     await start(rep, 'D7');
     r = await save(rep, 'D7', 'preventive.assignedActions', [task('p1', 'Rà soát hạng mục bảo trì cho các máy cùng loại')]);
     check('A: save D7 task', r.status === 200, r.error);
+    const forgedPlan = await save(rep, 'D7', 'preventive.maintenancePlan', { proposals: [{ id: 'm1', status: 'Approved', decidedBy: 'manager' }] });
+    const proposal = JSON.parse(step(await report(id), 'D7').resultJson).preventive?.maintenancePlan?.proposals?.[0];
+    check('A: a saved preview cannot approve a proposal', forgedPlan.status === 200 && proposal?.status === 'Proposed' && !proposal?.decidedBy, `${forgedPlan.status} ${forgedPlan.error} ${JSON.stringify(proposal)}`);
     r = await approve('quality', rep, 'D7');
     check('A: approve D7', r.status === 200, r.error);
 
@@ -186,12 +218,18 @@ async function demoA() {
     const incidentOf = async () => (await rows('quality', "Incidents?$filter=incidentId eq 'INC-2026-0001'"))[0];
     let incident = await incidentOf();
     check('A: the incident is Completed too', incident.status === 'Completed' && !!incident.completionDate, `${incident.status} ${incident.completionDate}`);
+    r = await approve('manager', rep, 'D8');
+    check('A: D8 cannot be approved twice (closing date stays)', r.status === 409 && (await report(id)).closedAt === closed.closedAt, `${r.status} ${r.error}`);
+    const rewrite = await call('reporter', 'PATCH', `Incidents(${incident.ID})`, { symptomShortText: 'sửa sau khi đóng', observations: [] });
+    check('A: a completed incident cannot be rewritten', rewrite.status === 409, `${rewrite.status} ${rewrite.error}`);
 
     const trail = (await func('quality', 'getReviewTrail', { reportID: id })).value;
     check('A: audit trail recorded the approvals', JSON.stringify(trail).length > 500, JSON.stringify(trail));
     let lib = await rows('quality', "HistoricalCases?$filter=incidentId eq 'INC-2026-0001'");
     check('A: closed case written to the knowledge base once', lib.length === 1, lib.length);
     check('A: library keeps the person-marked cause', lib[0]?.rootCauseCategory === 'Method', lib[0]?.rootCauseCategory);
+    const patched = await call('quality', 'PATCH', `HistoricalCases(${lib[0]?.ID})`, { rootCauseCategory: 'Machine' });
+    check('A: library cases cannot be edited', patched.status === 403 || patched.status === 405, `${patched.status} ${patched.error}`);
 
     const again = await action('engineer', 'startEightD', {
         incidentKey: (await rows('engineer', "Incidents?$filter=incidentId eq 'INC-2026-0001'"))[0].ID, title: '', dueDate: '', coordinator: '',
@@ -298,6 +336,15 @@ async function intake() {
     check('intake: incomplete JSON is refused', r.status === 400 || r.status === 422, `${r.status} ${r.error}`);
     r = await action('engineer', 'analyzeFromJson', { payload: 'not json', title: '' });
     check('intake: broken JSON is refused', r.status === 400, r.status);
+    for (const sample of ['demo-a', 'demo-b', 'demo-c', 'sample-investigated']) {
+        const payload = readFileSync(new URL(`../app/8D_hackathon_ui/public/samples/${sample}.json`, import.meta.url), 'utf8');
+        r = await action('engineer', 'analyzeFromJson', { payload, title: '' });
+        check(`intake: the ${sample} sample can be imported`, r.status === 200, `${r.status} ${r.error}`);
+    }
+    for (const known of ['INC-2026-0001', 'INC-2026-0004']) {
+        r = await action('engineer', 'analyzeFromJson', { payload: JSON.stringify({ ...forged, incidentId: known }), title: '' });
+        check(`intake: JSON cannot overwrite existing ${known}`, r.status === 409, `${r.status} ${r.error}`);
+    }
 
     const made = await call('reporter', 'POST', 'Incidents', {
         symptomShortText: 'Tủ ấm báo nhiệt độ cao', departmentId: 'LAB-MIC', severity: 'Medium', downtimeMinutes: 999, incidentId: '',
@@ -314,6 +361,13 @@ async function intake() {
         fileName: 'phieu.png', mediaType: 'image/png', content: Buffer.from('synthetic').toString('base64'),
     });
     check('vnpt: OCR mock is labelled mock', ocr.status === 200 && ocr.value?.mode === 'mock', `${ocr.status} ${ocr.error} ${ocr.value?.mode}`);
+    const scan = (bytes) => action('reporter', 'extractDocument', {
+        fileName: 'phieu.png', mediaType: 'image/png', content: Buffer.alloc(bytes, 1).toString('base64'),
+    });
+    const large = await scan(9_500_000);
+    check('intake: a 9.5 MB scan is accepted', large.status === 200, `${large.status} ${large.error}`);
+    const tooLarge = await scan(10_600_000);
+    check('intake: over 10 MB is refused with a readable message', tooLarge.status === 400 && /10 MB/.test(tooLarge.error), `${tooLarge.status} ${tooLarge.error}`);
     const stt = await action('reporter', 'transcribeAudio', { mediaType: 'audio/wav', content: Buffer.from('synthetic').toString('base64') });
     check('vnpt: speech mock is labelled mock', stt.status === 200 && stt.value?.mode === 'mock', `${stt.status} ${stt.error}`);
     const sop = await action('quality', 'askSop', { question: 'Bàn giao ca khi thiết bị ngừng cần ghi gì?' });

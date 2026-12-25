@@ -46,6 +46,7 @@ import {
     listTaskEvidence,
     markAnalyzing,
     recordReviewEvent,
+    assertNotVerified,
     markFailed,
     markTaskStatusInResultJson,
     reviewDiscipline,
@@ -66,6 +67,7 @@ import {
 import {
     decisionRequiresReason,
     isReviewDecision,
+    normalizeStatus,
     statusForDecision,
     REVIEW_DECISIONS,
 } from '../domain/eightd/review';
@@ -79,12 +81,12 @@ import {
     proposeMaintenancePlan,
 } from '../domain/eightd/maintenance/maintenanceStore';
 import { clearLibrary, embedLibrary, seedLibrary } from '../domain/eightd/precedent/librarySeeder';
-import { tokenizeText } from '../domain/eightd/precedent/scoring';
+import { guardClientValue } from '../domain/eightd/clientWrite';
 import { allocateNumber, numericPart, raiseNumberRange, peekNextNumber } from '../domain/numberRange';
 import {
     allocateIncidentId,
     asRecorded,
-    claimIncident,
+    refuseKnownIncident,
     findIncident,
     incidentRowFromPayload,
     INCIDENTS,
@@ -233,6 +235,21 @@ function runDownstreamInBackground(
     });
 }
 
+const MAX_EVIDENCE_BYTES = 10 * 1024 * 1024;
+
+/** The uploaded bytes, or why they are refused. The declared type alone proves nothing. */
+async function readPdf(content: AsyncIterable<Buffer> | Buffer): Promise<Buffer | string> {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of Buffer.isBuffer(content) ? [content] : content) {
+        size += chunk.length;
+        if (size > MAX_EVIDENCE_BYTES) return 'Tệp vượt giới hạn 10 MB.';
+        chunks.push(chunk);
+    }
+    const file = Buffer.concat(chunks);
+    return file.subarray(0, 5).toString('latin1') === '%PDF-' ? file : 'Tệp không phải PDF.';
+}
+
 export function registerEightDHandlers(srv: any): void {
 
     // ── analyzeFromJson ──────────────────────────────────────────────────────
@@ -247,7 +264,6 @@ export function registerEightDHandlers(srv: any): void {
         const tx: any = cds.tx(req);
         let context: CaseContext;
         let incident: IncidentPayload;
-        let stored: Record<string, any> | null = null;
         try {
             const raw = JSON.parse(payload);
             const parsed = extractDeepCase(raw);
@@ -258,11 +274,11 @@ export function registerEightDHandlers(srv: any): void {
                 return req.error(400, `Hồ sơ không dùng được: ${blocking.map((i) => `[${i.constraintId}] ${i.message}`).join(' ')}`);
             }
 
-            stored = await claimIncident(tx, String(parsed.incidentId ?? '').trim());
+            await refuseKnownIncident(tx, String(parsed.incidentId ?? '').trim());
             incident = {
                 ...parsed,
-                // Server cấp số; payload chỉ trỏ được tới một sự cố đã có.
-                incidentId: stored?.incidentId ?? await allocateIncidentId(tx),
+                // Server cấp số.
+                incidentId: await allocateIncidentId(tx),
                 recordStatus: 'In Process',
                 completionDate: null,
                 observations: asRecorded(parsed.observations),
@@ -274,11 +290,7 @@ export function registerEightDHandlers(srv: any): void {
             return replyError(req, e);
         }
 
-        if (stored) {
-            await tx.run(UPDATE(INCIDENTS).set({ status: 'InProcess' }).where({ ID: stored.ID }));
-        } else {
-            await tx.run(INSERT.into(INCIDENTS).entries(incidentRowFromPayload(incident)));
-        }
+        await tx.run(INSERT.into(INCIDENTS).entries(incidentRowFromPayload(incident)));
 
         const payloadJson = JSON.stringify(incident);
         const reportID = await createReport(payloadJson, context, title, incident.incidentId);
@@ -386,11 +398,24 @@ export function registerEightDHandlers(srv: any): void {
         return { reportID, row };
     }
 
+    /** Regenerating a step discards its approval, so approved steps must be reopened by a reviewer first. */
+    async function refuseOverApprovals(req: any, reportID: string, codes: readonly string[]): Promise<boolean> {
+        const approved = (await SELECT.from('cnma.proresolve.Disciplines').columns('code', 'reviewStatus')
+            .where({ report_ID: reportID }) as { code: string; reviewStatus?: string }[])
+            .filter((d) => codes.includes(d.code) && normalizeStatus(d.reviewStatus) === 'Approved')
+            .map((d) => d.code).sort();
+        if (approved.length) {
+            req.error(409, `Phân tích lại sẽ xóa phê duyệt của ${approved.join(', ')}. Người duyệt cần mở lại các bước đó trước.`);
+        }
+        return approved.length > 0;
+    }
+
     // ── reanalyze ────────────────────────────────────────────────────────────
     srv.on('reanalyze', async (req: any) => {
         const source = await rerunSource(req);
         if (!source) return;
         const { reportID, row } = source;
+        if (await refuseOverApprovals(req, reportID, STEP_CODES)) return;
 
         await markAnalyzing(reportID);
         await recordAnalysisRun(req, reportID, 'Chạy lại toàn bộ phân tích; bản nháp cũ được thay.');
@@ -419,6 +444,7 @@ export function registerEightDHandlers(srv: any): void {
 
         const fromCode = (DISCIPLINE_CODES.includes(fromStep as DisciplineCode) ? fromStep : 'D5') as DisciplineCode;
         const downstreamCodes = STEP_CODES.slice(STEP_CODES.indexOf(fromCode));
+        if (await refuseOverApprovals(req, reportID, downstreamCodes)) return;
 
         // Xoá các bước downstream cũ khỏi DB để UI lập tức chuyển sang trạng thái sinh (Generating...)
         for (const code of downstreamCodes) {
@@ -703,6 +729,9 @@ export function registerEightDHandlers(srv: any): void {
         if (typeof value === 'string' && !value.trim()) value = null;
 
         try {
+            const step = await SELECT.one.from('cnma.proresolve.Disciplines')
+                .columns('resultJson', 'reviewStatus').where({ ID: disciplineID });
+            value = guardClientValue(fieldKey, value, step?.resultJson, normalizeStatus(step?.reviewStatus) === 'Approved');
             await saveDisciplineFieldValue(disciplineID, fieldKey, value, String(req.user?.id ?? 'anonymous'));
         } catch (e: any) {
             return replyError(req, e);
@@ -763,23 +792,14 @@ export function registerEightDHandlers(srv: any): void {
         )));
     });
 
-    /**
-     * `incidentKeywords` là bản tách sẵn của `incidentTypeText`, và chấm điểm so
-     * CỘT ĐÓ: sửa chữ mà để nguyên cột thì màn hình một đằng, máy một nẻo.
-     */
-    srv.before('UPDATE', 'HistoricalCases', (req: any) => {
-        if (!('incidentTypeText' in (req.data ?? {}))) return;
-        req.data.incidentKeywords = tokenizeText(String(req.data.incidentTypeText ?? ''));
-    });
-
     // ── TaskEvidences ────────────────────────────────────────────────────────
     srv.before('CREATE', 'TaskEvidences', async (req: any) => {
         const { reportID, disciplineCode, taskId, fileName, fileSize, mediaType } = req.data ?? {};
         if (!reportID || !disciplineCode || !taskId) {
             return req.error(400, 'Thiếu reportID, disciplineCode hoặc taskId.');
         }
-        if (mediaType !== 'application/pdf') {
-            return req.error(400, 'Chỉ nhận tệp PDF.');
+        if (mediaType !== 'application/pdf' || req.data.content) {
+            return req.error(400, 'Chỉ nhận tệp PDF, gửi qua đường tải tệp sau khi tạo bản ghi.');
         }
         const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
         const size = Number(fileSize) || 0;
@@ -790,6 +810,7 @@ export function registerEightDHandlers(srv: any): void {
 
         try {
             await assertReportOpen(reportID);
+            await assertNotVerified(reportID, String(disciplineCode));
         } catch (e) {
             return replyError(req, e);
         }
@@ -841,41 +862,59 @@ export function registerEightDHandlers(srv: any): void {
         }
     });
 
+    /** Why the evidence of this step may no longer change, or null while it may. */
+    async function evidenceLock(reportID: string, disciplineCode: string): Promise<{ code: number; message: string } | null> {
+        try {
+            await assertReportOpen(reportID);
+            await assertNotVerified(reportID, disciplineCode);
+        } catch (e: any) {
+            return { code: e.code ?? 409, message: e.message };
+        }
+        // Thiếu `.where` thì câu này lấy một discipline BẤT KỲ, và cổng khoá phán theo bước của report khác.
+        const discipline = await SELECT.one.from('cnma.proresolve.Disciplines')
+            .columns('ID', 'reviewStatus', 'workState')
+            .where({ report_ID: reportID, code: disciplineCode });
+        if (!discipline) return null;
+        if (discipline.reviewStatus === 'Approved' && !['D3', 'D5', 'D7'].includes(disciplineCode)) {
+            return { code: 400, message: `Bước ${disciplineCode} đã duyệt và bị khóa.` };
+        }
+        if (!isTaskWorkOpen(disciplineCode, discipline)) {
+            return { code: 400, message: `Bước ${disciplineCode} chưa ở trạng thái "Đang thực hiện" nên chưa đổi được bằng chứng.` };
+        }
+        return null;
+    }
+
+    const evidenceRow = (id: string) => SELECT.one.from('cnma.proresolve.TaskEvidences')
+        .columns('ID', 'reportID', 'disciplineCode')
+        .where({ ID: id });
+
     srv.before('UPDATE', 'TaskEvidences', async (req: any) => {
-        // Only allow media streaming (content upload), block direct metadata mutations
+        // Only the one-time content upload; metadata is fixed at creation.
         const keys = Object.keys(req.data ?? {}).filter((k) => k !== 'ID' && k !== 'content' && k !== 'mediaType');
-        if (keys.length > 0) {
+        if (keys.length > 0 || (req.data?.mediaType ?? 'application/pdf') !== 'application/pdf' || !req.data?.content) {
             return req.error(400, 'Không sửa được thông tin bằng chứng. Hãy xóa rồi tải lại.');
         }
+        const row = await evidenceRow(req.data.ID);
+        if (!row) return req.error(404, 'Không tìm thấy bằng chứng.');
+        const locked = await evidenceLock(row.reportID, row.disciplineCode);
+        if (locked) return req.error(locked.code, locked.message);
+        const uploaded = await SELECT.one.from('cnma.proresolve.TaskEvidences').columns('ID')
+            .where({ ID: row.ID, content: { '!=': null } });
+        if (uploaded) return req.error(409, 'Tệp đã tải không thay được. Hãy xóa rồi tải lại.');
+
+        const file = await readPdf(req.data.content);
+        if (typeof file === 'string') return req.error(400, file);
+        req.data.content = file;
+        req.data.mediaType = 'application/pdf';
     });
 
     srv.before('DELETE', 'TaskEvidences', async (req: any) => {
         const id = req.data?.ID;
         if (!id) return;
-        const row = await SELECT.one.from('cnma.proresolve.TaskEvidences')
-            .columns('ID', 'reportID', 'disciplineCode')
-            .where({ ID: id });
-        if (row) {
-            try {
-                await assertReportOpen(row.reportID);
-            } catch (e) {
-                return replyError(req, e);
-            }
-            // Thiếu `.where` thì câu này lấy một discipline BẤT KỲ, và cổng khoá
-            // bên dưới phán theo bước của report khác.
-            const discipline = await SELECT.one.from('cnma.proresolve.Disciplines')
-                .columns('ID', 'reviewStatus', 'workState')
-                .where({ report_ID: row.reportID, code: row.disciplineCode });
-            if (discipline) {
-                const isActionStep = ['D3', 'D5', 'D7'].includes(String(row.disciplineCode));
-                if (discipline.reviewStatus === 'Approved' && !isActionStep) {
-                    return req.error(400, `Bước ${row.disciplineCode} đã duyệt và bị khóa.`);
-                }
-                if (!isTaskWorkOpen(String(row.disciplineCode), discipline)) {
-                    return req.error(400, `Bước ${row.disciplineCode} chưa ở trạng thái "Đang thực hiện" nên chưa xóa được bằng chứng.`);
-                }
-            }
-        }
+        const row = await evidenceRow(id);
+        if (!row) return;
+        const locked = await evidenceLock(row.reportID, row.disciplineCode);
+        if (locked) return req.error(locked.code, locked.message);
     });
 
     // ── listTaskEvidence ─────────────────────────────────────────────────────

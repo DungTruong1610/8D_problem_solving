@@ -2,7 +2,7 @@ import type { IncidentPayload } from '../../../../srv/src/domain/eightd/types';
 
 export interface SampleEntry {
     file: string;
-    incidentId: string;
+    label: string;
     symptom: string;
     department: string;
     equipment: string;
@@ -21,7 +21,6 @@ export function parsePayload(text: string): IncidentPayload {
         throw new Error('JSON phải là một đối tượng sự cố (không phải danh sách).');
     }
     const p = value as IncidentPayload;
-    if (typeof p.incidentId !== 'string' || !p.incidentId.trim()) throw new Error('Thiếu trường "incidentId".');
     if (typeof p.symptomShortText !== 'string' || !p.symptomShortText.trim()) {
         throw new Error('Thiếu trường "symptomShortText" (mô tả ngắn).');
     }

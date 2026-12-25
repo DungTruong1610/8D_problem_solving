@@ -210,7 +210,7 @@ export default function EightDDetailPage() {
                 open={dialog === 'reanalyze'}
                 onClose={() => setDialog(null)}
                 title="Phân tích lại hồ sơ?"
-                description="Bản nháp D1–D8 hiện tại được thay bằng bản mới; các phê duyệt phải thực hiện lại."
+                description="Bản nháp D1–D8 hiện tại được thay bằng bản mới. Chỉ chạy được khi chưa bước nào được duyệt."
                 footer={
                     <>
                         <Button type="button" variant="outline" onClick={() => setDialog(null)}>Hủy</Button>

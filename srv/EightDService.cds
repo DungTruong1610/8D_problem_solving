@@ -182,7 +182,7 @@ service EightDService {
      */
     @restrict: [
         { grant: ['READ'], to: 'authenticated-user' },
-        { grant: ['UPDATE', 'DELETE'], to: ['Quality', 'admin'] }
+        { grant: ['DELETE'], to: ['Quality', 'admin'] }
     ]
     entity HistoricalCases as projection on ns.HistoricalCases;
 

@@ -9,7 +9,6 @@ export default async function registerHandlers() {
     cds.log('Module').info('Registering CAP handlers...');
 
     // Register event handlers for each feature
-    // srv.on('READ', 'SampleEntity', async (req) => { ... });
 
     cds.log('Module').info('Handlers registered successfully');
 }

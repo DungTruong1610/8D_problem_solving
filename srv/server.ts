@@ -113,7 +113,6 @@ cds.on('serving', (srv) => {
             allowedReferenceTables: {
                 ShadowUsers: 'cnma.identity.ShadowUsers',
                 ShadowGroups: 'cnma.identity.ShadowGroups',
-                SampleEntity: 'cnma.proresolve.SampleEntity',
                 // Bảng nguồn của các F4 'reference' trong `valueHelpSeeder`. Thiếu
                 // tên ở đây thì `handleReferenceSource` trả mảng rỗng.
                 MedicalEquipment: 'cnma.proresolve.MedicalEquipment',
