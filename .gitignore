@@ -69,10 +69,14 @@ app/cnma_proresolve_ui/public/samples/
 ./venv
 
 # Kế hoạch nội bộ — giữ ở máy, không đưa lên GitHub.
-docs/
+docs/*
+!docs/vnpt-healthcare/
 !docs/SPRINT1-VERIFY-RUNBOOK.md
 !docs/USER-AND-JUDGE-GUIDE.md
 
 # Temporary local root lock
 /BAN_CHAT_LOGIC_AI_VA_DB.pdf
 docs_sprint2/USER_FEEDBACK_SURVEY_PROPOSAL.md
+
+# local portable Node and throwaway tooling
+.tools/
