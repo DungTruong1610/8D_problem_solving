@@ -82,6 +82,13 @@ export function integrationStatus(env: Record<string, string | undefined> = proc
 }
 
 export function registerHealthcareHandlers(srv: any): void {
+    // `IncidentSources(x)/incident` reaches the target without its key, so no rule below could check the write.
+    srv.before(['CREATE', 'UPDATE', 'DELETE'], '*', (req: any) => {
+        const ref = (req.query?.UPDATE?.entity ?? req.query?.INSERT?.into
+            ?? req.query?.UPSERT?.into ?? req.query?.DELETE?.from)?.ref;
+        if (ref?.length > 1) return req.error(405, 'Không ghi được qua đường dẫn liên kết. Ghi trực tiếp vào đối tượng.');
+    });
+
     srv.before(OPERATOR_ACTIONS, async (req: any) => {
         const roles = rolesOf(req);
         if (!['Engineer', 'Quality', 'Manager'].some((role) => hasRole(roles, role))) {

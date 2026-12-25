@@ -12,7 +12,7 @@ const PROGRESS_KEYS = new Set(['status', 'note', 'published', 'attachments']);
 
 type Data = Record<string, any>;
 
-const fail = (message: string) => Object.assign(new Error(message), { code: 409 });
+const fail = (message: string, code = 409) => Object.assign(new Error(message), { code });
 
 const read = (source: unknown, path: string): unknown =>
     path.split('.').reduce<unknown>((node, key) => (node && typeof node === 'object' ? (node as Data)[key] : undefined), source);
@@ -31,14 +31,19 @@ const plan = (list: unknown) => normalizeTasks(list).map((task) =>
 
 /** Attachments count as evidence, so a client can only keep the ones already stored. */
 function assignedActions(value: unknown, stored: unknown, approved: boolean): unknown {
-    if (!Array.isArray(value)) return value;
+    if (!Array.isArray(value) || value.some((task) => !task || typeof task !== 'object' || Array.isArray(task))) {
+        throw fail('Danh sách việc phải là một mảng các việc.', 400);
+    }
+    // Evidence is matched by task id, so one file would satisfy every task sharing it.
+    const ids = value.map((task: Data) => String(task.id ?? '')).filter(Boolean);
+    if (new Set(ids).size !== ids.length) throw fail('Mỗi việc phải có mã riêng.', 400);
     const before = Array.isArray(stored) ? stored as Data[] : [];
     if (approved && JSON.stringify(plan(value)) !== JSON.stringify(plan(before))) {
         throw fail('Bước đã duyệt: chỉ đổi được trạng thái và ghi chú thực hiện. Mở lại bước để sửa kế hoạch.');
     }
     const kept = new Map(before.map((task) => [String(task?.id), task?.attachments]));
     return value.map((task: Data) => {
-        const { attachments: _claimed, ...rest } = task ?? {};
+        const { attachments: _claimed, ...rest } = task;
         const own = kept.get(String(rest.id));
         return own ? { ...rest, attachments: own } : rest;
     });
@@ -46,7 +51,7 @@ function assignedActions(value: unknown, stored: unknown, approved: boolean): un
 
 /** A proposal is decided only through `decideMaintenanceProposal`; a saved preview cannot decide it. */
 function maintenancePlan(value: unknown, stored: unknown): unknown {
-    if (!value || typeof value !== 'object') return value;
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw fail('Kế hoạch bảo trì không hợp lệ.', 400);
     const next = value as Data;
     const decided = new Map<string, Data>(
         ((stored as Data)?.proposals ?? [])

@@ -15,7 +15,7 @@ import {
 
 const TONE: Record<string, Tone> = { Planned: 'neutral', Open: 'info', Done: 'success' };
 
-function TaskModal({ task, onClose, onSave }: { task: Task; onClose: () => void; onSave: (task: Task) => void }) {
+function TaskModal({ task, planLocked, onClose, onSave }: { task: Task; planLocked: boolean; onClose: () => void; onSave: (task: Task) => void }) {
     const [draft, setDraft] = useState(task);
     const set = (change: Partial<Task>) => setDraft((t) => ({ ...t, ...change }));
     return (
@@ -33,19 +33,20 @@ function TaskModal({ task, onClose, onSave }: { task: Task; onClose: () => void;
                 </>
             }
         >
+            {planLocked && <p className="mb-3 text-sm text-muted-foreground">Bước đã duyệt: chỉ đổi được trạng thái và ghi chú thực hiện.</p>}
             <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Công việc" required className="sm:col-span-2"><Input value={draft.name} maxLength={240} onChange={(e) => set({ name: e.target.value })} /></Field>
-                <Field label="Mô tả" className="sm:col-span-2"><Textarea rows={2} value={draft.description} onChange={(e) => set({ description: e.target.value })} /></Field>
-                <Field label="Người phụ trách (vai trò)"><Input value={draft.assignee} maxLength={120} onChange={(e) => set({ assignee: e.target.value })} /></Field>
-                <Field label="Hạn hoàn thành"><Input type="date" value={draft.plannedEndDate} onChange={(e) => set({ plannedEndDate: e.target.value })} /></Field>
-                <Field label="Ưu tiên"><Select value={draft.priority ?? ''} placeholder="Chưa xếp" options={PRIORITY} onChange={(e) => set({ priority: e.target.value })} /></Field>
+                <Field label="Công việc" required className="sm:col-span-2"><Input disabled={planLocked} value={draft.name} maxLength={240} onChange={(e) => set({ name: e.target.value })} /></Field>
+                <Field label="Mô tả" className="sm:col-span-2"><Textarea disabled={planLocked} rows={2} value={draft.description} onChange={(e) => set({ description: e.target.value })} /></Field>
+                <Field label="Người phụ trách (vai trò)"><Input disabled={planLocked} value={draft.assignee} maxLength={120} onChange={(e) => set({ assignee: e.target.value })} /></Field>
+                <Field label="Hạn hoàn thành"><Input disabled={planLocked} type="date" value={draft.plannedEndDate} onChange={(e) => set({ plannedEndDate: e.target.value })} /></Field>
+                <Field label="Ưu tiên"><Select disabled={planLocked} value={draft.priority ?? ''} placeholder="Chưa xếp" options={PRIORITY} onChange={(e) => set({ priority: e.target.value })} /></Field>
                 <Field label="Trạng thái"><Select value={normalizeActionStatus(draft.status)} options={TASK_STATUS} onChange={(e) => set({ status: e.target.value })} /></Field>
                 <Field label="Tiêu chí hiệu quả" className="sm:col-span-2" hint="Đo bằng gì, đạt khi nào.">
-                    <Textarea rows={2} value={draft.successCriteria ?? ''} onChange={(e) => set({ successCriteria: e.target.value })} />
+                    <Textarea disabled={planLocked} rows={2} value={draft.successCriteria ?? ''} onChange={(e) => set({ successCriteria: e.target.value })} />
                 </Field>
                 <Field label="Ghi chú thực hiện" className="sm:col-span-2"><Textarea rows={2} value={draft.note ?? ''} onChange={(e) => set({ note: e.target.value })} /></Field>
                 <label className="flex items-center gap-2 text-sm sm:col-span-2">
-                    <input type="checkbox" checked={draft.evidenceRequired ?? true} onChange={(e) => set({ evidenceRequired: e.target.checked })} />
+                    <input type="checkbox" disabled={planLocked} checked={draft.evidenceRequired ?? true} onChange={(e) => set({ evidenceRequired: e.target.checked })} />
                     Bắt buộc có bằng chứng hoàn thành (PDF)
                 </label>
             </div>
@@ -67,6 +68,9 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
     const upload = useWrite<[string, File]>(reportID, ([taskId, file]) => uploadEvidence(reportID, discipline.code, taskId, file), 'Đã tải bằng chứng.');
     const remove = useWrite<string>(reportID, (id) => http.delete(`${EIGHTD}/TaskEvidences(${id})`), 'Đã xóa bằng chứng.');
     const mayAttach = editable && can('evidence');
+    // The server keeps an approved plan as it is; only progress moves.
+    const planLocked = discipline.reviewStatus === 'Approved';
+    const mayPlan = !fixed && !planLocked;
 
     const pick = (taskId: string) => (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -76,7 +80,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
 
     return (
         <div className="space-y-3">
-            {!fixed && suggestions.length > 0 && (
+            {mayPlan && suggestions.length > 0 && (
                 <div className="rounded-lg border border-border p-3">
                     <h4 className="mb-2 text-sm font-semibold">Đề xuất (chưa phải việc đã giao)</h4>
                     <ul className="space-y-2">
@@ -99,7 +103,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
 
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-sm font-semibold">Công việc đã giao ({tasks.length})</h4>
-                {!fixed && editable && (
+                {mayPlan && editable && (
                     <Button type="button" size="sm" variant="outline" onClick={() => setEditing({ ...taskFromAction({ action: '' }, `${Date.now()}`), origin: 'User added' })}>
                         <Plus className="h-4 w-4" aria-hidden /> Thêm công việc
                     </Button>
@@ -118,7 +122,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                                 <span className="flex flex-wrap items-center gap-1">
                                     <Pill tone={TONE[status]}>{label(TASK_STATUS, status)}</Pill>
                                     {editable && <Button type="button" size="sm" variant="outline" onClick={() => setEditing(task)}>Cập nhật</Button>}
-                                    {!fixed && editable && (
+                                    {mayPlan && editable && (
                                         <Button type="button" size="icon" variant="ghost" aria-label={`Xóa công việc ${task.name}`} onClick={() => write(tasks.filter((t) => t.id !== task.id))}>
                                             <Trash2 className="h-4 w-4" aria-hidden />
                                         </Button>
@@ -164,6 +168,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
             {editing && (
                 <TaskModal
                     task={editing}
+                    planLocked={planLocked}
                     onClose={() => setEditing(null)}
                     onSave={(next) => {
                         write(tasks.some((t) => t.id === next.id) ? tasks.map((t) => (t.id === next.id ? next : t)) : [...tasks, next]);

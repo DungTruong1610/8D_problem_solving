@@ -2,6 +2,7 @@
 // FRESH database (`npm run deploy:sqlite`, then start the server).
 //   node scripts/e2e-healthcare.mjs [baseUrl]
 import { readFileSync } from 'node:fs';
+import { request } from 'node:http';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4018';
 const SRV = `${BASE}/api/cnma/EIGHTD_SRV`;
@@ -25,6 +26,16 @@ async function call(user, method, path, body, headers = {}) {
     let json = null;
     try { json = JSON.parse(text); } catch { /* non-JSON answer */ }
     return { status: res.status, json, text, headers: res.headers, error: json?.error?.message ?? (res.ok ? '' : text) };
+}
+
+/** A PDF upload that announces more bytes than it ever sends. */
+function stalledUpload(evidenceId) {
+    const req = request(`${SRV}/TaskEvidences(${evidenceId})/content`, {
+        method: 'PUT', headers: { ...auth('engineer'), 'Content-Type': 'application/pdf', 'Content-Length': 100000 },
+    });
+    req.on('error', () => { /* destroyed on purpose */ });
+    req.write('%PDF-1.4\n');
+    return req;
 }
 
 const parse = (s) => { try { return JSON.parse(s); } catch { return s; } };
@@ -156,11 +167,20 @@ async function demoA() {
     });
     check('A: evidence record', created.status === 201, created.error);
     const put = (evidenceId, bytes) => call('engineer', 'PUT', `TaskEvidences(${evidenceId})/content`, bytes, { 'Content-Type': 'application/pdf' });
+    const taskState = async () => JSON.parse(step(await report(id), 'D5').resultJson).corrective.assignedActions[0].status;
+    const stalled = stalledUpload(created.json?.ID);
+    await new Promise((r) => setTimeout(r, 1500));
+    const started = Date.now();
+    const other = await fetch(`${SRV}/Reports?$top=1`, { headers: auth('quality'), signal: AbortSignal.timeout(8000) }).catch((e) => e);
+    check('A: a stalled upload does not block other readers', other.status === 200, `${other.status ?? other.name} after ${Date.now() - started} ms`);
+    stalled.destroy();
     const notPdf = await put(created.json?.ID, Buffer.from('MZ not a pdf'));
     check('A: a file that is not a PDF is refused', notPdf.status === 400, `${notPdf.status} ${notPdf.error}`);
+    check('A: a refused file does not complete the task', (await taskState()) === 'Open', await taskState());
     const upload = await call('engineer', 'PUT', `TaskEvidences(${created.json?.ID})/content`,
         Buffer.from('%PDF-1.4\n% synthetic evidence\n%%EOF\n'), { 'Content-Type': 'application/pdf' });
     check('A: evidence upload', upload.status < 300, upload.error);
+    check('A: the uploaded file completes the open task', (await taskState()) === 'Done', await taskState());
     const replaced = await put(created.json?.ID, Buffer.from('%PDF-1.4\nreplaced\n'));
     check('A: uploaded evidence cannot be replaced', replaced.status === 409, `${replaced.status} ${replaced.error}`);
     const evidence = (fileName, fileSize, extra = {}) => call('engineer', 'POST', 'TaskEvidences', {
@@ -191,6 +211,10 @@ async function demoA() {
     check('A: D5 evidence cannot be deleted after D6', removed.status === 409, `${removed.status} ${removed.error}`);
     r = await save(rep, 'D3', 'containment.assignedActions', [task('c1', 'Kế hoạch bị sửa sau duyệt')]);
     check('A: an approved task plan cannot be rewritten', r.status === 409, `${r.status} ${r.error}`);
+    for (const value of [null, 'xoa']) {
+        r = await save(rep, 'D5', 'corrective.assignedActions', value);
+        check(`A: approved D5 tasks cannot be wiped with ${JSON.stringify(value)}`, r.status === 400, `${r.status} ${r.error}`);
+    }
     r = await action('engineer', 'reanalyze', { reportID: id });
     check('A: a rerun cannot wipe approvals', r.status === 409, `${r.status} ${r.error}`);
     r = await action('engineer', 'reanalyzeDownstream', { reportID: id, fromStep: 'D4' });
@@ -202,6 +226,8 @@ async function demoA() {
     await start(rep, 'D7');
     r = await save(rep, 'D7', 'preventive.assignedActions', [task('p1', 'Rà soát hạng mục bảo trì cho các máy cùng loại')]);
     check('A: save D7 task', r.status === 200, r.error);
+    const asText = await save(rep, 'D7', 'preventive.maintenancePlan', JSON.stringify({ proposals: [{ id: 'm1', status: 'Approved' }] }));
+    check('A: a plan sent as text is refused', asText.status === 400, `${asText.status} ${asText.error}`);
     const forgedPlan = await save(rep, 'D7', 'preventive.maintenancePlan', { proposals: [{ id: 'm1', status: 'Approved', decidedBy: 'manager' }] });
     const proposal = JSON.parse(step(await report(id), 'D7').resultJson).preventive?.maintenancePlan?.proposals?.[0];
     check('A: a saved preview cannot approve a proposal', forgedPlan.status === 200 && proposal?.status === 'Proposed' && !proposal?.decidedBy, `${forgedPlan.status} ${forgedPlan.error} ${JSON.stringify(proposal)}`);
@@ -247,6 +273,35 @@ async function demoA() {
     check('A: reopened case leaves the knowledge base', lib.length === 0, lib.length);
     incident = await incidentOf();
     check('A: the incident goes back to InProcess', incident.status === 'InProcess' && !incident.completionDate, `${incident.status} ${incident.completionDate}`);
+}
+
+/** Writes that reach a record without naming its key, and edits that would hide a disagreement. */
+async function bypass() {
+    const [incident] = await rows('reporter', "Incidents?$filter=incidentId eq 'INC-2026-0004'&$expand=observations,sources");
+    const [source] = incident.sources;
+    const via = await call('reporter', 'PATCH', `IncidentSources(${source.ID})/incident`, { symptomShortText: 'ghi qua lien ket', observations: [] });
+    check('bypass: no write through a navigation path', via.status === 405, `${via.status} ${via.error}`);
+    const [after] = await rows('reporter', `Incidents?$filter=ID eq ${incident.ID}&$expand=observations`);
+    check('bypass: the incident is untouched', after?.incidentId === incident.incidentId && after.observations.length === incident.observations.length, JSON.stringify(after));
+
+    const made = await call('reporter', 'POST', 'Incidents', {
+        symptomShortText: 'Máy ly tâm dừng, hai nguồn ghi khác giờ', departmentId: 'LAB-HEM', severity: 'Low',
+        sources: [
+            { sourceId: 'S1', kind: 'incident-slip', title: 'Phiếu', text: '09:10', origin: 'manual' },
+            { sourceId: 'S2', kind: 'device-log', title: 'Nhật ký', text: '09:00', origin: 'manual' },
+        ],
+        observations: [
+            { observationId: 'O1', sourceId: 'S1', field: 'stoppedAt', value: '2026-12-25T09:10:00+07:00' },
+            { observationId: 'O2', sourceId: 'S2', field: 'stoppedAt', value: '2026-12-25T09:00:00+07:00' },
+        ],
+    });
+    const list = () => rows('reporter', `IncidentObservations?$filter=incident_ID eq ${made.json.ID}`);
+    const drop = await call('reporter', 'PATCH', `Incidents(${made.json.ID})`, {
+        observations: [{ observationId: 'O1', sourceId: 'S1', field: 'stoppedAt', value: '2026-12-25T09:10:00+07:00' }],
+    });
+    check('bypass: a disagreeing reading cannot be dropped', drop.status === 409 && (await list()).length === 2, `${made.status} ${drop.status} ${drop.error}`);
+    await call('reporter', 'PUT', `Incidents(${made.json.ID})`, { symptomShortText: 'Sửa mô tả', departmentId: 'LAB-HEM', severity: 'Low' });
+    check('bypass: PUT without observations keeps both readings', (await list()).length === 2, (await list()).length);
 }
 
 async function demoB() {
@@ -383,7 +438,7 @@ async function dashboard() {
     check('dashboard: every KPI has a definition', d && Object.keys(d.totals).every((k) => d.definitions?.[k]), Object.keys(d?.definitions ?? {}).join());
 }
 
-for (const part of [security, demoA, demoB, demoC, intake, dashboard]) {
+for (const part of [security, demoA, demoB, demoC, intake, bypass, dashboard]) {
     console.log(`\n=== ${part.name}`);
     try { await part(); } catch (e) { check(`${part.name}: scenario crashed`, false, e.stack); }
 }

@@ -448,8 +448,8 @@ export function registerEightDHandlers(srv: any): void {
 
         // Xoá các bước downstream cũ khỏi DB để UI lập tức chuyển sang trạng thái sinh (Generating...)
         for (const code of downstreamCodes) {
-            // D4 mang đánh dấu của người thì giữ dòng; lượt chạy mới ghi đè mà vẫn giữ đánh dấu.
-            if (code === 'D4' && hasPersonInput(existingDisciplines.find((d: any) => d.code === 'D4')?.resultJson)) continue;
+            // Dòng có việc người đã ghi thì giữ; lượt chạy mới ghi đè mà vẫn giữ phần đó.
+            if (hasPersonInput(existingDisciplines.find((d: any) => d.code === code)?.resultJson)) continue;
             await db.run(DELETE.from('cnma.proresolve.Disciplines').where({ report_ID: reportID, code }));
         }
 
@@ -843,23 +843,6 @@ export function registerEightDHandlers(srv: any): void {
 
         req.data.uploadedBy = req.user?.id || 'anonymous';
         req.data.uploadedAt = new Date().toISOString();
-
-        if (taskStatus === 'open') {
-            const updatedJson = markTaskStatusInResultJson(discipline.resultJson, taskId, 'Done');
-            if (updatedJson) {
-                await UPDATE('cnma.proresolve.Disciplines')
-                    .set({ resultJson: updatedJson })
-                    .where({ ID: discipline.ID });
-                await recordTaskDoneByEvidence({
-                    reportID,
-                    disciplineCode,
-                    taskId,
-                    resultJson: discipline.resultJson,
-                    evidenceId: req.data.ID ?? null,
-                    actor: req.data.uploadedBy,
-                });
-            }
-        }
     });
 
     /** Why the evidence of this step may no longer change, or null while it may. */
@@ -885,8 +868,28 @@ export function registerEightDHandlers(srv: any): void {
     }
 
     const evidenceRow = (id: string) => SELECT.one.from('cnma.proresolve.TaskEvidences')
-        .columns('ID', 'reportID', 'disciplineCode')
+        .columns('ID', 'reportID', 'disciplineCode', 'taskId')
         .where({ ID: id });
+
+    /** An open task counts as done once its evidence file has arrived. */
+    async function completeTaskByEvidence(row: any, actor: string): Promise<void> {
+        const discipline = await SELECT.one.from('cnma.proresolve.Disciplines')
+            .columns('ID', 'resultJson')
+            .where({ report_ID: row.reportID, code: row.disciplineCode });
+        const task = discipline && findTaskInResultJson(discipline.resultJson, row.taskId);
+        if (String(task?.status ?? '').trim().toLowerCase() !== 'open') return;
+        const updatedJson = markTaskStatusInResultJson(discipline.resultJson, row.taskId, 'Done');
+        if (!updatedJson) return;
+        await UPDATE('cnma.proresolve.Disciplines').set({ resultJson: updatedJson }).where({ ID: discipline.ID });
+        await recordTaskDoneByEvidence({
+            reportID: row.reportID,
+            disciplineCode: row.disciplineCode,
+            taskId: row.taskId,
+            resultJson: discipline.resultJson,
+            evidenceId: row.ID,
+            actor,
+        });
+    }
 
     srv.before('UPDATE', 'TaskEvidences', async (req: any) => {
         // Only the one-time content upload; metadata is fixed at creation.
@@ -894,6 +897,8 @@ export function registerEightDHandlers(srv: any): void {
         if (keys.length > 0 || (req.data?.mediaType ?? 'application/pdf') !== 'application/pdf' || !req.data?.content) {
             return req.error(400, 'Không sửa được thông tin bằng chứng. Hãy xóa rồi tải lại.');
         }
+        // Đọc hết tệp TRƯỚC câu truy vấn đầu: tải lên bị treo không được giữ kết nối CSDL.
+        const file = await readPdf(req.data.content);
         const row = await evidenceRow(req.data.ID);
         if (!row) return req.error(404, 'Không tìm thấy bằng chứng.');
         const locked = await evidenceLock(row.reportID, row.disciplineCode);
@@ -902,10 +907,10 @@ export function registerEightDHandlers(srv: any): void {
             .where({ ID: row.ID, content: { '!=': null } });
         if (uploaded) return req.error(409, 'Tệp đã tải không thay được. Hãy xóa rồi tải lại.');
 
-        const file = await readPdf(req.data.content);
         if (typeof file === 'string') return req.error(400, file);
         req.data.content = file;
         req.data.mediaType = 'application/pdf';
+        await completeTaskByEvidence(row, req.user?.id || 'anonymous');
     });
 
     srv.before('DELETE', 'TaskEvidences', async (req: any) => {

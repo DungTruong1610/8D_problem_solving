@@ -3,7 +3,7 @@
  * confirmed, and every derived time. A client supplies readings, nothing else.
  */
 
-import { computeTimeline, OBSERVED_FIELDS } from '../../../../shared/incident-timeline';
+import { computeTimeline, FIELD_LABEL, OBSERVED_FIELDS, type ObservedField } from '../../../../shared/incident-timeline';
 import { timeColumns } from '../eightd/eightDRepository';
 import { allocateNumber } from '../numberRange';
 import { buildIncidentPayload } from '../incidentPayload';
@@ -142,6 +142,18 @@ export async function loadIncidentPayload(tx: any, incident: Record<string, any>
     return buildIncidentPayload(incident, sources ?? [], observations ?? [], checks ?? [], hospital?.name);
 }
 
+const reading = (value: unknown) => {
+    const text = String(value ?? '').trim();
+    return /^\d{4}-\d{2}-\d{2}T/.test(text) ? String(Date.parse(text)) : text.toUpperCase();
+};
+
+/** The conflicted field that would lose one of its recorded readings, or null. */
+export function droppedConflict(stored: Observation[], next: Array<{ field?: unknown; value?: unknown }>): ObservedField | null {
+    const kept = new Set(next.map((o) => `${o.field}|${reading(o.value)}`));
+    return computeTimeline(stored).conflicts.find((field) =>
+        stored.some((o) => o.field === field && o.status !== 'rejected' && !kept.has(`${o.field}|${reading(o.value)}`))) ?? null;
+}
+
 /** Server-side rules for POST/PATCH/PUT on `Incidents`. Mutates `data` in place. */
 export async function prepareNewIncident(tx: any, data: Record<string, any>): Promise<void> {
     const problem = unknownObservationField(data.observations);
@@ -163,6 +175,11 @@ export async function prepareIncidentChange(tx: any, data: Record<string, any>):
     // Put the stored values back rather than deleting the keys: PUT would null them.
     for (const field of SERVER_OWNED) data[field] = row[field];
     if (data.observations !== undefined) {
+        const stored = await tx.run(SELECT.from(OBSERVATIONS).where({ incident_ID: data.ID }));
+        const dropped = droppedConflict(stored ?? [], data.observations ?? []);
+        if (dropped) {
+            throw fail(409, `Các nguồn đang mâu thuẫn về “${FIELD_LABEL[dropped]}”. Mở 8D và xác nhận kèm căn cứ, không xóa hay sửa số đo.`);
+        }
         data.observations = asRecorded(data.observations);
         Object.assign(data, derivedTimes(data.observations));
     }

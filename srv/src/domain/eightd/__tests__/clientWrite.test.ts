@@ -3,7 +3,10 @@
  * independent review turned that into an approval or into evidence.
  */
 
+import { droppedConflict } from '../../healthcare/incidents';
 import { guardClientValue } from '../clientWrite';
+import { draftResultJson } from '../personInput';
+import type { Observation } from '../types';
 
 const task = (over: Record<string, unknown> = {}) => ({ id: 't1', name: 'Thay bộ lọc', assignee: 'Kỹ sư 1', status: 'Open', ...over });
 const stored = (assignedActions: unknown[]) => JSON.stringify({ corrective: { assignedActions } });
@@ -51,5 +54,45 @@ describe('kế hoạch bảo trì do trình duyệt gửi lên', () => {
     it('đề xuất đã quyết định giữ nguyên nội dung và không bị bỏ mất', () => {
         expect(planned([{ id: 'p1', task: 'Sửa lén', status: 'Approved' }]).proposals[0]).toMatchObject({ task: 'Gốc', status: 'Rejected' });
         expect(planned([]).proposals).toHaveLength(1);
+    });
+});
+
+describe('giá trị sai kiểu không được xóa dữ liệu đã lưu', () => {
+    it.each([null, 'xoa', '{"proposals":[]}', {}, [null]])('danh sách việc: từ chối %j', (value) => {
+        expect(() => guardClientValue('corrective.assignedActions', value, stored([task()]), true)).toThrow(/mảng/);
+    });
+
+    it.each([null, '{"proposals":[{"status":"Approved"}]}', []])('kế hoạch bảo trì: từ chối %j', (value) => {
+        expect(() => guardClientValue('preventive.maintenancePlan', value, '{}', false)).toThrow(/không hợp lệ/);
+    });
+
+    it('hai việc không được dùng chung một mã', () => {
+        expect(() => save([task(), task()], [])).toThrow(/mã riêng/);
+    });
+});
+
+describe('chạy lại phân tích', () => {
+    it('giữ việc đã giao và kết quả xác minh do người ghi', () => {
+        const kept = { corrective: { assignedActions: [task()] }, verification: { effectiveness: { result: 'effective' } } };
+        const draft = { corrective: { actions: [] }, verification: { effectiveness: { result: 'mô hình tự ghi' } } };
+        const merged = JSON.parse(draftResultJson(JSON.stringify(draft), JSON.stringify(kept)));
+        expect(merged.corrective.assignedActions).toHaveLength(1);
+        expect(merged.verification.effectiveness.result).toBe('effective');
+    });
+});
+
+describe('sửa sự cố khi các nguồn đang mâu thuẫn', () => {
+    const at = (observationId: string, sourceId: string, value: string) =>
+        ({ observationId, sourceId, field: 'stoppedAt', value, status: 'recorded' }) as Observation;
+    const both = [at('O1', 'S1', '2026-12-20T08:15:00+07:00'), at('O2', 'S2', '2026-12-20T08:05:00+07:00')];
+
+    it('không bỏ được một trong hai số đo', () => {
+        expect(droppedConflict(both, [both[1]])).toBe('stoppedAt');
+        expect(droppedConflict(both, [both[0], { ...both[1], value: '2026-12-20T08:15:00+07:00' }])).toBe('stoppedAt');
+    });
+
+    it('giữ đủ hai số đo thì sửa được phần khác; không mâu thuẫn thì sửa tự do', () => {
+        expect(droppedConflict(both, both)).toBeNull();
+        expect(droppedConflict([both[0]], [both[1]])).toBeNull();
     });
 });

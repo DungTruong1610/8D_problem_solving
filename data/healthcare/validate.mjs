@@ -229,12 +229,14 @@ ok(samples.length >= 4 && samples.length <= 7, 'expected the three demos and at 
 for (const s of samples) {
     const p = readJson(path.join(SAMPLES, s.file));
     if (!p) continue;
-    checkPayload(s.file, p);
-    ok(s.incidentId === p.incidentId && s.symptom === p.symptomShortText && s.equipment === p.equipment.equipmentId
+    // Importing only creates new incidents, so a public sample names no recorded one.
+    ok(p.incidentId === '', `${s.file}: incidentId must be blank`);
+    checkPayload(s.file, { ...p, incidentId: '(mới)' });
+    ok(s.label && s.symptom === p.symptomShortText && s.equipment === p.equipment.equipmentId
         && s.department === p.department.name && s.investigated === Boolean(p.causesIshikawa?.length), `${s.file}: index entry differs`);
     if (!s.investigated) noAnswers(s.file, p);
     const source = path.join(HC, 'demo', s.file);
-    if (fs.existsSync(source)) ok(same(p, readJson(source)), `${s.file}: differs from data/healthcare/demo`);
+    if (fs.existsSync(source)) ok(same({ ...p, incidentId: readJson(source).incidentId }, readJson(source)), `${s.file}: differs from data/healthcare/demo`);
 }
 
 const investigations = readJson(path.join(HC, 'investigations.json'));

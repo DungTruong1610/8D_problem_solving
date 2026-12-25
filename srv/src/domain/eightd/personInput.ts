@@ -1,13 +1,15 @@
 /**
- * What only a person may write into a step's `resultJson`: the effectiveness
- * finding (D6) and the root cause mark (D4). A model draft can neither carry
- * them nor erase them on a re-run.
+ * What only a person may write into a step's `resultJson`: the team, assigned
+ * tasks, maintenance decisions, the effectiveness finding and the root cause
+ * mark. A model draft can neither carry them nor erase them on a re-run.
  */
 
 import { ISHIKAWA_CATEGORIES } from './types';
 
-/** D4 keys a model never writes (the form schema has none of them). */
-const D4_PERSON_KEYS = [
+/** Keys a model never writes (the form schema has none of them). */
+const PERSON_KEYS = [
+    'team.assignedRoster', 'assignedActions', 'containment.assignedActions', 'corrective.assignedActions',
+    'preventive.assignedActions', 'preventive.maintenancePlan', 'verification.effectiveness',
     'confirmedRootCategory', 'selectedRootCategory', 'ishikawaCustomFindings', 'whyChain',
     'rootCause.ishikawa', 'rootCause.whyChain', 'rootCause.customFindings', 'rootCause.statementOverride',
 ];
@@ -30,7 +32,7 @@ const valueAt = (data: Data, path: string) => path.split('.').reduce<any>((node,
 
 export const hasPersonInput = (resultJson: unknown): boolean => {
     const data = parse(resultJson);
-    return D4_PERSON_KEYS.some((key) => valueAt(data, key) !== undefined);
+    return PERSON_KEYS.some((key) => valueAt(data, key) !== undefined);
 };
 
 /** The category a person marked as root cause on D4, or null. */
@@ -53,8 +55,7 @@ export function draftResultJson(draftJson: string, storedJson?: string | null): 
     const draft = parse(draftJson);
     if (!Object.keys(draft).length) return draftJson;
     const stored = parse(storedJson);
-    if (draft.verification) delete draft.verification.effectiveness;
-    for (const path of D4_PERSON_KEYS) {
+    for (const path of PERSON_KEYS) {
         const [head, leaf] = path.split('.');
         const kept = valueAt(stored, path);
         if (!leaf) {

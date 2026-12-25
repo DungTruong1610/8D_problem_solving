@@ -148,7 +148,9 @@ export async function resolveTimelineConflict(
 
     const steps = await SELECT.from(DISCIPLINES).columns('ID', 'code', 'reviewStatus')
         .where({ report_ID: reportID, code: { in: DEPENDENT_STEPS } }) as any[];
-    const approved = steps.filter((s) => s.reviewStatus === 'Approved');
+    const after = computeTimeline(observations);
+    const facts = (t: typeof after) => JSON.stringify([OBSERVED_FIELDS.map((f) => t.fields[f].value), t.conflicts, t.downtimeMinutes]);
+    const approved = facts(before) === facts(after) ? [] : steps.filter((s) => s.reviewStatus === 'Approved');
     for (const step of approved) {
         await UPDATE(DISCIPLINES).set({
             reviewStatus: 'Draft', workState: 'InProgress', reviewedBy: null, reviewedAt: null,
@@ -156,7 +158,6 @@ export async function resolveTimelineConflict(
         }).where({ ID: step.ID });
     }
 
-    const after = computeTimeline(observations);
     await recordReviewEvent({
         reportID,
         disciplineCode: 'D2',
