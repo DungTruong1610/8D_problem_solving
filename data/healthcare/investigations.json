@@ -1,0 +1,37 @@
+[
+  {
+    "incidentId": "INC-2026-0006",
+    "dueDate": "2026-11-30",
+    "coordinator": "Kỹ sư thiết bị 2"
+  },
+  {
+    "incidentId": "INC-2026-0007",
+    "dueDate": "2026-12-10",
+    "coordinator": "Kỹ sư thiết bị 1"
+  },
+  {
+    "incidentId": "INC-2026-0009",
+    "dueDate": "2027-01-08",
+    "coordinator": "Kỹ sư thiết bị 1"
+  },
+  {
+    "incidentId": "INC-2026-0010",
+    "dueDate": "2026-12-18",
+    "coordinator": "Kỹ sư thiết bị 2"
+  },
+  {
+    "incidentId": "INC-2026-0012",
+    "dueDate": "2027-01-05",
+    "coordinator": "Kỹ sư thiết bị 2"
+  },
+  {
+    "incidentId": "INC-2026-0013",
+    "dueDate": null,
+    "coordinator": "Kỹ sư thiết bị 1"
+  },
+  {
+    "incidentId": "INC-2026-0014",
+    "dueDate": null,
+    "coordinator": "Kỹ sư thiết bị 2"
+  }
+]

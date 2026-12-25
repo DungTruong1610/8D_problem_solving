@@ -134,9 +134,10 @@ describe('evaluateDisciplineCompletion — D5 chỉ giao việc', () => {
 });
 
 describe('evaluateDisciplineCompletion — D6 quản lý thực thi task của D5', () => {
-    const d6 = (tasks: unknown[], evidenceTaskIds: string[] = ['ACT-01']) => evaluateDisciplineCompletion({
+    const effective = JSON.stringify({ verification: { effectiveness: { result: 'effective' } } });
+    const d6 = (tasks: unknown[], evidenceTaskIds: string[] = ['ACT-01'], resultJson = effective) => evaluateDisciplineCompletion({
         code: 'D6',
-        resultJson: '{}',
+        resultJson,
         evidenceTaskIds,
         siblings: [{ code: 'D5', resultJson: d5(tasks) }],
     });
@@ -145,7 +146,7 @@ describe('evaluateDisciplineCompletion — D6 quản lý thực thi task của D
         const v = d6([task({ status: 'Open' })]);
         expect(v.canApprove).toBe(false);
         expect(v.blockers[0]).toMatchObject({ issue: 'not-done', code: 'D6', taskId: 'ACT-01' });
-        expect(v.blockers[0].message).toContain('D5 task');
+        expect(v.blockers[0].message).toContain('Tác vụ D5');
     });
 
     it('chặn khi task D5 bắt buộc bằng chứng mà chưa có file', () => {
@@ -154,6 +155,13 @@ describe('evaluateDisciplineCompletion — D6 quản lý thực thi task của D
 
     it('qua khi mọi task D5 đã Done và có bằng chứng', () => {
         expect(d6([task()]).canApprove).toBe(true);
+    });
+
+    it('chưa ghi kết quả hiệu quả, hoặc ghi không hiệu quả, thì không duyệt được D6', () => {
+        const notEffective = JSON.stringify({ verification: { effectiveness: { result: 'not-effective' } } });
+        for (const resultJson of ['{}', notEffective]) {
+            expect(d6([task()], ['ACT-01'], resultJson).blockers.map((b) => b.issue)).toEqual(['not-effective']);
+        }
     });
 
     it('D5 chưa giao task nào thì D6 chưa có gì để kiểm', () => {
@@ -171,8 +179,8 @@ describe('describeBlockers', () => {
     it('một câu đầu + mỗi dòng một việc', () => {
         const v = evaluateDisciplineCompletion({ code: 'D3', resultJson: d3([task({ status: 'Open' })]), evidenceTaskIds: ['ACT-01'] });
         const text = describeBlockers(v.blockers);
-        expect(text.split('\n')[0]).toBe('Cannot approve D3: 1 item still open.');
-        expect(text).toContain('is Open, not Done');
+        expect(text.split('\n')[0]).toBe('Chưa duyệt được D3: còn 1 việc.');
+        expect(text).toContain('chưa hoàn thành (trạng thái đang mở)');
     });
 
     it('rỗng khi không có gì chặn', () => {

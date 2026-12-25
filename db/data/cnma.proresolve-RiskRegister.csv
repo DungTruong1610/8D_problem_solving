@@ -1,0 +1,9 @@
+ID;riskId;departmentId;equipmentClass;description
+50000000-0000-4000-8000-000000000001;RSK-CHEM-01;LAB-BIO;chemistry-analyzer;Tắc hoặc suy giảm đường rửa làm máy sinh hóa dừng giữa ca
+50000000-0000-4000-8000-000000000002;RSK-WAT-01;LAB-BIO;water-system;Nước cấp không đạt độ dẫn điện hoặc gián đoạn cấp nước
+50000000-0000-4000-8000-000000000003;RSK-IT-01;;;Gián đoạn truyền kết quả giữa thiết bị và hệ thống thông tin xét nghiệm
+50000000-0000-4000-8000-000000000004;RSK-REF-01;;refrigerator;Nhiệt độ bảo quản vượt dải do cửa, dàn ngưng, cách xếp hoặc kênh cảnh báo
+50000000-0000-4000-8000-000000000005;RSK-CTF-01;;centrifuge;Máy ly tâm lệch tốc độ, mất cân bằng hoặc hỏng khóa nắp
+50000000-0000-4000-8000-000000000006;RSK-PWR-01;;;Mất nguồn hoặc quá tải bộ lưu điện tại khu xét nghiệm
+50000000-0000-4000-8000-000000000007;RSK-HEM-01;LAB-HEM;hematology-analyzer;Gián đoạn do thiếu dung dịch, hóa chất huyết học
+50000000-0000-4000-8000-000000000008;RSK-ENV-01;LAB-HEM;coagulation-analyzer;Nhiệt độ hoặc độ ẩm phòng máy ngoài giới hạn

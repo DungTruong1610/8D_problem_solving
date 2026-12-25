@@ -20,23 +20,23 @@ import {
 import { missingColumns, REVIEW_EVENT_COLUMNS } from '../auditSchema';
 
 const caseContext = JSON.stringify({
-    inspections: [
-        { characteristic: 'Flange flatness', measuredValue: '0.09mm', specValue: '0.05', outOfSpec: false },
-        { characteristic: 'Flange burr height', measuredValue: '0.32mm', specValue: 'max 0.1 mm', outOfSpec: true },
+    checks: [
+        { checkItem: 'Nhiệt độ buồng ủ', reading: '37,0', limitText: '36,5 – 37,5 °C', outOfLimit: false },
+        { checkItem: 'Áp suất bơm rửa', reading: '0,8', limitText: '1,2 – 1,6 bar', outOfLimit: true },
     ],
     // Thứ KHÔNG được lọt vào bản chụp.
-    customer: { contact: 'Jane Doe', phone: '+49 000' },
+    responsibility: { reportedBy: 'KTV Hóa sinh 1' },
 });
 
 const precedentsJson = JSON.stringify({
     byStep: {
-        D4: { precedents: [{ notificationId: '8D-10049120', score: 11, symptomShortText: 'long text' }] },
+        D4: { precedents: [{ incidentId: 'INC-2025-0007', score: 11, symptomShortText: 'long text' }] },
         D5: { precedents: [], reason: 'No past case scores at least 3 of 16.' },
     },
 });
 
 const report = {
-    notificationId: '8D-10048412',
+    incidentId: 'INC-2026-0002',
     caseContext,
     precedentsJson,
     rootCauseCategory: 'Man',
@@ -46,9 +46,9 @@ const report = {
 };
 
 describe('measurementsOf', () => {
-    it('đặc tính ngoài spec đứng trước, chỉ giữ ba trường cần thiết', () => {
+    it('mục ngoài giới hạn đứng trước, chỉ giữ các trường cần thiết', () => {
         const m = measurementsOf(caseContext);
-        expect(m[0]).toEqual({ characteristic: 'Flange burr height', measured: '0.32mm', spec: 'max 0.1 mm', outOfSpec: true });
+        expect(m[0]).toEqual({ checkItem: 'Áp suất bơm rửa', reading: '0,8', limit: '1,2 – 1,6 bar', outOfLimit: true });
         expect(m).toHaveLength(2);
     });
 
@@ -60,7 +60,7 @@ describe('measurementsOf', () => {
 
 describe('precedentsFor', () => {
     it('lấy mã + điểm, bỏ phần văn bản dài', () => {
-        expect(precedentsFor(precedentsJson, 'D4')).toEqual({ ids: [{ notificationId: '8D-10049120', score: 11 }], reason: null });
+        expect(precedentsFor(precedentsJson, 'D4')).toEqual({ ids: [{ incidentId: 'INC-2025-0007', score: 11 }], reason: null });
     });
 
     it('không có tiền lệ thì giữ LÝ DO, không để trống im lặng', () => {
@@ -102,9 +102,9 @@ describe('buildDecisionSnapshot', () => {
         expect(snap.rootCause).toMatchObject({ statement: 'Deburring insert worn' });
         expect(snap.recordedRootCauseCategory).toBe('Man');
         expect(snap.aiIndependentRootCause).toBe('Machine');
-        expect((snap.measurements as any[])[0].measured).toBe('0.32mm');
-        expect(snap.precedents).toEqual([{ notificationId: '8D-10049120', score: 11 }]);
-        expect(JSON.stringify(snap)).not.toContain('Jane Doe');
+        expect((snap.measurements as any[])[0].reading).toBe('0,8');
+        expect(snap.precedents).toEqual([{ incidentId: 'INC-2025-0007', score: 11 }]);
+        expect(JSON.stringify(snap)).not.toContain('KTV Hóa sinh 1');
     });
 
     it('D5 chụp trạng thái task + có bằng chứng hay chưa, KHÔNG chụp tên người phụ trách', () => {

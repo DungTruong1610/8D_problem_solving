@@ -1,28 +1,11 @@
 /**
- * Ghi case vừa đóng ở D8 ngược vào kho tiền lệ.
+ * Ghi hồ sơ vừa đóng ở D8 ngược vào kho tiền lệ.
  *
- * ── Vì sao phải có bước này ──
- * Trước Phase 5, `HistoricalCases` chỉ được ghi ở đúng một chỗ: action nạp hàng
- * loạt. Nghĩa là app này KHÔNG BAO GIỜ học từ chính những case nó đóng — kho
- * đứng yên ở đúng số dòng lúc go-live, và mọi tiền lệ mà D1/D3/D4/D5/D8 trích
- * dẫn đều là dữ liệu di trú. Case thứ 200 do app xử lý vẫn được so với đúng bộ
- * case cũ như case thứ nhất.
+ * Chỉ hồ sơ đã đóng và được duyệt mới vào kho; mở lại D8 thì dòng đó bị gỡ.
  *
- * ── Vì sao dựng lại CaseContext chứ không ghi thẳng `Reports` ──
- * `Reports.caseContext` là bản chụp lúc PHÂN TÍCH: nó ghi những gì SAP đưa vào,
- * trước khi con người kết luận. Còn thứ đáng làm tiền lệ lại nằm ở
- * `Disciplines.resultJson` — nguyên nhân gốc đã duyệt, nhóm 8D đã chốt, hành
- * động đã giao, bài học đã viết. Ghi thẳng bối cảnh phân tích vào kho nghĩa là
- * lưu lại câu hỏi và vứt đi câu trả lời.
- *
- * Nên: lấy `caseContext` làm nền (nó giữ nguyên phần dữ kiện SAP), rồi PHỦ lên
- * đó kết luận của từng bước D.
- *
- * ── Vì sao `buildClosedCaseContext` là hàm thuần ──
- * Nó là chỗ dễ sai nhất của cả luồng: đọc JSON tự do do model sinh và người sửa,
- * với hai biến thể khoá ở mỗi trường (`actions` / `assignedActions`,
- * `statement` / `statementOverride`). Tách khỏi DB thì test được bằng bảng dữ
- * liệu, thay vì phải đóng một case thật mới biết mình map sai.
+ * `Reports.caseContext` là bản chụp lúc phân tích, còn kết luận đáng làm tiền lệ
+ * nằm ở `Disciplines.resultJson`: lấy bản chụp làm nền rồi phủ kết luận của
+ * từng bước lên. `buildClosedCaseContext` là hàm thuần để test được bằng dữ liệu.
  */
 
 import cds from '@sap/cds';
@@ -34,7 +17,8 @@ import type {
     TeamRow,
 } from '../types';
 import { actionLabel, type SuggestedAction } from '../../../../../shared/action-task';
-import { writeHistoricalCase } from './librarySeeder';
+import { personRootCause } from '../personInput';
+import { removeHistoricalCase, writeHistoricalCase } from './librarySeeder';
 
 const LOG = cds.log('closed-case-writeback');
 
@@ -66,44 +50,6 @@ function parseResult(raw: unknown): Record<string, any> {
 
 function arrayOf(v: unknown): any[] {
     return Array.isArray(v) ? v.filter((x) => x != null) : [];
-}
-
-/**
- * Số EUR từ một ô người gõ tự do — chỉ nhận khi ra được số thật.
- *
- * ── Vì sao không chỉ `Number(...)` ──
- * Ô COPQ ở D8 là văn bản: '18,500 EUR', '18.500,00', 'Not quantified'. Hai luật
- * ở đây đều là chỗ đã từng sai câm:
- *
- *  · Bỏ hết ký tự không phải số rồi `Number('')` cho ra **0**, không phải NaN.
- *    Nghĩa là 'Not quantified' sẽ ghi 0 EUR vào kho — một con số trông như đã đo,
- *    và nó kéo trung bình chi phí của mọi case xuống mà không ai thấy.
- *
- *  · Dấu phân cách thì mơ hồ: '18,500' là 18500 kiểu Anh, '18,50' là 18,5 kiểu
- *    Đức. Luật dùng ở đây là luật chung của cả hai: dấu đứng SAU cùng là dấu thập
- *    phân khi có cả hai loại; còn một dấu đơn lẻ theo sau đúng ba chữ số thì là
- *    dấu phần nghìn. Đoán sai chiều này ghi 18,5 EUR thay cho 18.500.
- */
-function numberOrNull(v: unknown): number | null {
-    if (v == null || v === '') return null;
-    if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-
-    let s = String(v).replace(/[^\d.,-]/g, '');
-    if (!/\d/.test(s)) return null;
-
-    const lastDot = s.lastIndexOf('.');
-    const lastComma = s.lastIndexOf(',');
-    if (lastDot >= 0 && lastComma >= 0) {
-        const dec = Math.max(lastDot, lastComma);
-        s = `${s.slice(0, dec).replace(/[.,]/g, '')}.${s.slice(dec + 1).replace(/[.,]/g, '')}`;
-    } else if (lastDot >= 0 || lastComma >= 0) {
-        const parts = s.split(lastDot >= 0 ? '.' : ',');
-        const grouped = parts.length > 2 || /^\d{3}$/.test(parts[parts.length - 1]);
-        s = grouped ? parts.join('') : parts.join('.');
-    }
-
-    const n = Number(s);
-    return Number.isFinite(n) ? n : null;
 }
 
 /**
@@ -196,7 +142,7 @@ export function buildClosedCaseContext(
     const ctx: CaseContext = {
         ...base,
         header: { ...base.header },
-        product: { ...base.product },
+        asset: { ...base.asset },
         team: { leader: base.team?.leader ?? null, members: [...(base.team?.members ?? [])] },
         actions: {
             containment: [...(base.actions?.containment ?? [])],
@@ -237,22 +183,24 @@ export function buildClosedCaseContext(
     if (preventive.length) ctx.actions.preventive = preventive;
 
     // ── D4 · nguyên nhân gốc ─────────────────────────────────────────────────
+    // Chỉ người mới xác nhận được nguyên nhân gốc: đánh dấu ở D4, không có thì
+    // nguyên nhân đã ghi sẵn trong hồ sơ. Không có cả hai thì case vào kho mà
+    // KHÔNG có nguyên nhân đã xác minh; cờ và câu chữ của AI không được tính.
+    const mark = personRootCause(d4);
+    const recorded = base.rootCause?.category ? base.rootCause : null;
+    const rootCategory = mark?.category ?? recorded?.category ?? null;
+
     const board = arrayOf(d4?.rootCause?.ishikawaBoard);
     if (board.length) {
         const ishikawa: IshikawaRow[] = board.flatMap((r) => {
             const category = text(r?.category);
             const description = text(r?.finding);
             if (!category || !description) return [];
-            return [{
-                category,
-                description,
-                metricValue: null,
-                isRootCause: Boolean(r?.isRootCause),
-                source: text(r?.source) || 'recorded',
-            }];
+            return [{ category, description, metricValue: null, isRootCause: false, source: text(r?.source) || 'recorded' }];
         });
         if (ishikawa.length) ctx.ishikawa = ishikawa;
     }
+    ctx.ishikawa = (ctx.ishikawa ?? []).map((r) => ({ ...r, isRootCause: r.category === rootCategory }));
 
     const fiveWhy = arrayOf(d4?.rootCause?.fiveWhy).flatMap((r, i): FiveWhyRow[] => {
         const question = text(r?.why);
@@ -263,25 +211,25 @@ export function buildClosedCaseContext(
             question,
             answer: text(r?.answer),
             evidenceCitation: text(r?.evidence),
-            isRootCauseStep: /root cause/i.test(question),
+            isRootCauseStep: /root cause|nguyên nhân gốc/i.test(question),
         }];
     });
-    if (fiveWhy.length) ctx.fiveWhy = fiveWhy;
+    if (rootCategory && fiveWhy.length) ctx.fiveWhy = fiveWhy;
 
-    const rootStatement = text(d4?.rootCause?.statement);
-    // Nhánh 6M được đánh dấu là gốc THẮNG `rootCauseCategory` lúc phân tích:
-    // chính nó là kết luận vừa được duyệt, còn cột kia là giá trị SAP mang sang.
-    const rootBranch = ctx.ishikawa?.find((r) => r.isRootCause) ?? null;
-    if (rootStatement || rootBranch) {
-        ctx.rootCause = {
-            category: rootBranch?.category ?? base.rootCause?.category ?? '',
-            description: rootStatement || rootBranch?.description || base.rootCause?.description || '',
-            metricValue: base.rootCause?.metricValue ?? null,
-            source: rootBranch?.source ?? base.rootCause?.source ?? 'D4',
-        };
-    }
+    const same = recorded?.category === rootCategory ? recorded : null;
+    const override = text(d4?.rootCause?.statementOverride);
+    ctx.rootCause = rootCategory
+        ? {
+            category: rootCategory,
+            description: override || mark?.finding
+                || same?.description
+                || ctx.ishikawa.find((r) => r.category === rootCategory)?.description || '',
+            metricValue: same?.metricValue ?? null,
+            source: mark ? 'D4 (người xác nhận)' : same?.source ?? 'D4',
+        }
+        : null;
 
-    // ── D8 · bài học và chi phí ──────────────────────────────────────────────
+    // ── D8 · bài học ─────────────────────────────────────────────────────────
     const whatWorked = text(d8?.closure?.lessonsWhatWorked);
     const whatDidnt = text(d8?.closure?.lessonsWhatDidNot);
     if (whatWorked || whatDidnt) {
@@ -291,16 +239,13 @@ export function buildClosedCaseContext(
         };
     }
 
-    const copq = numberOrNull(d8?.closure?.costOfPoorQuality);
-    if (copq !== null) ctx.copqEur = copq;
-
     return ctx;
 }
 
 export interface WriteBackResult {
     /** ID dòng kho vừa ghi. Null khi bỏ qua (không có gì để ghi). */
     historicalCaseID: string | null;
-    notificationId: string | null;
+    incidentId: string | null;
     replaced: boolean;
     skippedReason?: string;
 }
@@ -314,33 +259,26 @@ export interface WriteBackResult {
  */
 export async function writeClosedCaseToLibrary(reportID: string): Promise<WriteBackResult> {
     const db = await cds.connect.to('db');
+    const skip = (incidentId: string | null, skippedReason: string): WriteBackResult =>
+        ({ historicalCaseID: null, incidentId, replaced: false, skippedReason });
 
     const report = await SELECT.one.from(REPORTS)
-        .columns('ID', 'notificationId', 'caseContext', 'sourcePayload', 'completionDate')
+        .columns('ID', 'status', 'incidentId', 'caseContext', 'sourcePayload', 'completionDate')
         .where({ ID: reportID });
 
-    if (!report) {
-        return { historicalCaseID: null, notificationId: null, replaced: false, skippedReason: `Report ${reportID} not found.` };
-    }
-
-    const notificationId = text(report.notificationId);
-    if (!notificationId) {
-        // Không tự cấp số ở đây: một dòng kho không tra ngược được về case nào
-        // trong SAP thì không dùng làm tiền lệ được, và cấp số mới chỉ tạo ra một
-        // mã trông hợp lệ mà không tồn tại ở đâu cả.
-        return { historicalCaseID: null, notificationId: null, replaced: false, skippedReason: 'Report has no notification ID.' };
-    }
+    if (!report) return skip(null, `Không tìm thấy báo cáo ${reportID}.`);
+    const incidentId = text(report.incidentId);
+    if (report.status !== 'Closed') return skip(incidentId || null, 'Hồ sơ chưa được đóng ở D8.');
+    if (!incidentId) return skip(null, 'Báo cáo không có mã sự cố.');
 
     let base: CaseContext;
     try {
         base = JSON.parse(String(report.caseContext ?? '')) as CaseContext;
     } catch {
-        return { historicalCaseID: null, notificationId, replaced: false, skippedReason: 'Report has no usable caseContext.' };
+        return skip(incidentId, 'Báo cáo không có caseContext dùng được.');
     }
-    if (!base || typeof base !== 'object' || !base.header || !base.product) {
-        return { historicalCaseID: null, notificationId, replaced: false, skippedReason: 'Report has no usable caseContext.' };
-    }
-    base.notificationId = notificationId;
+    if (!base?.header || !base.asset) return skip(incidentId, 'Báo cáo không có caseContext dùng được.');
+    base.incidentId = incidentId;
 
     const disciplines: DisciplineResultRow[] = await SELECT.from(DISCIPLINES)
         .columns('code', 'resultJson')
@@ -357,45 +295,50 @@ export async function writeClosedCaseToLibrary(reportID: string): Promise<WriteB
         ? String(report.completionDate)
         : new Date().toISOString().slice(0, 10);
 
-    const { ID, replaced } = await writeHistoricalCase(db, ctx, raw ?? { closedInApp: true, reportID }, {
+    const { ID, replaced } = await writeHistoricalCase(db, ctx, raw ?? { incidentId, reportID }, {
         provenance: 'closed-in-app',
         sourceReportID: reportID,
-        sapStatus: 'Completed',
+        recordStatus: 'Completed',
         completionDate,
     });
 
-    LOG.info(
-        `Case ${notificationId} ${replaced ? 'ghi đè' : 'thêm mới'} vào kho tiền lệ từ report ${reportID}.`,
-    );
+    LOG.info(`Sự cố ${incidentId} ${replaced ? 'ghi đè' : 'thêm mới'} vào kho tiền lệ từ báo cáo ${reportID}.`);
+    return { historicalCaseID: ID, incidentId, replaced };
+}
 
-    return { historicalCaseID: ID, notificationId, replaced };
+/** A reopened case is no longer a verified precedent. */
+export async function removeClosedCaseFromLibrary(reportID: string): Promise<boolean> {
+    const db = await cds.connect.to('db');
+    const row = await db.run(
+        SELECT.one.from(HISTORICAL_CASES).columns('incidentId').where({ sourceReportID: reportID }),
+    );
+    if (!row) return false;
+    const removed = await removeHistoricalCase(db, String(row.incidentId));
+    if (removed) LOG.info(`Đã gỡ sự cố ${row.incidentId} khỏi kho tiền lệ vì hồ sơ được mở lại.`);
+    return removed;
 }
 
 /**
- * Ghi vào kho những report đã đóng mà kho chưa có, chạy lúc boot.
- *
- * Report đóng trong app ở local được chở lên deploy bằng snapshot CSV, nhưng
- * dòng kho của nó thì không — `seedLibraryFromBundle` chỉ biết case trong
- * `mock-data/clean/`. Thiếu bước này thì case đó có mặt ở danh sách mà không bao
- * giờ được gợi ý làm tiền lệ. Idempotent: case đã có trong kho thì bỏ qua.
+ * Ghi vào kho những báo cáo đã đóng mà kho chưa có, chạy lúc khởi động.
+ * Idempotent: sự cố đã có trong kho thì bỏ qua.
  */
 export async function backfillClosedCasesToLibrary(): Promise<number> {
-    const closed = await SELECT.from(REPORTS).columns('ID', 'notificationId').where({ status: 'Closed' });
+    const closed = await SELECT.from(REPORTS).columns('ID', 'incidentId').where({ status: 'Closed' });
     const inLibrary = new Set(
-        (await SELECT.from(HISTORICAL_CASES).columns('notificationId'))
-            .map((r: { notificationId?: string }) => text(r.notificationId)),
+        (await SELECT.from(HISTORICAL_CASES).columns('incidentId'))
+            .map((r: { incidentId?: string }) => text(r.incidentId)),
     );
 
     let written = 0;
-    for (const r of closed as { ID: string; notificationId?: string }[]) {
-        const nid = text(r.notificationId);
-        if (!nid || inLibrary.has(nid)) continue;
+    for (const r of closed as { ID: string; incidentId?: string }[]) {
+        const id = text(r.incidentId);
+        if (!id || inLibrary.has(id)) continue;
         const result = await writeClosedCaseToLibrary(r.ID);
         if (result.historicalCaseID) {
-            inLibrary.add(nid);
+            inLibrary.add(id);
             written++;
         } else {
-            LOG.warn(`Không ghi được ${nid} vào kho: ${result.skippedReason}`);
+            LOG.warn(`Không ghi được ${id} vào kho: ${result.skippedReason}`);
         }
     }
     return written;

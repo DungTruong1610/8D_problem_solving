@@ -1,0 +1,264 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0002",
+  "symptomShortText": "Tủ lạnh bảo quản máu RF01 báo nhiệt độ cao trong ca đêm",
+  "description": "Cảnh báo nhiệt độ vượt ngưỡng trên tủ bảo quản máu. Đơn vị máu được chuyển sang tủ RF02 theo quy trình.",
+  "recordStatus": "Closed",
+  "severity": "Critical",
+  "foundDate": "2025-01-28",
+  "completionDate": "2025-02-10",
+  "referenceNumber": "PBSC-2025-0002",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "BLOOD-BANK",
+    "name": "Khoa Truyền máu"
+  },
+  "equipment": {
+    "equipmentId": "BB-RF01",
+    "name": "Tủ lạnh bảo quản máu RF01",
+    "equipmentClass": "refrigerator",
+    "model": "BR-450 (giả lập)",
+    "location": "Phòng bảo quản máu"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "T-ALM-01",
+  "operationalImpact": {
+    "description": "Phải di chuyển đơn vị bảo quản sang tủ dự phòng",
+    "affectedCount": 26,
+    "affectedUnit": "đơn vị"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố BB-RF01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Tủ lạnh bảo quản máu RF01 (BB-RF01)\nKhoa: Khoa Truyền máu. Người báo: KTV Truyền máu 1\nThời điểm phát hiện: 28/01/2025 02:17\nThời điểm gửi báo cáo: 28/01/2025 02:30\nMô tả: Tủ kêu cảnh báo nhiệt độ lúc trực đêm. Cửa đóng nhưng có hơi nước đọng ở mép dưới.",
+      "origin": "manual",
+      "recordedBy": "KTV Truyền máu 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị BB-RF01",
+      "text": "Nhật ký thiết bị BB-RF01 ngày 28/01/2025\n28/01/2025 01:40 Nhiệt độ trong tủ 5.8 °C, đang tăng\n28/01/2025 02:15 T-ALM-01 Nhiệt độ trong tủ vượt ngưỡng trên, ngừng sử dụng tủ\n28/01/2025 02:40 Chuyển đơn vị bảo quản sang BB-RF02\n28/01/2025 04:05 Nhiệt độ ổn định trong dải sau khi thay gioăng tạm và chạy không tải",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra tủ BB-RF01",
+      "text": "Gioăng cửa rách khoảng 6 cm ở cạnh dưới, không ép kín.\nKế hoạch bảo trì quý không có hạng mục kiểm tra gioăng cửa.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Biểu đồ nhiệt độ 30 ngày sau thay gioăng nằm trong dải 2–6 °C, không có cảnh báo.\nNgười xác minh: Chuyên viên QLCL 1, ngày 10/02/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-01-28T02:15:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-02-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-01-28T02:17:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-02-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-01-28T02:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-02-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-01-28T04:05:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-02-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "BB-RF01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-02-10T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ trong tủ máu",
+      "reading": "7.4",
+      "lowerLimit": 2,
+      "upperLimit": 6,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "BB-RF01"
+    },
+    {
+      "checkItem": "Độ kín gioăng cửa tủ",
+      "reading": "Hở ở cạnh dưới",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "BB-RF01"
+    },
+    {
+      "checkItem": "Điện áp nguồn cấp",
+      "reading": "222",
+      "lowerLimit": 209,
+      "upperLimit": 231,
+      "uom": "V",
+      "result": "Pass",
+      "equipmentId": "BB-RF01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Truyền máu 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Truyền máu"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Kế hoạch bảo trì định kỳ không có hạng mục kiểm tra gioăng cửa nên hư hỏng không được phát hiện",
+      "metricValue": "Không có hạng mục trong kế hoạch quý",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Máy nén làm lạnh kém",
+      "metricValue": "Máy nén hoạt động bình thường khi đóng kín cửa",
+      "isRootCause": false,
+      "source": "S2"
+    },
+    {
+      "category": "Environment",
+      "description": "Nguồn điện chập chờn",
+      "metricValue": "Điện áp 222 V ổn định",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nhiệt độ trong tủ tăng?",
+      "answer": "Khí ấm lọt vào qua gioăng cửa bị rách.",
+      "evidenceCitation": "checks#2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao gioăng rách mà không ai biết?",
+      "answer": "Không có lịch kiểm tra gioăng cửa.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao không có lịch kiểm tra? (nguyên nhân gốc)",
+      "answer": "Kế hoạch bảo trì quý chỉ có vệ sinh và kiểm tra nhiệt độ.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Chuyển toàn bộ đơn vị bảo quản sang tủ dự phòng và ghi nhận thời gian ngoài dải",
+      "status": "Completed",
+      "taskProcessor": "KTV Truyền máu 1",
+      "plannedEndDate": "2025-01-28",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay gioăng cửa và theo dõi nhiệt độ liên tục 72 giờ",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-02-10",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Bổ sung hạng mục kiểm tra gioăng cửa hằng tháng cho tất cả tủ bảo quản",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-02-10",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BB-01",
+      "partnerName": "KTV Truyền máu 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Cảnh báo trên BB-RF01",
+    "isNot": "BB-RF02 cùng phòng giữ nhiệt độ bình thường",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-REF-01",
+    "description": "Nhiệt độ bảo quản vượt dải do cửa, dàn ngưng, cách xếp hoặc kênh cảnh báo"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Chuyển đơn vị bảo quản kịp thời theo danh sách tủ dự phòng",
+    "whatDidnt": "Hư hỏng gioăng đã có từ trước nhưng không được ghi nhận"
+  }
+}

@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0006",
+  "symptomShortText": "Hệ thống nước tinh khiết W01 báo độ dẫn điện cao, ngừng cấp nước cho máy sinh hóa",
+  "description": "Đầu ca hệ thống nước báo độ dẫn vượt ngưỡng và khóa đường cấp.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-03-19",
+  "completionDate": "2025-04-04",
+  "referenceNumber": "PBSC-2025-0006",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-W01",
+    "name": "Hệ thống nước tinh khiết W01",
+    "equipmentClass": "water-system",
+    "model": "PW-200 (giả lập)",
+    "location": "Phòng kỹ thuật nước"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "W-CND-05",
+  "operationalImpact": {
+    "description": "Hoãn chạy máy sinh hóa đầu ca",
+    "affectedCount": 58,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-W01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Hệ thống nước tinh khiết W01 (LAB-W01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 19/03/2025 07:25\nThời điểm gửi báo cáo: 19/03/2025 07:35\nMô tả: Đầu ca không có nước cấp cho máy sinh hóa, màn hình hệ thống nước báo đỏ.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-W01",
+      "text": "Nhật ký thiết bị LAB-W01 ngày 19/03/2025\n19/03/2025 07:00 Độ dẫn điện nước thành phẩm 0.9 µS/cm, đang tăng\n19/03/2025 07:20 W-CND-05 Độ dẫn điện vượt ngưỡng, khóa cấp nước\n19/03/2025 10:30 Thay cột trao đổi ion\n19/03/2025 11:45 Độ dẫn điện 0.2 µS/cm, mở cấp nước",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì LAB-W01",
+      "text": "Cột trao đổi ion đã dùng 11 tháng.\nKhông có ngưỡng cảnh báo sớm và không ghi độ dẫn hằng ngày; cột chỉ được thay khi hệ thống khóa.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Ghi độ dẫn hằng ngày trong 6 tuần, giá trị cao nhất 0.4 µS/cm.\nNgười xác minh: Chuyên viên QLCL 1, ngày 04/04/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-03-19T07:20:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-04T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-03-19T07:25:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-04T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-03-19T07:35:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-04T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-03-19T11:45:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-04T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-W01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-04T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Độ dẫn điện nước cấp",
+      "reading": "2.4",
+      "lowerLimit": null,
+      "upperLimit": 1,
+      "uom": "µS/cm",
+      "result": "Fail",
+      "equipmentId": "LAB-W01"
+    },
+    {
+      "checkItem": "Áp suất nước đầu vào",
+      "reading": "2.8",
+      "lowerLimit": 2,
+      "upperLimit": 4,
+      "uom": "bar",
+      "result": "Pass",
+      "equipmentId": "LAB-W01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Không có tiêu chí thay cột trao đổi ion theo xu hướng độ dẫn điện và không theo dõi hằng ngày",
+      "metricValue": "Cột dùng 11 tháng, độ dẫn 2.4 µS/cm",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Environment",
+      "description": "Chất lượng nước đầu vào xấu đột ngột",
+      "metricValue": "Không có thông báo từ đơn vị cấp nước, áp suất bình thường",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao khóa cấp nước?",
+      "answer": "Độ dẫn điện vượt ngưỡng.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao độ dẫn cao?",
+      "answer": "Cột trao đổi ion đã hết khả năng.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao cột không được thay trước? (nguyên nhân gốc)",
+      "answer": "Không theo dõi xu hướng và không có tiêu chí thay sớm.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Tạm hoãn chạy các xét nghiệm dùng nước cấp và thông báo khoa lâm sàng về thời gian trả",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-03-19",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay cột trao đổi ion và xác nhận độ dẫn trước khi mở cấp",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-04-04",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Ghi độ dẫn điện mỗi sáng và thay cột khi vượt 0.7 µS/cm",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-04-04",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Ảnh hưởng mọi máy dùng nước từ W01",
+    "isNot": "Máy huyết học không dùng nước W01 không bị ảnh hưởng",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-WAT-01",
+    "description": "Nước cấp không đạt độ dẫn điện hoặc gián đoạn cấp nước"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Khóa cấp tự động ngăn nước không đạt đi vào máy",
+    "whatDidnt": "Không có dữ liệu xu hướng để dự báo"
+  }
+}

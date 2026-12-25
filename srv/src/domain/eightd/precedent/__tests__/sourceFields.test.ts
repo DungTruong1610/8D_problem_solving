@@ -1,5 +1,5 @@
 /**
- * Test việc làm phẳng payload SAP và dựng danh mục field.
+ * Test việc làm phẳng payload sự cố và dựng danh mục field.
  *
  * ── Vì sao bộ test này cần thiết ──
  * Toàn bộ tính năng "kéo field bất kỳ vào profile chấm điểm" đứng trên một giả
@@ -20,10 +20,9 @@ import {
 } from '../sourceFields';
 import { scoreCase, type Criterion, type ScorableCase } from '../scoring';
 
-const MOCK_DIR = path.resolve(__dirname, '../../../../../../mock-data/clean');
+const MOCK_DIR = path.resolve(__dirname, '../../../../../../data/healthcare/library');
 
 function loadMockPayloads(): unknown[] {
-    if (!fs.existsSync(MOCK_DIR)) return [];
     return fs.readdirSync(MOCK_DIR)
         .filter((f) => f.endsWith('.json'))
         .sort()
@@ -33,37 +32,37 @@ function loadMockPayloads(): unknown[] {
 describe('flattenPayload', () => {
     it('làm phẳng object lồng nhau thành đường dẫn có dấu chấm', () => {
         const flat = flattenPayload({
-            notificationId: '8D-1',
-            material: { materialId: 'MAT-1', materialGroup: 'GRP-A' },
+            incidentId: '8D-1',
+            equipment: { equipmentId: 'HEM-H01', equipmentClass: 'hematology-analyzer' },
         });
 
-        expect(flat.notificationId).toBe('8D-1');
-        expect(flat['material.materialId']).toBe('MAT-1');
-        expect(flat['material.materialGroup']).toBe('GRP-A');
+        expect(flat.incidentId).toBe('8D-1');
+        expect(flat['equipment.equipmentId']).toBe('HEM-H01');
+        expect(flat['equipment.equipmentClass']).toBe('hematology-analyzer');
     });
 
     it('gộp mảng thành nhiều giá trị dưới một đường dẫn có `[]`', () => {
         const flat = flattenPayload({
-            inspections: [
-                { characteristic: 'Roughness', measuredValue: '3.2' },
-                { characteristic: 'Diameter', measuredValue: '10.1' },
+            checks: [
+                { checkItem: 'Roughness', reading: '3.2' },
+                { checkItem: 'Diameter', reading: '10.1' },
             ],
         });
 
-        expect(flat['inspections[].characteristic']).toEqual(['Roughness', 'Diameter']);
-        expect(flat['inspections[].measuredValue']).toEqual(['3.2', '10.1']);
+        expect(flat['checks[].checkItem']).toEqual(['Roughness', 'Diameter']);
+        expect(flat['checks[].reading']).toEqual(['3.2', '10.1']);
     });
 
     it('khử trùng lặp trong mảng — đo ba lần cùng một đặc tính vẫn là một đặc tính', () => {
         const flat = flattenPayload({
-            inspections: [
-                { characteristic: 'Roughness' },
-                { characteristic: 'Roughness' },
-                { characteristic: 'Diameter' },
+            checks: [
+                { checkItem: 'Roughness' },
+                { checkItem: 'Roughness' },
+                { checkItem: 'Diameter' },
             ],
         });
 
-        expect(flat['inspections[].characteristic']).toEqual(['Roughness', 'Diameter']);
+        expect(flat['checks[].checkItem']).toEqual(['Roughness', 'Diameter']);
     });
 
     it('bỏ giá trị rỗng và null — "không có" không phải một giá trị so được', () => {
@@ -75,7 +74,7 @@ describe('flattenPayload', () => {
     });
 
     it('cắt khoảng trắng thừa để hai bên so được với nhau', () => {
-        expect(flattenPayload({ id: '  MAT-1  ' }).id).toBe('MAT-1');
+        expect(flattenPayload({ id: '  HEM-H01  ' }).id).toBe('HEM-H01');
     });
 
     it('giữ số và boolean dưới dạng chuỗi so được', () => {
@@ -87,8 +86,8 @@ describe('flattenPayload', () => {
     });
 
     it('bóc vỏ OData `value` để đường dẫn không dính tiền tố', () => {
-        const wrapped = flattenPayload({ value: [{ notificationId: '8D-1' }] });
-        expect(wrapped.notificationId).toBe('8D-1');
+        const wrapped = flattenPayload({ value: [{ incidentId: '8D-1' }] });
+        expect(wrapped.incidentId).toBe('8D-1');
         expect(Object.keys(wrapped).some((k) => k.startsWith('value'))).toBe(false);
     });
 
@@ -110,7 +109,7 @@ describe('parseAttributes', () => {
     });
 
     it('đi vòng tròn được với `flattenPayload`', () => {
-        const original = flattenPayload({ material: { materialId: 'MAT-1' }, tags: ['a', 'b'] });
+        const original = flattenPayload({ equipment: { equipmentId: 'HEM-H01' }, tags: ['a', 'b'] });
         expect(parseAttributes(JSON.stringify(original))).toEqual(original);
     });
 });
@@ -118,53 +117,53 @@ describe('parseAttributes', () => {
 describe('buildSourceFieldCatalog', () => {
     const payloads = [
         {
-            notificationId: '8D-1',
-            workCenter: { workCenterId: 'WC-1' },
-            defect: { defectCode: 'DEF-1' },
-            inspections: [{ characteristic: 'Roughness' }],
+            incidentId: '8D-1',
+            department: { departmentId: 'LAB-BIO' },
+            errorCode: 'E-1',
+            checks: [{ checkItem: 'Roughness' }],
         },
         {
-            notificationId: '8D-2',
-            workCenter: { workCenterId: 'WC-1' },
-            defect: { defectCode: 'DEF-2' },
-            inspections: [{ characteristic: 'Diameter' }, { characteristic: 'Roughness' }],
+            incidentId: '8D-2',
+            department: { departmentId: 'LAB-BIO' },
+            errorCode: 'E-2',
+            checks: [{ checkItem: 'Diameter' }, { checkItem: 'Roughness' }],
         },
     ];
 
     it('đánh dấu field có cột riêng là lọc trước được', () => {
         const catalog = buildSourceFieldCatalog(payloads);
-        const workCenter = catalog.find((f) => f.path === 'workCenter.workCenterId');
+        const department = catalog.find((f) => f.path === 'department.departmentId');
 
-        expect(workCenter?.indexed).toBe(true);
-        expect(workCenter?.column).toBe('workCenterId');
+        expect(department?.indexed).toBe(true);
+        expect(department?.column).toBe('departmentId');
     });
 
     it('đánh dấu field không có cột là chỉ nằm trong JSON', () => {
         const catalog = buildSourceFieldCatalog(payloads);
-        const characteristic = catalog.find((f) => f.path === 'inspections[].characteristic');
+        const checkItem = catalog.find((f) => f.path === 'checks[].checkItem');
 
-        expect(characteristic?.indexed).toBe(false);
-        expect(characteristic?.column).toBeNull();
-        expect(characteristic?.multiValued).toBe(true);
+        expect(checkItem?.indexed).toBe(false);
+        expect(checkItem?.column).toBeNull();
+        expect(checkItem?.multiValued).toBe(true);
     });
 
     it('đo được sức phân biệt — field mọi case cùng giá trị bị nêu tên', () => {
         const catalog = buildSourceFieldCatalog(payloads);
-        const workCenter = catalog.find((f) => f.path === 'workCenter.workCenterId');
+        const department = catalog.find((f) => f.path === 'department.departmentId');
 
-        // Cả hai case cùng WC-1: khớp 100%, cộng điểm đều, không đổi thứ hạng.
-        expect(workCenter?.distinctValues).toBe(1);
-        expect(workCenter?.note).toMatch(/exact same value/);
+        // Cả hai case cùng DEPT-1: khớp 100%, cộng điểm đều, không đổi thứ hạng.
+        expect(department?.distinctValues).toBe(1);
+        expect(department?.note).toMatch(/cùng một giá trị/);
     });
 
     it('luôn có mặt các field suy ra lúc nạp, kể cả khi payload không chứa chúng', () => {
         const catalog = buildSourceFieldCatalog(payloads);
         const derived = catalog.filter((f) => f.origin === 'derived').map((f) => f.path);
 
-        // Thiếu `embedding` hoặc `defectKeywords` trong danh mục là hai tiêu chí
+        // Thiếu `embedding` hoặc `incidentKeywords` trong danh mục là hai tiêu chí
         // mạnh nhất trở nên vô hình trên UI.
         expect(derived).toEqual(
-            expect.arrayContaining(['defectKeywords', 'materialFamily', 'rootCauseCategory', 'embedding']),
+            expect.arrayContaining(['incidentKeywords', 'rootCauseCategory', 'embedding']),
         );
     });
 
@@ -186,8 +185,8 @@ describe('chấm điểm theo đường dẫn payload', () => {
         sortOrder: 10,
     };
 
-    const withAttributes = (notificationId: string, attributes: AttributeMap): ScorableCase =>
-        ({ notificationId, attributes });
+    const withAttributes = (incidentId: string, attributes: AttributeMap): ScorableCase =>
+        ({ incidentId, attributes });
 
     it('khớp khi hai case có chung ít nhất một giá trị của field nhiều giá trị', () => {
         const a = withAttributes('A', { 'causesIshikawa[].category': ['Machine', 'Method'] });
@@ -210,7 +209,7 @@ describe('chấm điểm theo đường dẫn payload', () => {
     it('thiếu payload đã làm phẳng ⇒ 0 điểm, KHÔNG ném', () => {
         // Đây là case đang mở khi người gọi quên truyền `raw`. Phải trượt lặng lẽ
         // chứ không được làm hỏng cả lượt phân tích.
-        const a: ScorableCase = { notificationId: 'A' };
+        const a: ScorableCase = { incidentId: 'A' };
         const b = withAttributes('B', { 'causesIshikawa[].category': ['Machine'] });
 
         expect(scoreCase(a, b, [ishikawaCriterion]).score).toBe(0);
@@ -224,13 +223,13 @@ describe('chấm điểm theo đường dẫn payload', () => {
     });
 
     it('cột thật vẫn được ưu tiên hơn map payload', () => {
-        // `workCenterId` có cột riêng. Map payload chứa một giá trị KHÁC để bắt
+        // `departmentId` có cột riêng. Map payload chứa một giá trị KHÁC để bắt
         // được trường hợp thứ tự phân giải bị đảo.
         const criterion: Criterion = {
-            ...ishikawaCriterion, criterionKey: 'wc', sourceField: 'workCenterId', weight: 4,
+            ...ishikawaCriterion, criterionKey: 'dept', sourceField: 'departmentId', weight: 4,
         };
-        const a: ScorableCase = { notificationId: 'A', workCenterId: 'WC-1', attributes: { workCenterId: 'WC-9' } };
-        const b: ScorableCase = { notificationId: 'B', workCenterId: 'WC-1', attributes: { workCenterId: 'WC-8' } };
+        const a: ScorableCase = { incidentId: 'A', departmentId: 'DEPT-1', attributes: { departmentId: 'DEPT-9' } };
+        const b: ScorableCase = { incidentId: 'B', departmentId: 'DEPT-1', attributes: { departmentId: 'DEPT-8' } };
 
         expect(scoreCase(a, b, [criterion]).score).toBe(4);
     });
@@ -260,34 +259,34 @@ describe('chấm điểm theo đường dẫn payload', () => {
     });
 });
 
-describe('trên mock data thật', () => {
+describe('trên thư viện hồ sơ mẫu', () => {
     const payloads = loadMockPayloads();
 
-    (payloads.length ? it : it.skip)('quét ra được các field khoá của bộ dữ liệu', () => {
+    it('quét ra được các field khoá của bộ dữ liệu', () => {
         const catalog = buildSourceFieldCatalog(payloads);
         const paths = new Set(catalog.map((f) => f.path));
 
         // Bốn đường dẫn này là nguồn của các tiêu chí mặc định. Mất một cái nghĩa
         // là công thức làm phẳng đã đổi và profile đang chạy sẽ trượt im lặng.
         for (const expected of [
-            'workCenter.workCenterId',
-            'defect.defectCode',
-            'material.materialId',
-            'material.materialGroup',
+            'department.departmentId',
+            'errorCode',
+            'equipment.equipmentId',
+            'equipment.equipmentClass',
         ]) {
             expect(paths).toContain(expected);
         }
     });
 
-    (payloads.length ? it : it.skip)('làm phẳng tất định — cùng payload luôn cùng kết quả', () => {
+    it('làm phẳng tất định — cùng payload luôn cùng kết quả', () => {
         for (const payload of payloads) {
             expect(flattenPayload(payload)).toEqual(flattenPayload(payload));
         }
     });
 
-    (payloads.length ? it : it.skip)('mọi đường dẫn có cột riêng đều khớp giá trị của cột đó', () => {
+    it('mọi đường dẫn có cột riêng đều khớp giá trị của cột đó', () => {
         const catalog = buildSourceFieldCatalog(payloads);
-        const indexed = catalog.filter((f) => f.indexed && f.origin === 'sap');
+        const indexed = catalog.filter((f) => f.indexed && f.origin === 'payload');
 
         // Danh mục nói "field này có cột riêng". Nếu ánh xạ đường dẫn → cột sai
         // thì UI hứa lọc được bằng SQL trong khi thực tế không, và không có gì báo.

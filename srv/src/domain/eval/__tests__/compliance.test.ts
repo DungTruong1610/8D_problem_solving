@@ -16,7 +16,6 @@ const step = (code: string, over: Partial<DisciplineDraft> = {}): DisciplineDraf
 
 const result = (over: Partial<EightDResult> = {}): EightDResult => ({
     internalSummary: 'A burr above limit on the flange edge after milling.',
-    customerSummary: null,
     disciplines: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'].map((c) =>
         step(c, c === 'D6' ? { dataBacked: false, sources: [] } : {})),
     ...over,
@@ -24,7 +23,6 @@ const result = (over: Partial<EightDResult> = {}): EightDResult => ({
 
 const input = (over: Partial<ComplianceInput> = {}): ComplianceInput => ({
     result: result(),
-    isCustomerFacing: false,
     hasPreventiveActions: true,
     derivedFiveWhyLength: 3,
     ruledOutCount: 5,
@@ -123,24 +121,6 @@ describe('checkCompliance — luật chống bịa', () => {
         const r = checkCompliance(input({ blindLeaks: ['rootCause.category'] }));
         expect(outcome(r, 'blind-no-leak')).toBe('fail');
         expect(r.checks.find((c) => c.id === 'blind-no-leak')!.detail).toContain('rootCause.category');
-    });
-});
-
-describe('checkCompliance — ràng buộc Q1-only', () => {
-    it('Q3 phải để customerSummary null', () => {
-        expect(outcome(checkCompliance(input({
-            isCustomerFacing: false,
-            result: result({ customerSummary: 'Dear customer…' }),
-        })), 'customer-summary-matches-origin')).toBe('fail');
-    });
-
-    it('Q1 phải CÓ customerSummary', () => {
-        expect(outcome(checkCompliance(input({ isCustomerFacing: true })), 'customer-summary-matches-origin'))
-            .toBe('fail');
-        expect(outcome(checkCompliance(input({
-            isCustomerFacing: true,
-            result: result({ customerSummary: 'Dear customer…' }),
-        })), 'customer-summary-matches-origin')).toBe('pass');
     });
 });
 

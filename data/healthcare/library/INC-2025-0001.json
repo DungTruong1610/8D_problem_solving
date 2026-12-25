@@ -1,0 +1,254 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0001",
+  "symptomShortText": "Máy huyết học H01 báo lỗi bọt khí đường dung dịch pha loãng sau khi thay can mới",
+  "description": "Sau khi thay can dung dịch pha loãng đầu ca, máy liên tục báo phát hiện bọt khí và dừng hút mẫu.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-01-14",
+  "completionDate": "2025-01-24",
+  "referenceNumber": "PBSC-2025-0001",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-H01",
+    "name": "Máy huyết học H01",
+    "equipmentClass": "hematology-analyzer",
+    "model": "HX-500 (giả lập)",
+    "location": "Phòng máy huyết học"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "H-FLD-03",
+  "operationalImpact": {
+    "description": "Chậm trả kết quả công thức máu buổi sáng",
+    "affectedCount": 34,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-H01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy huyết học H01 (HEM-H01)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 14/01/2025 09:43\nThời điểm gửi báo cáo: 14/01/2025 09:50\nMô tả: Máy dừng hút mẫu ngay sau khi thay can dung dịch pha loãng. Đã khởi động lại một lần nhưng lỗi lặp lại.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-H01",
+      "text": "Nhật ký thiết bị HEM-H01 ngày 14/01/2025\n14/01/2025 09:31 Người dùng xác nhận thay can dung dịch pha loãng\n14/01/2025 09:42 H-FLD-03 Phát hiện bọt khí đường pha loãng, dừng hút mẫu\n14/01/2025 10:20 Chạy rửa và mồi đường dung dịch lần 1\n14/01/2025 10:55 Chạy nền đạt, máy trở lại trạng thái sẵn sàng",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra đường dung dịch",
+      "text": "Đường ống và đầu nối không rò rỉ.\nQuy trình thay can đang treo tại máy không có bước để can ổn định và mồi đường dung dịch.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Theo dõi 4 tuần, 6 lần thay can theo phiếu mới: không lặp lại H-FLD-03.\nNgười xác minh: Chuyên viên QLCL 1, ngày 24/01/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-01-14T09:42:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-01-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-01-14T09:43:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-01-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-01-14T09:50:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-01-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-01-14T10:55:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-01-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-H01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-01-24T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Số hạt nền dung dịch pha loãng",
+      "reading": "0.6",
+      "lowerLimit": null,
+      "upperLimit": 0.3,
+      "uom": "10^3/µL",
+      "result": "Fail",
+      "equipmentId": "HEM-H01"
+    },
+    {
+      "checkItem": "Rò rỉ đầu nối đường dung dịch",
+      "reading": "Không rò rỉ",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "HEM-H01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Quy trình thay can dung dịch không quy định thời gian để ổn định và bước mồi đường ống",
+      "metricValue": "Phiếu thao tác thiếu bước mồi",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Đầu nối đường pha loãng hở gây hút khí",
+      "metricValue": "Kiểm tra không rò rỉ",
+      "isRootCause": false,
+      "source": "S2"
+    },
+    {
+      "category": "Material",
+      "description": "Can dung dịch mới không đạt",
+      "metricValue": "Đổi can khác vẫn có bọt khi chưa mồi",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy dừng hút mẫu?",
+      "answer": "Cảm biến phát hiện bọt khí trong đường pha loãng.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao có bọt khí sau khi thay can?",
+      "answer": "Can được nối và chạy ngay, đường dung dịch chưa được mồi.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao không mồi đường dung dịch? (nguyên nhân gốc)",
+      "answer": "Phiếu thao tác thay can không có bước mồi và thời gian chờ ổn định.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Mồi lại đường dung dịch và chạy nền trước khi nhận mẫu tiếp",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-01-14",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Containment",
+      "actionText": "Chuyển mẫu khẩn sang máy HEM-H02 trong thời gian xử lý",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-01-14",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Bổ sung bước chờ ổn định và mồi đường dung dịch vào phiếu thao tác thay can",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-01-24",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Dán hướng dẫn thay can cạnh cả hai máy huyết học và đưa vào đào tạo người mới",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-01-24",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lỗi trên HEM-H01 ngay sau thay can dung dịch pha loãng",
+    "isNot": "HEM-H02 cùng ca không thay can, không báo lỗi",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Đối chiếu nhật ký thay can với thời điểm lỗi giúp khoanh vùng nhanh",
+    "whatDidnt": "Khởi động lại máy trước khi ghi nhận thông tin làm mất thời gian"
+  }
+}

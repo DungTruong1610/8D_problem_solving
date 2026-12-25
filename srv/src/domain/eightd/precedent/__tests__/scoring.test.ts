@@ -1,14 +1,8 @@
 /**
- * Test công thức chấm điểm tương đồng.
- *
- * ── Vì sao bộ test này quan trọng hơn vẻ ngoài của nó ──
- * Acceptance criteria #2 và #6 của requirement đòi *"recompute the score by hand
- * to confirm the AI's number matches"*. Bộ test này CHÍNH LÀ phép tính tay đó,
- * viết ra một lần thay vì làm lại mỗi lần demo. Mọi con số kỳ vọng dưới đây đều
- * suy được từ công thức 4/4/2/3/1 mà không cần chạy code.
- *
- * Phần cuối chạy trên CHÍNH mock data thật, vì một công thức đúng trên fixture
- * tự chế mà không tìm ra tiền lệ nào trên dữ liệu thật thì vô dụng.
+ * The similarity formula, computed by hand once: errorCode 4, equipmentClass 2,
+ * equipmentModel 2, incidentType 2, symptom 3, department 1 = 14, threshold 6.
+ * The last block runs it on the shipped seed data, because a formula that finds
+ * nothing (or everything) there is useless however it behaves on fixtures.
  */
 
 import fs from 'node:fs';
@@ -18,280 +12,122 @@ import {
     normalizeId,
     scoreCase,
     sharedKeywordCount,
-    tokenizeDefectText,
+    tokenizeText,
     type Criterion,
     type ScorableCase,
 } from '../scoring';
-import { DEFAULT_CRITERIA } from '../defaults';
-import { extractDeepCase, mapCase } from '../../caseMapper';
+import { DEFAULT_CRITERIA, DEFAULT_RETRIEVAL_SETTINGS } from '../defaults';
+import { toScorable } from '../findPrecedents';
+import { mapCase } from '../../caseMapper';
 
-/**
- * CHỈ ba tiêu chí theo luật — cố ý bỏ tiêu chí ngữ nghĩa ra.
- *
- * File này khoá lại công thức 4/4/2/3/1 và trần 11 mà acceptance criteria của
- * requirement dựa vào. Tiêu chí ngữ nghĩa cho điểm liên tục và nâng trần lên 16,
- * nên trộn vào đây sẽ làm mọi con số đối chiếu tay mất nghĩa.
- *
- * Phần ngữ nghĩa có file riêng: `semanticScoring.test.ts`.
- */
-const CRITERIA: Criterion[] = DEFAULT_CRITERIA
-    .filter((c) => c.matchType !== 'cosine')
-    .map((c) => ({ ...c }));
+/** The rule criteria only; the semantic one has its own test file. */
+const CRITERIA: Criterion[] = DEFAULT_CRITERIA.filter((c) => c.matchType !== 'cosine').map((c) => ({ ...c }));
+const MIN = DEFAULT_RETRIEVAL_SETTINGS.minScore;
 
 const CURRENT: ScorableCase = {
-    notificationId: '8D-CURRENT',
-    workCenterId: 'WC-MILL-07',
-    defectCode: 'DEF-0489',
-    defectText: 'Flange edge burr above limit',
-    materialId: 'MAT-10247',
-    materialFamily: 'MG-HOUSING',
+    incidentId: 'INC-OPEN',
+    departmentId: 'LAB-BIO',
+    incidentTypeCode: 'EQ-DOWNTIME',
+    errorCode: 'E-PMP-12',
+    equipmentClass: 'chemistry-analyzer',
+    equipmentModel: 'CA-800 (giả lập)',
+    symptomShortText: 'Máy sinh hóa ngừng giữa ca, áp suất bơm rửa thấp',
 };
+const candidate = (over: Partial<ScorableCase> = {}): ScorableCase => ({ incidentId: 'INC-OTHER', ...over });
+const score = (over: Partial<ScorableCase>) => scoreCase(CURRENT, candidate(over), CRITERIA).score;
 
-const candidate = (over: Partial<ScorableCase>): ScorableCase => ({
-    notificationId: '8D-OTHER',
-    workCenterId: null,
-    defectCode: null,
-    defectText: null,
-    materialId: null,
-    materialFamily: null,
-    ...over,
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe('tokenizeDefectText', () => {
-    it('bỏ từ nối và token quá ngắn', () => {
-        // 'above' là từ nối, không có token nào dưới 4 ký tự sống sót.
-        expect(tokenizeDefectText('Flange edge burr above limit')).toBe('burr edge flange limit');
+describe('tokenizeText', () => {
+    it('keeps Vietnamese words whole and ignores punctuation, order and case', () => {
+        expect(tokenizeText('Áp suất bơm rửa THẤP!')).toBe(tokenizeText('thấp, rửa bơm suất áp'));
+        expect(tokenizeText('Áp suất bơm rửa thấp')).toContain('suất');
     });
 
-    it('tất định — cùng input luôn cùng output, không phụ thuộc thứ tự từ', () => {
-        expect(tokenizeDefectText('burr flange')).toBe(tokenizeDefectText('Flange, BURR!'));
+    it('removes duplicates and never yields an empty token', () => {
+        expect(tokenizeText('bơm bơm')).toBe('bơm');
+        expect(tokenizeText('')).toBe('');
+        expect(tokenizeText(null)).toBe('');
     });
 
-    it('khử trùng lặp', () => {
-        expect(tokenizeDefectText('crack crack hairline')).toBe('crack hairline');
-    });
-
-    it('chuỗi rỗng cho ra rỗng, không phải một token rỗng', () => {
-        expect(tokenizeDefectText('')).toBe('');
-        expect(tokenizeDefectText(null)).toBe('');
+    it('treats composed and decomposed accents as the same word', () => {
+        expect(tokenizeText('rửa'.normalize('NFD'))).toBe(tokenizeText('rửa'.normalize('NFC')));
     });
 });
 
-describe('sharedKeywordCount', () => {
-    it('đếm token chung', () => {
-        expect(sharedKeywordCount('burr edge flange limit', 'flange porosity sealing')).toBe(1);
-    });
-
-    it('rỗng không bao giờ khớp rỗng', () => {
+describe('small helpers', () => {
+    it('counts shared tokens; empty never matches empty', () => {
+        expect(sharedKeywordCount('bơm rửa thấp', 'bơm mẫu')).toBe(1);
         expect(sharedKeywordCount('', '')).toBe(0);
     });
-});
 
-describe('normalizeId', () => {
-    it.each([
-        ['  MAT-10247 ', 'MAT-10247'],
-        ['mat-10247', 'MAT-10247'],
-        [null, ''],
-    ])('%s → %s', (input, expected) => {
+    it.each([['  lab-a01 ', 'LAB-A01'], [null, '']])('normalizeId %s → %s', (input, expected) => {
         expect(normalizeId(input)).toBe(expected);
     });
 });
 
-// ─────────────────────────────────────────────────────────────────────────────
-
-describe('scoreCase — tính tay theo công thức 4/4/2/3/1', () => {
-    it('trùng cả ba khoá = 11/11, đúng trần của requirement', () => {
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-MILL-07',
-            defectCode: 'DEF-0489',
-            materialId: 'MAT-10247',
-            materialFamily: 'MG-HOUSING',
-        }), CRITERIA);
-
-        expect(r.score).toBe(11);
-        expect(r.maxScore).toBe(11);
-        expect(r.breakdown.every((b) => b.level === 'exact')).toBe(true);
+describe('scoreCase, by hand', () => {
+    it('everything equal is 14 of 14', () => {
+        const r = scoreCase(CURRENT, candidate({ ...CURRENT, incidentId: 'INC-OTHER' }), CRITERIA);
+        expect([r.score, r.maxScore]).toEqual([14, 14]);
     });
 
-    it('work center + material, defect khác = 7/11 — chính ví dụ trong requirement', () => {
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-MILL-07',
-            defectCode: 'DEF-9999',
-            defectText: 'Pocket depth inconsistent across units',
-            materialId: 'MAT-10247',
-            materialFamily: 'MG-HOUSING',
-        }), CRITERIA);
-
-        expect(r.score).toBe(7);   // 4 + 0 + 3
+    it('same error code, class and model is 8', () => {
+        expect(score({ errorCode: 'e-pmp-12 ', equipmentClass: 'chemistry-analyzer', equipmentModel: 'CA-800 (giả lập)' })).toBe(8);
     });
 
-    it('work center + cùng họ vật tư = 5/11', () => {
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-MILL-07',
-            defectCode: 'DEF-1015',
-            defectText: 'Port thread depth insufficient',
-            materialId: 'MAT-10905',
-            materialFamily: 'MG-HOUSING',
-        }), CRITERIA);
-
-        expect(r.score).toBe(5);   // 4 + 0 + 1
-        expect(r.breakdown.find((b) => b.criterionKey === 'material')?.level).toBe('fallback');
+    it('same class and department only stays under the threshold', () => {
+        expect(score({ equipmentClass: 'chemistry-analyzer', departmentId: 'LAB-BIO' })).toBe(3);
+        expect(3).toBeLessThan(MIN);
     });
 
-    it('trùng từ khoá + cùng họ = 3/11, vừa đúng ngưỡng', () => {
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-CAST-03',
-            defectCode: 'DEF-0512',
-            defectText: 'Porosity at sealing flange face',
-            materialId: 'MAT-10318',
-            materialFamily: 'MG-HOUSING',
-        }), CRITERIA);
-
-        expect(r.score).toBe(3);   // 0 + 2 + 1
-        expect(r.breakdown.find((b) => b.criterionKey === 'defectCode')?.matchedOn).toBe('flange');
+    it('the symptom needs two shared words, not one', () => {
+        expect(score({ symptomShortText: 'Bơm mẫu kêu to' })).toBe(0);
+        expect(score({ symptomShortText: 'Cảnh báo áp suất bơm' })).toBe(3);
     });
 
-    it('mức dự phòng KHÔNG cộng dồn với mức chính', () => {
-        // Trùng defect code VÀ trùng từ khoá: chỉ được 4, không phải 4+2.
-        // Cộng dồn sẽ phá trần 11 và phá luôn mốc 7/11 của requirement.
-        const r = scoreCase(CURRENT, candidate({
-            defectCode: 'DEF-0489',
-            defectText: 'Flange edge burr above limit',
-        }), CRITERIA);
-
-        expect(r.score).toBe(4);
+    it('two cases that both miss a value do not match on it', () => {
+        expect(scoreCase(candidate(), candidate(), CRITERIA).score).toBe(0);
     });
 
-    it('không trùng gì = 0', () => {
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-PAINT-03',
-            defectCode: 'DEF-1455',
-            defectText: 'Paint gloss out of specification',
-            materialId: 'MAT-11388',
-            materialFamily: 'MG-TRIM',
-        }), CRITERIA);
-
-        expect(r.score).toBe(0);
+    it('the configured weight drives the score, and disabling a criterion lowers the maximum', () => {
+        const heavier = CRITERIA.map((c) => (c.criterionKey === 'errorCode' ? { ...c, weight: 10 } : c));
+        expect(scoreCase(CURRENT, candidate({ errorCode: 'E-PMP-12' }), heavier).score).toBe(10);
+        const without = CRITERIA.map((c) => (c.criterionKey === 'errorCode' ? { ...c, enabled: false } : c));
+        expect(scoreCase(CURRENT, candidate({ errorCode: 'E-PMP-12' }), without)).toMatchObject({ score: 0, maxScore: 10 });
     });
 
-    it('hai case cùng THIẾU dữ liệu không được cộng điểm cho nhau', () => {
-        const blank = candidate({});
-        const r = scoreCase(blank, candidate({}), CRITERIA);
-        expect(r.score).toBe(0);
-    });
-
-    it('khoảng trắng thừa và sai hoa thường vẫn khớp', () => {
-        const r = scoreCase(CURRENT, candidate({ materialId: '  mat-10247 ' }), CRITERIA);
-        expect(r.score).toBe(3);
+    it('the explanation names what matched, or says nothing did', () => {
+        const hit = scoreCase(CURRENT, candidate({ errorCode: 'E-PMP-12' }), CRITERIA);
+        expect(explainScore(hit)).toContain('E-PMP-12');
+        expect(explainScore(scoreCase(CURRENT, candidate(), CRITERIA))).toContain('không tiêu chí nào khớp');
     });
 });
 
-describe('cấu hình thật sự điều khiển điểm', () => {
-    it('đổi trọng số thì điểm đổi theo', () => {
-        const heavier = CRITERIA.map((c) =>
-            c.criterionKey === 'workCenter' ? { ...c, weight: 10 } : c);
+const DATA = path.resolve(__dirname, '../../../../../../data/healthcare');
+const read = (file: string) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
+const scorable = (file: string) => toScorable(mapCase(read(file)), read(file));
+const library = fs.readdirSync(path.join(DATA, 'library')).map((f) => scorable(`library/${f}`));
+const ranked = (open: ScorableCase) => library
+    .filter((c) => c.incidentId !== open.incidentId)
+    .map((c) => scoreCase(open, c, CRITERIA).score)
+    .sort((a, b) => b - a);
 
-        const cand = candidate({ workCenterId: 'WC-MILL-07' });
-        expect(scoreCase(CURRENT, cand, CRITERIA).score).toBe(4);
-        expect(scoreCase(CURRENT, cand, heavier).score).toBe(10);
+describe('shipped seed data', () => {
+    it.each(['demo/demo-a.json', 'demo/demo-b.json'])('%s has a qualifying precedent, and not every case qualifies', (file) => {
+        const scores = ranked(scorable(file));
+        expect(scores[0]).toBeGreaterThanOrEqual(MIN);
+        expect(scores.filter((s) => s >= MIN).length).toBeLessThan(library.length / 2);
     });
 
-    it('tắt một tiêu chí thì HẠ luôn trần, không chỉ hạ điểm', () => {
-        const noMaterial = CRITERIA.map((c) =>
-            c.criterionKey === 'material' ? { ...c, enabled: false } : c);
-
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-MILL-07',
-            materialId: 'MAT-10247',
-        }), noMaterial);
-
-        expect(r.score).toBe(4);
-        expect(r.maxScore).toBe(8);   // 11 - 3
-        expect(r.breakdown).toHaveLength(2);
+    it('demo C (new equipment, no history) has none, so nothing is invented', () => {
+        expect(ranked(scorable('demo/demo-c.json'))[0]).toBeLessThan(MIN);
     });
 });
 
-describe('explainScore', () => {
-    it('nói rõ điểm đến từ đâu', () => {
-        const r = scoreCase(CURRENT, candidate({
-            workCenterId: 'WC-MILL-07',
-            materialId: 'MAT-10247',
-        }), CRITERIA);
-
-        expect(explainScore(r)).toBe('7/11 - Work center WC-MILL-07, Material MAT-10247');
-    });
-
-    it('nói thẳng khi không có gì khớp', () => {
-        expect(explainScore(scoreCase(CURRENT, candidate({}), CRITERIA)))
-            .toBe('0/11 - no matching criteria');
-    });
-});
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Trên DỮ LIỆU THẬT
-//
-// Một công thức đúng trên fixture tự chế mà không tìm ra tiền lệ nào trên
-// mock-data thì vô dụng — và đó chính là tình trạng trước khi bộ dữ liệu được
-// sinh lại có cụm trùng nhau.
-// ─────────────────────────────────────────────────────────────────────────────
-
-const MOCK_DIR = path.resolve(__dirname, '../../../../../../mock-data/clean');
-
-function scorable(file: string): ScorableCase {
-    const raw = JSON.parse(fs.readFileSync(path.join(MOCK_DIR, file), 'utf-8'));
-    const ctx = mapCase(raw);
-    expect(extractDeepCase(raw)).toBeTruthy();
-    return {
-        notificationId: ctx.notificationId,
-        workCenterId: ctx.product.workCenterId,
-        defectCode: ctx.product.defectCode,
-        defectText: ctx.product.defectText,
-        defectKeywords: tokenizeDefectText(ctx.product.defectText),
-        materialId: ctx.product.materialId,
-        materialFamily: ctx.product.materialGroup,
-    };
-}
-
-describe('mock-data thật — case 8D-10048412 phải có tiền lệ', () => {
-    const open = () => scorable('case-8D-10048412.json');
-
-    it.each([
-        ['case-8D-10048880.json', 7],   // cùng work center + cùng material
-        ['case-8D-10048811.json', 5],   // cùng work center + cùng họ vật tư
-        ['case-8D-10048577.json', 3],   // trùng từ khoá 'flange' + cùng họ vật tư
-    ])('%s → %s điểm', (file, expected) => {
-        expect(scoreCase(open(), scorable(file), CRITERIA).score).toBe(expected);
-    });
-
-    it('ba mức điểm đi qua ba đường khác nhau — đủ để demo cả công thức', () => {
-        const levels = (f: string) =>
-            scoreCase(open(), scorable(f), CRITERIA)
-                .breakdown.map((b) => `${b.criterionKey}:${b.level}`);
-
-        expect(levels('case-8D-10048880.json')).toEqual(
-            ['workCenter:exact', 'defectCode:none', 'material:exact']);
-        expect(levels('case-8D-10048811.json')).toEqual(
-            ['workCenter:exact', 'defectCode:none', 'material:fallback']);
-        expect(levels('case-8D-10048577.json')).toEqual(
-            ['workCenter:none', 'defectCode:fallback', 'material:fallback']);
-    });
-
-    it('materialGroup thật sự đến được từ mock data — nếu không thì mức +1 chết lặng', () => {
-        expect(scorable('case-8D-10048412.json').materialFamily).toBe('MG-HOUSING');
-    });
-});
-
-describe('mock-data thật — case 8D-10048651 KHÔNG được có tiền lệ', () => {
-    it('mọi case khác đều dưới ngưỡng 3', () => {
-        const open = scorable('case-8D-10048651.json');
-        const others = fs.readdirSync(MOCK_DIR)
-            .filter((f) => f.endsWith('.json') && !f.includes('10048651'));
-
-        const best = Math.max(...others.map((f) => scoreCase(open, scorable(f), CRITERIA).score));
-        // Đây là điều kiện để acceptance criteria #7 demo được:
-        // "no suggestion available" thay vì bịa ra một nhóm.
-        expect(best).toBeLessThan(3);
+describe('the answer is never an input', () => {
+    it('investigation content of the open case is removed before matching', () => {
+        const raw = read('library/INC-2025-0001.json');
+        expect(raw.causesIshikawa ?? raw.fiveWhyChain).toBeDefined();
+        const keys = Object.keys(toScorable(mapCase(raw), raw).attributes ?? {});
+        expect(keys.filter((k) => /^(causesIshikawa|fiveWhyChain|actions|lessonsLearned|riskLink|isIsNot|teamAssignments)\b/.test(k))).toEqual([]);
     });
 });

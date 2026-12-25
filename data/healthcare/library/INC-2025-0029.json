@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0029",
+  "symptomShortText": "Hệ thống nước tinh khiết ngừng vì nước máy đầu vào tụt áp",
+  "description": "Đơn vị cấp nước sửa đường ống ngoài, áp suất đầu vào giảm, bơm bảo vệ ngắt.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-11-27",
+  "completionDate": "2025-12-10",
+  "referenceNumber": "PBSC-2025-0029",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-W01",
+    "name": "Hệ thống nước tinh khiết W01",
+    "equipmentClass": "water-system",
+    "model": "PW-200 (giả lập)",
+    "location": "Phòng kỹ thuật nước"
+  },
+  "incidentType": {
+    "code": "SERVICE-EXT",
+    "text": "Sự cố dịch vụ bên ngoài"
+  },
+  "errorCode": "W-PRS-02",
+  "operationalImpact": {
+    "description": "Máy sinh hóa chạy bằng nước dự trữ rồi dừng",
+    "affectedCount": 40,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-W01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Hệ thống nước tinh khiết W01 (LAB-W01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 27/11/2025 13:02\nThời điểm gửi báo cáo: 27/11/2025 13:10\nMô tả: Hệ thống nước dừng đột ngột, không có thông báo cắt nước tới khoa.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-W01",
+      "text": "Nhật ký thiết bị LAB-W01 ngày 27/11/2025\n27/11/2025 12:50 Áp suất đầu vào 0.9 bar\n27/11/2025 13:00 W-PRS-02 Áp suất nước đầu vào thấp, bơm bảo vệ ngắt\n27/11/2025 15:10 Áp suất đầu vào trở lại, khởi động lại hệ thống\n27/11/2025 15:45 Độ dẫn đạt, cấp nước lại",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản làm việc với phòng hành chính",
+      "text": "Thông báo cắt nước gửi tới phòng hành chính từ hôm trước nhưng không chuyển tới khoa xét nghiệm.\nBồn dự trữ nước máy trước hệ thống đã khóa van từ đợt sửa chữa trước.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Mở lại bồn dự trữ, thử khóa nguồn 2 giờ: hệ thống vẫn chạy.\nNgười xác minh: Chuyên viên QLCL 1, ngày 10/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-11-27T13:00:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-11-27T13:02:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-11-27T13:10:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-11-27T15:45:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-10T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-W01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-10T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Áp suất nước đầu vào",
+      "reading": "0.9",
+      "lowerLimit": 2,
+      "upperLimit": 4,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-W01"
+    },
+    {
+      "checkItem": "Van bồn dự trữ nước đầu vào",
+      "reading": "Đang khóa",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "LAB-W01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Environment",
+      "description": "Gián đoạn nước từ bên ngoài không có đệm vì bồn dự trữ bị khóa và thông báo không tới khoa",
+      "metricValue": "Áp đầu vào 0.9 bar",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Bơm tăng áp hỏng",
+      "metricValue": "Bơm chạy lại khi có nước",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao hệ thống ngừng?",
+      "answer": "Áp suất đầu vào thấp.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao bồn dự trữ không bù? (nguyên nhân gốc)",
+      "answer": "Van bồn khóa từ đợt sửa trước và không có bước kiểm tra mở lại.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Dùng nước dự trữ cho xét nghiệm khẩn, hoãn xét nghiệm thường quy",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-11-27",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Mở van bồn dự trữ và gắn phiếu kiểm tra sau mỗi lần sửa chữa",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-12-10",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Phòng hành chính chuyển thông báo cắt nước tới khoa xét nghiệm",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-10",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Ngừng do áp suất đầu vào",
+    "isNot": "Chất lượng cột lọc vẫn đạt",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-WAT-01",
+    "description": "Nước cấp không đạt độ dẫn điện hoặc gián đoạn cấp nước"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Nguyên nhân ngoài vẫn có điểm kiểm soát bên trong",
+    "whatDidnt": "Không ai biết bồn dự trữ đang khóa"
+  }
+}

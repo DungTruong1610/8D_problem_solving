@@ -50,12 +50,24 @@ export function decisionRequiresReason(decision: ReviewDecision): boolean {
     return decision === 'request-change' || decision === 'reopen';
 }
 
+/**
+ * Ai được duyệt, trả lại hay mở lại: D1-D7 là Quản lý chất lượng, D8 là Lãnh
+ * đạo (vì D8 đóng hồ sơ). `admin` của bản trình diễn được cả hai.
+ */
+export const reviewerRole = (code: string): 'Quality' | 'Manager' => (code === 'D8' ? 'Manager' : 'Quality');
+
+export function hasRole(roles: readonly string[], role: string): boolean {
+    return roles.some((r) => r === role || r === 'admin' || r === 'Admin');
+}
+
+export const canReview = (code: string, roles: readonly string[]) => hasRole(roles, reviewerRole(code));
+
 /** Thứ tự tám bước. Bước nào chờ bước nào nằm ở `STEP_PREREQUISITES` (shared). */
 export const STEP_ORDER = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'] as const;
 
 /**
  * Bước tiên quyết còn chặn bước `code` không. Trả mã bước chặn (nhiều bước thì
- * nối bằng " and "), hoặc null khi được phép (D1, mã lạ, hoặc mọi bước tiên
+ * nối bằng " và "), hoặc null khi được phép (D1, mã lạ, hoặc mọi bước tiên
  * quyết đã Approved). D6 chỉ chờ D4 — nó chạy song song với D5; D7 chờ cả hai.
  *
  * Không có chuyện bước sau TỰ chuyển sang "đang làm" khi bước trước xong: mở
@@ -66,7 +78,7 @@ export function blockingPreviousStep(code: string, siblings: readonly Discipline
         const row = siblings.find((d) => d.code === prev);
         return Boolean(row) && normalizeStatus(row?.reviewStatus) === 'Approved';
     });
-    return blocking.length > 0 ? blocking.join(' and ') : null;
+    return blocking.length > 0 ? blocking.join(' và ') : null;
 }
 
 /** Chuẩn hoá giá trị đọc từ DB. Hàng cũ có `reviewStatus` null vì được ghi trước khi có cột này. */
@@ -114,7 +126,7 @@ export function evaluateClosureGate(disciplines: readonly DisciplineReviewState[
         required,
         blocking: [...blocking],
         reason: blocking.length === 0
-            ? `All ${required} disciplines D1-D7 are approved. The case can be closed.`
-            : `${approved} of ${required} approved. Blocked by ${blocking.join(', ')}.`,
+            ? `Cả ${required} bước D1-D7 đã được duyệt. Có thể đóng hồ sơ.`
+            : `Đã duyệt ${approved}/${required} bước. Còn chờ ${blocking.join(', ')}.`,
     };
 }

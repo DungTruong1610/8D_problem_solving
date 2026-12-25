@@ -1,0 +1,250 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0026",
+  "symptomShortText": "Kết quả huyết học H01 bị ghép sai thời điểm do đồng hồ máy chạy lệch",
+  "description": "Một số kết quả mang giờ sớm hơn giờ nhận mẫu nên hệ thống từ chối ghép.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-11-04",
+  "completionDate": "2025-11-18",
+  "referenceNumber": "PBSC-2025-0026",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-H01",
+    "name": "Máy huyết học H01",
+    "equipmentClass": "hematology-analyzer",
+    "model": "HX-500 (giả lập)",
+    "location": "Phòng máy huyết học"
+  },
+  "incidentType": {
+    "code": "IT-INTERFACE",
+    "text": "Gián đoạn kết nối dữ liệu"
+  },
+  "errorCode": "IF-MAP-05",
+  "operationalImpact": {
+    "description": "Phải đối chiếu kết quả thủ công",
+    "affectedCount": 32,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-H01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy huyết học H01 (HEM-H01)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 04/11/2025 09:30\nThời điểm gửi báo cáo: 04/11/2025 09:40\nThời điểm ngừng (người báo ghi): 04/11/2025 09:40\nMô tả: Kết quả không ghép được, hệ thống báo giờ kết quả trước giờ nhận mẫu.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-H01",
+      "text": "Nhật ký thiết bị HEM-H01 ngày 04/11/2025\n04/11/2025 08:50 Đồng hồ máy lệch 14 phút so với máy chủ\n04/11/2025 09:10 IF-MAP-05 Hệ thống từ chối kết quả do sai mốc thời gian\n04/11/2025 10:20 Chỉnh giờ máy và bật đồng bộ thời gian\n04/11/2025 10:50 Truyền lại kết quả thành công",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra đồng bộ thời gian",
+      "text": "Máy phân tích và máy tính trạm không đồng bộ thời gian tự động.\nKhông có hạng mục đối chiếu đồng hồ thiết bị.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Đối chiếu đồng hồ hằng tuần 8 tuần, lệch dưới 5 giây.\nNgười xác minh: Chuyên viên QLCL 1, ngày 18/11/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-11-04T09:10:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-18T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-11-04T09:30:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-18T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-11-04T09:40:00+07:00",
+      "locator": "dòng 6",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-18T15:00:00+07:00",
+      "originalField": "stoppedAt",
+      "note": "Giờ ghi ở mục thời điểm ngừng trên phiếu là giờ gửi báo cáo; nhật ký máy là căn cứ cho thời điểm ngừng."
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-11-04T10:50:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-18T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-H01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-18T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Độ lệch đồng hồ thiết bị",
+      "reading": "840",
+      "lowerLimit": null,
+      "upperLimit": 60,
+      "uom": "giây",
+      "result": "Fail",
+      "equipmentId": "HEM-H01"
+    },
+    {
+      "checkItem": "Cáp mạng và cổng kết nối máy",
+      "reading": "Tín hiệu tốt",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "HEM-H01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Measurement",
+      "description": "Thiết bị phân tích không được đồng bộ thời gian nên mốc thời gian kết quả sai",
+      "metricValue": "Lệch 840 giây",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Lỗi phần mềm ghép kết quả",
+      "metricValue": "Ghép đúng sau khi chỉnh giờ",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao hệ thống từ chối kết quả?",
+      "answer": "Giờ kết quả sớm hơn giờ nhận mẫu.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao giờ sai?",
+      "answer": "Đồng hồ máy lệch 840 giây.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao đồng hồ lệch? (nguyên nhân gốc)",
+      "answer": "Không đồng bộ tự động và không đối chiếu định kỳ.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Đối chiếu thủ công bằng mã mẫu trước khi trả",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-11-04",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Cấu hình đồng bộ thời gian từ máy chủ cho máy và máy tính trạm",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-11-18",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Đưa đối chiếu đồng hồ thiết bị vào kiểm tra hằng tuần",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-11-18",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-IT-01",
+      "partnerName": "Chuyên viên CNTT 1",
+      "functionTitle": "Chuyên viên công nghệ thông tin",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Sai giờ trên HEM-H01",
+    "isNot": "HEM-H02 đã đồng bộ, không lỗi",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-IT-01",
+    "description": "Gián đoạn truyền kết quả giữa thiết bị và hệ thống thông tin xét nghiệm"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Phân biệt được giờ máy và giờ máy chủ trong nhật ký",
+    "whatDidnt": "Phiếu sự cố ghi giờ báo như giờ ngừng, phải xác nhận lại"
+  }
+}

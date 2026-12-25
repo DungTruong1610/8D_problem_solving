@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0033",
+  "symptomShortText": "Máy ly tâm huyết học không nhận đóng nắp, không khởi động được",
+  "description": "Nắp đã đóng nhưng máy báo chưa khóa.",
+  "recordStatus": "Closed",
+  "severity": "Low",
+  "foundDate": "2025-12-12",
+  "completionDate": "2025-12-24",
+  "referenceNumber": "PBSC-2025-0033",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-CT01",
+    "name": "Máy ly tâm huyết học CT01",
+    "equipmentClass": "centrifuge",
+    "model": "CF-24 (giả lập)",
+    "location": "Khu nhận mẫu huyết học"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "CT-LID-01",
+  "operationalImpact": {
+    "description": "Dùng máy ly tâm khoa khác",
+    "affectedCount": 14,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-CT01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy ly tâm huyết học CT01 (HEM-CT01)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 12/12/2025 14:30\nThời điểm gửi báo cáo: 12/12/2025 14:40\nMô tả: Đóng nắp nhiều lần máy vẫn báo chưa khóa.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-CT01",
+      "text": "Nhật ký thiết bị HEM-CT01 ngày 12/12/2025\n12/12/2025 14:25 Đóng nắp, bấm chạy\n12/12/2025 14:30 CT-LID-01 Khóa nắp không xác nhận, không chạy\n13/12/2025 08:30 Thay cụm chốt nắp\n13/12/2025 09:00 Chạy thử đạt, khóa nắp xác nhận bình thường",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ sửa chữa HEM-CT01",
+      "text": "Lẫy chốt nắp mòn.\nBảo trì năm chỉ kiểm tra tốc độ và thời gian, không kiểm tra cơ cấu khóa nắp.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Khóa nắp hoạt động tốt sau 1 tuần và được đưa vào phiếu bảo trì.\nNgười xác minh: Chuyên viên QLCL 1, ngày 24/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-12-12T14:30:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-12-12T14:30:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-12-12T14:40:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-12-13T09:00:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-CT01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-24T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Lẫy chốt nắp máy ly tâm",
+      "reading": "Mòn, không ăn khớp",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "HEM-CT01"
+    },
+    {
+      "checkItem": "Điện áp nguồn cấp",
+      "reading": "221",
+      "lowerLimit": 209,
+      "upperLimit": 231,
+      "uom": "V",
+      "result": "Pass",
+      "equipmentId": "HEM-CT01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Machine",
+      "description": "Lẫy chốt nắp mòn do cơ cấu khóa không được kiểm tra trong bảo trì",
+      "metricValue": "Lẫy mòn",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Environment",
+      "description": "Nguồn điện không ổn định",
+      "metricValue": "221 V",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao không khởi động được?",
+      "answer": "Máy không nhận tín hiệu khóa nắp.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao không nhận tín hiệu? (nguyên nhân gốc)",
+      "answer": "Lẫy chốt mòn không ăn khớp.",
+      "evidenceCitation": "checks#1"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Dừng dùng máy, không tác động vào khóa an toàn, chuyển mẫu sang máy ly tâm khác",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-12-12",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay cụm chốt nắp bởi người được phân công",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-12-24",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Bổ sung kiểm tra khóa nắp vào phiếu bảo trì máy ly tâm",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-24",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lỗi khóa nắp trên HEM-CT01",
+    "isNot": "Các máy ly tâm khác khóa bình thường",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-CTF-01",
+    "description": "Máy ly tâm lệch tốc độ, mất cân bằng hoặc hỏng khóa nắp"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Không can thiệp bỏ qua khóa an toàn",
+    "whatDidnt": "Dấu hiệu nắp khó đóng đã có nhưng không được báo"
+  }
+}

@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0015",
+  "symptomShortText": "Tủ lạnh hóa chất miễn dịch vượt nhiệt độ qua đêm nhưng đến sáng mới biết",
+  "description": "Đầu ca phát hiện nhiệt độ tủ cao; bộ ghi dữ liệu cho thấy vượt ngưỡng từ tối hôm trước.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-07-09",
+  "completionDate": "2025-07-23",
+  "referenceNumber": "PBSC-2025-0015",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-IMM",
+    "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+    "equipmentId": "IMM-RF01",
+    "name": "Tủ lạnh hóa chất miễn dịch RF01",
+    "equipmentClass": "refrigerator",
+    "model": "RF-600 (giả lập)",
+    "location": "Kho hóa chất miễn dịch"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "T-ALM-01",
+  "operationalImpact": {
+    "description": "Cách ly hóa chất trong tủ để đánh giá, chậm chạy xét nghiệm",
+    "affectedCount": 12,
+    "affectedUnit": "hộp"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố IMM-RF01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Tủ lạnh hóa chất miễn dịch RF01 (IMM-RF01)\nKhoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1\nThời điểm phát hiện: 10/07/2025 06:45\nThời điểm gửi báo cáo: 10/07/2025 06:55\nMô tả: Sáng vào thấy tủ hiện 12 °C, không ai nhận cảnh báo trong đêm.",
+      "origin": "manual",
+      "recordedBy": "KTV Miễn dịch 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị IMM-RF01",
+      "text": "Nhật ký thiết bị IMM-RF01 ngày 09/07/2025\n09/07/2025 19:10 Nhiệt độ tủ bắt đầu tăng\n09/07/2025 19:40 T-ALM-01 Nhiệt độ vượt 8 °C, gửi cảnh báo email\n10/07/2025 07:30 Chuyển hóa chất sang tủ dự phòng, đóng chặt cửa tủ\n10/07/2025 08:30 Nhiệt độ về trong dải",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra hệ thống giám sát nhiệt độ",
+      "text": "Cảnh báo chỉ gửi email tới hộp thư chung, không gửi tin nhắn hay chuông cho ca trực.\nCửa tủ đóng chưa khít do hộp hóa chất nhô ra.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Thử cảnh báo ngoài giờ 4 lần: ca trực nhận tin trong 2 phút.\nNgười xác minh: Chuyên viên QLCL 1, ngày 23/07/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-07-09T19:40:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-23T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-07-10T06:45:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-23T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-07-10T06:55:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-23T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-07-10T08:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-23T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "IMM-RF01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-23T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ trong tủ hóa chất",
+      "reading": "12.1",
+      "lowerLimit": 2,
+      "upperLimit": 8,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "IMM-RF01"
+    },
+    {
+      "checkItem": "Thời gian từ cảnh báo đến người trực nhận",
+      "reading": "Không có người nhận",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "IMM-RF01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Miễn dịch 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Miễn dịch"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Measurement",
+      "description": "Cảnh báo nhiệt độ ngoài giờ không tới được người trực vì chỉ gửi email hộp thư chung",
+      "metricValue": "Không có người nhận trong 11 giờ",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Man",
+      "description": "Người cuối ca không đóng khít cửa",
+      "metricValue": "Hộp hóa chất nhô ra cản cửa",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao vượt nhiệt độ kéo dài?",
+      "answer": "Không ai xử lý cho tới sáng.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao không ai xử lý? (nguyên nhân gốc)",
+      "answer": "Cảnh báo chỉ gửi email hộp thư chung không theo dõi ngoài giờ.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Cách ly hóa chất và đánh giá từng hộp theo tài liệu của hóa chất",
+      "status": "Completed",
+      "taskProcessor": "KTV Miễn dịch 1",
+      "plannedEndDate": "2025-07-09",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Cấu hình cảnh báo gửi tới điện thoại ca trực và chuông tại khoa",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-07-23",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Thử kênh cảnh báo hằng tháng và ghi giới hạn xếp hộp trong tủ",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-07-23",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-IMM-01",
+      "partnerName": "KTV Miễn dịch 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Phát hiện muộn ngoài giờ hành chính",
+    "isNot": "Cảnh báo ban ngày được xử lý trong vài phút",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-REF-01",
+    "description": "Nhiệt độ bảo quản vượt dải do cửa, dàn ngưng, cách xếp hoặc kênh cảnh báo"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Bộ ghi dữ liệu xác định chính xác thời điểm bắt đầu vượt ngưỡng",
+    "whatDidnt": "Kênh cảnh báo chưa bao giờ được thử ngoài giờ"
+  }
+}

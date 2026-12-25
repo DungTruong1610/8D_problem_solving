@@ -17,12 +17,11 @@ const step = (code: string, over: Partial<DisciplineDraft> = {}): DisciplineDraf
 });
 
 const REPORT: EightDResult = {
-    internalSummary: 'Flange edge burr above limit after milling.',
-    customerSummary: null,
+    internalSummary: 'Flange edge burr above limit after milling.',
     disciplines: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'].map((c) => step(c)),
 };
 
-const INPUT: JudgeInput = { notificationId: '8D-10048412', result: REPORT };
+const INPUT: JudgeInput = { incidentId: 'INC-2026-0001', result: REPORT };
 
 describe('buildPhasePrompt', () => {
     it('đánh dấu rõ bước nào CHẤM, bước nào chỉ là ngữ cảnh', () => {

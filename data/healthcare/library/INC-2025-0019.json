@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0019",
+  "symptomShortText": "Máy ly tâm lạnh ngân hàng máu lệch tốc độ so với tốc độ cài đặt",
+  "description": "Kiểm tra bằng tốc kế cho thấy tốc độ thực thấp hơn cài đặt; phát hiện khi đối chiếu kết quả ly tâm kém.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-09-02",
+  "completionDate": "2025-09-16",
+  "referenceNumber": "PBSC-2025-0019",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "BLOOD-BANK",
+    "name": "Khoa Truyền máu"
+  },
+  "equipment": {
+    "equipmentId": "BB-CT01",
+    "name": "Máy ly tâm lạnh ngân hàng máu CT01",
+    "equipmentClass": "centrifuge",
+    "model": "CF-6R (giả lập)",
+    "location": "Phòng điều chế"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "CT-SPD-02",
+  "operationalImpact": {
+    "description": "Phải ly tâm trên máy khác",
+    "affectedCount": 9,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố BB-CT01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy ly tâm lạnh ngân hàng máu CT01 (BB-CT01)\nKhoa: Khoa Truyền máu. Người báo: KTV Truyền máu 1\nThời điểm phát hiện: 02/09/2025 09:20\nThời điểm gửi báo cáo: 02/09/2025 09:30\nMô tả: Mẫu ly tâm không tách rõ, đo tốc độ thấp hơn cài đặt.",
+      "origin": "manual",
+      "recordedBy": "KTV Truyền máu 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị BB-CT01",
+      "text": "Nhật ký thiết bị BB-CT01 ngày 02/09/2025\n02/09/2025 09:05 Cài đặt 3000 vòng/phút\n02/09/2025 09:20 CT-SPD-02 Tốc độ đo không đạt, ngừng sử dụng máy\n03/09/2025 14:00 Đơn vị hiệu chuẩn đến kiểm tra và chỉnh\n04/09/2025 10:00 Tốc độ đo 2995 vòng/phút, đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ hiệu chuẩn BB-CT01",
+      "text": "Tem hiệu chuẩn hết hạn từ tháng 06.\nLịch hiệu chuẩn quản lý trên bảng tính riêng, máy chuyển khoa không được cập nhật.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Đối soát lịch hiệu chuẩn với danh mục tài sản: không còn thiết bị quá hạn trong 3 tháng.\nNgười xác minh: Chuyên viên QLCL 1, ngày 16/09/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-09-02T09:20:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-09-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-09-02T09:20:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-09-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-09-02T09:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-09-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-09-04T10:00:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-09-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "BB-CT01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-09-16T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Tốc độ ly tâm đo bằng tốc kế",
+      "reading": "2720",
+      "lowerLimit": 2940,
+      "upperLimit": 3060,
+      "uom": "vòng/phút",
+      "result": "Fail",
+      "equipmentId": "BB-CT01"
+    },
+    {
+      "checkItem": "Số tháng quá hạn hiệu chuẩn",
+      "reading": "3",
+      "lowerLimit": null,
+      "upperLimit": 0,
+      "uom": "tháng",
+      "result": "Fail",
+      "equipmentId": "BB-CT01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Truyền máu 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Truyền máu"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Measurement",
+      "description": "Lịch hiệu chuẩn không liên kết với danh mục tài sản nên máy chuyển khoa bị bỏ sót",
+      "metricValue": "Quá hạn 3 tháng",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Động cơ suy giảm",
+      "metricValue": "Chỉnh hiệu chuẩn xong đạt tốc độ",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao ly tâm kém?",
+      "answer": "Tốc độ thực 2720 vòng/phút.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao lệch tốc độ mà không biết?",
+      "answer": "Máy quá hạn hiệu chuẩn.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao quá hạn? (nguyên nhân gốc)",
+      "answer": "Lịch hiệu chuẩn trên bảng tính riêng không cập nhật khi máy chuyển khoa.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Dán nhãn ngừng sử dụng và chuyển việc ly tâm sang máy khác đã hiệu chuẩn",
+      "status": "Completed",
+      "taskProcessor": "KTV Truyền máu 1",
+      "plannedEndDate": "2025-09-02",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Hiệu chuẩn lại máy và đánh giá các mẻ từ lần hiệu chuẩn trước",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-09-16",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Gộp lịch hiệu chuẩn vào danh mục tài sản, nhắc trước 30 ngày",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-09-16",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BB-01",
+      "partnerName": "KTV Truyền máu 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lệch tốc độ trên BB-CT01",
+    "isNot": "LAB-CT01 còn hạn hiệu chuẩn, tốc độ đạt",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-CTF-01",
+    "description": "Máy ly tâm lệch tốc độ, mất cân bằng hoặc hỏng khóa nắp"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Đo bằng tốc kế xác nhận khách quan",
+    "whatDidnt": "Danh mục tài sản và lịch hiệu chuẩn lệch nhau"
+  }
+}

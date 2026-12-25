@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0007",
+  "symptomShortText": "Nội kiểm enzyme trên máy sinh hóa A01 thấp hơn giới hạn đầu ca",
+  "description": "Hai mức nội kiểm của nhóm enzyme thấp hơn giới hạn, các chỉ số khác đạt.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-04-02",
+  "completionDate": "2025-04-12",
+  "referenceNumber": "PBSC-2025-0007",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A01",
+    "name": "Máy sinh hóa A01",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-800 (giả lập)",
+    "location": "Phòng máy sinh hóa 1"
+  },
+  "incidentType": {
+    "code": "EQ-QC-FAIL",
+    "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+    "description": "Hoãn trả nhóm xét nghiệm enzyme",
+    "affectedCount": 23,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A01 (LAB-A01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 02/04/2025 07:45\nThời điểm gửi báo cáo: 02/04/2025 07:55\nMô tả: Nội kiểm enzyme đầu ca không đạt cả hai mức, chạy lại vẫn thấp.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-A01",
+      "text": "Nhật ký thiết bị LAB-A01 ngày 02/04/2025\n02/04/2025 07:30 Nạp hộp hóa chất enzyme đã mở từ hôm trước\n02/04/2025 07:45 Nội kiểm nhóm enzyme không đạt, khóa trả kết quả nhóm enzyme\n02/04/2025 08:50 Thay hộp hóa chất mới, hiệu chuẩn lại\n02/04/2025 09:30 Nội kiểm hai mức đạt, mở trả kết quả",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra khay hóa chất",
+      "text": "Hộp hóa chất enzyme để trên máy qua đêm khi ngăn làm lạnh khay đã tắt theo chế độ tiết kiệm.\nHộp không ghi giờ nạp và hạn ổn định trên máy.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Nội kiểm enzyme đạt liên tục 20 ngày sau khi cài chế độ làm lạnh khay 24 giờ.\nNgười xác minh: Chuyên viên QLCL 1, ngày 12/04/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-04-02T07:45:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-04-12T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-04-02T07:45:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-04-12T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-04-02T07:55:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-04-12T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-04-02T09:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-04-12T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-A01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-04-12T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ khay hóa chất qua đêm",
+      "reading": "17",
+      "lowerLimit": 2,
+      "upperLimit": 12,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "LAB-A01"
+    },
+    {
+      "checkItem": "Độ dẫn điện nước cấp",
+      "reading": "0.5",
+      "lowerLimit": null,
+      "upperLimit": 1,
+      "uom": "µS/cm",
+      "result": "Pass",
+      "equipmentId": "LAB-A01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Hóa chất enzyme để trên khay không làm lạnh qua đêm vượt độ ổn định sau mở",
+      "metricValue": "Khay 17 °C qua đêm",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Measurement",
+      "description": "Đường chuẩn đã cũ",
+      "metricValue": "Hiệu chuẩn lại với hộp cũ vẫn không đạt",
+      "isRootCause": false,
+      "source": "S2"
+    },
+    {
+      "category": "Environment",
+      "description": "Nước cấp không đạt",
+      "metricValue": "0.5 µS/cm",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nội kiểm không đạt?",
+      "answer": "Hoạt tính hóa chất enzyme giảm.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao hóa chất giảm hoạt tính? (nguyên nhân gốc)",
+      "answer": "Khay hóa chất không được làm lạnh qua đêm.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Khóa trả kết quả nhóm enzyme và chạy lại mẫu sau khi nội kiểm đạt",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-04-02",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Cài chế độ làm lạnh khay hóa chất hoạt động liên tục",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-04-12",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Ghi giờ nạp và hạn ổn định trên từng hộp hóa chất nạp lên máy",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-04-12",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Chỉ nhóm enzyme không đạt",
+    "isNot": "Nhóm điện giải và chất nền đạt",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Chỉ nhóm nhạy nhiệt bị ảnh hưởng giúp loại nguyên nhân nước và quang học",
+    "whatDidnt": "Chế độ tiết kiệm điện được bật mà không ai ghi nhận"
+  }
+}

@@ -51,7 +51,7 @@ const JUDGE_TIMEOUT_MS = Number(process.env.JUDGE_TIMEOUT_MS ?? 60_000);
 const STEP_CONTENT_CHARS = 1_200;
 
 export interface JudgeInput {
-    notificationId: string;
+    incidentId: string;
     result: EightDResult;
     /**
      * Kết quả tầng 1, đưa vào làm NGỮ CẢNH.
@@ -260,7 +260,7 @@ async function judgePhase(phase: EvalPhase, input: JudgeInput) {
 }
 
 export interface JudgeResult extends ReportQuality {
-    notificationId: string;
+    incidentId: string;
     /** Pha nào hỏng và vì sao. Rỗng là cả ba pha đều chấm được. */
     errors: Array<{ phase: EvalPhase; message: string }>;
 }
@@ -291,13 +291,13 @@ export async function judgeReport(input: JudgeInput): Promise<JudgeResult> {
 
     const rolled = rollUp(phases);
     LOG.info(
-        `Judge ${input.notificationId}: ${rolled.score}/${rolled.maxScore}`
+        `Judge ${input.incidentId}: ${rolled.score}/${rolled.maxScore}`
         + ` (${rolled.ratio === null ? 'không chấm được' : `${Math.round(rolled.ratio * 100)}%`})`
         + ` · ${rolled.abstainCount} abstain`
         + (errors.length ? ` · ${errors.length} pha hỏng` : ''),
     );
 
-    return { ...rolled, notificationId: input.notificationId, errors };
+    return { ...rolled, incidentId: input.incidentId, errors };
 }
 
 /** Trần điểm của cả báo cáo — tổng ba pha. Hằng số, dùng để hiển thị. */

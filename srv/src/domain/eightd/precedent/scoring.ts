@@ -1,24 +1,12 @@
 /**
- * Chấm điểm tương đồng giữa hai case — HÀM THUẦN, không chạm DB, không gọi AI.
+ * Chấm điểm tương đồng giữa hai sự cố — HÀM THUẦN, không chạm DB, không gọi AI.
  *
- * ── Vì sao tách hẳn ra một hàm thuần ──
- * Acceptance criteria của requirement đòi *"recompute the score by hand to
- * confirm the AI's number matches"*. Điều đó chỉ khả thi khi công thức nằm ở
- * đúng một chỗ, không phụ thuộc DB, không phụ thuộc model, và test được bằng hai
- * object thường. Nhúng công thức vào câu SQL là mất luôn khả năng đó.
+ * Công thức nằm ở đúng một chỗ để con số hiển thị có thể tính lại bằng tay.
+ * Trọng số và ngưỡng đến từ cấu hình (`defaults.ts` hoặc bảng admin chỉnh),
+ * không hằng số hoá ở đây. Mức dự phòng CHỈ xét khi mức chính trượt.
  *
- * ── Công thức (do requirement định nghĩa, KHÔNG tự đổi) ──
- *     work center trùng                              +4
- *     defect code trùng   +4  · hoặc trùng từ khoá   +2
- *     material trùng      +3  · hoặc cùng họ vật tư  +1
- *     ────────────────────────────────────────────────
- *     tối đa                                          11 · ngưỡng 3
- *
- * Mức dự phòng CHỈ xét khi mức chính trượt. Cộng cả hai sẽ phá trần 11 và phá
- * luôn ví dụ 7/11 mà requirement dùng làm mốc đối chiếu.
- *
- * Trọng số đến từ bảng `SimilarityCriteria` chứ không hằng số hoá ở đây — admin
- * chỉnh trên UI phải có hiệu lực ngay.
+ * Nguyên nhân đã ghi nhận của sự cố đang mở không bao giờ là đầu vào của phép
+ * chấm: xem `toScorable` trong `findPrecedents.ts`.
  */
 
 import type { AttributeMap } from './sourceFields';
@@ -39,38 +27,32 @@ export function normalizeId(value: unknown): string {
 }
 
 /**
- * Từ bị loại khi tách từ khoá mô tả lỗi.
- *
- * Không có danh sách này thì "Hairline crack near mounting hole" và "Porosity
- * near sealing surface" trùng nhau ở chữ "near" và cùng ăn +2 — một điểm hoàn
- * toàn vô nghĩa. Chỉ liệt kê từ nối và từ đệm; KHÔNG loại từ kỹ thuật.
+ * Words that say nothing about which incident this is. Vietnamese is written
+ * syllable by syllable, so "máy", "thiết bị" or "lỗi" would otherwise make any
+ * two incidents look alike.
  */
-const STOPWORDS = new Set([
-    'the', 'and', 'for', 'with', 'from', 'into', 'onto', 'near', 'over', 'under',
-    'after', 'before', 'during', 'above', 'below', 'between', 'against',
-    'this', 'that', 'these', 'those', 'been', 'being', 'have', 'has', 'had',
-    'was', 'were', 'are', 'not', 'per', 'due', 'out', 'off',
-]);
-
-/** Token ngắn hơn ngần này bị loại — 'in', 'at', 'mm' không phân biệt được gì. */
-const MIN_TOKEN_LENGTH = 4;
+const STOPWORDS = new Set(
+    ('máy thiết bị lỗi báo sự cố khi và của là thì mà như do bởi vì nên tại ở trong ngoài trên dưới '
+        + 'với cho đến từ về theo giữa sau trước đang đã sẽ vẫn còn chưa không có được bị phải cần '
+        + 'một các những này đó kia ra vào lên xuống lại rồi cũng hoặc hay rất quá hơn nhưng gì nào '
+        + 'việc làm lần ngày giờ phút khoa phòng mẫu '
+        + 'the and for with from into after before during this that has have was were are not')
+        .normalize('NFC')
+        .split(' '),
+);
 
 /**
- * Tách mô tả lỗi thành tập từ khoá đã chuẩn hoá, trả về chuỗi ngăn bằng khoảng trắng.
+ * Tách mô tả thành tập từ khoá đã chuẩn hoá, ngăn bằng khoảng trắng.
  *
- * Dùng ở HAI nơi và phải là cùng một hàm:
- *   - lúc nạp kho, để điền `HistoricalCases.defectKeywords`
- *   - lúc chấm điểm, để tách mô tả của case đang mở
- * Hai cách tách khác nhau ở hai đầu là lỗi âm thầm kinh điển: không bao giờ khớp
- * mà cũng không bao giờ báo lỗi.
- *
- * Sắp xếp và khử trùng lặp để chuỗi kết quả tất định — cùng input luôn cùng output.
+ * Dùng cả lúc nạp kho lẫn lúc chấm điểm: hai cách tách khác nhau ở hai đầu thì
+ * không bao giờ khớp mà cũng không báo lỗi. Kết quả sắp xếp và khử trùng.
  */
-export function tokenizeDefectText(text: unknown): string {
-    const raw = String(text ?? '').toLowerCase();
-    const tokens = raw
-        .split(/[^a-z0-9]+/)
-        .filter((t) => t.length >= MIN_TOKEN_LENGTH && !STOPWORDS.has(t));
+export function tokenizeText(text: unknown): string {
+    const tokens = String(text ?? '')
+        .normalize('NFC')
+        .toLowerCase()
+        .split(/[^\p{L}\p{N}]+/u)
+        .filter((t) => t.length >= 2 && !STOPWORDS.has(t));
     return [...new Set(tokens)].sort().join(' ');
 }
 
@@ -85,8 +67,8 @@ export function sharedKeywordCount(a: unknown, b: unknown): number {
     return shared;
 }
 
-/** Cần ít nhất ngần này từ khoá chung mới tính là "trùng mô tả". */
-const MIN_SHARED_KEYWORDS = 1;
+/** One shared syllable is coincidence in Vietnamese; two is the minimum. */
+const MIN_SHARED_KEYWORDS = 2;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Ngữ nghĩa
@@ -157,15 +139,17 @@ export function round1(n: number): number {
  * bên nào là bên nào.
  */
 export interface ScorableCase {
-    notificationId: string;
-    workCenterId?: string | null;
-    defectCode?: string | null;
-    /** Chỉ cần khi `defectKeywords` chưa có — hàm sẽ tự tách. */
-    defectText?: string | null;
+    incidentId: string;
+    departmentId?: string | null;
+    incidentTypeCode?: string | null;
+    /** Chỉ cần khi `incidentKeywords` chưa có — hàm sẽ tự tách. */
+    incidentTypeText?: string | null;
     /** Đã tách sẵn. Kho lịch sử luôn có; case đang mở thì tách lúc gọi. */
-    defectKeywords?: string | null;
-    materialId?: string | null;
-    materialFamily?: string | null;
+    incidentKeywords?: string | null;
+    errorCode?: string | null;
+    equipmentClass?: string | null;
+    equipmentModel?: string | null;
+    symptomShortText?: string | null;
 
     /** Vector 1536 chiều — chuỗi JSON từ DB, hoặc mảng số trong test. */
     embedding?: string | number[] | null;
@@ -173,10 +157,10 @@ export interface ScorableCase {
     embeddingModel?: string | null;
 
     /**
-     * Payload SAP đã làm phẳng — mọi field KHÔNG có cột riêng ở trên.
+     * Payload đã làm phẳng — mọi field KHÔNG có cột riêng ở trên.
      *
      * Chỉ đọc tới khi `sourceField` không phải một cột ở trên. Nhờ vậy tiêu chí
-     * cũ chấm y hệt như trước, còn tiêu chí trỏ vào một đường dẫn SAP thì chấm
+     * cũ chấm y hệt như trước, còn tiêu chí trỏ vào một đường dẫn payload thì chấm
      * được mà không cần thêm cột nào. Xem `sourceFields.ts`.
      */
     attributes?: AttributeMap | null;
@@ -242,10 +226,10 @@ export interface ScoreResult {
  *
  * Hai nguồn, xét theo đúng thứ tự này:
  *   1. cột trên `HistoricalCases` — nhanh, và là đường của mọi tiêu chí sẵn có
- *   2. `attributes` — payload SAP đã làm phẳng, cho field không có cột riêng
+ *   2. `attributes` — payload đã làm phẳng, cho field không có cột riêng
  *
- * Trả mảng vì một đường dẫn đi qua mảng có nhiều giá trị: `inspections[].
- * characteristic` của một case là cả tập đặc tính đã đo. Cột thường ra mảng một
+ * Trả mảng vì một đường dẫn đi qua mảng có nhiều giá trị: `checks[].checkItem`
+ * của một case là cả tập mục đã kiểm tra. Cột thường ra mảng một
  * phần tử, nên phép so bên dưới không cần biết mình đang xử lý loại nào.
  */
 function valuesOf(c: ScorableCase, field: string): string[] {
@@ -263,29 +247,23 @@ function valuesOf(c: ScorableCase, field: string): string[] {
 /**
  * Từ khoá của một field, dạng chuỗi token ngăn bằng khoảng trắng.
  *
- * `defectKeywords` là trường hợp riêng và phải giữ nguyên: kho lịch sử đã tách
- * sẵn cột này lúc nạp, tách lại là làm hai lần cùng một việc — và nếu hai lần
- * cho ra kết quả khác nhau thì tiêu chí trượt im lặng.
- *
- * Mọi field khác thì tách tại đây bằng CHÍNH hàm đó. Trước đây nhánh keyword bỏ
- * qua `sourceField` và luôn so từ khoá lỗi; giờ admin trỏ được keyword vào bất
- * kỳ field nào, nên nó phải thật sự đọc field được cấu hình — nếu không, một
- * tiêu chí keyword trên `symptomShortText` sẽ lặng lẽ chấm trên mô tả lỗi.
+ * `incidentKeywords` đã được tách sẵn lúc nạp kho; mọi field khác tách tại đây
+ * bằng cùng một hàm.
  */
 function keywordsOf(c: ScorableCase, field: string): string {
-    if (field === 'defectKeywords') {
-        if (c.defectKeywords != null && c.defectKeywords !== '') return c.defectKeywords;
-        return tokenizeDefectText(c.defectText);
+    if (field === 'incidentKeywords') {
+        if (c.incidentKeywords != null && c.incidentKeywords !== '') return c.incidentKeywords;
+        return tokenizeText(c.incidentTypeText);
     }
-    return tokenizeDefectText(valuesOf(c, field).join(' '));
+    return tokenizeText(valuesOf(c, field).join(' '));
 }
 
 /**
  * So hai giá trị theo một kiểu khớp.
  * Trả về giá trị đã khớp (để hiển thị), hoặc null khi trượt.
  *
- * Rỗng KHÔNG BAO GIỜ khớp rỗng: hai case cùng thiếu work center không phải là
- * hai case cùng work center. Bỏ luật này thì dữ liệu khuyết tự cộng điểm cho nhau.
+ * Rỗng KHÔNG BAO GIỜ khớp rỗng: hai case cùng thiếu mã lỗi không phải là hai
+ * case cùng mã lỗi. Bỏ luật này thì dữ liệu khuyết tự cộng điểm cho nhau.
  */
 function matchValue(
     matchType: string,
@@ -447,12 +425,12 @@ function fmt(n: number): string {
     return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
-/** Câu giải thích ngắn cho UI và cho prompt: `"7/11 — Work center WC-MILL-07, Material MAT-10247"`. */
+/** Câu giải thích ngắn cho UI và cho prompt: `"8/16 - Trùng mã lỗi E-PMP-12, Cùng loại thiết bị chemistry-analyzer"`. */
 export function explainScore(result: ScoreResult): string {
     const total = `${fmt(result.score)}/${fmt(result.maxScore)}`;
     const hits = result.breakdown
         .filter((b) => b.points > 0)
         .map((b) => `${b.label} ${b.matchedOn}`);
-    if (!hits.length) return `${total} - no matching criteria`;
+    if (!hits.length) return `${total} - không tiêu chí nào khớp`;
     return `${total} - ${hits.join(', ')}`;
 }

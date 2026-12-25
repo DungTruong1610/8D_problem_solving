@@ -59,9 +59,13 @@ function step(current: unknown, seg: Segment): unknown {
     let next: unknown;
 
     if (Array.isArray(current)) {
-        const match = current.find(
-            (row) => row && typeof row === 'object' && (row as any).category === seg.key,
-        );
+        // Named rows: `ishikawa.Machine`, `observations.O2`, `sources.S2`.
+        // An observation also carries a sourceId, so its own id wins.
+        const match = current.find((row) => {
+            if (!row || typeof row !== 'object') return false;
+            const named = row as Record<string, unknown>;
+            return (named.category ?? named.observationId ?? named.sourceId) === seg.key;
+        });
         next = match ?? undefined;
     } else if (typeof current === 'object') {
         if (!(seg.key in (current as object))) return undefined;
@@ -95,7 +99,7 @@ export function buildSourceVocabulary(
     const root: Record<string, unknown> = {
         ...context,
         // Bước sinh 8D nhận cả bốn object, nên `sources` được phép trỏ vào cả bốn.
-        enrichment: enrichment ?? { derivedFacts: [], dataQualityNotes: [], unmapped: [] },
+        enrichment: enrichment ?? { derivedFacts: [] },
         independent: independent ?? null,
         // Không có tiền lệ thì để MẢNG RỖNG, không phải null: `precedents#1` khi
         // đó giải không ra và bị loại — đúng ý, vì model không được trích dẫn

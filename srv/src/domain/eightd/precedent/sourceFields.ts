@@ -1,5 +1,5 @@
 /**
- * Flatten SAP payload to path map, and build source field catalog for Object Schema panel.
+ * Flatten an incident payload to a path map, and build the source field catalog for Object Schema.
  */
 
 export type AttributeValue = string | string[];
@@ -79,19 +79,18 @@ export function parseAttributes(value: unknown): AttributeMap {
 }
 
 const PATH_TO_COLUMN: Readonly<Record<string, string>> = Object.freeze({
-    notificationId: 'notificationId',
-    origin: 'origin',
+    incidentId: 'incidentId',
     symptomShortText: 'symptomShortText',
-    status: 'sapStatus',
-    quantityExtent: 'quantityExtent',
-    'workCenter.workCenterId': 'workCenterId',
-    'workCenter.description': 'workCenterDesc',
-    'defect.defectCode': 'defectCode',
-    'defect.defectText': 'defectText',
-    'material.materialId': 'materialId',
-    'material.description': 'materialDesc',
-    'material.materialGroup': 'materialFamily',
-    'batch.batchId': 'batchId',
+    recordStatus: 'recordStatus',
+    'department.departmentId': 'departmentId',
+    'department.name': 'departmentName',
+    'incidentType.code': 'incidentTypeCode',
+    'incidentType.text': 'incidentTypeText',
+    errorCode: 'errorCode',
+    'equipment.equipmentId': 'equipmentId',
+    'equipment.name': 'equipmentName',
+    'equipment.equipmentClass': 'equipmentClass',
+    'equipment.model': 'equipmentModel',
 });
 
 const DERIVED_FIELDS: ReadonlyArray<{
@@ -103,34 +102,26 @@ const DERIVED_FIELDS: ReadonlyArray<{
     methods: string[];
 }> = Object.freeze([
     {
-        path: 'defectKeywords',
-        label: 'Defect keywords',
+        path: 'incidentKeywords',
+        label: 'Từ khóa loại sự cố',
         group: 'derived',
-        note: 'Normalized defect text tokens excluding stop words. Computed at load time.',
-        sourceTable: 'HistoricalCases - GD 3 Defects (Keywords)',
+        note: 'Từ khóa chuẩn hóa của loại sự cố, tính khi nạp kho.',
+        sourceTable: 'HistoricalCases.incidentKeywords',
         methods: ['keyword'],
     },
     {
-        path: 'materialFamily',
-        label: 'Material group (MATKL)',
-        group: 'derived',
-        note: 'Material group classification used for fallback family matching.',
-        sourceTable: 'HistoricalCases - GD 1 Materials (Family)',
-        methods: ['exact', 'family'],
-    },
-    {
         path: 'rootCauseCategory',
-        label: 'Root cause category',
+        label: 'Nhánh nguyên nhân',
         group: 'derived',
-        note: 'Ishikawa diagram branch marked as root cause in historical investigation.',
-        sourceTable: 'HistoricalCases - 5-Why & Ishikawa',
+        note: 'Nhánh Ishikawa được đánh dấu là nguyên nhân gốc ở hồ sơ đã đóng.',
+        sourceTable: 'HistoricalCases.rootCauseCategory',
         methods: ['exact'],
     },
     {
         path: 'embedding',
-        label: 'Case narrative (vector)',
+        label: 'Bản mô tả sự cố (vector)',
         group: 'derived',
-        note: 'High-dimensional vector embedding of case description text. Used for semantic search.',
+        note: 'Embedding của bản mô tả sự cố, dùng cho so khớp ngữ nghĩa.',
         sourceTable: 'HistoricalCases.searchText (embedding)',
         methods: ['cosine'],
     },
@@ -147,7 +138,7 @@ export interface SourceFieldInfo {
     sampleValues: string[];
     column: string | null;
     indexed: boolean;
-    origin: 'sap' | 'derived';
+    origin: 'payload' | 'derived';
     sourceTable: string;
     methods: string[];
     note: string;
@@ -165,14 +156,10 @@ function humanize(path: string): string {
 }
 
 function discrimination(distinct: number, occurrence: number): string {
-    if (occurrence === 0) return 'No historical cases in library contain this field.';
-    if (distinct <= 1) {
-        return 'All cases share the exact same value - exact match will match all cases without changing rank.';
-    }
-    if (distinct === occurrence && occurrence > 2) {
-        return 'Every case has a unique value - likely an ID, exact match will rarely hit.';
-    }
-    return `${distinct} distinct values across ${occurrence} cases - good discrimination for matching.`;
+    if (occurrence === 0) return 'Chưa hồ sơ nào trong kho có trường này.';
+    if (distinct <= 1) return 'Mọi hồ sơ cùng một giá trị: so bằng không làm đổi thứ hạng.';
+    if (distinct === occurrence && occurrence > 2) return 'Mỗi hồ sơ một giá trị, giống mã định danh: so bằng hiếm khi trúng.';
+    return `${distinct} giá trị khác nhau trên ${occurrence} hồ sơ: phân biệt tốt để so khớp.`;
 }
 
 function suggestMethods(multiValued: boolean, distinct: number, occurrence: number): string[] {
@@ -199,7 +186,7 @@ export function buildSourceFieldCatalog(payloads: readonly unknown[]): SourceFie
         }
     }
 
-    const sapFields: SourceFieldInfo[] = [...stats.entries()].map(([path, entry]) => {
+    const payloadFields: SourceFieldInfo[] = [...stats.entries()].map(([path, entry]) => {
         const column = PATH_TO_COLUMN[path] ?? null;
         const values = [...entry.values];
         return {
@@ -213,7 +200,7 @@ export function buildSourceFieldCatalog(payloads: readonly unknown[]): SourceFie
             sampleValues: values.slice(0, 3),
             column,
             indexed: column !== null,
-            origin: 'sap',
+            origin: 'payload',
             sourceTable: column ? `HistoricalCases.${column}` : 'HistoricalCases.attributesJson',
             methods: suggestMethods(entry.multi, entry.values.size, entry.occurrence),
             note: discrimination(entry.values.size, entry.occurrence),
@@ -237,7 +224,7 @@ export function buildSourceFieldCatalog(payloads: readonly unknown[]): SourceFie
         note: field.note,
     }));
 
-    return [...sapFields, ...derived].sort(
+    return [...payloadFields, ...derived].sort(
         (a, b) => a.group.localeCompare(b.group) || a.path.localeCompare(b.path),
     );
 }

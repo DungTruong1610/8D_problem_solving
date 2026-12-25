@@ -130,7 +130,7 @@ describe('blockingPreviousStep', () => {
     });
 
     it('D7 chờ cả D5 lẫn D6, và nêu đủ các bước còn chặn', () => {
-        expect(blockingPreviousStep('D7', steps(['D1', 'D2', 'D3', 'D4']))).toBe('D5 and D6');
+        expect(blockingPreviousStep('D7', steps(['D1', 'D2', 'D3', 'D4']))).toBe('D5 và D6');
         expect(blockingPreviousStep('D7', steps(['D1', 'D2', 'D3', 'D4', 'D6']))).toBe('D5');
         expect(blockingPreviousStep('D7', steps(['D1', 'D2', 'D3', 'D4', 'D5', 'D6']))).toBeNull();
     });

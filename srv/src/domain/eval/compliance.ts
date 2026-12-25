@@ -58,8 +58,6 @@ export interface ComplianceReport {
 /** Bối cảnh tối thiểu mà các phép kiểm cần. Cố ý hẹp để test không phải dựng cả CaseContext. */
 export interface ComplianceInput {
     result: EightDResult;
-    /** true khi origin = Q1 — quyết định `customerSummary` phải có hay phải null. */
-    isCustomerFacing: boolean;
     /** Case này có preventive action nào được ghi hay không. */
     hasPreventiveActions: boolean;
     /** Chuỗi 5-Why mà AI tự dựng lúc chưa thấy đáp án. */
@@ -146,13 +144,6 @@ export function checkCompliance(input: ComplianceInput): ComplianceReport {
     add('blind-no-leak', 'Bằng chứng mù không rò đáp án',
         input.blindLeaks.length === 0 ? 'pass' : 'fail',
         input.blindLeaks.join(' ') || '-', true);
-
-    // ── Ràng buộc Q1-only ────────────────────────────────────────────────────
-    add('customer-summary-matches-origin', 'customerSummary khớp origin',
-        input.isCustomerFacing
-            ? (result.customerSummary?.trim() ? 'pass' : 'fail')
-            : (result.customerSummary === null ? 'pass' : 'fail'),
-        input.isCustomerFacing ? 'Q1 - cần có' : 'Q3/Q2 - phải null');
 
     // ── Chất lượng lập luận độc lập ──────────────────────────────────────────
     add('derived-five-why', 'AI tự dựng chuỗi 5-Why ≥ 2 bước',

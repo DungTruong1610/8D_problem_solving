@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0010",
+  "symptomShortText": "Máy ly tâm CT01 dừng báo mất cân bằng dù đã xếp mẫu đối xứng",
+  "description": "Máy ly tâm rung mạnh và tự dừng nhiều lần trong đầu ca.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-05-08",
+  "completionDate": "2025-05-19",
+  "referenceNumber": "PBSC-2025-0010",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-CT01",
+    "name": "Máy ly tâm CT01",
+    "equipmentClass": "centrifuge",
+    "model": "CF-24 (giả lập)",
+    "location": "Khu nhận mẫu sinh hóa"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "CT-IMB-04",
+  "operationalImpact": {
+    "description": "Chậm tách mẫu cho máy sinh hóa",
+    "affectedCount": 44,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-CT01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy ly tâm CT01 (LAB-CT01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 08/05/2025 08:30\nThời điểm gửi báo cáo: 08/05/2025 08:45\nMô tả: Máy ly tâm rung và dừng, đã xếp ống đối xứng nhưng vẫn lỗi.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-CT01",
+      "text": "Nhật ký thiết bị LAB-CT01 ngày 08/05/2025\n08/05/2025 08:20 Chạy chương trình 3000 vòng/phút\n08/05/2025 08:30 CT-IMB-04 Mất cân bằng rô-to, dừng máy\n08/05/2025 09:10 Cân từng giá đỡ và ống đối trọng\n08/05/2025 09:40 Chạy thử đạt sau khi ghép đúng cặp giá đỡ",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra rô-to",
+      "text": "Hai giá đỡ đối diện khác loại đệm, lệch khối lượng 9 g.\nGiá đỡ và đệm không có ký hiệu cặp, để chung sau khi vệ sinh.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Không còn dừng do mất cân bằng trong 2 tháng sau khi đánh dấu cặp.\nNgười xác minh: Chuyên viên QLCL 1, ngày 19/05/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-05-08T08:30:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-05-19T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-05-08T08:30:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-05-19T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-05-08T08:45:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-05-19T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-05-08T09:40:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-05-19T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-CT01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-05-19T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Chênh khối lượng giữa hai giá đỡ đối diện",
+      "reading": "9",
+      "lowerLimit": null,
+      "upperLimit": 1,
+      "uom": "g",
+      "result": "Fail",
+      "equipmentId": "LAB-CT01"
+    },
+    {
+      "checkItem": "Độ rung trục rô-to khi chạy không tải",
+      "reading": "Bình thường",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "LAB-CT01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Đệm và giá đỡ ly tâm khác loại bị ghép lẫn vì không có ký hiệu cặp",
+      "metricValue": "Lệch 9 g",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Trục rô-to cong",
+      "metricValue": "Chạy không tải không rung",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy báo mất cân bằng?",
+      "answer": "Hai giá đỡ đối diện lệch 9 g.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao giá đỡ lệch? (nguyên nhân gốc)",
+      "answer": "Đệm khác loại được lắp lẫn sau vệ sinh.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Dùng tạm cặp giá đỡ đã cân đúng và ghi chú tại máy",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-05-08",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Đánh dấu cặp giá đỡ và đệm theo màu",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-05-19",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Thêm bước kiểm tra cặp giá đỡ vào phiếu vệ sinh máy ly tâm",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-05-19",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Rung khi dùng bộ giá đỡ vừa vệ sinh",
+    "isNot": "Không rung khi chạy không tải",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Cân giá đỡ là phép kiểm đơn giản, có giá trị",
+    "whatDidnt": "Khởi động lại nhiều lần trước khi kiểm tra giá đỡ"
+  }
+}

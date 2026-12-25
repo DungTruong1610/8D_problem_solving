@@ -1,0 +1,245 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0020",
+  "symptomShortText": "Máy sinh hóa A03 dừng chờ hóa chất suốt ca đêm do cảnh báo không được bàn giao",
+  "description": "Máy tạm dừng vì hết hóa chất từ tối hôm trước; ca sáng mới phát hiện các mẫu chưa chạy.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-09-12",
+  "completionDate": "2025-09-26",
+  "referenceNumber": "PBSC-2025-0020",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A03",
+    "name": "Máy sinh hóa A03",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-450 (giả lập)",
+    "location": "Phòng máy sinh hóa 2"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "E-RGT-21",
+  "operationalImpact": {
+    "description": "Mẫu nội trú ca đêm trả chậm",
+    "affectedCount": 15,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A03",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A03 (LAB-A03)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 12/09/2025 06:40\nThời điểm gửi báo cáo: 12/09/2025 06:50\nMô tả: Sáng vào máy A03 đang tạm dừng, giỏ mẫu đêm còn nguyên.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-A03",
+      "text": "Nhật ký thiết bị LAB-A03 ngày 11/09/2025\n11/09/2025 21:30 Cảnh báo hóa chất sắp hết\n11/09/2025 22:40 E-RGT-21 Hết hóa chất, máy chuyển sang tạm dừng\n12/09/2025 07:20 Nạp hóa chất và chạy nội kiểm\n12/09/2025 07:55 Nội kiểm đạt, máy chạy lại",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Sổ bàn giao ca đêm ngày 11/09",
+      "text": "Sổ bàn giao chỉ có mục mẫu tồn và sự cố đã xử lý.\nKhông có mục cảnh báo thiết bị đang mở hoặc vật tư sắp hết.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Mẫu bàn giao mới được dùng 6 tuần, mọi cảnh báo mở đều được ghi; không còn máy tạm dừng không người biết.\nNgười xác minh: Chuyên viên QLCL 1, ngày 26/09/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-09-11T22:40:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-09-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-09-12T06:40:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-09-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-09-12T06:50:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-09-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-09-12T07:55:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-09-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-A03",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-09-26T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Số hộp hóa chất dự phòng trên máy",
+      "reading": "0",
+      "lowerLimit": 1,
+      "upperLimit": null,
+      "uom": "hộp",
+      "result": "Fail",
+      "equipmentId": "LAB-A03"
+    },
+    {
+      "checkItem": "Mục cảnh báo thiết bị trong sổ bàn giao",
+      "reading": "Không có",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "LAB-A03"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Mẫu bàn giao ca không có mục cảnh báo thiết bị đang mở nên thông tin không được chuyển giữa các ca",
+      "metricValue": "Sổ bàn giao thiếu mục",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Material",
+      "description": "Kho không còn hóa chất",
+      "metricValue": "Kho khoa còn hóa chất",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao mẫu đêm chưa chạy?",
+      "answer": "Máy tạm dừng vì hết hóa chất.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao không ai nạp dù đã cảnh báo?",
+      "answer": "Cảnh báo xuất hiện trước giờ giao ca và không được bàn giao.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao không được bàn giao? (nguyên nhân gốc)",
+      "answer": "Mẫu bàn giao không có mục cảnh báo thiết bị.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Ưu tiên chạy mẫu tồn và báo khoa gửi mẫu về thời gian trả",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-09-12",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thêm mục cảnh báo thiết bị và vật tư sắp hết vào mẫu bàn giao",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-09-26",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Kiểm tra mức hóa chất trên máy là bước bắt buộc trước khi giao ca",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-09-26",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Dừng kéo dài trong khung giao ca",
+    "isNot": "Cảnh báo cùng loại ban ngày được nạp trong 10 phút",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Nhật ký máy cho mốc thời gian chính xác",
+    "whatDidnt": "Thông tin chỉ truyền miệng giữa hai ca"
+  }
+}

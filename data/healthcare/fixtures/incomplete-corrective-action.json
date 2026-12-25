@@ -1,0 +1,261 @@
+{
+  "$expect": {
+    "description": "Hành động khắc phục chưa xong, không có người thực hiện và hạn; chưa có xác minh hiệu quả. D6 không được duyệt, D8 không được đóng.",
+    "conflicts": [],
+    "openActions": 1
+  },
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2026-0919",
+  "symptomShortText": "Máy sinh hóa A02 dừng giữa ca do áp suất bơm rửa thấp",
+  "description": "Máy đang chạy mẫu thì dừng, màn hình báo áp suất bơm rửa thấp.",
+  "recordStatus": "In Process",
+  "severity": "High",
+  "foundDate": "2025-02-11",
+  "completionDate": null,
+  "referenceNumber": "PBSC-2026-0919",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A02",
+    "name": "Máy sinh hóa A02",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-800 (giả lập)",
+    "location": "Phòng máy sinh hóa 1"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "E-PMP-12",
+  "operationalImpact": {
+    "description": "Chậm trả kết quả sinh hóa",
+    "affectedCount": 27,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A02 (LAB-A02)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 11/02/2025 08:13\nThời điểm gửi báo cáo: 11/02/2025 08:20\nMô tả: Máy A02 dừng khi đang chạy lô mẫu sáng, báo lỗi bơm rửa. Mẫu được chuyển sang máy A01.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-A02",
+      "text": "Nhật ký thiết bị LAB-A02 ngày 11/02/2025\n11/02/2025 07:58 Áp suất bơm rửa giảm còn 1.1 bar, cảnh báo mức 1\n11/02/2025 08:12 E-PMP-12 Áp suất bơm rửa thấp, dừng hút mẫu\n11/02/2025 08:40 Tháo bộ lọc đầu vào đường rửa, thay lọc mới\n11/02/2025 09:05 Áp suất bơm rửa 1.4 bar, máy sẵn sàng",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì LAB-A02",
+      "text": "Bộ lọc đầu vào đường rửa bám cặn nâu.\nDanh mục bảo trì tháng không có hạng mục kiểm tra hoặc thay bộ lọc đầu vào; không có ngày thay gần nhất.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-02-11T08:12:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-02-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-02-11T08:13:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-02-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-02-11T08:20:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-02-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-02-11T09:05:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-02-24T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-A02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-02-24T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Áp suất bơm rửa",
+      "reading": "0.9",
+      "lowerLimit": 1.2,
+      "upperLimit": 1.6,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-A02"
+    },
+    {
+      "checkItem": "Chênh áp qua lọc đường rửa",
+      "reading": "0.55",
+      "lowerLimit": null,
+      "upperLimit": 0.2,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-A02"
+    },
+    {
+      "checkItem": "Điện áp nguồn cấp",
+      "reading": "220",
+      "lowerLimit": 209,
+      "upperLimit": 231,
+      "uom": "V",
+      "result": "Pass",
+      "equipmentId": "LAB-A02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Danh mục bảo trì định kỳ không có hạng mục thay bộ lọc đầu vào đường rửa",
+      "metricValue": "Chênh áp qua lọc 0.55 bar, giới hạn 0.2 bar",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Bơm rửa suy giảm",
+      "metricValue": "Sau khi thay lọc bơm đạt 1.4 bar",
+      "isRootCause": false,
+      "source": "S2"
+    },
+    {
+      "category": "Environment",
+      "description": "Sụt áp nguồn điện",
+      "metricValue": "Điện áp 220 V",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy dừng?",
+      "answer": "Áp suất bơm rửa thấp hơn ngưỡng làm việc.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao áp suất thấp?",
+      "answer": "Bộ lọc đầu vào đường rửa bị bám cặn, chênh áp 0.55 bar.",
+      "evidenceCitation": "checks#2"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao bộ lọc bị tắc mà không được thay? (nguyên nhân gốc)",
+      "answer": "Danh mục bảo trì không có hạng mục thay bộ lọc này.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Chuyển mẫu đang chờ sang máy LAB-A01",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-02-11",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Containment",
+      "actionText": "Thay bộ lọc đầu vào đường rửa và chạy nội kiểm trước khi dùng kết quả",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-02-11",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Bổ sung thay bộ lọc đầu vào đường rửa hằng tháng vào danh mục bảo trì LAB-A02",
+      "status": "Open",
+      "taskProcessor": null,
+      "plannedEndDate": null,
+      "timeEffort": null
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "LAB-A02 dừng do áp suất bơm rửa thấp",
+    "isNot": "LAB-A01 và LAB-A03 cùng nguồn nước không báo lỗi trong ngày",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-CHEM-01",
+    "description": "Tắc hoặc suy giảm đường rửa làm máy sinh hóa dừng giữa ca"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Cảnh báo mức 1 trong nhật ký máy cho thấy xu hướng trước khi dừng",
+    "whatDidnt": "Cảnh báo mức 1 không được ai theo dõi"
+  }
+}

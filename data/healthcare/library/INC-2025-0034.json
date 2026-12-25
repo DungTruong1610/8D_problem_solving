@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0034",
+  "symptomShortText": "Máy ly tâm miễn dịch dừng giữa chu kỳ, có mùi khét từ động cơ",
+  "description": "Máy đang chạy thì giảm tốc và dừng.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-12-17",
+  "completionDate": "2025-12-29",
+  "referenceNumber": "PBSC-2025-0034",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-IMM",
+    "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+    "equipmentId": "IMM-CT01",
+    "name": "Máy ly tâm miễn dịch CT01",
+    "equipmentClass": "centrifuge",
+    "model": "CF-24 (giả lập)",
+    "location": "Khu nhận mẫu miễn dịch"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "CT-MTR-03",
+  "operationalImpact": {
+    "description": "Ly tâm nhờ máy khoa Hóa sinh",
+    "affectedCount": 30,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố IMM-CT01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy ly tâm miễn dịch CT01 (IMM-CT01)\nKhoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1\nThời điểm phát hiện: 17/12/2025 08:50\nThời điểm gửi báo cáo: 17/12/2025 09:00\nMô tả: Máy ly tâm dừng giữa chừng, có mùi khét.",
+      "origin": "manual",
+      "recordedBy": "KTV Miễn dịch 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị IMM-CT01",
+      "text": "Nhật ký thiết bị IMM-CT01 ngày 17/12/2025\n17/12/2025 08:35 Tiếng động cơ bất thường\n17/12/2025 08:50 CT-MTR-03 Động cơ không đạt tốc độ, dừng máy\n19/12/2025 09:30 Thay chổi than động cơ\n19/12/2025 11:00 Chạy thử đạt tốc độ",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ sửa chữa IMM-CT01",
+      "text": "Chổi than mòn hết.\nSố giờ chạy không được ghi, không có mốc thay chổi than.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Tốc độ đo đạt sau sửa; sổ giờ chạy được ghi hằng tuần.\nNgười xác minh: Chuyên viên QLCL 1, ngày 29/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-12-17T08:50:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-29T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-12-17T08:50:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-29T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-12-17T09:00:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-29T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-12-19T11:00:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-29T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "IMM-CT01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-29T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Chổi than động cơ",
+      "reading": "Mòn hết",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "IMM-CT01"
+    },
+    {
+      "checkItem": "Tốc độ ly tâm đo bằng tốc kế",
+      "reading": "1900",
+      "lowerLimit": 2940,
+      "upperLimit": 3060,
+      "uom": "vòng/phút",
+      "result": "Fail",
+      "equipmentId": "IMM-CT01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Miễn dịch 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Miễn dịch"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Machine",
+      "description": "Chổi than mòn hết vì không theo dõi số giờ chạy để thay",
+      "metricValue": "Chổi than mòn hết",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Material",
+      "description": "Tải ống vượt mức",
+      "metricValue": "Tải trong giới hạn",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy dừng?",
+      "answer": "Động cơ không đạt tốc độ.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao động cơ yếu?",
+      "answer": "Chổi than mòn hết.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao không thay trước? (nguyên nhân gốc)",
+      "answer": "Không theo dõi số giờ chạy.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Ngắt điện máy và ly tâm trên máy khoa Hóa sinh",
+      "status": "Completed",
+      "taskProcessor": "KTV Miễn dịch 1",
+      "plannedEndDate": "2025-12-17",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay chổi than và đo tốc độ",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-12-29",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Ghi giờ chạy máy ly tâm và đặt mốc thay linh kiện hao mòn",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-29",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-IMM-01",
+      "partnerName": "KTV Miễn dịch 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Dừng trên máy ly tâm có nhiều giờ chạy nhất",
+    "isNot": "Máy mới hơn không có dấu hiệu",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-CTF-01",
+    "description": "Máy ly tâm lệch tốc độ, mất cân bằng hoặc hỏng khóa nắp"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Ngắt điện ngay khi có mùi khét",
+    "whatDidnt": "Tiếng ồn bất thường trước đó bị bỏ qua"
+  }
+}

@@ -3,7 +3,7 @@
  *
  * ── Vì sao cần ──
  * `cds deploy` dựng bảng từ đầu — đúng cho bản build trên Render (DB mới mỗi
- * lần deploy), nhưng với `db.sqlite` local đang chứa case thật thì deploy lại
+ * lần deploy), nhưng với `db.healthcare.sqlite` local đang chứa case thật thì deploy lại
  * nghĩa là mất dữ liệu. CAP không tự thêm cột vào bảng SQLite có sẵn, nên server
  * sẽ ghi vào cột không tồn tại và mọi lần duyệt đều lỗi.
  *

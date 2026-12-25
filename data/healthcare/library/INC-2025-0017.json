@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0017",
+  "symptomShortText": "Nội kiểm miễn dịch trên máy I02 dao động sau khi nạp hộp hóa chất mới",
+  "description": "Hộp hóa chất vừa lấy từ tủ lạnh được nạp ngay, nội kiểm không ổn định.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-08-05",
+  "completionDate": "2025-08-20",
+  "referenceNumber": "PBSC-2025-0017",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-IMM",
+    "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+    "equipmentId": "IMM-I02",
+    "name": "Máy miễn dịch I02",
+    "equipmentClass": "immunoassay-analyzer",
+    "model": "IA-1200 (giả lập)",
+    "location": "Phòng miễn dịch"
+  },
+  "incidentType": {
+    "code": "EQ-QC-FAIL",
+    "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+    "description": "Hoãn trả kết quả miễn dịch",
+    "affectedCount": 21,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố IMM-I02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy miễn dịch I02 (IMM-I02)\nKhoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1\nThời điểm phát hiện: 05/08/2025 09:00\nThời điểm gửi báo cáo: 05/08/2025 09:10\nMô tả: Sau khi thay hộp hóa chất, nội kiểm lúc cao lúc thấp.",
+      "origin": "manual",
+      "recordedBy": "KTV Miễn dịch 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị IMM-I02",
+      "text": "Nhật ký thiết bị IMM-I02 ngày 05/08/2025\n05/08/2025 08:40 Nạp hộp hóa chất mới\n05/08/2025 09:00 Nội kiểm không đạt, khóa trả xét nghiệm liên quan\n05/08/2025 10:30 Trộn lại hộp theo hướng dẫn, để ổn định nhiệt, hiệu chuẩn lại\n05/08/2025 11:30 Nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản rà soát thao tác nạp hóa chất",
+      "text": "Người nạp mới được phân công 2 tuần, chưa qua đánh giá năng lực nạp hóa chất.\nKhoa chưa có danh mục thao tác phải được đánh giá trước khi làm độc lập.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Toàn bộ người vận hành được đánh giá; 30 lần nạp hộp sau đó nội kiểm đạt.\nNgười xác minh: Chuyên viên QLCL 1, ngày 20/08/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-08-05T09:00:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-08-20T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-08-05T09:00:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-08-20T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-08-05T09:10:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-08-20T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-08-05T11:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-08-20T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "IMM-I02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-08-20T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Hạt từ trong hộp hóa chất",
+      "reading": "Lắng đáy, chưa trộn đều",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "IMM-I02"
+    },
+    {
+      "checkItem": "Nhiệt độ khay hóa chất",
+      "reading": "6",
+      "lowerLimit": 2,
+      "upperLimit": 12,
+      "uom": "°C",
+      "result": "Pass",
+      "equipmentId": "IMM-I02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Miễn dịch 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Miễn dịch"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Man",
+      "description": "Khoa không có đánh giá năng lực trước khi giao thao tác nạp hóa chất cho người mới",
+      "metricValue": "Chưa có hồ sơ đánh giá",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Bộ lắc khay hóa chất hỏng",
+      "metricValue": "Bộ lắc hoạt động",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nội kiểm dao động?",
+      "answer": "Hạt từ chưa được trộn đều.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao chưa trộn đều?",
+      "answer": "Hộp được nạp ngay, không trộn theo hướng dẫn.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao người nạp không làm bước trộn? (nguyên nhân gốc)",
+      "answer": "Chưa được đào tạo đánh giá thao tác trước khi làm độc lập.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Khóa trả xét nghiệm liên quan và chạy lại sau khi nội kiểm đạt",
+      "status": "Completed",
+      "taskProcessor": "KTV Miễn dịch 1",
+      "plannedEndDate": "2025-08-05",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Đào tạo và đánh giá thao tác nạp hóa chất cho người mới",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-08-20",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Lập danh mục thao tác bắt buộc đánh giá năng lực trước khi làm độc lập",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-08-20",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-IMM-01",
+      "partnerName": "KTV Miễn dịch 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Dao động sau nạp hộp mới",
+    "isNot": "Các hộp đã nạp từ trước ổn định",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Hỏi lại trình tự thao tác không đổ lỗi giúp lấy thông tin đúng",
+    "whatDidnt": "Hướng dẫn trộn hộp nằm trong tài liệu ít ai mở"
+  }
+}

@@ -29,15 +29,15 @@ const RERANK: Criterion = {
 const WORK_CENTER: Criterion = {
     criterionKey: 'workCenter',
     label: 'Work center',
-    sourceField: 'workCenterId',
+    sourceField: 'departmentId',
     matchType: 'exact',
     weight: 4,
     enabled: true,
     sortOrder: 10,
 };
 
-const CASE_A: ScorableCase = { notificationId: '8D-1', workCenterId: 'WC-01' };
-const CASE_B: ScorableCase = { notificationId: '8D-2', workCenterId: 'WC-01' };
+const CASE_A: ScorableCase = { incidentId: '8D-1', departmentId: 'WC-01' };
+const CASE_B: ScorableCase = { incidentId: '8D-2', departmentId: 'WC-01' };
 
 // ─────────────────────────────────────────────────────────────────────────────
 // normalizeRerankOutput
@@ -49,8 +49,8 @@ describe('normalizeRerankOutput', () => {
     it('đọc đúng output tử tế', () => {
         const out = normalizeRerankOutput(
             { queryAnalysis: 'tool wear on a milled flange', rankings: [
-                { notificationId: '8D-2', analysis: 'same worn insert, same flange', score: 85, reason: 'same worn tool mechanism' },
-                { notificationId: '8D-3', analysis: 'material porosity, not tool wear', score: 20, reason: 'unrelated cause' },
+                { incidentId: '8D-2', analysis: 'same worn insert, same flange', score: 85, reason: 'same worn tool mechanism' },
+                { incidentId: '8D-3', analysis: 'material porosity, not tool wear', score: 20, reason: 'unrelated cause' },
             ] },
             sent,
         );
@@ -64,7 +64,7 @@ describe('normalizeRerankOutput', () => {
 
     it('BỎ id lạ — model không được thêm case vào danh sách', () => {
         const out = normalizeRerankOutput(
-            { rankings: [{ notificationId: '8D-999', score: 99, reason: 'x' }] },
+            { rankings: [{ incidentId: '8D-999', score: 99, reason: 'x' }] },
             sent,
         );
         expect(out.size).toBe(0);
@@ -73,8 +73,8 @@ describe('normalizeRerankOutput', () => {
     it('clamp score ngoài [0,100], bỏ dòng score không phải số', () => {
         const out = normalizeRerankOutput(
             { rankings: [
-                { notificationId: '8D-2', score: 150, reason: 'a' },
-                { notificationId: '8D-3', score: 'abc', reason: 'b' },
+                { incidentId: '8D-2', score: 150, reason: 'a' },
+                { incidentId: '8D-3', score: 'abc', reason: 'b' },
             ] },
             sent,
         );
@@ -85,8 +85,8 @@ describe('normalizeRerankOutput', () => {
     it('trùng id giữ lượt đầu; output không phải mảng ⇒ map rỗng', () => {
         const dup = normalizeRerankOutput(
             { rankings: [
-                { notificationId: '8D-2', score: 70, reason: 'first' },
-                { notificationId: '8D-2', score: 10, reason: 'second' },
+                { incidentId: '8D-2', score: 70, reason: 'first' },
+                { incidentId: '8D-2', score: 10, reason: 'second' },
             ] },
             sent,
         );
@@ -121,8 +121,8 @@ describe('scoreCase + rerank criterion', () => {
 // applyRerank (toán trộn điểm)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function stage1(): { notificationId: string; result: ScoreResult } {
-    return { notificationId: '8D-2', result: scoreCase(CASE_A, CASE_B, [WORK_CENTER, RERANK]) };
+function stage1(): { incidentId: string; result: ScoreResult } {
+    return { incidentId: '8D-2', result: scoreCase(CASE_A, CASE_B, [WORK_CENTER, RERANK]) };
 }
 
 describe('applyRerank', () => {
@@ -173,7 +173,7 @@ describe('normalizeRerankOutput — phần chain-of-thought', () => {
     it('giữ lập luận của model, cắt ở 400 ký tự', () => {
         const long = 'x'.repeat(500);
         const out = normalizeRerankOutput(
-            { queryAnalysis: 'clamp slip', rankings: [{ notificationId: 'A', analysis: long, score: 70, reason: 'r' }] },
+            { queryAnalysis: 'clamp slip', rankings: [{ incidentId: 'A', analysis: long, score: 70, reason: 'r' }] },
             ['A'],
         );
         expect(out.get('A')!.analysis).toHaveLength(400);
@@ -184,7 +184,7 @@ describe('normalizeRerankOutput — phần chain-of-thought', () => {
      * một lần đổi prompt sẽ làm mọi lượt re-rank đang chạy dở trở thành vô giá trị.
      */
     it('thiếu analysis ⇒ rỗng, KHÔNG loại dòng', () => {
-        const out = normalizeRerankOutput({ rankings: [{ notificationId: 'A', score: 70, reason: 'r' }] }, ['A']);
+        const out = normalizeRerankOutput({ rankings: [{ incidentId: 'A', score: 70, reason: 'r' }] }, ['A']);
         expect(out.get('A')).toEqual({ score: 70, reason: 'r', analysis: '' });
     });
 });

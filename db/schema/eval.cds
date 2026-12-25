@@ -34,7 +34,7 @@ entity EvalRuns : cuid, managed {
          */
         mode            : String(20);
 
-        /** Tiền tố `notificationId`. Null = tất cả. `8D-1…` sạch, `8D-9…` bẩn. */
+        /** Tiền tố `incidentId`. Null = tất cả.  */
         datasetFilter   : String(60);
         status          : String(20);   // Running | Completed | Failed
 
@@ -78,7 +78,7 @@ entity EvalScores : cuid, managed {
         /** Null với `analyze` batch: chế độ đó KHÔNG lưu `Reports` mới. */
         report         : Association to Reports;
 
-        notificationId : String(30);
+        incidentId : String(30);
         phase          : String(10);       // frame | cause | close
 
         qualityScore   : Decimal(5, 2);

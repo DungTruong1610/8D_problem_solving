@@ -1,14 +1,8 @@
 /**
- * Lưới an toàn cuối cùng, chạy sau khi model trả kết quả.
+ * The last safety net, run on every model answer. Pure code.
  *
- * Tách khỏi `eightDAnalyzer` có chủ đích: đây là logic thuần, không I/O, không
- * phụ thuộc `@sap/cds` hay CDK. Nhờ vậy test được trực tiếp mà không phải dựng
- * cả runtime CAP lên.
- *
- * ── Nguyên tắc ──
- * Sửa thì phải GHI LẠI. Mọi chỗ chữa đều vào mảng `repairs`. Im lặng sửa sẽ
- * giấu mất việc prompt đang có vấn đề: báo cáo trông vẫn đẹp trong khi model
- * ngày càng trả về thứ sai lệch.
+ * Every change is written to `repairs`: silent fixing would hide that a prompt
+ * or a model is drifting.
  */
 
 import {
@@ -23,16 +17,26 @@ import {
 import { buildSourceVocabulary, checkSources } from './sourceVocabulary';
 import type { IndependentFinding } from './independentAnalysis';
 import { computeIsIsNot } from './isIsNot';
+import { hasCausalEvidence } from './blindEvidence';
+import { HYPOTHESIS_PREFIX, INSUFFICIENT_PREFIX, NOT_ASSESSED, NO_TEAM_SUGGESTION } from './prompts';
+
+type Data = Record<string, unknown>;
+
+export const UNASSIGNED = 'Chưa phân công';
+
+const isData = (v: unknown): v is Data => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
+const dataRows = (v: unknown): Data[] => (Array.isArray(v) ? v.filter(isData) : []);
+/** `parent[key]` as an object, created when the model sent something else. */
+const branch = (parent: Data, key: string): Data => (isData(parent[key]) ? parent[key] as Data : (parent[key] = {}) as Data);
 
 function placeholder(code: DisciplineCode, index: number): DisciplineDraft {
     return {
         code,
         sequence: index + 1,
         title: DISCIPLINE_TITLES[code],
-        summary: 'Not generated. The model omitted this discipline.',
-        content:
-            '_This discipline was missing from the model response and has been inserted as a ' +
-            'placeholder. Re-run the analysis to populate it._',
+        summary: 'Chưa tạo được: mô hình bỏ sót bước này.',
+        content: '_Câu trả lời của mô hình thiếu bước này. Hãy chạy lại phân tích._',
         actionItems: [],
         sources: [],
         confidence: 0,
@@ -41,606 +45,407 @@ function placeholder(code: DisciplineCode, index: number): DisciplineDraft {
     };
 }
 
-/** Giới hạn khớp `maxLength` của hai trường tương ứng trong D4_FORM_SCHEMA. */
-const D4_FINDING_MAX = 220;
-const D4_STATEMENT_MAX = 320;
+// ─────────────────────────────────────────────────────────────────────────────
+// Guards on free text
+// ─────────────────────────────────────────────────────────────────────────────
 
-/** Bóc `finding` từ `independent` (IndependentAnalysis), chịu được shape lạ. */
-function findingOf(independent: unknown): IndependentFinding | null {
-    const finding = (independent as { finding?: unknown } | null | undefined)?.finding;
-    if (!finding || typeof finding !== 'object') return null;
-    const candidate = finding as IndependentFinding;
-    return typeof candidate.rootCauseCategory === 'string' ? candidate : null;
+const CODE = /\b[A-Z]{1,6}(?:-[A-Z0-9]{1,10}){1,3}\b/g;
+const CLOCK = /(?<![\d:])([01]?\d|2[0-3])(?::|h)([0-5]\d)(?!\d)/g;
+/** "thời gian ngừng 45 phút": the number must be the one the timeline computed. */
+const DOWNTIME = /((?:thời gian (?:ngừng|gián đoạn)|ngừng(?: máy| hoạt động| trong)?|gián đoạn|downtime)[^\d\n.,;]{0,15}?)(\d+(?:[.,]\d+)?)\s*phút/giu;
+
+const RETURN_TO_SERVICE = /(đủ điều kiện|được phép|cho phép|có thể|sẵn sàng|đủ an toàn để)[^.\n]{0,40}?(vận hành lại|sử dụng lại|hoạt động lại|trở lại (vận hành|sử dụng|hoạt động)|đưa vào sử dụng)|(thiết bị|máy)[^.\n]{0,30}?(đã |hoàn toàn )?an toàn/iu;
+const CLAIMS_DECISION = /đã (được )?phê duyệt|đã đóng hồ sơ|hồ sơ đã (được )?đóng/iu;
+const CONFIRMS_CAUSE = /đã (được )?xác (nhận|định)[^.\n]{0,20}nguyên nhân|nguyên nhân( gốc)?[^.\n]{0,30}(đã (được )?xác (nhận|định)|chắc chắn)/iu;
+const MEDICAL = /kê đơn|phác đồ|chẩn đoán (bệnh|cho (người )?bệnh)|điều trị (cho )?(người )?bệnh/iu;
+// shortcut: a negation anywhere in the sentence keeps it; a parser is needed to do better.
+const NEGATED = /(?<!\p{L})(không|chưa|chỉ khi|chỉ sau|trước khi|chờ)(?!\p{L})/iu;
+
+export const REMOVED_CLAIM = '[Đã lược: quyết định này thuộc người có thẩm quyền.]';
+
+interface Grounding {
+    codes: Set<string>;
+    times: Set<string>;
+    downtime: number | null;
+    hasRecordedCause: boolean;
 }
 
-/**
- * Backfill D4 tất định từ CaseContext VÀ từ chẩn đoán độc lập.
- *
- * D4 là bước cả báo cáo bị chấm theo — và pipeline này thực ra có sẵn HAI nguồn
- * root cause không phụ thuộc vào lượt viết báo cáo:
- *   - bản ghi của kỹ sư trong CaseContext (fiveWhy / ishikawa / rootCause), và
- *   - chẩn đoán mù (`independentAnalysis`): một lượt gọi CHUYÊN root cause, tự
- *     dựng `derivedFiveWhy`, tự chọn nhánh 6M, tự loại năm nhánh kia kèm lý do.
- *
- * Trước đây cả hai chỉ được đưa vào prompt làm ngữ cảnh, còn `data.rootCause`
- * vẫn phó thác cho model viết báo cáo — model nhỏ chạy nhanh (Haiku) thỉnh
- * thoảng bỏ bảng Ishikawa, bỏ answer của một bước 5-Why, quên cờ root cause.
- * Nhờ hai nguồn trên, các trường cấu trúc của D4 dựng lại được BẰNG CODE:
- *
- *   1. `fiveWhy`: bản ghi thắng tuyệt đối; case chưa điều tra thì chuỗi khuyết
- *      answer bị thay NGUYÊN KHỐI bằng `derivedFiveWhy` (vá lai hai chuỗi khác
- *      nhau sẽ ra một chuỗi không ai theo nổi)
- *   2. `ishikawaBoard` đủ sáu nhánh: recorded > verdict của chẩn đoán độc lập
- *      (statement cho nhánh nó chọn, reason cho nhánh nó loại) > "not assessed"
- *   3. đúng một nhánh mang cờ isRootCause: theo bản ghi, không có bản ghi thì
- *      theo nhánh chẩn đoán độc lập chọn — luôn source='proposed', kỹ sư mới là
- *      người xác nhận
- *   4. `statement`: bản ghi, hoặc giả thuyết đóng khung rõ ràng từ chẩn đoán
- *      độc lập — không bao giờ trống
- *
- * Mọi thứ lấy từ chẩn đoán độc lập đều mang source='proposed' và được trích
- * `independent` trong sources — không bịa, chỉ chiếu lại kết quả một lượt suy
- * luận đã chạy và đã được đối chiếu.
- */
-function backfillRootCause(
-    d: DisciplineDraft,
-    context: CaseContext,
-    independent: unknown,
-    repairs: string[],
-): void {
-    const finding = findingOf(independent);
-    let usedFinding = false;
-    const data = (d.data ??= {});
-    const root: Record<string, unknown> =
-        data.rootCause && typeof data.rootCause === 'object' && !Array.isArray(data.rootCause)
-            ? data.rootCause as Record<string, unknown>
-            : {};
-    data.rootCause = root;
+const clock = (h: string, m: string) => `${h.padStart(2, '0')}:${m}`;
 
-    // ── 1. Chuỗi 5-Why ──
-    const modelRows = (Array.isArray(root.fiveWhy) ? root.fiveWhy : [])
-        .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object')
-        .filter((row) => String(row.why ?? '').trim());
-    const chainComplete = modelRows.length > 0
-        && modelRows.every((row) => String(row.answer ?? '').trim());
+function buildGrounding(context: CaseContext, enrichment: unknown, precedents: unknown): Grounding {
+    const known = JSON.stringify([context, enrichment ?? null, precedents ?? null]);
+    return {
+        codes: new Set(known.toUpperCase().match(CODE) ?? []),
+        times: new Set([...known.matchAll(CLOCK)].map((m) => clock(m[1], m[2]))),
+        downtime: context.timeline?.downtimeMinutes ?? null,
+        hasRecordedCause: Boolean(context.rootCause),
+    };
+}
+
+function guardText(text: string, grounding: Grounding, note: (kind: string) => void): string {
+    let out = text
+        .replace(CODE, (code) => {
+            if (!/\d/.test(code) || grounding.codes.has(code)) return code;
+            note(`mã không có trong hồ sơ (${code})`);
+            return '[mã không có trong hồ sơ]';
+        })
+        .replace(CLOCK, (match, h: string, m: string) => {
+            if (grounding.times.has(clock(h, m))) return match;
+            note(`thời điểm không có trong hồ sơ (${match})`);
+            return '[thời điểm không có trong hồ sơ]';
+        })
+        .replace(DOWNTIME, (match, lead: string, minutes: string) => {
+            if (grounding.downtime !== null && Number(minutes) === grounding.downtime) return match;
+            note(`thời gian ngừng khác timeline (${minutes} phút)`);
+            return `${lead}${grounding.downtime === null ? 'chưa xác định' : `${grounding.downtime} phút`}`;
+        });
+
+    out = out.split('\n').map((line) => line.split(/(?<=[.!?])\s+/).map((sentence) => {
+        const claim = RETURN_TO_SERVICE.test(sentence) || CLAIMS_DECISION.test(sentence) || MEDICAL.test(sentence)
+            || (!grounding.hasRecordedCause && CONFIRMS_CAUSE.test(sentence));
+        if (!claim || NEGATED.test(sentence)) return sentence;
+        note('khẳng định vượt thẩm quyền');
+        return REMOVED_CLAIM;
+    }).join(' ')).join('\n');
+    return out;
+}
+
+/** Citation paths are checked separately, so they are not rewritten here. */
+const UNGUARDED_KEYS = new Set(['sources', 'sourcePath', 'sourceType', 'category', 'source']);
+
+function guardValue(value: unknown, grounding: Grounding, note: (kind: string) => void): unknown {
+    if (typeof value === 'string') return guardText(value, grounding, note);
+    if (Array.isArray(value)) return value.map((item) => guardValue(item, grounding, note));
+    if (!isData(value)) return value;
+    return Object.fromEntries(Object.entries(value).map(([key, item]) =>
+        [key, UNGUARDED_KEYS.has(key) ? item : guardValue(item, grounding, note)]));
+}
+
+/** The same guards for any other model output, e.g. the independent finding. */
+export function guardModelOutput<T>(value: T, context: CaseContext, repairs: string[] = [], precedents?: unknown): T {
+    const found = new Set<string>();
+    const out = guardValue(value, buildGrounding(context, null, precedents), (kind) => found.add(kind)) as T;
+    if (found.size) repairs.push(`Kết quả của mô hình: đã sửa nội dung không có căn cứ: ${[...found].join('; ')}.`);
+    return out;
+}
+
+function guardDiscipline(d: DisciplineDraft, grounding: Grounding, repairs: string[]): void {
+    const found = new Set<string>();
+    const note = (kind: string) => found.add(kind);
+    d.title = guardText(d.title, grounding, note);
+    d.summary = guardText(d.summary, grounding, note);
+    d.content = guardText(d.content, grounding, note);
+    d.actionItems = d.actionItems.map((item) => guardText(str(item), grounding, note));
+    d.data = guardValue(d.data ?? {}, grounding, note) as Data;
+    if (found.size) repairs.push(`${d.code}: đã sửa nội dung không có căn cứ: ${[...found].join('; ')}.`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Per-step projection of recorded facts
+// ─────────────────────────────────────────────────────────────────────────────
+
+const stamp = (iso: string) => `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
+
+/** The "when" of the incident, written from the timeline only. */
+export function describeTimeline(context: CaseContext): string {
+    const { timeline } = context;
+    if (!timeline) return 'Chưa có dữ liệu thời điểm.';
+    const moments = ([['stoppedAt', 'Ngừng'], ['restoredAt', 'Khôi phục']] as const).map(([field, label]) => {
+        const state = timeline.fields[field];
+        if (state.state === 'missing') return `${label}: chưa ghi nhận`;
+        if (state.value === null) {
+            const values = state.candidates.map((o) => `${o.sourceId}: ${o.value}`).join('; ');
+            return `${label}: ${state.state === 'conflict' ? 'các nguồn mâu thuẫn' : 'không hợp lệ'} (${values}), cần người xác nhận`;
+        }
+        const sources = [...new Set(state.candidates.filter((o) => o.status !== 'rejected').map((o) => o.sourceId))].join(', ');
+        return `${label}: ${stamp(state.value)} (${sources}, ${state.state === 'confirmed' ? 'đã xác nhận' : 'chưa xác nhận'})`;
+    });
+    const downtime = timeline.downtimeMinutes === null ? 'chưa xác định' : `${timeline.downtimeMinutes} phút`;
+    return [...moments, `Thời gian ngừng: ${downtime}`].join(' · ');
+}
+
+function findingOf(independent: unknown): IndependentFinding | null {
+    const finding = (independent as { finding?: unknown } | null | undefined)?.finding;
+    return isData(finding) ? finding as unknown as IndependentFinding : null;
+}
+
+const D4_FINDING_MAX = 220;
+const D4_STATEMENT_MAX = 320;
+const NEEDED_EVIDENCE = ['Số đo kiểm tra thiết bị', 'Nhật ký thiết bị quanh thời điểm sự cố'];
+
+/**
+ * D4 is what the report is judged on, so its structure is rebuilt by code:
+ * the recorded investigation wins; the blind check only fills what is missing,
+ * as a proposal. Only the record can mark a root cause.
+ */
+function groundRootCause(d: DisciplineDraft, context: CaseContext, independent: unknown, repairs: string[]): void {
+    const finding = findingOf(independent);
+    const recorded = context.rootCause;
+    const evidenced = Boolean(recorded) || hasCausalEvidence(context);
+    const root = branch((d.data ??= {}), 'rootCause');
+    let usedFinding = false;
+
+    // ── 5-Why: never forced ──
+    const modelRows = dataRows(root.fiveWhy).filter((row) => str(row.why));
+    const complete = modelRows.every((row) => str(row.answer));
     const findingChain = (finding?.derivedFiveWhy ?? [])
-        .filter((row) => String(row?.question ?? '').trim() && String(row?.answer ?? '').trim())
-        .map((row, index) => ({
-            step: index + 1,
-            why: row.question,
-            answer: row.answer,
-            evidence: row.evidence ?? '',
-        }));
+        .filter((row) => str(row?.question) && str(row?.answer))
+        .map((row, index) => ({ step: index + 1, why: row.question, answer: row.answer, evidence: row.evidence ?? '' }));
     if (context.fiveWhy.length) {
         if (!modelRows.length) {
-            root.fiveWhy = context.fiveWhy.map((row) => ({
-                step: row.stepNo,
-                why: row.question,
-                answer: row.answer,
-                evidence: row.evidenceCitation,
-            }));
-            repairs.push('D4: rootCause.fiveWhy trống; chép lại chuỗi 5-Why đã ghi từ CaseContext.');
+            root.fiveWhy = context.fiveWhy.map((r) => ({ step: r.stepNo, why: r.question, answer: r.answer, evidence: r.evidenceCitation }));
+            repairs.push('D4: rootCause.fiveWhy trống; chép lại chuỗi đã ghi.');
         } else {
             let patched = 0;
             for (const row of modelRows) {
-                const recorded = context.fiveWhy.find((r) => r.stepNo === Number(row.step));
-                if (!recorded) continue;
-                if (!String(row.answer ?? '').trim()) { row.answer = recorded.answer; patched += 1; }
-                if (!String(row.evidence ?? '').trim()) row.evidence = recorded.evidenceCitation;
+                const source = context.fiveWhy.find((r) => r.stepNo === Number(row.step));
+                if (!source) continue;
+                if (!str(row.answer)) { row.answer = source.answer; patched += 1; }
+                if (!str(row.evidence)) row.evidence = source.evidenceCitation;
             }
-            if (patched) repairs.push(`D4: ${patched} bước 5-Why thiếu answer; điền lại từ bản ghi.`);
+            if (patched) repairs.push(`D4: ${patched} bước 5-Why thiếu câu trả lời; điền lại từ bản ghi.`);
             root.fiveWhy = modelRows;
         }
-    } else if (findingChain.length && (!modelRows.length || !chainComplete)) {
+    } else if (!evidenced) {
+        if (modelRows.length) repairs.push('D4: bỏ chuỗi 5-Why vì hồ sơ không có bằng chứng nguyên nhân.');
+        root.fiveWhy = [];
+    } else if (findingChain.length && (!modelRows.length || !complete)) {
         root.fiveWhy = findingChain;
         usedFinding = true;
-        repairs.push(modelRows.length
-            ? 'D4: chuỗi 5-Why của model khuyết answer; thay bằng chuỗi từ chẩn đoán độc lập (proposed).'
-            : 'D4: rootCause.fiveWhy trống; dùng chuỗi từ chẩn đoán độc lập (proposed).');
-    } else if (modelRows.length) {
-        root.fiveWhy = modelRows;
+        repairs.push('D4: dùng chuỗi 5-Why của kiểm tra độc lập (đề xuất).');
+    } else {
+        root.fiveWhy = modelRows.filter((row) => str(row.answer));
     }
 
-    // ── 2. Bảng Ishikawa — luôn đủ sáu nhánh ──
-    const boardRows = (Array.isArray(root.ishikawaBoard) ? root.ishikawaBoard : [])
-        .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object');
-    const boardWasEmpty = boardRows.length === 0;
-    const byCategory = new Map<string, Record<string, unknown>>();
-    for (const row of boardRows) {
-        const category = String(row.category ?? '');
-        if ((ISHIKAWA_CATEGORIES as readonly string[]).includes(category) && !byCategory.has(category)) {
-            byCategory.set(category, row);
-        }
+    // ── Ishikawa: always six rows ──
+    const known = ISHIKAWA_CATEGORIES as readonly string[];
+    const byCategory = new Map<string, Data>();
+    for (const row of dataRows(root.ishikawaBoard)) {
+        if (known.includes(str(row.category)) && !byCategory.has(str(row.category))) byCategory.set(str(row.category), row);
     }
-    let recordedRestored = 0;
-    for (const recorded of context.ishikawa) {
-        if (!(ISHIKAWA_CATEGORIES as readonly string[]).includes(recorded.category)) continue;
-        const existing = byCategory.get(recorded.category);
-        if (existing && String(existing.finding ?? '').trim()) continue;
-        const verdict = [recorded.description, recorded.metricValue ? `(${recorded.metricValue})` : '']
-            .filter(Boolean).join(' ').slice(0, D4_FINDING_MAX);
-        byCategory.set(recorded.category, {
-            category: recorded.category,
-            finding: verdict,
-            isRootCause: recorded.isRootCause,
+    for (const r of context.ishikawa) {
+        if (str(byCategory.get(r.category)?.finding) || !r.description) continue;
+        byCategory.set(r.category, {
+            category: r.category,
+            finding: [r.description, r.metricValue ? `(${r.metricValue})` : ''].filter(Boolean).join(' ').slice(0, D4_FINDING_MAX),
             source: 'recorded',
         });
-        recordedRestored += 1;
     }
-    // Verdict của chẩn đoán độc lập cho nhánh còn trống: statement cho nhánh nó
-    // chọn, reason cho năm nhánh nó loại, runner-up nếu có.
-    const findingVerdicts = new Map<string, string>();
-    if (finding) {
-        if (String(finding.rootCauseStatement ?? '').trim()) {
-            findingVerdicts.set(finding.rootCauseCategory, finding.rootCauseStatement);
+    const verdicts = new Map<string, string>();
+    if (finding && evidenced) {
+        if (finding.rootCauseCategory) verdicts.set(finding.rootCauseCategory, finding.rootCauseStatement);
+        for (const r of finding.ruledOut ?? []) if (!verdicts.has(r.category)) verdicts.set(r.category, r.reason);
+    }
+    const board = ISHIKAWA_CATEGORIES.map((category) => {
+        const row = byCategory.get(category) ?? { category, source: 'proposed' };
+        if (!str(row.finding)) {
+            const verdict = str(verdicts.get(category));
+            row.finding = verdict ? verdict.slice(0, D4_FINDING_MAX) : NOT_ASSESSED;
+            row.source = 'proposed';
+            usedFinding ||= Boolean(verdict);
         }
-        for (const ruled of finding.ruledOut ?? []) {
-            if (ruled && String(ruled.reason ?? '').trim() && !findingVerdicts.has(ruled.category)) {
-                findingVerdicts.set(ruled.category, ruled.reason);
-            }
+        const isRecordedRoot = recorded?.category === category;
+        if (row.isRootCause === true && !isRecordedRoot) {
+            repairs.push(`D4: bỏ cờ nguyên nhân gốc ở nhánh ${category}; chỉ người có thẩm quyền được xác nhận.`);
         }
-        if (finding.runnerUpCategory && finding.runnerUpReason
-            && !findingVerdicts.has(finding.runnerUpCategory)) {
-            findingVerdicts.set(finding.runnerUpCategory, finding.runnerUpReason);
-        }
-    }
-    let fromFinding = 0;
-    for (const category of ISHIKAWA_CATEGORIES) {
-        const row = byCategory.get(category);
-        if (row && String(row.finding ?? '').trim()) continue;
-        const verdict = findingVerdicts.get(category);
-        if (verdict) {
-            byCategory.set(category, {
-                category,
-                finding: verdict.slice(0, D4_FINDING_MAX),
-                isRootCause: false,
-                source: 'proposed',
-            });
-            fromFinding += 1;
-            usedFinding = true;
-        } else if (!row) {
-            byCategory.set(category, { category, finding: 'not assessed', isRootCause: false, source: 'proposed' });
-        } else {
-            row.finding = 'not assessed';
-        }
-    }
-    if (recordedRestored) {
-        repairs.push(`D4: bảng Ishikawa thiếu ${recordedRestored} nhánh đã ghi; chép lại từ CaseContext.`);
-    }
-    if (fromFinding) {
-        repairs.push(`D4: ${fromFinding} nhánh Ishikawa trống; điền verdict từ chẩn đoán độc lập (proposed).`);
-    }
-    if (boardWasEmpty && !recordedRestored && !fromFinding) {
-        repairs.push('D4: rootCause.ishikawaBoard trống; dựng khung 6M (not assessed).');
-    }
-    const board = ISHIKAWA_CATEGORIES.map((category) => byCategory.get(category)!);
+        row.isRootCause = isRecordedRoot;
+        return row;
+    });
     root.ishikawaBoard = board;
 
-    // ── 3. Đúng một nhánh mang cờ root cause ──
-    const marked = board.filter((row) => row.isRootCause === true);
-    const recordedCategory = context.rootCause?.category;
-    if (marked.length > 1) {
-        const keep = marked.find((row) => row.category === recordedCategory)
-            ?? marked.find((row) => row.category === finding?.rootCauseCategory)
-            ?? marked[0];
-        for (const row of marked) if (row !== keep) row.isRootCause = false;
-        repairs.push(`D4: ${marked.length} nhánh Ishikawa cùng mang cờ root cause; chỉ giữ ${String(keep.category)}.`);
-    } else if (!marked.length) {
-        const target = recordedCategory && byCategory.has(recordedCategory)
-            ? recordedCategory
-            : finding && byCategory.has(finding.rootCauseCategory)
-                ? finding.rootCauseCategory
-                : null;
-        if (target) {
-            byCategory.get(target)!.isRootCause = true;
-            if (target === recordedCategory) {
-                repairs.push(`D4: không nhánh nào được đánh dấu root cause; đánh dấu lại ${target} theo bản ghi.`);
-            } else {
-                usedFinding = true;
-                repairs.push(`D4: không nhánh nào được đánh dấu root cause; đánh dấu ${target} theo chẩn đoán độc lập (proposed).`);
-            }
+    // ── Statement ──
+    const written = str(root.statement);
+    if (recorded) {
+        if (!written) {
+            root.statement = `Nguyên nhân gốc đã ghi trong hồ sơ (${recorded.category}): ${recorded.description}`.slice(0, D4_STATEMENT_MAX);
+            repairs.push('D4: thiếu rootCause.statement; dựng lại từ nguyên nhân đã ghi.');
+        }
+    } else if (!evidenced) {
+        if (!written.startsWith(INSUFFICIENT_PREFIX)) {
+            repairs.push('D4: hồ sơ không có bằng chứng nguyên nhân; thay kết luận bằng "chưa đủ bằng chứng".');
+            root.statement = `${INSUFFICIENT_PREFIX} để xác định nguyên nhân gốc. Cần số đo kiểm tra và nhật ký thiết bị.`;
+        }
+    } else {
+        const statement = written || str(finding?.rootCauseStatement);
+        usedFinding ||= !written && Boolean(statement);
+        if (!statement) {
+            root.statement = `${INSUFFICIENT_PREFIX} để xác định nguyên nhân gốc.`;
+        } else if (statement.startsWith(INSUFFICIENT_PREFIX) || statement.startsWith(HYPOTHESIS_PREFIX)) {
+            root.statement = statement;
+        } else {
+            root.statement = `${HYPOTHESIS_PREFIX} ${statement}`.slice(0, D4_STATEMENT_MAX);
+            repairs.push('D4: nguyên nhân chưa được ghi nhận; đánh dấu kết luận là giả thuyết.');
         }
     }
 
-    // ── 4. Kết luận ──
-    if (!String(root.statement ?? '').trim()) {
-        const tagged = context.fiveWhy.find((row) => row.isRootCauseStep);
-        const recordedFallback = context.rootCause
-            ? `${context.rootCause.category}: ${context.rootCause.description}`
-            : tagged?.answer ?? '';
-        if (recordedFallback) {
-            const clean = recordedFallback.replace(/^Root cause:\s*/i, '').trim();
-            root.statement = `Root cause: ${clean}`.slice(0, D4_STATEMENT_MAX);
-            repairs.push('D4: thiếu rootCause.statement; dựng lại từ root cause đã ghi.');
-        } else if (finding && String(finding.rootCauseStatement ?? '').trim()) {
-            const raw = finding.rootCauseStatement.trim().replace(/^(Root cause:\s*|Root cause \(hypothesis\):\s*)/i, '');
-            root.statement = (
-                `Root cause (hypothesis): ${raw}`
-            ).slice(0, D4_STATEMENT_MAX);
-            usedFinding = true;
-            repairs.push('D4: thiếu rootCause.statement; dựng giả thuyết từ chẩn đoán độc lập.');
-        }
+    if (root.evidenceGaps === undefined) {
+        const gaps = (finding?.evidenceGaps ?? []).map(str).filter(Boolean).slice(0, 10);
+        if (gaps.length) { root.evidenceGaps = gaps; usedFinding = true; }
+    }
+    if (!evidenced && !dataRows(root.evidenceGaps).length && !(Array.isArray(root.evidenceGaps) && root.evidenceGaps.length)) {
+        root.evidenceGaps = [...NEEDED_EVIDENCE];
     }
 
-    // ── 5. Evidence gaps — chỉ điền khi model BỎ HẲN trường, không đè mảng rỗng
-    //      có chủ đích ──
-    if (root.evidenceGaps === undefined && finding?.evidenceGaps?.length) {
-        const gaps = finding.evidenceGaps
-            .filter((gap): gap is string => typeof gap === 'string' && gap.trim().length > 0)
-            .slice(0, 10);
-        if (gaps.length) {
-            root.evidenceGaps = gaps;
-            usedFinding = true;
-            repairs.push('D4: thiếu rootCause.evidenceGaps; lấy từ chẩn đoán độc lập.');
-        }
-    }
-
-    // Đã dùng chẩn đoán độc lập thì phải trích dẫn nó — luật grounding của D4.
     if (usedFinding && !d.sources.includes('independent')) d.sources.push('independent');
 }
 
-function backfillD1Suggestion(
-    d: DisciplineDraft,
-    context: CaseContext,
-    precedents: unknown,
-    repairs: string[],
-): void {
-    const data = (d.data ??= {});
-    const team: Record<string, unknown> =
-        data.team && typeof data.team === 'object' && !Array.isArray(data.team)
-            ? data.team as Record<string, unknown>
-            : {};
+type PrecedentTeam = { team?: Array<{ partnerName?: unknown }> };
+const precedentNames = (precedents: unknown): string[] => (Array.isArray(precedents) ? precedents as PrecedentTeam[] : [])
+    .flatMap((p) => (p?.team ?? []).map((t) => str(t?.partnerName)))
+    .filter(Boolean);
 
-    const hasCurrentTeam = Boolean(context.team.leader) || context.team.members.length > 0;
-    const hasPrecedentTeam = Array.isArray(precedents)
-        && precedents.some((item: any) => Array.isArray(item?.team) && item.team.length > 0);
+const teamNames = (context: CaseContext): string[] => [context.team.leader, ...context.team.members]
+    .map((t) => str(t?.partnerName))
+    .filter(Boolean);
 
-    const roster = Array.isArray(team.roster) ? team.roster : [];
-    const isUnassignedOnly = roster.length > 0 && roster.every((r: any) => r?.sourceType === 'unassigned' || r?.name === 'Unassigned');
+function groundTeam(d: DisciplineDraft, context: CaseContext, precedents: unknown, repairs: string[]): void {
+    const team = branch((d.data ??= {}), 'team');
+    const allowed = new Set([...teamNames(context), ...precedentNames(precedents)].map((n) => n.toLowerCase()));
+    const roster = dataRows(team.roster);
+    for (const row of roster) {
+        const name = str(row.name);
+        if (!name || name === 'Unassigned' || allowed.has(name.toLowerCase())) continue;
+        repairs.push(`D1: bỏ tên "${name}" vì không có trong nhóm của sự cố hay tiền lệ.`);
+        row.name = 'Unassigned';
+        row.sourceType = 'unassigned';
+    }
 
-    if (!hasCurrentTeam && !hasPrecedentTeam) {
-        data.team = team;
+    const noPeople = !allowed.size;
+    const onlyRoles = roster.length > 0 && roster.every((r) => r.sourceType === 'unassigned' || r.name === 'Unassigned');
+    if (noPeople || onlyRoles) {
         team.selectionMethod = 'Roles only - assignment required';
-        team.suggestionStatus = 'No team suggestion available; assign manually.';
-        repairs.push('D1: không có dữ liệu đội ngũ khả dụng; hiển thị trạng thái gợi ý phân công thủ công.');
-    } else if (isUnassignedOnly) {
-        data.team = team;
-        team.selectionMethod = 'Roles only - assignment required';
-        team.suggestionStatus = 'No team suggestion available; assign manually.';
-        repairs.push('D1: không có dữ liệu đội ngũ khả dụng; hiển thị trạng thái gợi ý phân công thủ công.');
+        team.suggestionStatus = NO_TEAM_SUGGESTION;
+        repairs.push('D1: chưa có người để gợi ý; cần phân công thủ công.');
     } else if (team.suggestionStatus) {
         delete team.suggestionStatus;
     }
 }
 
-function backfillD2IsIsNot(
-    d: DisciplineDraft,
-    context: CaseContext,
-    repairs: string[],
-): void {
-    const data = (d.data ??= {});
-    const problem: Record<string, unknown> =
-        data.problem && typeof data.problem === 'object' && !Array.isArray(data.problem)
-            ? data.problem as Record<string, unknown>
-            : {};
-    data.problem = problem;
+function groundProblem(d: DisciplineDraft, context: CaseContext, repairs: string[]): void {
+    const problem = branch((d.data ??= {}), 'problem');
+    const { asset, header } = context;
 
-    // Entry mode / How box
-    if (!String(problem.how ?? '').trim()) {
-        if (context.header.entryMode === 'during-inspection' && context.header.inspectionLotId) {
-            problem.how = `Detected during in-process inspection (Lot: ${context.header.inspectionLotId})`;
-            repairs.push('D2: điền problem.how từ inspection lot đã ghi.');
-        } else if (context.header.entryMode === 'outside-inspection') {
-            problem.how = 'Detected outside standard inspection';
-            repairs.push('D2: điền problem.how theo ghi nhận ngoài quy trình kiểm tra.');
-        }
+    // Filled by people, never by the model.
+    delete problem.statementOverride;
+    delete problem.complaintReference;
+
+    problem.when = describeTimeline(context);
+    problem.where = [asset.departmentName || asset.departmentId, asset.equipmentId, asset.location].filter(Boolean).join(' · ')
+        || 'Chưa ghi nhận khoa và thiết bị.';
+    problem.extent = header.affectedCount === null
+        ? 'Chưa ghi nhận số lượng bị ảnh hưởng.'
+        : `${header.affectedCount} ${header.affectedUnit ?? ''}`.trim();
+    if (!str(problem.how) && context.sources.length) {
+        problem.how = `Ghi nhận từ: ${context.sources.map((s) => `${s.title || s.kind} (${s.sourceId})`).join('; ')}`;
     }
+    problem.measuredEvidence = context.checks.map((c) => ({
+        characteristic: c.checkItem,
+        measured: c.uom && !c.reading.includes(c.uom) ? `${c.reading} ${c.uom}`.trim() : c.reading,
+        specification: c.limitText,
+        assessment: c.outOfLimit === null ? 'Chưa đủ cơ sở kết luận' : c.outOfLimit ? 'Không đạt' : 'Đạt',
+    }));
 
-    const primaryChar = context.inspections.find((i) => i.outOfSpec)?.characteristic || context.inspections[0]?.characteristic;
-
-    // Nếu có historicalInspectionLots -> tính theo R2.2.3
-    if (context.historicalInspectionLots && context.historicalInspectionLots.length > 0) {
-        const computed = computeIsIsNot(context.historicalInspectionLots, primaryChar);
-        if (computed.applicable) {
-            problem.is = computed.is;
-            problem.isNot = computed.isNot;
-            if (!String(problem.isIsNotBasis ?? '').trim() && computed.isIsNotBasis) {
-                problem.isIsNotBasis = computed.isIsNotBasis;
-            }
-            delete problem.isIsNotStatus;
-            if (!d.sources.includes('historicalInspectionLots')) {
-                d.sources.push('historicalInspectionLots');
-            }
-            if (Array.isArray(problem.sources) && !problem.sources.includes('historicalInspectionLots')) {
-                problem.sources.push('historicalInspectionLots');
-            }
-            repairs.push('D2: tính Is / Is-Not từ dữ liệu lô kiểm tra lịch sử (historicalInspectionLots).');
-        } else {
-            problem.is = [];
-            problem.isNot = [];
-            problem.isIsNotStatus = computed.reason;
-            problem.isIsNotBasis = '';
-            repairs.push(`D2: không đủ điều kiện so sánh Is / Is-Not (${computed.reason}).`);
-        }
-    } else if (context.isIsNot && (context.isIsNot.is || context.isIsNot.isNot)) {
-        // Fallback vào isIsNot có sẵn trong context
-        if (!Array.isArray(problem.is) || problem.is.length === 0) {
-            problem.is = context.isIsNot.is ? [context.isIsNot.is] : [];
-        }
-        if (!Array.isArray(problem.isNot) || problem.isNot.length === 0) {
-            problem.isNot = context.isIsNot.isNot ? [context.isIsNot.isNot] : [];
-        }
-        if (!String(problem.isIsNotBasis ?? '').trim() && context.isIsNot.notes) {
-            problem.isIsNotBasis = context.isIsNot.notes;
-        }
+    const checkItem = (context.checks.find((c) => c.outOfLimit) ?? context.checks[0])?.checkItem;
+    const computed = context.historicalChecks?.length ? computeIsIsNot(context.historicalChecks, checkItem) : null;
+    if (computed?.applicable) {
+        problem.is = computed.is;
+        problem.isNot = computed.isNot;
+        if (!str(problem.isIsNotBasis)) problem.isIsNotBasis = computed.isIsNotBasis;
+        delete problem.isIsNotStatus;
+        repairs.push('D2: tính Is / Is-Not từ lịch sử kiểm tra thiết bị.');
+    } else if (!computed && context.isIsNot) {
+        problem.is = context.isIsNot.is ? [context.isIsNot.is] : [];
+        problem.isNot = context.isIsNot.isNot ? [context.isIsNot.isNot] : [];
+        if (context.isIsNot.notes) problem.isIsNotBasis = context.isIsNot.notes;
         delete problem.isIsNotStatus;
     } else {
-        // Hoàn toàn không có dữ liệu so sánh
         problem.is = [];
         problem.isNot = [];
-        problem.isIsNotStatus = primaryChar
-            ? 'Cannot compare - there is no measurement history for this part.'
-            : 'Not applicable - this defect has no measurable characteristic.';
         problem.isIsNotBasis = '';
+        problem.isIsNotStatus = computed?.reason ?? 'Không so sánh được: chưa có lịch sử kiểm tra.';
     }
 }
 
-interface TeamMemberCandidate {
-    name: string;
-    role: string;
-    responsibility: string;
+/** `preventive.fmea` is the equipment risk register entry. Only the linked one exists. */
+function groundRiskLink(d: DisciplineDraft, context: CaseContext, repairs: string[]): void {
+    const preventive = (d.data as Data | undefined)?.preventive;
+    if (!isData(preventive) || !isData(preventive.fmea)) return;
+    const fmea = preventive.fmea;
+    const written = str(fmea.fmeaId);
+    if (written && written !== context.risk?.riskId) repairs.push(`D7: bỏ mã rủi ro "${written}" không có trong hồ sơ.`);
+    fmea.fmeaId = context.risk?.riskId ?? '';
+    if (context.risk) fmea.description = context.risk.description;
 }
 
-function extractTeamCandidates(
-    context: CaseContext,
-    disciplines: DisciplineDraft[],
-    previousDisciplines?: readonly DisciplineDraft[],
-): TeamMemberCandidate[] {
-    const candidates: TeamMemberCandidate[] = [];
-    const seenNames = new Set<string>();
+const ACTION_LIST: Partial<Record<DisciplineCode, string>> = { D3: 'containment', D5: 'corrective', D7: 'preventive' };
+// shortcut: a role prefix is trusted, so a name invented after it survives; needs a staff directory to close.
+const ROLE = /^(kỹ sư|kỹ thuật viên|ktv|phòng|khoa|điều dưỡng|quản lý|nhân viên|nhà cung cấp|đơn vị|trưởng|người (được|có|phụ trách|vận hành|sử dụng|quản lý|trực))(?!\p{L})/iu;
 
-    const addCandidate = (name: string, role = '', responsibility = '') => {
-        const cleanName = String(name || '').trim();
-        if (!cleanName || cleanName.toLowerCase() === 'unassigned' || seenNames.has(cleanName.toLowerCase())) {
-            return;
-        }
-        seenNames.add(cleanName.toLowerCase());
-        candidates.push({ name: cleanName, role, responsibility });
-    };
-
-    // 1. From context.team
-    if (context.team?.leader) {
-        const l = context.team.leader;
-        const leaderName = typeof l === 'string' ? l : ((l as any).partnerName || (l as any).name || '');
-        if (leaderName) {
-            addCandidate(leaderName, 'Team Leader', 'Overall 8D coordination and lead');
-        }
-    }
-    for (const m of context.team?.members ?? []) {
-        const memName = typeof m === 'string' ? m : ((m as any)?.partnerName || (m as any)?.name || '');
-        if (memName) {
-            const role = (m as any)?.partnerRole || (m as any)?.role || (m as any)?.functionTitle || '';
-            addCandidate(memName, role, '');
-        }
-    }
-
-    // 2. From D1 draft in disciplines or previousDisciplines
-    const allDrafts = [...disciplines, ...(previousDisciplines ?? [])];
-    const d1 = allDrafts.find((d) => d?.code === 'D1');
-    if (d1?.data) {
-        const teamObj = (d1.data as Record<string, unknown>).team || d1.data;
-        const rawRoster = (teamObj as Record<string, unknown>)?.assignedRoster
-            ?? (teamObj as Record<string, unknown>)?.roster
-            ?? (d1.data as Record<string, unknown>)?.['team.assignedRoster']
-            ?? (d1.data as Record<string, unknown>)?.['team.roster'];
-        const roster = Array.isArray(rawRoster) ? rawRoster as unknown[] : [];
-        for (const row of roster) {
-            const r = row as Record<string, unknown>;
-            if (r?.name && String(r.name).toLowerCase() !== 'unassigned') {
-                const role = String(r.assigned8DRole && r.assigned8DRole !== 'Team Member' ? r.assigned8DRole : (r.organizationalRole || r.assigned8DRole || (r as any).functionTitle || '')).trim();
-                addCandidate(
-                    String(r.name),
-                    role,
-                    String(r.caseResponsibility || ''),
-                );
-            }
-        }
-    }
-
-    return candidates;
-}
-
-const DOMAIN_RULES: Array<{
-    actionKeywords: string[];
-    roleKeywords: string[];
-}> = [
-    {
-        // Quality assurance, inspection, containment, measurements, FMEA
-        actionKeywords: [
-            'quarantine', 'hold', 'sort', 'containment', 'inspect', 'inspection', 'check', 'measurement',
-            'measure', 'gauge', 'cmm', 'roughness', 'burr', 'tolerance', 'dimension', 'sampling',
-            'audit', 'defect', 'nonconforming', 'quality', 'qe', 'fai', 'first-article', 'fmea', 'incoming', 'outgoing', 'dock',
-        ],
-        roleKeywords: ['quality', 'qe', 'inspector', 'inspection', 'qa', 'audit', 'fmea'],
-    },
-    {
-        // Maintenance, tooling, calibration, machine repair
-        actionKeywords: [
-            'maintenance', 'pm', 'tool', 'tooling', 'fixture', 'clamp', 'spindle', 'wheel', 'grind',
-            'calibrate', 'calibration', 'dressing', 'clean', 'service', 'repair', 'lubricate', 'recondition',
-            'wear', 'sensor', 'hydraulics', 'mechanic', 'preventive',
-        ],
-        roleKeywords: ['maintenance', 'technician', 'tooling', 'mechanic', 'planner', 'equipment'],
-    },
-    {
-        // Production, machinist, machining, setup, NC program
-        actionKeywords: [
-            'production', 'operator', 'machinist', 'machining', 'milling', 'turning', 'lathe',
-            'feed rate', 'speed', 'cutting', 'parameter', 'nc program', 'setup', 'run', 'batch',
-            'line', 'shift', 'work center', 'assembly', 'weld',
-        ],
-        roleKeywords: ['production', 'operator', 'machinist', 'line', 'shift', 'manufacturing'],
-    },
-    {
-        // Process engineering, industrial engineering, SOP, specification
-        actionKeywords: [
-            'process', 'engineering', 'specification', 'drawing', 'procedure', 'sop', 'instruction',
-            'standardize', 'parameter', 'fmea', 'control plan', 'training',
-        ],
-        roleKeywords: ['process', 'engineer', 'engineering', 'methods', 'industrial'],
-    },
-];
-
-const STOP_WORDS = new Set(['and', 'the', 'for', 'with', 'from', 'that', 'this', 'have', 'has', 'per', 'all', 'into', 'each', 'after', 'over', 'out']);
-
-function formatCandidate(c: TeamMemberCandidate): string {
-    const role = c.role.trim();
-    return role ? `${c.name} (${role})` : c.name;
-}
-
-function resolveAssigneeFromTeam(
-    currentOwner: string,
-    actionText: string,
-    candidates: TeamMemberCandidate[],
-): string | null {
-    if (!candidates.length) return null;
-
-    const trimmed = String(currentOwner ?? '').trim();
-    // If it's already an exact match to a candidate's name or candidate already has (role)
-    const exactMatch = candidates.find((c) => {
-        const nameMatch = c.name.toLowerCase() === trimmed.toLowerCase();
-        const formattedMatch = formatCandidate(c).toLowerCase() === trimmed.toLowerCase();
-        return nameMatch || formattedMatch;
-    });
-    if (exactMatch) return formatCandidate(exactMatch);
-
-    // Clean currentOwner (strip "Unassigned", parentheses, etc.)
-    const cleanedOwner = trimmed
-        .replace(/^Unassigned\s*(\([^)]*\))?/i, '')
-        .trim();
-
-    const searchBlob = `${cleanedOwner} ${actionText}`.toLowerCase();
-
-    // Score candidates based on keyword overlap with their role, responsibility, and name
-    let bestCandidate: TeamMemberCandidate | null = null;
-    let highestScore = 0;
-
-    for (const c of candidates) {
-        let score = 0;
-        const roleLower = c.role.toLowerCase();
-        const respLower = c.responsibility.toLowerCase();
-        const nameLower = c.name.toLowerCase();
-
-        // 1. Direct mention of member name
-        if (nameLower && searchBlob.includes(nameLower)) score += 30;
-
-        // 2. Direct keyword in role / resp mentioned in searchBlob
-        const roleTokens = `${roleLower} ${respLower}`
-            .split(/[\s,./·()_-]+/)
-            .map((t) => t.trim())
-            .filter((t) => t.length > 2 && !STOP_WORDS.has(t));
-
-        for (const token of roleTokens) {
-            if (searchBlob.includes(token)) {
-                score += 6;
-            }
-        }
-
-        // 3. Domain clustering rules (weighted by number of action keywords)
-        for (const rule of DOMAIN_RULES) {
-            const matchesRole = rule.roleKeywords.some((rk) => roleLower.includes(rk) || respLower.includes(rk));
-            if (matchesRole) {
-                const matchedActionKws = rule.actionKeywords.filter((kw) => searchBlob.includes(kw));
-                score += matchedActionKws.length * 8;
-            }
-        }
-
-        if (score > highestScore) {
-            highestScore = score;
-            bestCandidate = c;
-        }
-    }
-
-    const picked = highestScore > 0 ? bestCandidate : candidates[0];
-    return picked ? formatCandidate(picked) : null;
-}
-
-function backfillActionOwners(
+/** An owner is a person on the team, a role, or nobody yet. The model never appoints a stranger. */
+function groundOwners(
     disciplines: DisciplineDraft[],
     context: CaseContext,
-    previousDisciplines?: readonly DisciplineDraft[],
-    repairs?: string[],
+    precedents: unknown,
+    previousDisciplines: readonly DisciplineDraft[],
+    repairs: string[],
 ): void {
-    const candidates = extractTeamCandidates(context, disciplines, previousDisciplines);
-    if (!candidates.length) return;
+    const people = new Map<string, string>();
+    const add = (name: unknown, role: unknown) => {
+        const clean = str(name);
+        if (!clean || clean === 'Unassigned') return;
+        const label = str(role) ? `${clean} (${str(role)})` : clean;
+        if (!people.has(clean.toLowerCase())) people.set(clean.toLowerCase(), label);
+    };
+    for (const t of [context.team.leader, ...context.team.members]) add(t?.partnerName, t?.functionTitle);
+    for (const d of [...disciplines, ...previousDisciplines]) {
+        if (d.code !== 'D1' || !isData(d.data?.team)) continue;
+        const team = d.data!.team as Data;
+        for (const row of dataRows(team.assignedRoster ?? team.roster)) {
+            add(row.name ?? row.partnerName, row.organizationalRole ?? row.functionTitle);
+        }
+    }
+    for (const name of precedentNames(precedents)) add(name, '');
 
     for (const d of disciplines) {
-        if (!['D3', 'D5', 'D7'].includes(d.code) || !d.data) continue;
-
-        let actionArray: Array<Record<string, unknown>> | null = null;
-        if (d.code === 'D3') {
-            if (Array.isArray((d.data as any)['containment.actions'])) {
-                actionArray = (d.data as any)['containment.actions'];
-            } else if (Array.isArray((d.data as any).containment?.actions)) {
-                actionArray = (d.data as any).containment.actions;
-            }
-        } else if (d.code === 'D5') {
-            if (Array.isArray((d.data as any)['corrective.actions'])) {
-                actionArray = (d.data as any)['corrective.actions'];
-            } else if (Array.isArray((d.data as any).corrective?.actions)) {
-                actionArray = (d.data as any).corrective.actions;
-            }
-        } else if (d.code === 'D7') {
-            if (Array.isArray((d.data as any)['preventive.actions'])) {
-                actionArray = (d.data as any)['preventive.actions'];
-            } else if (Array.isArray((d.data as any).preventive?.actions)) {
-                actionArray = (d.data as any).preventive.actions;
-            }
+        const key = ACTION_LIST[d.code];
+        if (!key || !d.data) continue;
+        const nested = d.data[key];
+        const actions = dataRows(d.data[`${key}.actions`] ?? (isData(nested) ? nested.actions : undefined));
+        let changed = 0;
+        for (const action of actions) {
+            const owner = str(action.owner);
+            if (!owner) continue;
+            const name = owner.replace(/\s*\(.*\)$/, '').toLowerCase();
+            const next = people.get(name) ?? (ROLE.test(owner.normalize('NFC')) ? owner : UNASSIGNED);
+            if (next !== owner) { action.owner = next; changed += 1; }
         }
-
-        if (!actionArray) continue;
-
-        let assignedCount = 0;
-        for (const act of actionArray) {
-            if (!act || typeof act !== 'object') continue;
-            const currentOwner = String(act.owner ?? '').trim();
-            const actionText = String(act.action || act.actionText || '').trim();
-
-            const resolved = resolveAssigneeFromTeam(currentOwner, actionText, candidates);
-            if (resolved && resolved !== currentOwner) {
-                act.owner = resolved;
-                assignedCount += 1;
-            }
-        }
-
-        if (assignedCount > 0 && repairs) {
-            repairs.push(`${d.code}: gán người phụ trách cho ${assignedCount} hành động từ danh sách đội ngũ D1.`);
-        }
+        if (changed) repairs.push(`${d.code}: chuẩn hoá người thực hiện của ${changed} hành động.`);
     }
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 export function postProcess(
     result: EightDResult,
     context: CaseContext,
     enrichment?: unknown,
     independent?: unknown,
-    /** Tiền lệ đã tìm được — để `precedents#N` trong `sources` giải được. */
+    /** So that `precedents#N` citations can be resolved. */
     precedents?: unknown,
     constraintsJson?: string | Partial<Record<DisciplineCode, string>>,
     /**
-     * Chỉ dựng lại đúng những bước này. Bỏ trống = cả tám, tức hành vi cũ.
-     *
-     * Cần cho chế độ sinh từng bước: gọi hàm này với đúng một discipline mà
-     * không giới hạn phạm vi thì bảy bước còn lại bị coi là "model bỏ sót" và
-     * được thay bằng placeholder — kết quả trả về là mảng D1..D8 đầy đủ, nên
-     * bên gọi lấy `disciplines[0]` sẽ luôn nhận ô D1 thay vì bước vừa sinh.
+     * Restrict to these steps (one-step generation). Without it a single draft
+     * would come back as eight rows with seven placeholders.
      */
     only?: readonly DisciplineCode[],
-    previousDisciplines?: readonly DisciplineDraft[],
+    previousDisciplines: readonly DisciplineDraft[] = [],
 ): { result: EightDResult; repairs: string[] } {
     const repairs: string[] = [];
     const incoming = Array.isArray(result?.disciplines) ? result.disciplines : [];
     const vocab = buildSourceVocabulary(context, enrichment, independent, precedents);
+    const grounding = buildGrounding(context, enrichment, precedents);
+    // D4 copies from this, so it is guarded like any other model text.
+    const checked = independent ? guardModelOutput(independent, context, repairs, precedents) : independent;
 
     const byCode = new Map<string, DisciplineDraft>();
     for (const d of incoming) {
@@ -652,16 +457,11 @@ export function postProcess(
         byCode.set(d.code, d);
     }
 
-    const unknown = [...byCode.keys()].filter(
-        (c) => !DISCIPLINE_CODES.includes(c as DisciplineCode),
-    );
+    const unknown = [...byCode.keys()].filter((c) => !DISCIPLINE_CODES.includes(c as DisciplineCode));
     if (unknown.length) repairs.push(`Model trả mã lạ, đã bỏ: ${unknown.join(', ')}.`);
 
-    // Lọc từ `DISCIPLINE_CODES` chứ không dùng thẳng `only`: thứ tự và `sequence`
-    // phải là thứ tự chuẩn D1..D8, không phải thứ tự bên gọi truyền vào.
-    const targetCodes = only?.length
-        ? DISCIPLINE_CODES.filter((code) => only.includes(code))
-        : DISCIPLINE_CODES;
+    // Canonical order, whatever order the caller asked in.
+    const targetCodes = only?.length ? DISCIPLINE_CODES.filter((code) => only.includes(code)) : DISCIPLINE_CODES;
 
     const disciplines = targetCodes.map((code) => {
         const i = DISCIPLINE_CODES.indexOf(code);
@@ -675,15 +475,17 @@ export function postProcess(
             ...found,
             code,
             sequence: i + 1,
-            title: String(found.title ?? '').trim() || DISCIPLINE_TITLES[code],
-            summary: String(found.summary ?? '').trim(),
-            content: String(found.content ?? '').trim(),
+            title: str(found.title) || DISCIPLINE_TITLES[code],
+            summary: str(found.summary),
+            content: str(found.content),
             actionItems: Array.isArray(found.actionItems) ? found.actionItems : [],
             sources: Array.isArray(found.sources) ? found.sources : [],
             confidence: Number(found.confidence),
             dataBacked: Boolean(found.dataBacked),
-            data: found.data && typeof found.data === 'object' && !Array.isArray(found.data) ? found.data : {},
+            data: isData(found.data) ? found.data : {},
         };
+
+        guardDiscipline(d, grounding, repairs);
 
         if (d.summary.length > 500) {
             repairs.push(`${code}: summary dài ${d.summary.length} ký tự; cắt còn 500.`);
@@ -698,150 +500,116 @@ export function postProcess(
             d.confidence = Math.min(1, Math.max(0, d.confidence));
         }
 
-        // D6 không bao giờ có dữ liệu verification trong dataset này. Model tự
-        // tin ở đây nghĩa là nó đang bịa — hạ cờ và ghi nhận.
-        if (code === 'D6' && d.dataBacked) {
-            repairs.push(
-                'D6 được đánh dataBacked=true nhưng dataset không có dữ liệu verification; hạ xuống false.',
-            );
-            d.dataBacked = false;
-        }
-
-        // ── Kiểm tra sources có trỏ vào thứ thật sự tồn tại không ──
-        // Không kiểm thì `sources` chỉ là chuỗi tự do và lớp chống bịa thành
-        // trang trí: model viết 'fiveWhy#7' trên case có 3 bước vẫn lọt.
-        const { known, unknown } = checkSources(d.sources, vocab);
-        if (unknown.length) {
-            repairs.push(`${code}: sources không tồn tại trong CaseContext: ${unknown.join(', ')}.`);
+        // Unresolvable citations are removed, both on the step and in `data.sources`.
+        const { known, unknown: missing } = checkSources(d.sources, vocab);
+        if (missing.length) {
+            repairs.push(`${code}: sources không tồn tại trong CaseContext: ${missing.join(', ')}.`);
             d.sources = known;
         }
-        // Cùng bộ lọc cho data.sources — đây là mảng hiển thị ở UI (Source records).
-        // Không lọc thì `d.sources` (cột cũ) sạch nhưng `data.sources` (cấu trúc mới)
-        // vẫn còn path bịa, và người đọc thấy "[object Object]" thay vì cảnh báo.
-        if (d.data && Array.isArray(d.data.sources)) {
-            const dataSources = (d.data.sources as unknown[]).filter((s): s is string => typeof s === 'string');
-            const { known: dataKnown, unknown: dataUnknown } = checkSources(dataSources, vocab);
-            if (dataUnknown.length) {
-                repairs.push(`${code}: data.sources không tồn tại trong CaseContext: ${dataUnknown.join(', ')}.`);
-                d.data.sources = dataKnown;
+        if (Array.isArray(d.data?.sources)) {
+            const dataSources = (d.data!.sources as unknown[]).filter((s): s is string => typeof s === 'string');
+            const checked = checkSources(dataSources, vocab);
+            if (checked.unknown.length) {
+                repairs.push(`${code}: data.sources không tồn tại trong CaseContext: ${checked.unknown.join(', ')}.`);
+                d.data!.sources = checked.known;
             }
         }
 
-        // Khẳng định có dữ liệu chống lưng mà không chỉ ra được nguồn nào thì
-        // không phải khẳng định có dữ liệu chống lưng.
         if (d.dataBacked && d.sources.length === 0) {
-            repairs.push(
-                `${code}: dataBacked=true nhưng không còn source hợp lệ nào; hạ xuống false.`,
-            );
+            repairs.push(`${code}: dataBacked=true nhưng không còn source hợp lệ nào; hạ xuống false.`);
             d.dataBacked = false;
         }
 
         return d;
     });
 
-    const d1 = disciplines.find((discipline) => discipline.code === 'D1');
-    if (d1) backfillD1Suggestion(d1, context, precedents, repairs);
+    for (const d of disciplines) {
+        const data = d.data ?? {};
+        if (d.code === 'D1') groundTeam(d, context, precedents, repairs);
+        if (d.code === 'D2') groundProblem(d, context, repairs);
+        if (d.code === 'D4') groundRootCause(d, context, checked, repairs);
+        if (d.code === 'D7') groundRiskLink(d, context, repairs);
+        if (d.code === 'D6' && isData(data.verification)) {
+            // Effectiveness is recorded by a person through `recordEffectiveness` only.
+            delete data.verification.effectiveness;
+            if (data.verification.evidenceStatus) data.verification.evidenceStatus = 'No evidence yet';
+        }
+        if (d.code === 'D8' && isData(data.closure)) {
+            // The closure gate is computed from review statuses.
+            delete data.closure.gate;
+            delete data.closure.costOfPoorQuality;
+        }
+    }
 
-    const d2 = disciplines.find((discipline) => discipline.code === 'D2');
-    if (d2) backfillD2IsIsNot(d2, context, repairs);
+    groundOwners(disciplines, context, precedents, previousDisciplines, repairs);
 
-    // D4 phải ra ĐỦ (statement, 5-Why có answer, bảng Ishikawa sáu nhánh, cờ
-    // root cause) trên mọi lượt chạy — kể cả khi model bỏ sót, kể cả khi cả
-    // discipline bị thay bằng placeholder. Dữ liệu đã ghi và chẩn đoán độc lập
-    // là hai nguồn code tự chiếu lại được.
-    const d4 = disciplines.find((discipline) => discipline.code === 'D4');
-    if (d4) backfillRootCause(d4, context, independent, repairs);
-
-    // Gán assignee từ đội ngũ D1 cho các hành động D3, D5, D7
-    backfillActionOwners(disciplines, context, previousDisciplines, repairs);
-
-    // ── Discipline nào không có fact nào chống lưng thì không được tự tin ──
-    // Ánh xạ từ mã discipline sang chỗ chứa fact tương ứng trong CaseContext.
+    // A step with no recorded fact of its own is a proposal, whatever the model says.
     const unsupported: Partial<Record<DisciplineCode, boolean>> = {
-        D3: context.actions.containment.length === 0,
-        D5: context.actions.corrective.length === 0,
-        D7: context.actions.preventive.length === 0 && !context.fmea,
+        D2: !context.sources.length && !context.observations.length,
+        D3: !context.actions.containment.length,
+        D4: !context.rootCause && !hasCausalEvidence(context),
+        D5: !context.actions.corrective.length,
+        D6: true,
+        D7: !context.actions.preventive.length && !context.risk,
         D8: !context.lessonsLearned,
     };
     for (const d of disciplines) {
         if (unsupported[d.code] && d.dataBacked) {
-            repairs.push(
-                `${d.code}: dataBacked=true nhưng CaseContext không có dữ liệu nguồn tương ứng; hạ xuống false.`,
-            );
+            repairs.push(`${d.code}: dataBacked=true nhưng CaseContext không có dữ liệu nguồn tương ứng; hạ xuống false.`);
             d.dataBacked = false;
         }
     }
 
-    const configuredConstraints: Partial<Record<DisciplineCode, string>> = typeof constraintsJson === 'string' ? { D1: constraintsJson } : (constraintsJson ?? {});
-    if (d1 && configuredConstraints.D1) {
-        const hasCurrentTeam = Boolean(context.team.leader) || context.team.members.length > 0;
-        const hasPrecedentTeam = Array.isArray(precedents)
-            && precedents.some((item: any) => Array.isArray(item?.team) && item.team.length > 0);
-        if (!hasCurrentTeam && !hasPrecedentTeam && d1.dataBacked) {
-            repairs.push('D1: dataBacked=true but neither current nor precedent team data exists; set to false.');
-            d1.dataBacked = false;
-        }
-        const groundedSources = d1.sources.filter((source) => /^(team\.|precedents#)/.test(source));
-        if (groundedSources.length !== d1.sources.length) {
-            repairs.push('D1: removed team sources that were not grounded in team.* or precedents#N.');
-            d1.sources = groundedSources;
-            if (d1.sources.length === 0) d1.dataBacked = false;
-        }
-    }
-
+    const constraints: Partial<Record<DisciplineCode, string>> =
+        typeof constraintsJson === 'string' ? { D1: constraintsJson } : (constraintsJson ?? {});
     for (const discipline of disciplines) {
-        const json = configuredConstraints[discipline.code];
+        const json = constraints[discipline.code];
         if (!json) continue;
+        if (discipline.code === 'D1') {
+            const grounded = discipline.sources.filter((source) => /^(team\.|precedents#)/.test(source));
+            if (grounded.length !== discipline.sources.length) {
+                repairs.push('D1: bỏ nguồn về nhóm không thuộc team.* hay precedents#N.');
+                discipline.sources = grounded;
+                if (!grounded.length) discipline.dataBacked = false;
+            }
+            if (!teamNames(context).length && !precedentNames(precedents).length && discipline.dataBacked) {
+                repairs.push('D1: dataBacked=true nhưng không có nhóm của sự cố hay tiền lệ; hạ xuống false.');
+                discipline.dataBacked = false;
+            }
+        }
         try {
             const config = JSON.parse(json) as { rules?: Array<{ type?: string; enabled?: boolean; pattern?: string; message?: string }> };
             for (const rule of config.rules ?? []) {
-                if (rule.enabled === false) continue;
-                if (rule.type === 'sourcePattern' && rule.pattern) {
+                if (rule.enabled === false || !rule.pattern) continue;
+                if (rule.type === 'sourcePattern') {
                     const pattern = new RegExp(rule.pattern);
                     const grounded = discipline.sources.filter((source) => pattern.test(source));
                     if (grounded.length !== discipline.sources.length) {
-                        repairs.push(`${discipline.code}: removed sources outside configured pattern ${rule.pattern}.`);
+                        repairs.push(`${discipline.code}: bỏ nguồn ngoài mẫu cấu hình ${rule.pattern}.`);
                         discipline.sources = grounded;
                         if (!grounded.length) discipline.dataBacked = false;
                     }
-                    // Cùng pattern cho data.sources — UI render mảng này trong Source records.
-                    if (discipline.data && Array.isArray(discipline.data.sources)) {
-                        const dataSources = discipline.data.sources as unknown[];
-                        const groundedData = dataSources.filter((item): item is string => typeof item === 'string' && pattern.test(item));
-                        if (groundedData.length !== dataSources.length) {
-                            repairs.push(`${discipline.code}: filtered data.sources against pattern ${rule.pattern}.`);
-                            discipline.data.sources = groundedData;
+                    if (Array.isArray(discipline.data?.sources)) {
+                        const dataSources = discipline.data!.sources as unknown[];
+                        const kept = dataSources.filter((item): item is string => typeof item === 'string' && pattern.test(item));
+                        if (kept.length !== dataSources.length) {
+                            repairs.push(`${discipline.code}: lọc data.sources theo mẫu ${rule.pattern}.`);
+                            discipline.data!.sources = kept;
                         }
                     }
                 }
-                if (rule.type === 'requiredDisclosure' && rule.pattern && !new RegExp(rule.pattern, 'i').test(discipline.content)) {
-                    repairs.push(`${discipline.code}: required disclosure is missing (${rule.message ?? rule.pattern}).`);
+                if (rule.type === 'requiredDisclosure' && !new RegExp(rule.pattern, 'i').test(discipline.content)) {
+                    repairs.push(`${discipline.code}: thiếu nội dung bắt buộc (${rule.message ?? rule.pattern}).`);
                 }
             }
         } catch {
-            repairs.push(`${discipline.code}: configured constraints could not be evaluated.`);
+            repairs.push(`${discipline.code}: không đánh giá được ràng buộc cấu hình.`);
         }
     }
 
-    // ── Ràng buộc Q1-ONLY-CUSTOMER-FIELDS, thực thi ở code ──
-    // Không phó thác cho model: đây là luật của dataset, không phải lựa chọn văn phong.
-    let customerSummary = result?.customerSummary ?? null;
-    if (typeof customerSummary === 'string' && customerSummary.trim() === '') customerSummary = null;
+    const summaryNotes = new Set<string>();
+    const internalSummary = guardText(str(result?.internalSummary), grounding, (kind) => summaryNotes.add(kind));
+    if (summaryNotes.size) repairs.push(`internalSummary: đã sửa nội dung không có căn cứ: ${[...summaryNotes].join('; ')}.`);
 
-    if (!context.isCustomerFacing && customerSummary) {
-        repairs.push('Case Q3 nhưng model vẫn sinh customerSummary; bỏ đi.');
-        customerSummary = null;
-    }
-    if (context.isCustomerFacing && !customerSummary) {
-        repairs.push('Case Q1 nhưng model không sinh customerSummary.');
-    }
-
-    return {
-        result: {
-            internalSummary: String(result?.internalSummary ?? '').trim(),
-            customerSummary,
-            disciplines,
-        },
-        repairs,
-    };
+    return { result: { internalSummary, disciplines }, repairs };
 }

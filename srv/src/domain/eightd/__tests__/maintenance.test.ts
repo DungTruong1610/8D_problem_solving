@@ -17,57 +17,57 @@ import {
     type PlanInput,
 } from '../maintenance/rules';
 
-/** D4 dạng case nguồn `8D-10048420`: Man = N, Machine = Y, why sâu nhất là nguyên nhân hệ thống. */
-const broachD4 = {
+/** D4 dạng payload hồ sơ: Man = N, Machine = Y, why sâu nhất là nguyên nhân hệ thống. */
+const pumpD4 = {
     causesIshikawa: [
-        { category: 'Man', description: 'EMP-3301 ran the standard cycle', metricValue: null, isRootCause: 'N' },
+        { category: 'Man', description: 'KTV thao tác đúng trình tự', metricValue: null, isRootCause: 'N' },
         {
             category: 'Machine',
-            description: 'EQ-BROACH01-002, broach tool ran 41,200 strokes against a 30,000 stroke replacement limit',
-            metricValue: '41,200 of 30,000 strokes',
+            description: 'Ống bơm rửa đã chạy 2.400 giờ so với giới hạn thay thế 2.000 giờ',
+            metricValue: '2.400/2.000 giờ',
             isRootCause: 'Y',
         },
     ],
     fiveWhyChain: [
-        { stepNo: 1, question: 'Why ridge?', answer: 'Ridge 0.28mm against a 0.05mm maximum', evidenceCitation: 'QALS' },
-        { stepNo: 2, question: 'Why push?', answer: 'Cutting edges rounded after 41,200 strokes', evidenceCitation: 'EQ log' },
-        { stepNo: 3, question: 'Why worn?', answer: 'Broach life is tracked on a paper tally at the machine and nobody owns it', evidenceCitation: 'PM plan' },
+        { stepNo: 1, question: 'Vì sao dừng?', answer: 'Áp suất rửa thấp 0,8 bar', evidenceCitation: 'checks#1' },
+        { stepNo: 2, question: 'Vì sao thấp?', answer: 'Ống bơm chai cứng sau thời gian dài', evidenceCitation: 'nhật ký' },
+        { stepNo: 3, question: 'Vì sao không thay?', answer: 'Giờ chạy của ống bơm không được ghi trong kế hoạch bảo trì', evidenceCitation: 'hồ sơ bảo trì' },
     ],
 };
 
 const plan = (overrides: Partial<PlanInput>): PlanInput => ({
-    notificationId: '8D-1',
-    defectCode: 'DEF-1',
-    workCenterId: 'WC-1',
+    incidentId: 'INC-1',
+    incidentTypeCode: 'EQ-DOWNTIME',
+    equipmentClass: 'chemistry-analyzer',
     foundDate: '2026-10-01',
     d4Approved: true,
-    d4Result: broachD4,
+    d4Result: pumpD4,
     recordedRootCauseCategory: null,
     history: [],
     ...overrides,
 });
 
 describe('maintenance rules', () => {
-    it('Machine root cause with "41,200 of 30,000 strokes" → preventive maintenance, limit 30000 strokes', () => {
+    it('Machine root cause with "2.400/2.000 giờ" → preventive maintenance, limit 2000 giờ', () => {
         const result = buildMaintenancePlan(plan({}));
         expect(result.refusal).toBeNull();
         expect(result.proposals).toHaveLength(1);
         const [p] = result.proposals;
         expect(p.controlType).toBe('preventive-maintenance');
-        expect(p.interval).toMatchObject({ limit: 30000, actual: 41200, unit: 'strokes' });
+        expect(p.interval).toMatchObject({ limit: 2000, actual: 2400, unit: 'giờ' });
         expect(p.whyStepUsed).toBe(3);
-        expect(p.sourceCaseIds).toEqual(['8D-1']);
+        expect(p.sourceCaseIds).toEqual(['INC-1']);
         expect(result.stops).toEqual([]);
     });
 
     it('Man on the surface, deepest why is a system cause → classified on the deepest why', () => {
         const rc = normalizeRootCause({
             rootCause: {
-                ishikawaBoard: [{ category: 'Man', finding: 'Operator skipped the torque check', isRootCause: true }],
+                ishikawaBoard: [{ category: 'Man', finding: 'KTV bỏ qua bước kiểm tra nhiệt độ', isRootCause: true }],
                 fiveWhy: [
-                    { step: 1, why: 'Why loose?', answer: 'Operator did not torque the bolt', evidence: 'audit' },
-                    { step: 2, why: 'Why not torqued?', answer: 'Operator was new and skipped the step', evidence: 'HR' },
-                    { step: 3, why: 'Why not caught?', answer: 'The torque wrench has no calibration interval and read 20% low', evidence: 'TEM' },
+                    { step: 1, why: 'Vì sao hỏng?', answer: 'KTV không ghi nhiệt độ', evidence: 'sổ trực' },
+                    { step: 2, why: 'Vì sao không ghi?', answer: 'KTV mới và bỏ sót', evidence: 'phân công' },
+                    { step: 3, why: 'Vì sao không phát hiện?', answer: 'Nhiệt kế không có lịch hiệu chuẩn và đọc lệch', evidence: 'biên bản' },
                 ],
             },
         });
@@ -79,23 +79,24 @@ describe('maintenance rules', () => {
 
     it('no parseable number → interval null + unverified-facts stop', () => {
         const d4 = {
-            causesIshikawa: [{ category: 'Machine', description: 'Spindle bearing worn', metricValue: '0,32mm', isRootCause: 'Y' }],
-            fiveWhyChain: [{ stepNo: 1, answer: 'Bearing was never on the PM plan', evidenceCitation: 'EQ log' }],
+            causesIshikawa: [{ category: 'Machine', description: 'Bạc đạn rotor mòn', metricValue: '0,32 mm', isRootCause: 'Y' }],
+            fiveWhyChain: [{ stepNo: 1, answer: 'Bạc đạn chưa có trong kế hoạch bảo trì', evidenceCitation: 'nhật ký' }],
         };
         const result = buildMaintenancePlan(plan({ d4Result: d4 }));
         expect(result.proposals[0].controlType).toBe('preventive-maintenance');
         expect(result.proposals[0].interval).toBeNull();
         expect(result.stops.map((s) => s.type)).toEqual(['unverified-facts']);
-        expect(extractInterval(['0,32mm', 'Spindle bearing worn'])).toBeNull();
+        expect(extractInterval(['0,32 mm', 'Bạc đạn rotor mòn'])).toBeNull();
+        expect(extractInterval('Bảo trì định kỳ 6 tháng')).toMatchObject({ limit: 6, unit: 'tháng', actual: null });
     });
 
     it('no controllable why → outside-scope, only "increase inspection frequency", interval null', () => {
         const d4 = {
-            causesIshikawa: [{ category: 'Environment', description: 'Plant flooded', isRootCause: 'Y' }],
+            causesIshikawa: [{ category: 'Environment', description: 'Phòng bị ngập', isRootCause: 'Y' }],
             fiveWhyChain: [
-                { stepNo: 1, answer: 'Parts corroded after the flood', evidenceCitation: 'report' },
-                { stepNo: 2, answer: 'Typhoon caused a grid power outage for 3 days', evidenceCitation: 'utility notice' },
-            ].map((w) => ({ ...w, answer: `${w.answer} (natural disaster)` })),
+                { stepNo: 1, answer: 'Bo mạch ẩm sau lũ lụt', evidenceCitation: 'biên bản' },
+                { stepNo: 2, answer: 'Bão gây mất điện lưới ba ngày', evidenceCitation: 'thông báo điện lực' },
+            ],
         };
         const result = buildMaintenancePlan(plan({ d4Result: d4 }));
         expect(result.stops.map((s) => s.type)).toEqual(['outside-scope']);
@@ -121,11 +122,11 @@ describe('maintenance rules', () => {
     it('cites closed same-type cases only when they share the root-cause category', () => {
         const result = buildMaintenancePlan(plan({
             history: [
-                { notificationId: '8D-A', foundDate: '2026-06-01', completionDate: '2026-06-20', rootCauseCategory: 'Machine', preventiveActions: ['Tool-life counter'] },
-                { notificationId: '8D-B', foundDate: '2026-07-01', completionDate: '2026-07-20', rootCauseCategory: 'Method', preventiveActions: [] },
+                { incidentId: 'INC-A', foundDate: '2026-06-01', completionDate: '2026-06-20', rootCauseCategory: 'Machine', preventiveActions: ['Ghi giờ chạy ống bơm'] },
+                { incidentId: 'INC-B', foundDate: '2026-07-01', completionDate: '2026-07-20', rootCauseCategory: 'Method', preventiveActions: [] },
             ],
         }));
-        expect(result.proposals[0].sourceCaseIds).toEqual(['8D-1', '8D-A']);
+        expect(result.proposals[0].sourceCaseIds).toEqual(['INC-1', 'INC-A']);
         expect(result.intervals.actionDate).toBe('2026-07-20');
         expect(result.intervals.after).toEqual([92]);
     });
@@ -135,19 +136,19 @@ describe('maintenance rules', () => {
             id, controlType: 'preventive-maintenance', task: `task ${id}`, interval: null, owner: null,
             rootCauseCategory: 'Machine', whyStepUsed: 1, sourceCaseIds: ['8D-X'], status, decidedBy: 'qe', decidedAt,
         });
-        const report = (ID: string, defectCode: string, workCenterId: string, foundDate: string, proposals: unknown[]) => ({
-            ID, notificationId: `8D-${ID}`, defectCode, defectText: `text ${defectCode}`, workCenterId, workCenterDesc: null, foundDate,
+        const report = (ID: string, incidentTypeCode: string, equipmentClass: string, foundDate: string, proposals: unknown[]) => ({
+            ID, incidentId: `INC-${ID}`, incidentTypeCode, incidentTypeText: `text ${incidentTypeCode}`, equipmentClass, foundDate,
             plan: { proposals },
         });
 
-        it('groups approved proposals by defect type and drops Proposed / Rejected ones', () => {
+        it('groups approved proposals by incident type and drops Proposed / Rejected ones', () => {
             const groups = groupMaintenanceHistory([
                 report('1', 'DEF-A', 'WC-1', '2026-01-01', [proposal('a', 'Approved', '2026-02-01'), proposal('b', 'Rejected', '2026-02-02'), proposal('c', 'Proposed', null)]),
                 report('2', 'DEF-A', 'WC-1', '2026-03-01', [proposal('d', 'Approved', '2026-04-01')]),
                 report('3', 'DEF-B', 'WC-2', '2026-01-05', [proposal('e', 'Rejected', '2026-02-05')]),
             ], []);
             expect(groups).toHaveLength(1);
-            expect(groups[0]).toMatchObject({ defectCode: 'DEF-A', workCenterId: 'WC-1', occurrenceCount: 2, latestGapDays: 59 });
+            expect(groups[0]).toMatchObject({ incidentTypeCode: 'DEF-A', equipmentClass: 'WC-1', occurrenceCount: 2, latestGapDays: 59 });
             expect(groups[0].proposals.map((p) => p.id)).toEqual(['d', 'a']);
             expect(groups[0].proposals[0].reportID).toBe('2');
         });
@@ -160,9 +161,9 @@ describe('maintenance rules', () => {
             const [withLibrary] = groupMaintenanceHistory(
                 [report('1', 'DEF-A', 'WC-1', '2026-03-01', [proposal('a', 'Approved', '2026-04-01')])],
                 [
-                    { notificationId: '8D-1', defectCode: 'DEF-A', workCenterId: 'WC-1', foundDate: '2026-03-01' },
-                    { notificationId: '8D-OLD', defectCode: 'DEF-A', workCenterId: 'WC-1', foundDate: '2026-02-19' },
-                    { notificationId: '8D-OTHER', defectCode: 'DEF-A', workCenterId: 'WC-9', foundDate: '2026-02-01' },
+                    { incidentId: 'INC-1', incidentTypeCode: 'DEF-A', equipmentClass: 'WC-1', foundDate: '2026-03-01' },
+                    { incidentId: 'INC-OLD', incidentTypeCode: 'DEF-A', equipmentClass: 'WC-1', foundDate: '2026-02-19' },
+                    { incidentId: 'INC-OTHER', incidentTypeCode: 'DEF-A', equipmentClass: 'WC-9', foundDate: '2026-02-01' },
                 ],
             );
             expect(withLibrary.occurrenceCount).toBe(2);
@@ -174,7 +175,7 @@ describe('maintenance rules', () => {
                 report('1', 'DEF-OLD', 'WC-1', '2026-01-01', [proposal('a', 'Approved', '2026-02-01')]),
                 report('2', 'DEF-NEW', 'WC-1', '2026-01-01', [proposal('b', 'Approved', '2026-05-01')]),
             ], []);
-            expect(groups.map((g) => g.defectCode)).toEqual(['DEF-NEW', 'DEF-OLD']);
+            expect(groups.map((g) => g.incidentTypeCode)).toEqual(['DEF-NEW', 'DEF-OLD']);
         });
     });
 
@@ -184,6 +185,6 @@ describe('maintenance rules', () => {
         expect(proposal).toMatchObject({ status: 'Approved', decidedBy: 'alice', note: 'ok' });
         const again = carryDecisions(decided, buildMaintenancePlan(plan({})));
         expect(again.proposals[0].status).toBe('Approved');
-        expect(() => applyDecision(first, 'nope', 'reject', null, 'alice')).toThrow(/not found/);
+        expect(() => applyDecision(first, 'nope', 'reject', null, 'alice')).toThrow(/Không tìm thấy/);
     });
 });

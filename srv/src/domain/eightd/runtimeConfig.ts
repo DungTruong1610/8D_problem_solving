@@ -289,7 +289,6 @@ export function buildFlexibleResponseSchema(configs: Partial<Record<DisciplineCo
         type: 'object',
         properties: {
             internalSummary: { type: 'string' },
-            customerSummary: { type: 'string', nullable: true },
             disciplines: {
                 type: 'array',
                 minItems: 8,
@@ -297,7 +296,7 @@ export function buildFlexibleResponseSchema(configs: Partial<Record<DisciplineCo
                 items: { type: 'object', properties: disciplineProperties, required: Object.keys(disciplineProperties) },
             },
         },
-        required: ['internalSummary', 'customerSummary', 'disciplines'],
+        required: ['internalSummary', 'disciplines'],
     };
 }
 
@@ -378,6 +377,10 @@ const DEFAULT_MAX_ITEM_STRING = 240;
  */
 const DEFAULT_MAX_FIELD_STRING = 700;
 
+/** The why chain is never forced, whatever the form says: without evidence an empty one is the honest answer. */
+const minItemsOf = (field: RuntimeFormField): number | undefined =>
+    (field.key === 'rootCause.fiveWhy' ? undefined : field.constraints.minItems);
+
 function fieldSchema(field: RuntimeFormField): Record<string, unknown> | null {
     const type = JSON_TYPE[field.type] ?? 'string';
 
@@ -387,7 +390,7 @@ function fieldSchema(field: RuntimeFormField): Record<string, unknown> | null {
         return {
             type: 'array',
             items,
-            ...(field.constraints.minItems ? { minItems: field.constraints.minItems } : {}),
+            ...(minItemsOf(field) ? { minItems: minItemsOf(field) } : {}),
             maxItems: field.constraints.maxItems ?? DEFAULT_MAX_ITEMS,
         };
     }
@@ -486,20 +489,21 @@ export function validateFlexibleResult(discipline: DisciplineDraft, config: Runt
         const value = getPath(discipline.data, field.key);
         const path = `data.${field.key}`;
         const add = (message: string, severity: ValidationViolation['severity'] = 'error', ruleId = `field:${field.key}`) => violations.push({ ruleId, path, severity, message });
-        if (field.constraints.required && (value === undefined || value === null || value === '')) add(`${field.label} is required`);
+        if (field.constraints.required && (value === undefined || value === null || value === '')) add(`Thiếu ${field.label}`);
         if (value === undefined || value === null) continue;
-        if (!matchesType(value, field.type)) { add(`${field.label} must be ${field.type}`); continue; }
+        if (!matchesType(value, field.type)) { add(`${field.label} phải có kiểu ${field.type}`); continue; }
         if (typeof value === 'string') {
-            if (field.constraints.minLength !== undefined && value.length < field.constraints.minLength) add(`${field.label} is shorter than ${field.constraints.minLength}`);
-            if (field.constraints.maxLength !== undefined && value.length > field.constraints.maxLength) add(`${field.label} is longer than ${field.constraints.maxLength}`);
-            if (field.constraints.pattern && !new RegExp(field.constraints.pattern).test(value)) add(`${field.label} does not match the configured pattern`);
+            if (field.constraints.minLength !== undefined && value.length < field.constraints.minLength) add(`${field.label} ngắn hơn ${field.constraints.minLength} ký tự`);
+            if (field.constraints.maxLength !== undefined && value.length > field.constraints.maxLength) add(`${field.label} dài hơn ${field.constraints.maxLength} ký tự`);
+            if (field.constraints.pattern && !new RegExp(field.constraints.pattern).test(value)) add(`${field.label} không đúng định dạng đã cấu hình`);
         }
         if (typeof value === 'number') {
-            if (field.constraints.min !== undefined && value < field.constraints.min) add(`${field.label} is below ${field.constraints.min}`);
-            if (field.constraints.max !== undefined && value > field.constraints.max) add(`${field.label} is above ${field.constraints.max}`);
+            if (field.constraints.min !== undefined && value < field.constraints.min) add(`${field.label} nhỏ hơn ${field.constraints.min}`);
+            if (field.constraints.max !== undefined && value > field.constraints.max) add(`${field.label} lớn hơn ${field.constraints.max}`);
         }
-        if (Array.isArray(value) && field.constraints.minItems !== undefined && value.length < field.constraints.minItems) add(`${field.label} requires at least ${field.constraints.minItems} items`);
-        if (field.constraints.enum && !field.constraints.enum.includes(value)) add(`${field.label} is not an allowed value`);
+        const minItems = minItemsOf(field);
+        if (Array.isArray(value) && minItems !== undefined && value.length < minItems) add(`${field.label} cần ít nhất ${minItems} mục`);
+        if (field.constraints.enum && !field.constraints.enum.includes(value)) add(`${field.label} không thuộc danh sách giá trị cho phép`);
     }
     for (const rule of config.rules.filter((item) => item.enabled)) {
         const value = getPath(discipline.data, rule.field ?? 'content') ?? getPath(discipline, rule.field ?? 'content');

@@ -29,7 +29,6 @@ import {
 import { explainScore, scoreCase, type ScorableCase } from '../domain/eightd/precedent/scoring';
 import { buildSourceFieldCatalog, parseAttributes } from '../domain/eightd/precedent/sourceFields';
 import { HISTORICAL_CASES } from '../domain/eightd/precedent/precedentRepository';
-import { getGraphSettings, inspectStepProfiles } from '../domain/eightd/graph/settings';
 
 const LOG = cds.log('ai-admin');
 
@@ -406,27 +405,27 @@ async function getAvailableModels(activity?: string): Promise<string> {
 /**
  * Chấm thử hai case bằng MỘT profile.
  *
- * Nhận mã notification chứ không nhận UUID: admin nhìn thấy mã case trên màn
+ * Nhận mã sự cố chứ không nhận UUID: admin nhìn thấy mã case trên màn
  * hình, không nhìn thấy khoá kỹ thuật.
  */
 async function previewScore(caseA?: string, caseB?: string, profileKey?: string): Promise<string> {
   if (!caseA?.trim() || !caseB?.trim()) {
-    return JSON.stringify({ error: 'caseA và caseB là bắt buộc (mã notification).' });
+    return JSON.stringify({ error: 'caseA và caseB là bắt buộc (mã sự cố).' });
   }
 
   const cols = [
-    'notificationId', 'symptomShortText', 'workCenterId', 'defectCode',
-    'defectText', 'defectKeywords', 'materialId', 'materialFamily',
+    'incidentId', 'symptomShortText', 'departmentId', 'incidentTypeCode',
+    'incidentTypeText', 'errorCode', 'equipmentClass', 'equipmentModel', 'incidentKeywords', 'searchKeywords',
     // Thiếu hai cột này thì `cosineSimilarity` trả null và tiêu chí ngữ nghĩa
     // luôn cho 0 điểm — ô chấm thử trên UI sẽ mâu thuẫn với kết quả thật của
     // `findPrecedents`, mà không có gì báo là do đâu.
     'embedding', 'embeddingModel',
-    // Cùng lý do, cho nhóm tiêu chí trỏ vào đường dẫn payload SAP.
+    // Cùng lý do, cho nhóm tiêu chí trỏ vào đường dẫn trong payload.
     'attributesJson',
   ];
 
-  const a = (await SELECT.one.from(HISTORICAL_CASES).columns(...cols).where({ notificationId: caseA.trim() })) as any;
-  const b = (await SELECT.one.from(HISTORICAL_CASES).columns(...cols).where({ notificationId: caseB.trim() })) as any;
+  const a = (await SELECT.one.from(HISTORICAL_CASES).columns(...cols).where({ incidentId: caseA.trim() })) as any;
+  const b = (await SELECT.one.from(HISTORICAL_CASES).columns(...cols).where({ incidentId: caseB.trim() })) as any;
 
   const missing = [!a && caseA, !b && caseB].filter(Boolean);
   if (missing.length) {
@@ -442,8 +441,8 @@ async function previewScore(caseA?: string, caseB?: string, profileKey?: string)
 
   const { bindings } = await getProfileConfig();
   return JSON.stringify({
-    caseA: { notificationId: a.notificationId, symptomShortText: a.symptomShortText },
-    caseB: { notificationId: b.notificationId, symptomShortText: b.symptomShortText },
+    caseA: { incidentId: a.incidentId, symptomShortText: a.symptomShortText },
+    caseB: { incidentId: b.incidentId, symptomShortText: b.symptomShortText },
     profileKey: profile.profileKey,
     profileLabel: profile.label,
     minScore: profile.minScore,
@@ -458,7 +457,7 @@ async function previewScore(caseA?: string, caseB?: string, profileKey?: string)
 }
 
 /**
- * Mọi field SAP gửi lên, quét từ payload thật trong kho.
+ * Mọi field của payload, quét từ kho.
  *
  * Quét cả kho chứ không lấy mẫu: một field chỉ xuất hiện ở hai case trong mười
  * hai vẫn là một field so được, và nó chính là loại field mà lấy mẫu sẽ bỏ sót.
@@ -466,7 +465,7 @@ async function previewScore(caseA?: string, caseB?: string, profileKey?: string)
  */
 async function getSourceFieldCatalog(): Promise<string> {
   try {
-    const rows = (await SELECT.from(HISTORICAL_CASES).columns('sourcePayload').orderBy('notificationId')) as Record<string, any>[];
+    const rows = (await SELECT.from(HISTORICAL_CASES).columns('sourcePayload').orderBy('incidentId')) as Record<string, any>[];
     const payloads = rows.flatMap((r) => {
       try {
         return r.sourcePayload ? [JSON.parse(r.sourcePayload)] : [];
@@ -517,75 +516,10 @@ async function resetRetrievalConfig(scope = 'all'): Promise<string> {
   return JSON.stringify({ reset: wanted, profiles, bindings });
 }
 
-/**
- * Các entity CHỈ có tác dụng khi engine truy hồi là `scoring`.
- *
- * Engine graph không đọc một dòng nào trong số này, và cũng không gọi embedding.
- */
-const SCORING_ONLY_ENTITIES = [
-  'SimilarityCriteria', 'RetrievalSettings',
-  'RetrievalProfiles', 'ProfileCriteria', 'StepRetrievalBindings',
-] as const;
-
-/** Các entity chỉ có tác dụng khi engine là `graph`. Quan hệ ngược lại hoàn toàn. */
-const GRAPH_ONLY_ENTITIES = ['GraphStepParams'] as const;
-
-/**
- * Nói cho admin biết khi thứ họ vừa lưu KHÔNG có tác dụng ở engine đang chạy.
- *
- * ── Vì sao cảnh báo lúc LƯU chứ không phải lúc mở màn hình ──
- * Lúc mở màn hình, người ta chưa có ý định gì. Khoảnh khắc hiểu lầm xảy ra là
- * khoảnh khắc bấm lưu và tin rằng mình vừa đổi được hành vi của hệ thống. Không
- * có dòng này thì màn hình báo "đã lưu", dữ liệu đúng là đã lưu thật, mà kết quả
- * phân tích không đổi một chút nào — không lỗi, không log, không manh mối.
- *
- * Dùng `req.info` chứ không `req.reject`: cấu hình vẫn hợp lệ và vẫn nên được
- * lưu. Người ta có thể đang chuẩn bị trước cho lần đổi engine. Cái sai duy nhất
- * là tưởng nó đang chạy.
- */
-async function warnIfEngineMismatch(req: any): Promise<void> {
-  const entity = String(req.target?.name ?? '').split('.').pop() ?? '';
-  const scoringOnly = (SCORING_ONLY_ENTITIES as readonly string[]).includes(entity);
-  const graphOnly = (GRAPH_ONLY_ENTITIES as readonly string[]).includes(entity);
-  if (!scoringOnly && !graphOnly) return;
-
-  const { engine } = await getGraphSettings();
-
-  if (scoringOnly && engine === 'graph') {
-    req.info(
-      `Đã lưu, nhưng engine truy hồi đang là "graph" nên ${entity} KHÔNG có tác dụng: `
-      + 'engine graph không đọc trọng số chấm điểm và không dùng embedding. '
-      + 'Chỉnh trọng số của graph ở GraphStepParams, hoặc đổi '
-      + 'GraphRetrievalSettings.engine về "scoring".',
-    );
-  }
-  if (graphOnly && engine !== 'graph') {
-    req.info(
-      `Đã lưu, nhưng engine truy hồi đang là "${engine}" nên ${entity} chưa có tác dụng. `
-      + 'Đặt GraphRetrievalSettings.engine = "graph" để dùng.',
-    );
-  }
-}
-
 /** Gắn handler vào service. Gọi từ hook `serving` trong srv/server.ts. */
 export function registerAiAdminHandlers(srv: any): void {
-  // Sau khi lưu, không phải trước: cấu hình vẫn hợp lệ và vẫn được lưu bình thường.
-  for (const entity of [...SCORING_ONLY_ENTITIES, ...GRAPH_ONLY_ENTITIES]) {
-    srv.after(['CREATE', 'UPDATE', 'DELETE'], entity, async (_: unknown, req: any) => {
-      await warnIfEngineMismatch(req).catch(() => { /* cảnh báo hỏng không được làm hỏng lưu */ });
-    });
-  }
-
   srv.on('syncModels', async () => syncModels());
   srv.on('getAvailableModels', async (req: any) => getAvailableModels(req.data?.activity));
-
-  srv.on('graphStepDiagnostics', async () => {
-    const [{ engine, maxKeywords, fallbackEnabled }, steps] = await Promise.all([
-      getGraphSettings(),
-      inspectStepProfiles(),
-    ]);
-    return JSON.stringify({ engine, maxKeywords, fallbackEnabled, steps });
-  });
 
   srv.on('previewScore', async (req: any) =>
     previewScore(req.data?.caseA, req.data?.caseB, req.data?.profileKey));

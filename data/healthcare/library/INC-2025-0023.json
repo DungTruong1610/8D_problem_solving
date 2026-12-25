@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0023",
+  "symptomShortText": "Máy nước tiểu U01 loại liên tiếp que thử do que đổi màu",
+  "description": "Máy báo lỗi que thử; que trong hộp đã mở bị sẫm màu.",
+  "recordStatus": "Closed",
+  "severity": "Low",
+  "foundDate": "2025-10-10",
+  "completionDate": "2025-10-22",
+  "referenceNumber": "PBSC-2025-0023",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-U01",
+    "name": "Máy phân tích nước tiểu U01",
+    "equipmentClass": "urine-analyzer",
+    "model": "UA-300 (giả lập)",
+    "location": "Phòng nước tiểu"
+  },
+  "incidentType": {
+    "code": "EQ-CONSUMABLE",
+    "text": "Gián đoạn do vật tư/hóa chất"
+  },
+  "errorCode": "U-STR-03",
+  "operationalImpact": {
+    "description": "Chậm kết quả tổng phân tích nước tiểu",
+    "affectedCount": 25,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-U01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy phân tích nước tiểu U01 (LAB-U01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 10/10/2025 08:40\nThời điểm gửi báo cáo: 10/10/2025 09:00\nMô tả: Que thử bị đổi màu trước khi nhúng.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-U01",
+      "text": "Nhật ký thiết bị LAB-U01 ngày 10/10/2025\n10/10/2025 08:30 Nạp que từ hộp đã mở\n10/10/2025 08:40 U-STR-03 Que thử không đạt kiểm tra nền, dừng nạp\n10/10/2025 09:15 Mở hộp que mới, chạy nội kiểm\n10/10/2025 09:35 Nội kiểm đạt, máy chạy lại",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra hộp que",
+      "text": "Hộp que mở nắp trong khay máy qua ngày, gói hút ẩm đã bị bỏ.\nKhông có quy định đậy nắp và ghi ngày mở hộp.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Kiểm tra 4 tuần: mọi hộp có ngày mở và đậy nắp; không còn que đổi màu.\nNgười xác minh: Chuyên viên QLCL 1, ngày 22/10/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-10-10T08:40:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-22T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-10-10T08:40:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-22T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-10-10T09:00:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-22T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-10-10T09:35:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-22T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-U01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-22T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Màu nền que thử trước khi dùng",
+      "reading": "Sẫm màu",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "LAB-U01"
+    },
+    {
+      "checkItem": "Độ ẩm phòng máy",
+      "reading": "68",
+      "lowerLimit": 30,
+      "upperLimit": 70,
+      "uom": "%",
+      "result": "Pass",
+      "equipmentId": "LAB-U01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Que thử bị hút ẩm vì không có quy định bảo quản hộp đã mở",
+      "metricValue": "Hộp mở qua ngày, thiếu gói hút ẩm",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Đầu đọc quang bẩn",
+      "metricValue": "Que mới đọc đạt",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao que bị loại?",
+      "answer": "Que đổi màu nền.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao đổi màu? (nguyên nhân gốc)",
+      "answer": "Hộp để mở qua ngày, mất gói hút ẩm.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Bỏ hộp que đã mở và dùng hộp mới đã chạy nội kiểm",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-10-10",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Ghi ngày mở và đậy nắp sau mỗi lần lấy que",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-10-22",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Đưa bảo quản que thử vào quy trình hóa chất, vật tư của khoa",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-10-22",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lỗi với hộp que đã mở",
+    "isNot": "Hộp mới không lỗi",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Quan sát trực tiếp que trước khi dùng",
+    "whatDidnt": "Gói hút ẩm bị bỏ vì không biết tác dụng"
+  }
+}

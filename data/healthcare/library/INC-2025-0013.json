@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0013",
+  "symptomShortText": "Máy huyết học H01 tắt đột ngột khi điện chớp dù có bộ lưu điện",
+  "description": "Điện chớp ngắn, máy và máy tính trạm tắt ngay.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-06-17",
+  "completionDate": "2025-07-01",
+  "referenceNumber": "PBSC-2025-0013",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-H01",
+    "name": "Máy huyết học H01",
+    "equipmentClass": "hematology-analyzer",
+    "model": "HX-500 (giả lập)",
+    "location": "Phòng máy huyết học"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "PWR-UPS-01",
+  "operationalImpact": {
+    "description": "Dừng chạy công thức máu buổi chiều",
+    "affectedCount": 22,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-H01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy huyết học H01 (HEM-H01)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 17/06/2025 15:12\nThời điểm gửi báo cáo: 17/06/2025 15:20\nMô tả: Điện nháy một cái, máy huyết học H01 tắt hẳn mặc dù cắm bộ lưu điện.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-H01",
+      "text": "Nhật ký thiết bị HEM-H01 ngày 17/06/2025\n17/06/2025 15:11 Bộ lưu điện chuyển sang pin\n17/06/2025 15:12 PWR-UPS-01 Mất nguồn, máy tắt đột ngột\n17/06/2025 15:50 Đấu tạm qua bộ lưu điện dự phòng\n17/06/2025 16:40 Khởi động xong, chạy nền đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra bộ lưu điện",
+      "text": "Ắc quy bộ lưu điện 4 năm tuổi, thời gian duy trì gần 0 phút.\nKế hoạch bảo trì không có hạng mục thử tải bộ lưu điện.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Thử tải sau thay ắc quy đạt 18 phút; thử lại sau 3 tháng đạt 17 phút.\nNgười xác minh: Chuyên viên QLCL 1, ngày 01/07/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-06-17T15:12:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-01T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-06-17T15:12:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-01T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-06-17T15:20:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-01T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-06-17T16:40:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-01T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-H01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-07-01T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Thời gian duy trì của bộ lưu điện",
+      "reading": "0.5",
+      "lowerLimit": 10,
+      "upperLimit": null,
+      "uom": "phút",
+      "result": "Fail",
+      "equipmentId": "HEM-H01"
+    },
+    {
+      "checkItem": "Điện áp nguồn cấp",
+      "reading": "218",
+      "lowerLimit": 209,
+      "upperLimit": 231,
+      "uom": "V",
+      "result": "Pass",
+      "equipmentId": "HEM-H01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Bộ lưu điện không nằm trong kế hoạch bảo trì, không được thử tải định kỳ",
+      "metricValue": "Ắc quy 4 năm, duy trì 0.5 phút",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Nguồn trong của máy huyết học hỏng",
+      "metricValue": "Máy khởi động bình thường qua nguồn khác",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy tắt?",
+      "answer": "Bộ lưu điện không giữ được tải khi điện chớp.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao bộ lưu điện không giữ được tải?",
+      "answer": "Ắc quy đã suy giảm.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao không phát hiện trước? (nguyên nhân gốc)",
+      "answer": "Không thử tải định kỳ.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Đấu máy qua bộ lưu điện dự phòng và kiểm tra lại kết quả đang chạy dở",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-06-17",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay ắc quy bộ lưu điện",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-07-01",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Đưa mọi bộ lưu điện phòng xét nghiệm vào kế hoạch thử tải 6 tháng",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-07-01",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Máy sau bộ lưu điện này bị tắt",
+    "isNot": "Máy cắm bộ lưu điện mới hơn vẫn chạy",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-PWR-01",
+    "description": "Mất nguồn hoặc quá tải bộ lưu điện tại khu xét nghiệm"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Sự kiện chuyển pin trong nhật ký xác nhận nguyên nhân nguồn",
+    "whatDidnt": "Tuổi ắc quy không được ghi trên thiết bị"
+  }
+}

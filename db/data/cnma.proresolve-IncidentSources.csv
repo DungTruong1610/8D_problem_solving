@@ -1,0 +1,137 @@
+ID;createdAt;createdBy;modifiedAt;modifiedBy;incident_ID;sourceId;kind;title;text;origin;recordedBy
+20000000-0000-4000-8000-000000000101;2026-12-12T00:00:00Z;seed;2026-12-12T00:00:00Z;seed;10000000-0000-4000-8000-000000000001;S1;incident-slip;Phiếu báo sự cố LAB-A01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy sinh hóa A01 (LAB-A01)
+Khoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1
+Thời điểm thiết bị ngừng: 08:05 ngày 12/12/2026
+Thời điểm phát hiện: 08:06
+Thời điểm gửi báo cáo: 08:15
+Mô tả: Máy dừng hút mẫu, màn hình báo lỗi E-PMP-12. 18 mẫu đang chờ được chuyển sang máy LAB-A02.";manual;KTV Hóa sinh 1
+20000000-0000-4000-8000-000000000102;2026-12-12T00:00:00Z;seed;2026-12-12T00:00:00Z;seed;10000000-0000-4000-8000-000000000001;S2;device-log;Nhật ký máy LAB-A01;"Nhật ký máy LAB-A01 ngày 12/12/2026
+07:40 Khởi động ca, áp suất bơm rửa 1.2 bar
+07:55 Áp suất bơm rửa 1.1 bar, cảnh báo mức 1
+08:05 E-PMP-12 Áp suất bơm rửa thấp, dừng hút mẫu
+08:20 Vào chế độ bảo trì, kiểm tra đường rửa
+08:32 Tháo bộ lọc đầu vào đường rửa, lọc bám cặn
+08:40 Lắp bộ lọc mới
+08:47 Áp suất bơm rửa 1.4 bar, máy trở lại trạng thái sẵn sàng";import;KTV Hóa sinh 1
+20000000-0000-4000-8000-000000000103;2026-12-12T00:00:00Z;seed;2026-12-12T00:00:00Z;seed;10000000-0000-4000-8000-000000000001;S3;handover-note;Biên bản bàn giao ca sáng 12/12;"Biên bản bàn giao ca sáng 12/12/2026
+Người giao: KTV Hóa sinh 2. Người nhận: KTV Hóa sinh 1.
+Máy A01 lúc giao ca đang hoạt động.
+Ghi chú: tối 11/12 có một lần cảnh báo áp suất bơm rửa, máy tự chạy tiếp.";manual;KTV Hóa sinh 1
+20000000-0000-4000-8000-000000000104;2026-12-12T00:00:00Z;seed;2026-12-12T00:00:00Z;seed;10000000-0000-4000-8000-000000000001;S4;maintenance-record;Hồ sơ bảo trì LAB-A01;"Hồ sơ bảo trì LAB-A01
+Lần bảo trì tháng gần nhất: 19/11/2026.
+Danh mục bảo trì tháng: vệ sinh kim hút, kiểm tra đèn quang, thay dung dịch rửa.
+Bộ lọc đầu vào đường rửa: không có ngày thay trong 6 tháng gần nhất.";manual;KTV Hóa sinh 1
+20000000-0000-4000-8000-000000000201;2026-12-20T00:00:00Z;seed;2026-12-20T00:00:00Z;seed;10000000-0000-4000-8000-000000000002;S1;handover-note;Biên bản bàn giao ca sáng;"Biên bản bàn giao ca sáng 20/12/2026
+Người giao: KTV Hóa sinh 2. Người nhận: KTV Hóa sinh 1.
+Máy A02 và A03 hoạt động bình thường.
+08:15 máy ngừng, máy sinh hóa A01 báo lỗi bơm, 18 mẫu chuyển sang A02.
+Đã báo kỹ sư thiết bị.";manual;KTV khoa Hóa sinh
+20000000-0000-4000-8000-000000000202;2026-12-20T00:00:00Z;seed;2026-12-20T00:00:00Z;seed;10000000-0000-4000-8000-000000000002;S2;device-log;Nhật ký máy LAB-A01;"Nhật ký máy LAB-A01 ngày 20/12/2026
+07:30 Khởi động ca, tự kiểm tra đạt
+07:52 Áp suất bơm rửa 1.1 bar, cảnh báo mức 1
+08:05 E-PMP-12 Áp suất bơm rửa thấp, dừng hút mẫu
+08:25 Vào chế độ bảo trì
+08:47 Áp suất bơm rửa 1.4 bar, máy trở lại trạng thái sẵn sàng";import;KTV khoa Hóa sinh
+20000000-0000-4000-8000-000000000301;2026-12-23T00:00:00Z;seed;2026-12-23T00:00:00Z;seed;10000000-0000-4000-8000-000000000003;S1;incident-slip;Phiếu báo sự cố MIC-ID01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Hệ thống vi sinh ID01 (MIC-ID01)
+Khoa: Khoa Vi sinh. Người báo: KTV Vi sinh 1
+Hệ thống dừng nhận khay lúc: 09:30 ngày 23/12/2026
+Thời điểm gửi báo cáo: 09:45
+Mô tả: Cửa nạp khay không đóng khít, màn hình báo MB-DR-07. Chưa có thời điểm khôi phục.";manual;KTV Vi sinh 1
+20000000-0000-4000-8000-000000000401;2026-10-14T00:00:00Z;seed;2026-10-14T00:00:00Z;seed;10000000-0000-4000-8000-000000000004;S1;incident-slip;Phiếu báo sự cố HEM-H02;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy huyết học H02 (HEM-H02)
+Khoa: Khoa Huyết học. Người báo: KTV Huyết học 1
+Thời điểm phát hiện: 08:05 ngày 14/10/2026
+Thời điểm gửi báo cáo: 08:10
+Mô tả: Đầu ca chưa thấy kết quả công thức máu trên hệ thống.";manual;KTV Huyết học 1
+20000000-0000-4000-8000-000000000402;2026-10-14T00:00:00Z;seed;2026-10-14T00:00:00Z;seed;10000000-0000-4000-8000-000000000004;S2;device-log;Nhật ký thiết bị HEM-H02;"Nhật ký thiết bị HEM-H02 ngày 14/10/2026
+07:40 IF-COM-02 Dịch vụ truyền kết quả không phản hồi
+09:00 Truyền bù kết quả tồn thành công";import;KTV Huyết học 1
+20000000-0000-4000-8000-000000000501;2026-10-28T00:00:00Z;seed;2026-10-28T00:00:00Z;seed;10000000-0000-4000-8000-000000000005;S1;incident-slip;Phiếu báo sự cố BB-RF02;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Tủ lạnh bảo quản máu RF02 (BB-RF02)
+Khoa: Khoa Truyền máu. Người báo: KTV Truyền máu 1
+Thời điểm phát hiện: 03:12 ngày 28/10/2026
+Thời điểm gửi báo cáo: 03:20
+Mô tả: Tủ RF02 kêu cảnh báo lúc trực đêm, cửa đóng kín.";manual;KTV Truyền máu 1
+20000000-0000-4000-8000-000000000502;2026-10-28T00:00:00Z;seed;2026-10-28T00:00:00Z;seed;10000000-0000-4000-8000-000000000005;S2;device-log;Nhật ký thiết bị BB-RF02;"Nhật ký thiết bị BB-RF02 ngày 28/10/2026
+03:10 T-ALM-01 Nhiệt độ trong tủ vượt ngưỡng trên
+05:00 Nhiệt độ về trong dải";import;KTV Truyền máu 1
+20000000-0000-4000-8000-000000000601;2026-11-05T00:00:00Z;seed;2026-11-05T00:00:00Z;seed;10000000-0000-4000-8000-000000000006;S1;incident-slip;Phiếu báo sự cố IMM-I02;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy miễn dịch I02 (IMM-I02)
+Khoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1
+Thời điểm phát hiện: 10:16 ngày 05/11/2026
+Thời điểm gửi báo cáo: 10:25
+Mô tả: Máy I02 báo lỗi trạm rửa ba lần liên tiếp.";manual;KTV Miễn dịch 1
+20000000-0000-4000-8000-000000000602;2026-11-05T00:00:00Z;seed;2026-11-05T00:00:00Z;seed;10000000-0000-4000-8000-000000000006;S2;device-log;Nhật ký thiết bị IMM-I02;"Nhật ký thiết bị IMM-I02 ngày 05/11/2026
+10:15 E-WSH-07 Lỗi trạm rửa, dừng nạp mẫu
+11:20 Kiểm tra trạm rửa đạt, máy sẵn sàng";import;KTV Miễn dịch 1
+20000000-0000-4000-8000-000000000701;2026-11-12T00:00:00Z;seed;2026-11-12T00:00:00Z;seed;10000000-0000-4000-8000-000000000007;S1;incident-slip;Phiếu báo sự cố HEM-C01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy đông máu C01 (HEM-C01)
+Khoa: Khoa Huyết học. Người báo: KTV Huyết học 2
+Thời điểm phát hiện: 13:51 ngày 12/11/2026
+Thời điểm gửi báo cáo: 14:00
+Mô tả: Phòng máy nóng, máy đông máu C01 dừng.";manual;KTV Huyết học 2
+20000000-0000-4000-8000-000000000702;2026-11-12T00:00:00Z;seed;2026-11-12T00:00:00Z;seed;10000000-0000-4000-8000-000000000007;S2;device-log;Nhật ký thiết bị HEM-C01;"Nhật ký thiết bị HEM-C01 ngày 12/11/2026
+13:50 E-TMP-02 Nhiệt độ bên trong máy vượt giới hạn, dừng máy
+15:05 Nhiệt độ trong dải, máy sẵn sàng";import;KTV Huyết học 2
+20000000-0000-4000-8000-000000000801;2026-11-20T00:00:00Z;seed;2026-11-20T00:00:00Z;seed;10000000-0000-4000-8000-000000000008;S1;incident-slip;Phiếu báo sự cố LAB-CT01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy ly tâm CT01 (LAB-CT01)
+Khoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 2
+Thời điểm phát hiện: 08:20 ngày 20/11/2026
+Thời điểm gửi báo cáo: 08:30
+Mô tả: Máy ly tâm rung mạnh rồi dừng.";manual;KTV Hóa sinh 2
+20000000-0000-4000-8000-000000000802;2026-11-20T00:00:00Z;seed;2026-11-20T00:00:00Z;seed;10000000-0000-4000-8000-000000000008;S2;device-log;Nhật ký thiết bị LAB-CT01;"Nhật ký thiết bị LAB-CT01 ngày 20/11/2026
+08:20 CT-IMB-04 Mất cân bằng rô-to, dừng máy
+09:05 Chạy thử đạt";import;KTV Hóa sinh 2
+20000000-0000-4000-8000-000000000901;2026-11-27T00:00:00Z;seed;2026-11-27T00:00:00Z;seed;10000000-0000-4000-8000-000000000009;S1;incident-slip;Phiếu báo sự cố LAB-W01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Hệ thống nước tinh khiết W01 (LAB-W01)
+Khoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1
+Thời điểm phát hiện: 07:20 ngày 27/11/2026
+Thời điểm gửi báo cáo: 07:30
+Mô tả: Không có nước cấp cho máy sinh hóa đầu ca.";manual;KTV Hóa sinh 1
+20000000-0000-4000-8000-000000000902;2026-11-27T00:00:00Z;seed;2026-11-27T00:00:00Z;seed;10000000-0000-4000-8000-000000000009;S2;device-log;Nhật ký thiết bị LAB-W01;"Nhật ký thiết bị LAB-W01 ngày 27/11/2026
+07:15 W-CND-05 Độ dẫn điện vượt ngưỡng, khóa cấp nước
+11:30 Độ dẫn điện đạt, mở cấp nước";import;KTV Hóa sinh 1
+20000000-0000-4000-8000-000000001001;2026-12-03T00:00:00Z;seed;2026-12-03T00:00:00Z;seed;10000000-0000-4000-8000-000000000010;S1;incident-slip;Phiếu báo sự cố HEM-H01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy huyết học H01 (HEM-H01)
+Khoa: Khoa Huyết học. Người báo: KTV Huyết học 1
+Thời điểm phát hiện: 14:40 ngày 03/12/2026
+Thời điểm gửi báo cáo: 14:48
+Mô tả: Điện nháy, máy H01 tắt dù cắm bộ lưu điện.";manual;KTV Huyết học 1
+20000000-0000-4000-8000-000000001002;2026-12-03T00:00:00Z;seed;2026-12-03T00:00:00Z;seed;10000000-0000-4000-8000-000000000010;S2;device-log;Nhật ký thiết bị HEM-H01;"Nhật ký thiết bị HEM-H01 ngày 03/12/2026
+14:40 PWR-UPS-01 Mất nguồn, máy tắt đột ngột
+15:55 Khởi động xong, chạy nền đạt";import;KTV Huyết học 1
+20000000-0000-4000-8000-000000001101;2026-12-09T00:00:00Z;seed;2026-12-09T00:00:00Z;seed;10000000-0000-4000-8000-000000000011;S1;incident-slip;Phiếu báo sự cố LAB-U01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy phân tích nước tiểu U01 (LAB-U01)
+Khoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 2
+Thời điểm phát hiện: 08:35 ngày 09/12/2026
+Thời điểm gửi báo cáo: 08:50
+Mô tả: Que thử sẫm màu trước khi nhúng.";manual;KTV Hóa sinh 2
+20000000-0000-4000-8000-000000001102;2026-12-09T00:00:00Z;seed;2026-12-09T00:00:00Z;seed;10000000-0000-4000-8000-000000000011;S2;device-log;Nhật ký thiết bị LAB-U01;"Nhật ký thiết bị LAB-U01 ngày 09/12/2026
+08:35 U-STR-03 Que thử không đạt kiểm tra nền, dừng nạp
+09:10 Nội kiểm đạt, máy chạy lại";import;KTV Hóa sinh 2
+20000000-0000-4000-8000-000000001201;2026-12-16T00:00:00Z;seed;2026-12-16T00:00:00Z;seed;10000000-0000-4000-8000-000000000012;S1;incident-slip;Phiếu báo sự cố IMM-I01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy miễn dịch I01 (IMM-I01)
+Khoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 2
+Thời điểm phát hiện: 07:55 ngày 16/12/2026
+Thời điểm gửi báo cáo: 08:05
+Mô tả: Nội kiểm đầu ca không đạt, chạy lại vẫn lệch.";manual;KTV Miễn dịch 2
+20000000-0000-4000-8000-000000001202;2026-12-16T00:00:00Z;seed;2026-12-16T00:00:00Z;seed;10000000-0000-4000-8000-000000000012;S2;device-log;Nhật ký thiết bị IMM-I01;"Nhật ký thiết bị IMM-I01 ngày 16/12/2026
+07:55 Nội kiểm không đạt, khóa trả xét nghiệm liên quan";import;KTV Miễn dịch 2
+20000000-0000-4000-8000-000000001301;2026-12-21T00:00:00Z;seed;2026-12-21T00:00:00Z;seed;10000000-0000-4000-8000-000000000013;S1;incident-slip;Phiếu báo sự cố MIC-IN01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Tủ ấm vi sinh IN01 (MIC-IN01)
+Khoa: Khoa Vi sinh. Người báo: KTV Vi sinh 1
+Thời điểm phát hiện: 07:05 ngày 21/12/2026
+Thời điểm gửi báo cáo: 07:15
+Mô tả: Đầu ca thấy tủ ấm IN01 báo đỏ.";manual;KTV Vi sinh 1
+20000000-0000-4000-8000-000000001302;2026-12-21T00:00:00Z;seed;2026-12-21T00:00:00Z;seed;10000000-0000-4000-8000-000000000013;S2;device-log;Nhật ký thiết bị MIC-IN01;"Nhật ký thiết bị MIC-IN01 ngày 21/12/2026
+06:50 T-ALM-01 Nhiệt độ buồng ủ vượt dải";import;KTV Vi sinh 1
+20000000-0000-4000-8000-000000001401;2026-12-24T00:00:00Z;seed;2026-12-24T00:00:00Z;seed;10000000-0000-4000-8000-000000000014;S1;incident-slip;Phiếu báo sự cố BB-CT01;"PHIẾU BÁO SỰ CỐ THIẾT BỊ
+Thiết bị: Máy ly tâm lạnh ngân hàng máu CT01 (BB-CT01)
+Khoa: Khoa Truyền máu. Người báo: KTV Truyền máu 2
+Thời điểm phát hiện: 08:00 ngày 24/12/2026
+Thời điểm gửi báo cáo: 08:12
+Mô tả: Tốc độ đo thấp hơn cài đặt, đã dán nhãn ngừng sử dụng.";manual;KTV Truyền máu 2
+20000000-0000-4000-8000-000000001402;2026-12-24T00:00:00Z;seed;2026-12-24T00:00:00Z;seed;10000000-0000-4000-8000-000000000014;S2;device-log;Nhật ký thiết bị BB-CT01;"Nhật ký thiết bị BB-CT01 ngày 24/12/2026
+08:00 CT-SPD-02 Tốc độ đo không đạt, ngừng sử dụng máy";import;KTV Truyền máu 2

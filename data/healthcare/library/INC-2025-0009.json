@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0009",
+  "symptomShortText": "Máy huyết học H02 không truyền kết quả sau khi máy tính trạm cập nhật qua đêm",
+  "description": "Đầu ca kết quả không sang hệ thống thông tin xét nghiệm; máy phân tích vẫn chạy.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-04-29",
+  "completionDate": "2025-05-09",
+  "referenceNumber": "PBSC-2025-0009",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-H02",
+    "name": "Máy huyết học H02",
+    "equipmentClass": "hematology-analyzer",
+    "model": "HX-500 (giả lập)",
+    "location": "Phòng máy huyết học"
+  },
+  "incidentType": {
+    "code": "IT-INTERFACE",
+    "text": "Gián đoạn kết nối dữ liệu"
+  },
+  "errorCode": "IF-COM-02",
+  "operationalImpact": {
+    "description": "Kết quả đầu ca bị giữ trên máy",
+    "affectedCount": 29,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-H02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy huyết học H02 (HEM-H02)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 29/04/2025 07:35\nThời điểm gửi báo cáo: 29/04/2025 07:42\nMô tả: Đầu ca gọi hỏi kết quả công thức máu nhưng trên hệ thống chưa có.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-H02",
+      "text": "Nhật ký thiết bị HEM-H02 ngày 29/04/2025\n29/04/2025 06:45 Máy tính trạm khởi động lại sau cập nhật hệ điều hành\n29/04/2025 06:50 IF-COM-02 Dịch vụ truyền kết quả không chạy\n29/04/2025 08:10 Công nghệ thông tin khởi động dịch vụ truyền kết quả\n29/04/2025 08:30 Truyền bù đủ kết quả tồn",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra máy tính trạm",
+      "text": "Dịch vụ truyền kết quả đặt khởi động thủ công.\nCập nhật hệ điều hành chạy tự động, không theo lịch được khoa và công nghệ thông tin thống nhất.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Qua 3 đợt cập nhật tiếp theo theo lịch, dịch vụ tự chạy lại, không mất truyền.\nNgười xác minh: Chuyên viên QLCL 1, ngày 09/05/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-04-29T06:50:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-05-09T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-04-29T07:35:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-05-09T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-04-29T07:42:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-05-09T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-04-29T08:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-05-09T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-H02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-05-09T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Trạng thái dịch vụ truyền kết quả",
+      "reading": "Đã dừng",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "HEM-H02"
+    },
+    {
+      "checkItem": "Cáp mạng và cổng kết nối máy",
+      "reading": "Tín hiệu tốt",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "HEM-H02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Cập nhật máy tính trạm không qua quản lý thay đổi nên dịch vụ truyền kết quả không được đặt tự khởi động và kiểm tra lại",
+      "metricValue": "Dịch vụ đặt khởi động thủ công",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Cổng nối tiếp của máy phân tích hỏng",
+      "metricValue": "Tín hiệu tốt",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao không truyền kết quả?",
+      "answer": "Dịch vụ truyền kết quả không chạy.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao dịch vụ không chạy?",
+      "answer": "Máy tính khởi động lại sau cập nhật và dịch vụ đặt thủ công.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao cập nhật gây gián đoạn mà không được kiểm tra? (nguyên nhân gốc)",
+      "answer": "Không có quản lý thay đổi cho cập nhật máy tính trạm.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Khởi động dịch vụ và đối chiếu số kết quả truyền bù",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-04-29",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Đặt dịch vụ truyền kết quả tự khởi động cùng máy tính",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-05-09",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Lập lịch cập nhật máy tính trạm có bước kiểm tra truyền kết quả sau cập nhật",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-05-09",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-IT-01",
+      "partnerName": "Chuyên viên CNTT 1",
+      "functionTitle": "Chuyên viên công nghệ thông tin",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Mất truyền từ HEM-H02 sau cập nhật",
+    "isNot": "HEM-H01 chưa cập nhật vẫn truyền bình thường",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-IT-01",
+    "description": "Gián đoạn truyền kết quả giữa thiết bị và hệ thống thông tin xét nghiệm"
+  },
+  "lessonsLearned": {
+    "whatWorked": "So sánh giờ khởi động máy tính với giờ mất truyền tìm ra ngay nguyên nhân",
+    "whatDidnt": "Phát hiện chậm 45 phút vì không có cảnh báo"
+  }
+}

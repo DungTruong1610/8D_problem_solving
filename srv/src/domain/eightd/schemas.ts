@@ -14,52 +14,10 @@
 
 import { DISCIPLINE_CODES } from './types';
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bước 1 — làm giàu ngữ cảnh (KHÔNG phải sinh lại CaseContext)
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const SEVERITY_LEVELS = ['Low', 'Medium', 'High', 'Critical'] as const;
-export type Severity = (typeof SEVERITY_LEVELS)[number];
-
+/** Facts derived by code from `CaseContext`; `sources` may cite `enrichment.derivedFacts#N`. */
 export interface ContextEnrichment {
-    /** Trường có trong dataset thô mà mapper không nhận ra. */
-    unmapped: Array<{ path: string; value: string }>;
-    /** Sự thật suy ra được bằng số học từ fact đã có, ví dụ 'burr là 3.2× giới hạn'. */
     derivedFacts: string[];
-    /** Mâu thuẫn hoặc thiếu sót model nhận thấy trong dữ liệu. */
-    dataQualityNotes: string[];
-    severity: Severity;
-    severityRationale: string;
 }
-
-export const ENRICHMENT_SCHEMA = {
-    type: 'object',
-    properties: {
-        unmapped: {
-            type: 'array',
-            items: {
-                type: 'object',
-                properties: {
-                    path: { type: 'string', description: 'Dotted path in the raw dataset' },
-                    value: { type: 'string', description: 'Value rendered as text' },
-                },
-                required: ['path', 'value'],
-            },
-        },
-        derivedFacts: {
-            type: 'array',
-            items: { type: 'string' },
-            description: 'Arithmetic or comparative facts derived strictly from values already present',
-        },
-        dataQualityNotes: {
-            type: 'array',
-            items: { type: 'string' },
-        },
-        severity: { type: 'string', enum: [...SEVERITY_LEVELS] },
-        severityRationale: { type: 'string' },
-    },
-    required: ['unmapped', 'derivedFacts', 'dataQualityNotes', 'severity', 'severityRationale'],
-} as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Bước 2 — báo cáo 8D (gộp hoặc từng discipline)
@@ -89,7 +47,7 @@ export const DISCIPLINE_ITEM_PROPERTIES = {
     summary: {
         type: 'string',
         maxLength: 320,
-        description: 'ONE sentence: the single thing a reader learns from this step.',
+        description: 'Một câu: điều người đọc cần nắm từ bước này.',
     },
     // Trần ở đây là LƯỚI AN TOÀN chống sinh loạn, không phải mục tiêu độ dài.
     // Đặt nó quá sát là ép cắt giữa câu; đặt quá rộng là mời model viết cho đầy
@@ -98,7 +56,7 @@ export const DISCIPLINE_ITEM_PROPERTIES = {
     content: {
         type: 'string',
         maxLength: 1_600,
-        description: 'Markdown bullets. Only what the reader needs to act - see the STYLE rules.',
+        description: 'Gạch đầu dòng markdown, chỉ điều người đọc cần để hành động (xem STYLE / VĂN PHONG).',
     },
     actionItems: { type: 'array', maxItems: 8, items: { type: 'string', maxLength: 220 } },
     sources: {
@@ -106,8 +64,8 @@ export const DISCIPLINE_ITEM_PROPERTIES = {
         maxItems: 15,
         items: { type: 'string', maxLength: 120 },
         description:
-            "CaseContext paths this discipline rests on, e.g. 'actions.containment#1', " +
-            "'ishikawa.Machine', 'fiveWhy#2', 'inspections#1'",
+            "Đường dẫn CaseContext mà bước này dựa vào, ví dụ 'sources.S2', 'observations.O2', " +
+            "'checks#1', 'actions.containment#1'",
     },
     confidence: { type: 'number' },
     dataBacked: { type: 'boolean' },
@@ -118,40 +76,6 @@ export const DISCIPLINE_REQUIRED_FIELDS = [
     'code', 'sequence', 'title', 'summary', 'content',
     'actionItems', 'sources', 'confidence', 'dataBacked',
 ] as const;
-
-export const EIGHT_D_SCHEMA = {
-    type: 'object',
-    properties: {
-        internalSummary: {
-            type: 'string',
-            description:
-                'Candid summary for the plant. Equipment, batch and people may be named.',
-        },
-        customerSummary: {
-            type: 'string',
-            nullable: true,
-            description:
-                'Outward-facing summary. Only for Q1 customer complaints; null for Q3 internal defects.',
-        },
-        disciplines: {
-            type: 'array',
-            minItems: 8,
-            maxItems: 8,
-            items: {
-                type: 'object',
-                properties: DISCIPLINE_ITEM_PROPERTIES,
-                required: DISCIPLINE_REQUIRED_FIELDS,
-            },
-        },
-    },
-    required: ['internalSummary', 'customerSummary', 'disciplines'],
-} as const;
-
-export const SINGLE_DISCIPLINE_SCHEMA = {
-    type: 'object',
-    properties: DISCIPLINE_ITEM_PROPERTIES,
-    required: DISCIPLINE_REQUIRED_FIELDS,
-} as const;
 
 /**
  * Schema cho một discipline khi sinh riêng từng bước.
@@ -184,19 +108,9 @@ export function buildSingleDisciplineSchema(dataSchema?: Record<string, unknown>
 export const SUMMARIES_SCHEMA = {
     type: 'object',
     properties: {
-        internalSummary: {
-            type: 'string',
-            description:
-                'Candid summary for the plant. Equipment, batch and people may be named.',
-        },
-        customerSummary: {
-            type: 'string',
-            nullable: true,
-            description:
-                'Outward-facing summary. Only for Q1 customer complaints; null for Q3 internal defects.',
-        },
+        internalSummary: { type: 'string', description: 'Tóm tắt nội bộ bằng tiếng Việt.' },
     },
-    required: ['internalSummary', 'customerSummary'],
+    required: ['internalSummary'],
 } as const;
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -204,9 +118,7 @@ export const SUMMARIES_SCHEMA = {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const BUDGET = {
-    parse: { maxTokens: 16_000, thinkingBudget: 256 },
     diagnose: { maxTokens: 32_000, thinkingBudget: 256 },
-    analyze: { maxTokens: 100_000, thinkingBudget: 0 },
     stepAnalyze: { maxTokens: 64_000, thinkingBudget: 0 },
     summaries: { maxTokens: 16_000, thinkingBudget: 256 },
     structure: { maxTokens: 16_000, thinkingBudget: 0 },

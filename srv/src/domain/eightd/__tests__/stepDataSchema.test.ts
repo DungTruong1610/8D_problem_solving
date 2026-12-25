@@ -89,12 +89,17 @@ describe('buildStepDataSchema', () => {
     });
 
     it('giữ minItems và kiểu phần tử của mảng đối tượng', () => {
+        const schema = buildStepDataSchema(config([{ ...FIVE_WHY, key: 'rootCause.chain' }])) as any;
+        const chain = schema.properties.rootCause.properties.chain;
+        expect(chain.type).toBe('array');
+        expect(chain.minItems).toBe(1);
+        expect(chain.items.properties.step.type).toBe('integer');
+        expect(chain.items.properties.evidence.type).toBe('string');
+    });
+
+    it('không bao giờ ép chuỗi 5-Why: thiếu bằng chứng thì mảng rỗng là câu trả lời trung thực', () => {
         const schema = buildStepDataSchema(config([FIVE_WHY])) as any;
-        const fiveWhy = schema.properties.rootCause.properties.fiveWhy;
-        expect(fiveWhy.type).toBe('array');
-        expect(fiveWhy.minItems).toBe(1);
-        expect(fiveWhy.items.properties.step.type).toBe('integer');
-        expect(fiveWhy.items.properties.evidence.type).toBe('string');
+        expect(schema.properties.rootCause.properties.fiveWhy).not.toHaveProperty('minItems');
     });
 
     it('bỏ qua mảng không mô tả nổi phần tử thay vì sinh object rỗng', () => {
@@ -185,11 +190,11 @@ describe('buildStepDataSchema — chốt chặn chạy loạn', () => {
     });
 
     it('minItems và maxItems cùng tồn tại được', () => {
-        const schema = buildStepDataSchema(config([FIVE_WHY])) as any;
-        const fiveWhy = schema.properties.rootCause.properties.fiveWhy;
-        expect(fiveWhy.minItems).toBe(1);
-        expect(fiveWhy.maxItems).toEqual(expect.any(Number));
-        expect(fiveWhy.maxItems).toBeGreaterThan(fiveWhy.minItems);
+        const schema = buildStepDataSchema(config([{ ...FIVE_WHY, key: 'rootCause.chain' }])) as any;
+        const chain = schema.properties.rootCause.properties.chain;
+        expect(chain.minItems).toBe(1);
+        expect(chain.maxItems).toEqual(expect.any(Number));
+        expect(chain.maxItems).toBeGreaterThan(chain.minItems);
     });
 });
 

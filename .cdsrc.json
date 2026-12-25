@@ -3,25 +3,58 @@
     "db": {
       "kind": "sqlite",
       "credentials": {
-        "url": "db.sqlite"
+        "url": "db.healthcare.sqlite"
       }
     },
     "auth": {
       "kind": "mocked",
       "users": {
-        "admin": {
-          "password": "123",
+        "alice": false,
+        "bob": false,
+        "carol": false,
+        "dave": false,
+        "erin": false,
+        "fred": false,
+        "me": false,
+        "yves": false,
+        "*": false,
+        "reporter": {
+          "password": "demo",
           "roles": [
-            "admin",
-            "Admin",
+            "Reporter",
             "authenticated-user"
           ]
         },
-        "developer": {
-          "password": "123",
+        "engineer": {
+          "password": "demo",
+          "roles": [
+            "Engineer",
+            "authenticated-user"
+          ]
+        },
+        "quality": {
+          "password": "demo",
+          "roles": [
+            "Quality",
+            "authenticated-user"
+          ]
+        },
+        "manager": {
+          "password": "demo",
+          "roles": [
+            "Manager",
+            "authenticated-user"
+          ]
+        },
+        "admin": {
+          "password": "demo",
           "roles": [
             "admin",
             "Admin",
+            "Reporter",
+            "Engineer",
+            "Quality",
+            "Manager",
             "authenticated-user"
           ]
         }
@@ -29,4 +62,3 @@
     }
   }
 }
-

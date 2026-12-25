@@ -3,20 +3,11 @@ namespace cnma.proresolve;
 using { cuid, managed } from '@sap/cds/common';
 
 /**
- * Mô hình dữ liệu báo cáo 8D.
+ * 8D investigation data model (hospital equipment incidents).
  *
- * Nguồn vào là "Golden Dataset" — một JSON mô tả trọn vẹn một case lỗi trong SAP
- * QM (16 entity, join theo `notification_id`). Xem `mock-data/README.md`.
- *
- * ── Vì sao phẳng hoá case header vào Reports ──
- * Dataset gốc có 16 entity, nhưng mỗi case chỉ có ĐÚNG MỘT dòng ở phần lớn
- * trong số đó (1 material, 1 batch, 1 defect code, 1 work center, 1 cost). Dựng
- * lại đủ 16 bảng ở đây chỉ để chứa một dòng mỗi bảng là công vô ích: mọi truy
- * vấn đều phải join 6 bảng để hiện một dòng danh sách.
- *
- * Nên: phẳng hoá phần 1:1 vào `Reports`, giữ JSON gốc nguyên vẹn ở
- * `sourcePayload` để không mất gì, và chỉ tách bảng riêng cho thứ thực sự
- * 1-nhiều mà UI cần lặp — tức là 8 discipline.
+ * Input is one JSON payload per incident (`IncidentPayload`, see
+ * srv/src/domain/eightd/types.ts). The 1:1 part is flattened into `Reports`, the
+ * payload is kept in `sourcePayload`, and only the eight disciplines are rows.
  */
 
 type ReportStatus : String(20) enum {
@@ -29,181 +20,71 @@ type ReportStatus : String(20) enum {
 
 entity Reports : cuid, managed {
 
-    // ── Case header (từ entity `notifications`) ──────────────────────────────
-    /** Case key của dataset. Gần như mọi entity join ngược về đây. */
-    notificationId    : String(30);
-    /** 'Q3 - Internal Defect' | 'Q1 - Customer Complaint'. Quyết định có sinh customerSummary hay không. */
-    origin            : String(30);
+    // ── Incident header, flattened 1:1 from the source payload ───────────────
+    /** Business key of the incident ('INC-2026-0001'). */
+    incidentId        : String(30);
     symptomShortText  : String(255);
-    /** Status phía SAP: In Process | Completed | Closed. Khác `status` bên dưới — đó là status của pipeline. */
-    sapStatus         : String(30);
+    /** Status of the hospital record: In Process | Completed | Closed. Not the pipeline `status`. */
+    recordStatus      : String(30);
     foundDate         : Date;
     completionDate    : Date;
-    /**
-     * Giữ String chứ không Integer: workbook ghi dạng text ('128 units affected').
-     * Ép sang số là tự nhận rủi ro parse sai để đổi lấy một trường mà UI chỉ hiển thị.
-     */
-    quantityExtent    : String(60);
-    /**
-     * Lượng ảnh hưởng dạng SỐ + đơn vị (RKMNG / MGEIN của SAP).
-     *
-     * Đứng CẠNH `quantityExtent` chứ không thay nó: chuỗi trên là thứ model được
-     * phép trích dẫn (`header.quantityExtent`) và là thứ toàn bộ kho tiền lệ đang
-     * lưu. Hai cột này là thứ đếm và cộng được — báo cáo cần số, không cần văn xuôi.
-     * Null ở case cũ: workbook chỉ ghi câu chữ, và ép sang số là đoán.
-     */
-    defectQuantity    : Decimal(13, 3);
-    defectQuantityUom : String(3);
+    operationalImpact : String(500);
+    affectedCount     : Integer;
+    affectedUnit      : String(20);
     teamSize          : Integer;
-    entryMode         : String(30);
-    inspectionLotId   : String(30);
-    /**
-     * Số tham chiếu bên ngoài của notification (QMEL-QMNUM_EXT): số phiếu khiếu nại
-     * của khách, số phiếu giao hàng của NCC, số ticket. Tự do có chủ đích — nó là
-     * khoá của HỆ THỐNG KHÁC, ta không có danh mục để tra.
-     */
     referenceNumber   : String(60);
+    /** `Incidents.incidentId` this investigation was opened from. One 8D per incident. */
+    sourceIncidentId  : String(30)  @assert.unique;
 
-    /**
-     * Số lỗi (`Defects.defectId`) mà báo cáo này được mở từ đó. Null với report
-     * dán JSON hoặc nạp dữ liệu cũ — chúng không đi qua một bản ghi lỗi nào.
-     *
-     * ── Vì sao lưu SỐ chứ không phải UUID ──
-     * Cùng lý do với `ReviewEvents.reportID`: một khoá dạng giá trị đọc được mà
-     * không cần join, hiện thẳng lên cột "Defect ID" của worklist, và sống sót khi
-     * dòng lỗi bị xoá — lúc đó ta vẫn biết case này từng đến từ đâu.
-     *
-     * ── Vì sao `@assert.unique` ──
-     * SAP: *"only possible to create one Problem Solution Process per Defect."*
-     * Không có ràng buộc này thì hai người cùng bấm "Start an 8D" trên một lỗi sẽ
-     * tạo hai báo cáo song song, mỗi cái có một nguyên nhân gốc riêng. Nhiều NULL
-     * được phép — chỉ khi có giá trị thì mới bị ép duy nhất.
-     */
-    sourceDefectId    : String(30)  @assert.unique;
-
-    // ── Ba cột của worklist ──────────────────────────────────────────────────
-    // Cả ba đã nằm trong `caseContext` từ lâu. Nhưng `caseContext` là một cột
-    // LargeString chứa JSON: OData không sắp xếp được theo nó, không lọc được
-    // theo nó, và một danh sách case không đọc được ba trường này thì không trả
-    // lời được ba câu người điều phối mở danh sách ra để hỏi — cái nào đến hạn,
-    // cái nào của tôi, cái nào đang nghiêm trọng. Nhân đôi dữ liệu ở đây là có
-    // chủ đích, và `caseContext` vẫn là bản gốc bất biến.
-
-    /**
-     * Số hiệu khiếu nại của khách (Q1), ví dụ 'CC-2026-0442'. Null ở Q2/Q3.
-     *
-     * ── Vì sao số hiệu chứ không phải tên khách ──
-     * Kế hoạch xin "tên khách hàng" ở cột Origin. Không có trường nào mang tên
-     * khách — không trong `Reports`, không trong `caseContext`, không ở đâu cả:
-     * `customer` chỉ có `complaintReference`, `plantContact` và `slaResponseDue`.
-     * Số hiệu khiếu nại là thứ DUY NHẤT trong dữ liệu chỉ đích danh vụ việc bên
-     * phía khách, và nó cũng là thứ người ta đọc lên khi gọi điện cho khách.
-     * Bịa ra một cột tên khách rồi để trống 26/26 dòng thì tệ hơn.
-     *
-     * Sentinel 'N/A - internal defect, no customer reference' của case nội bộ
-     * phải thành null — xem `customerRefOrNull`.
-     */
-    customerRef       : String(50);
-    /**
-     * Hạn phản hồi khách hàng (Q1). Null ở Q2/Q3 — và null là câu trả lời ĐÚNG:
-     * quyết định Q12 nói rõ không bịa hạn cho case nội bộ.
-     *
-     * ── Vì sao `Date` chứ không phải String ──
-     * `customer.slaResponseDue` trong payload là chuỗi tự do; ngoài ngày ISO nó
-     * còn mang sentinel 'N/A' và 'N/A - Internal Defect'. Cột này tồn tại để so
-     * với hôm nay và để sắp xếp — một cột đôi khi chứa 'N/A' thì không làm được
-     * cả hai. Giá trị không phải ngày để null; chuỗi gốc vẫn nguyên trong
-     * `caseContext`, không mất gì.
-     */
-    slaResponseDue    : Date;
-    /**
-     * Người điều phối notification (QMEL-QMNAM). Là người chịu trách nhiệm case
-     * cho tới khi D1 chốt được trưởng nhóm — nên nó là giá trị dự phòng của cột
-     * "8D Team Leader" trên worklist, chứ không phải một cột riêng ai cũng đọc.
-     */
+    // ── Worklist columns (copies of values held in `caseContext`) ────────────
+    dueDate           : Date;
     coordinator       : String(100);
-    /**
-     * Trưởng nhóm 8D — người mang `partnerRole = '8D Team Leader'` trong
-     * `team.assignedRoster` của D1.
-     *
-     * ── Vì sao là cột trên Reports chứ không đọc từ D1 ──
-     * Đọc từ D1 nghĩa là mỗi dòng danh sách phải parse `resultJson` của một
-     * discipline. Ba mươi case đang mở là ba mươi lần parse JSON để vẽ một cột.
-     * Cột này được cập nhật ở đúng hai chỗ ghi `assignedRoster`, nên nó không
-     * lệch được — xem `syncTeamLeader` trong `eightDRepository.ts`.
-     *
-     * Null cho tới khi kỹ sư chốt bảng nhân sự ở D1. Worklist hiện `coordinator`
-     * làm giá trị tạm, in mờ, để phân biệt "chưa chốt" với "đã chốt là người này".
-     */
     teamLeader        : String(100);
 
-    // ── Master data đã join sẵn ──────────────────────────────────────────────
-    /** WERKS của SAP: CHAR(4) số trần ('1000'), KHÔNG phải 'PL-1000'. */
-    plant             : String(4);
-    materialId        : String(30);
-    materialDesc      : String(255);
-    batchId           : String(30);
-    /**
-     * Nhóm mã lỗi (catalog type 9 của SAP). BẮT BUỘC đi kèm `defectCode`: mã lỗi
-     * chỉ duy nhất TRONG một nhóm, nên chỉ có mã thì khoá còn thiếu vế.
-     */
-    defectCodeGroup   : String(30);
-    defectCode        : String(30);
-    defectText        : String(255);
-    /** SAP FECLAS. UI gọi là "Severity"; một tên cho người dùng, một tên trong schema. */
-    defectClass       : String(20);
-    workCenterId      : String(30);
-    workCenterDesc    : String(255);
+    // ── Where and what ───────────────────────────────────────────────────────
+    hospitalId        : String(20);
+    departmentId      : String(20);
+    departmentName    : String(120);
+    equipmentId       : String(30);
+    equipmentName     : String(160);
+    equipmentClass    : String(40);
+    equipmentModel    : String(80);
+    incidentTypeCode  : String(30);
+    incidentTypeText  : String(120);
+    errorCode         : String(30);
+    severity          : String(10);
 
-    // ── Chỉ số ───────────────────────────────────────────────────────────────
-    copqEur           : Decimal(15, 2);
-    /** Category có is_root_cause = 'Y' trong causes_ishikawa. Một trong 6 giá trị Ishikawa. */
+    // ── Times: derived in code from the observations. Null = unknown/conflict ─
+    stoppedAt         : DateTime;
+    detectedAt        : DateTime;
+    reportedAt        : DateTime;
+    restoredAt        : DateTime;
+    downtimeMinutes   : Integer;
+    /** Closing the investigation. It does not authorise the equipment back into service. */
+    closedAt          : DateTime;
+
+    /** One of the six Ishikawa categories. */
     rootCauseCategory : String(30);
-    /** Null khi case chưa liên kết FMEA — cardinality gốc là 0..1. */
-    fmeaId            : String(30);
+    riskId            : String(30);
 
-    // ── AI sinh ──────────────────────────────────────────────────────────────
-    /** Tóm tắt đối nội: được nêu tên thiết bị, lô, nhân sự. */
+    // ── AI output ────────────────────────────────────────────────────────────
     internalSummary   : LargeString;
-    /**
-     * Tóm tắt đối ngoại. CHỈ sinh khi origin = 'Q1 - Customer Complaint'
-     * (ràng buộc Q1-ONLY-CUSTOMER-FIELDS). Case Q3 luôn null.
-     */
-    customerSummary   : LargeString;
 
-    // ── Chẩn đoán độc lập ────────────────────────────────────────────────────
-    // Kết luận AI tự rút ra khi CHƯA thấy đáp án của kỹ sư. Xem
-    // `srv/src/domain/eightd/blindEvidence.ts` để biết những gì bị cắt khỏi input.
+    // ── Independent check (the model never sees the recorded conclusion) ─────
+    aiFinding          : LargeString;
+    aiRootCause        : String(30);
+    aiAgreesWithRecord : Boolean;
+    aiConfidence       : Decimal(3, 2);
 
-    /** JSON `IndependentFinding` — chuỗi 5-Why AI tự dựng, nhánh bị loại, v.v. */
-    aiFinding         : LargeString;
-    /** Nhánh Ishikawa AI tự chọn. So với `rootCauseCategory` để biết trùng hay lệch. */
-    aiRootCause       : String(30);
-    /** true = AI kết luận trùng kỹ sư mà không hề thấy đáp án. */
-    aiAgreesWithRecord: Boolean;
-    aiConfidence      : Decimal(3, 2);
-
-    // ── Vết chạy pipeline ────────────────────────────────────────────────────
+    // ── Pipeline trace ───────────────────────────────────────────────────────
     status            : ReportStatus default #Draft;
-    /** JSON gốc, giữ nguyên vẹn — nguồn duy nhất để chạy lại (reanalyze). */
+    /** Input payload, kept verbatim except for recorded timeline resolutions. */
     sourcePayload     : LargeString;
-    /** CaseContext sau caseMapper + bước AI parseData. Dùng để debug và truy vết. */
     caseContext       : LargeString;
-    /**
-     * Tiền lệ đã chấm điểm lúc phân tích — JSON `{ union, byStep, profileByStep }`.
-     *
-     * ── Vì sao phải lưu thay vì tính lại khi mở màn hình ──
-     * Pipeline đã chấm toàn kho để dựng báo cáo (đo được 17-21 giây). Vứt kết quả
-     * đó đi rồi cho UI gọi `findPrecedents` chấm lại là làm hai lần cùng một việc.
-     *
-     * Nhưng lý do chính không phải tốc độ mà là TÍNH NHẤT QUÁN: trọng số chấm điểm
-     * sửa được trên trang cấu hình. Chấm lại lúc xem nghĩa là panel có thể hiện một
-     * bộ tiền lệ khác hẳn bộ mà báo cáo đã trích dẫn — hai con số cùng nằm trên một
-     * màn hình mà không khớp nhau, và không ai biết cái nào đúng.
-     *
-     * Bản chụp này bất biến như `resultJson`: nó ghi lại điều AI ĐÃ THẤY lúc kết luận.
-     */
+    /** Scored precedents as seen by the analysis: `{ union, byStep, profileByStep }`. */
     precedentsJson    : LargeString;
+    /** Which provider produced the text; 'mock' must be shown as MOCK. */
+    aiProvider        : String(40);
     aiModelParse      : String(100);
     aiModelAnalyze    : String(100);
     analyzedAt        : DateTime;

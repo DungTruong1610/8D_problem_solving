@@ -33,9 +33,9 @@ const args = process.argv.slice(2);
 const skipConfirm = args.includes('--yes') || args.includes('-y');
 const steps = args.filter((a) => /^D[1-8]$/i.test(a)).map((a) => a.toUpperCase());
 
-const BASE = process.env.BACKEND_URL ?? 'http://localhost:4008';
+const BASE = process.env.BACKEND_URL ?? 'http://localhost:4018';
 const USER = process.env.CNMA_ADMIN_USER ?? 'admin';
-const PASS = process.env.CNMA_ADMIN_PASS ?? '123';
+const PASS = process.env.CNMA_ADMIN_PASS ?? 'demo';
 const ACTION = `${BASE}/api/cnma/AI_SRV/resetRetrievalConfig`;
 
 // Một lần gọi chỉ nhận một scope. Không truyền bước nào thì dùng 'prompts' —

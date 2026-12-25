@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0024",
+  "symptomShortText": "Máy đông máu C01 quá nhiệt cuối tuần khi điều hòa phòng máy tự tắt",
+  "description": "Cuối tuần máy dừng do nhiệt độ; điều hòa phòng máy đã tắt theo hẹn giờ của tòa nhà.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-10-18",
+  "completionDate": "2025-11-03",
+  "referenceNumber": "PBSC-2025-0024",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-C01",
+    "name": "Máy đông máu C01",
+    "equipmentClass": "coagulation-analyzer",
+    "model": "CG-210 (giả lập)",
+    "location": "Phòng đông máu"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "E-TMP-02",
+  "operationalImpact": {
+    "description": "Chậm kết quả đông máu cuối tuần",
+    "affectedCount": 11,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-C01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy đông máu C01 (HEM-C01)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 18/10/2025 12:46\nThời điểm gửi báo cáo: 18/10/2025 12:55\nMô tả: Cuối tuần phòng máy nóng, máy đông máu dừng.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-C01",
+      "text": "Nhật ký thiết bị HEM-C01 ngày 18/10/2025\n18/10/2025 12:10 Nhiệt độ môi trường ghi nhận 30 °C\n18/10/2025 12:45 E-TMP-02 Nhiệt độ bên trong máy vượt giới hạn, dừng máy\n18/10/2025 13:40 Bật lại điều hòa bằng tay\n18/10/2025 15:30 Nhiệt độ trong dải, nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra điều hòa",
+      "text": "Điều hòa phòng máy chung lịch hẹn giờ với khối hành chính, tắt trưa thứ Bảy.\nPhòng máy chưa được khai là khu vực cần điều hòa liên tục.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Hai tháng theo dõi cuối tuần: nhiệt độ phòng 22–26 °C.\nNgười xác minh: Chuyên viên QLCL 1, ngày 03/11/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-10-18T12:45:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-03T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-10-18T12:46:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-03T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-10-18T12:55:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-03T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-10-18T15:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-03T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-C01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-11-03T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ phòng máy",
+      "reading": "30",
+      "lowerLimit": 18,
+      "upperLimit": 28,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "HEM-C01"
+    },
+    {
+      "checkItem": "Lưới lọc điều hòa phòng máy",
+      "reading": "Sạch",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "HEM-C01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Environment",
+      "description": "Phòng máy chưa được khai là khu vực điều hòa liên tục nên bị tắt theo lịch hành chính",
+      "metricValue": "Nhiệt độ phòng 30 °C",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Method",
+      "description": "Không vệ sinh lưới lọc điều hòa",
+      "metricValue": "Lưới lọc sạch, đã vệ sinh theo lịch",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy quá nhiệt?",
+      "answer": "Phòng máy 30 °C.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao phòng nóng?",
+      "answer": "Điều hòa tắt theo hẹn giờ.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao phòng máy bị hẹn tắt? (nguyên nhân gốc)",
+      "answer": "Phòng không nằm trong danh sách khu vực điều hòa liên tục.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Bật điều hòa và chờ nhiệt độ ổn định trước khi chạy nội kiểm",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-10-18",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Đưa phòng máy huyết học vào danh sách điều hòa liên tục",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-11-03",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Cảnh báo nhiệt độ phòng máy gửi người trực cả ngoài giờ",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-11-03",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Quá nhiệt cuối tuần",
+    "isNot": "Ngày thường cùng tuần không lỗi",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-ENV-01",
+    "description": "Nhiệt độ hoặc độ ẩm phòng máy ngoài giới hạn"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Lịch sử sự cố quá nhiệt tháng 3 giúp kiểm tra điều hòa ngay",
+    "whatDidnt": "Hành động lần trước chỉ xử lý lưới lọc, chưa xét lịch hẹn giờ"
+  }
+}

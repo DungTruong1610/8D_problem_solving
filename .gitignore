@@ -18,6 +18,8 @@ Makefile*.mta
 *.sqlite
 sqlite.db*
 db.sqlite*
+*.sqlite-wal
+*.sqlite-shm
 
 # Environment and credentials
 .env
@@ -80,3 +82,4 @@ docs_sprint2/USER_FEEDBACK_SURVEY_PROPOSAL.md
 
 # local portable Node and throwaway tooling
 .tools/
+e2e-server.log

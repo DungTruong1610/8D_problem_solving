@@ -21,6 +21,7 @@ import { DeepSeekLlmProvider } from './deepseekProvider';
 import { OpenAiEmbeddingLlmProvider } from './openAiEmbeddingProvider';
 import { GeminiLlmProvider } from './geminiProvider';
 import { OpenAICompatibleLlmProvider } from './openAiCompatibleProvider';
+import { createMockProvider } from './mockProvider';
 
 export interface ProviderChoice {
   provider: LlmProvider | null;
@@ -133,36 +134,7 @@ export function createAiCoreProvider(): LlmProvider {
   return new OrchestrationProvider();
 }
 
-/**
- * Provider chat giả cho tình huống chỉ có embedding mà không có chat.
- *
- * Trả JSON như mock cũ để mọi activity vẫn "chạy" mà không gọi mạng — dùng được
- * cho demo UI khi chưa cấu hình model chat.
- *
- * `embed()` trả MẢNG RỖNG, không phải vector 0: tầng trên phân biệt được "không
- * có vector" (bỏ tiêu chí ngữ nghĩa) với "có vector nhưng toàn số 0" (vector rác
- * có thể lọt vào kho).
- */
+/** Chat stand-in when nothing is configured. Labelled `mock`; never a fallback for a failing provider. */
 export function createMockChatProvider(): LlmProvider {
-  return {
-    name: 'mock-chat',
-    async complete(messages: any[], config?: any) {
-      return {
-        content: JSON.stringify({ mock: true, model: config?.model, messageCount: messages.length }),
-        finishReason: 'stop',
-      };
-    },
-    async completeWithTools(_messages: any[], tools: any[], config?: any) {
-      return {
-        content: JSON.stringify({ mock: true, tools: tools.length, model: config?.model }),
-        finishReason: 'stop',
-      };
-    },
-    async embed() {
-      return [];
-    },
-    async batchEmbed(texts: string[]) {
-      return texts.map(() => []);
-    },
-  } as unknown as LlmProvider;
+  return createMockProvider();
 }

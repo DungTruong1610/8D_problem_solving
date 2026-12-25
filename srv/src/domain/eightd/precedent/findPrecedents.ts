@@ -28,7 +28,7 @@ import {
 import {
     explainScore,
     scoreCase,
-    tokenizeDefectText,
+    tokenizeText,
     type CriterionHit,
     type ScorableCase,
 } from './scoring';
@@ -52,31 +52,33 @@ import type { CaseContext } from '../types';
 const LOG = cds.log('precedent');
 
 export interface Precedent {
-    notificationId: string;
+    incidentId: string;
     score: number;
     maxScore: number;
     breakdown: CriterionHit[];
-    /** Một dòng người đọc hiểu: `"7/11 — Work center WC-MILL-07, Material MAT-10247"`. */
+    /** Một dòng người đọc hiểu: `"8/16 - Trùng mã lỗi E-PMP-12, ..."`. */
     explanation: string;
     rerankAnalysis?: string | null;
     rerankReason?: string | null;
 
     symptomShortText: string | null;
-    sapStatus: string | null;
+    recordStatus: string | null;
     completionDate: string | null;
-    quantityExtent: string | null;
-    workCenterId: string | null;
-    workCenterDesc: string | null;
-    defectCode: string | null;
-    defectText: string | null;
-    materialId: string | null;
-    materialDesc: string | null;
+    departmentId: string | null;
+    departmentName: string | null;
+    incidentTypeCode: string | null;
+    incidentTypeText: string | null;
+    errorCode: string | null;
+    equipmentId: string | null;
+    equipmentName: string | null;
+    equipmentClass: string | null;
+    equipmentModel: string | null;
+    downtimeMinutes: number | null;
     rootCauseCategory: string | null;
-    copqEur: number | null;
-    fmeaId: string | null;
+    riskId: string | null;
 
-    team: Array<Omit<TeamMemberRow, 'caseId' | 'notificationId'>>;
-    actions: Array<Omit<ActionRow, 'caseId' | 'notificationId'>>;
+    team: Array<Omit<TeamMemberRow, 'caseId' | 'incidentId'>>;
+    actions: Array<Omit<ActionRow, 'caseId' | 'incidentId'>>;
 }
 
 export interface PrecedentResult {
@@ -106,25 +108,39 @@ export interface PrecedentResult {
 }
 
 /**
+ * Investigation content of a payload. It is removed from the open case before
+ * matching: a recorded or verified cause is never an input to retrieval.
+ */
+const INVESTIGATION_KEYS = [
+    'causesIshikawa', 'fiveWhyChain', 'actions', 'lessonsLearned', 'riskLink', 'isIsNot', 'teamAssignments',
+];
+
+function withoutInvestigation(raw: unknown): unknown {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+    const obj = raw as Record<string, unknown>;
+    if (obj.value !== undefined) return withoutInvestigation(Array.isArray(obj.value) ? obj.value[0] : obj.value);
+    return Object.fromEntries(Object.entries(obj).filter(([key]) => !INVESTIGATION_KEYS.includes(key)));
+}
+
+/**
  * `CaseContext` → dạng chấm điểm được. Từ khoá tách ngay tại đây.
  *
- * @param raw payload SAP gốc, để tiêu chí trỏ vào đường dẫn payload có dữ liệu
- *            mà so. Thiếu nó thì những tiêu chí đó ăn 0 điểm — nên nơi nào có
- *            `raw` trong tay thì phải truyền vào.
+ * @param raw payload gốc, để tiêu chí trỏ vào đường dẫn payload có dữ liệu mà so.
  */
 export function toScorable(context: CaseContext, raw?: unknown): ScorableCase {
+    const { asset, header } = context;
     return {
-        notificationId: context.notificationId,
-        workCenterId: context.product.workCenterId || null,
-        defectCode: context.product.defectCode || null,
-        defectText: context.product.defectText || null,
-        // Tách bằng CHÍNH hàm đã dùng lúc nạp kho — hai cách tách khác nhau ở hai
-        // đầu là lỗi âm thầm: không bao giờ khớp mà cũng không bao giờ báo lỗi.
-        defectKeywords: tokenizeDefectText(context.product.defectText),
-        materialId: context.product.materialId || null,
-        materialFamily: context.product.materialGroup || null,
-        // Làm phẳng bằng CHÍNH hàm đã dùng lúc nạp kho, vì lý do y hệt trên.
-        attributes: raw === undefined ? null : flattenPayload(raw),
+        incidentId: context.incidentId,
+        departmentId: asset.departmentId || null,
+        incidentTypeCode: asset.incidentTypeCode || null,
+        incidentTypeText: asset.incidentTypeText || null,
+        // Tách bằng CHÍNH hàm đã dùng lúc nạp kho.
+        incidentKeywords: tokenizeText(asset.incidentTypeText),
+        errorCode: asset.errorCode || null,
+        equipmentClass: asset.equipmentClass || null,
+        equipmentModel: asset.equipmentModel || null,
+        symptomShortText: header.symptomShortText || null,
+        attributes: raw === undefined ? null : flattenPayload(withoutInvestigation(raw)),
     };
 }
 
@@ -151,15 +167,15 @@ async function embedQuery(
         // Mảng rỗng = chưa cấu hình nhà cung cấp embedding; vector 0 = provider
         // trả về "thành công" nhưng không có nội dung. Cả hai đều không so được.
         if (isDegenerateVector(embedding)) {
-            return { failed: 'no embedding provider is configured (e.g. JINA_API_KEY missing) or it returned an empty vector' };
+            return { failed: 'chưa cấu hình nhà cung cấp embedding hoặc nhà cung cấp trả vector rỗng' };
         }
         return { embedding, embeddingModel: currentEmbeddingModel() };
     } catch (e: any) {
         LOG.warn(
-            `Không nhúng được case ${context.notificationId} (${e.message}) - `
+            `Không nhúng được sự cố ${context.incidentId} (${e.message}) - `
             + 'bỏ tiêu chí ngữ nghĩa, vẫn chấm theo các tiêu chí còn lại.',
         );
-        return { failed: `the embedding call failed: ${e.message}` };
+        return { failed: `lời gọi embedding thất bại: ${e.message}` };
     }
 }
 
@@ -206,9 +222,7 @@ async function scoreWithProfile(
             ...base,
             precedents: [],
             candidatesScored: 0,
-            reason:
-                'The case library is empty - no historical cases have been loaded yet. '
-                + 'Run the library seed before expecting precedent-based suggestions.',
+            reason: 'Kho sự cố đã đóng đang trống nên chưa có tiền lệ để so sánh.',
         };
     }
 
@@ -223,7 +237,7 @@ async function scoreWithProfile(
         // Điểm bằng nhau thì lấy case đóng gần đây nhất: bài học mới phản ánh
         // đúng dây chuyền hiện tại hơn. Chốt bằng mã case để kết quả tất định.
         || String(b.row.completionDate ?? '').localeCompare(String(a.row.completionDate ?? ''))
-        || a.row.notificationId.localeCompare(b.row.notificationId);
+        || a.row.incidentId.localeCompare(b.row.incidentId);
 
     let ranked = candidates.map((row) => ({ row, result: scoreCase(current, row, profile.criteria) }));
 
@@ -252,7 +266,7 @@ async function scoreWithProfile(
                     frameFromInstruction(rerankCriterion.description ?? ''),
                     rerankQueryText,
                     pool.map(({ row }) => ({
-                        notificationId: row.notificationId,
+                        incidentId: row.incidentId,
                         symptomShortText: row.symptomShortText,
                         searchText: row.searchText,
                     })),
@@ -264,7 +278,7 @@ async function scoreWithProfile(
             }
         }
         applyRerank(
-            pool.map(({ row, result }) => ({ notificationId: row.notificationId, result })),
+            pool.map(({ row, result }) => ({ incidentId: row.incidentId, result })),
             rerankCriterion,
             verdicts,
         );
@@ -282,9 +296,9 @@ async function scoreWithProfile(
             precedents: [],
             candidatesScored: candidates.length,
             reason:
-                `No past case scores at least ${settings.minScore} of ${maxScore} against this one `
-                + `(${candidates.length} candidate${candidates.length === 1 ? '' : 's'} examined, `
-                + `profile "${profile.label}"). No precedent will be shown rather than a weak guess.`,
+                `Không có hồ sơ đã đóng nào đạt ngưỡng ${settings.minScore}/${maxScore} `
+                + `(đã xét ${candidates.length} ứng viên, cấu hình "${profile.label}"). `
+                + 'Không hiển thị tiền lệ yếu.',
         };
     }
 
@@ -305,7 +319,7 @@ async function scoreWithProfile(
     }
 
     const precedents: Precedent[] = scored.map(({ row, result }) => ({
-        notificationId: row.notificationId,
+        incidentId: row.incidentId,
         score: result.score,
         maxScore: result.maxScore,
         breakdown: result.breakdown,
@@ -314,21 +328,23 @@ async function scoreWithProfile(
         rerankReason: result.rerankReason ?? null,
 
         symptomShortText: row.symptomShortText,
-        sapStatus: row.sapStatus,
+        recordStatus: row.recordStatus,
         completionDate: row.completionDate,
-        quantityExtent: row.quantityExtent,
-        workCenterId: row.workCenterId ?? null,
-        workCenterDesc: row.workCenterDesc,
-        defectCode: row.defectCode ?? null,
-        defectText: row.defectText ?? null,
-        materialId: row.materialId ?? null,
-        materialDesc: row.materialDesc,
+        departmentId: row.departmentId ?? null,
+        departmentName: row.departmentName,
+        incidentTypeCode: row.incidentTypeCode ?? null,
+        incidentTypeText: row.incidentTypeText ?? null,
+        errorCode: row.errorCode ?? null,
+        equipmentId: row.equipmentId,
+        equipmentName: row.equipmentName,
+        equipmentClass: row.equipmentClass ?? null,
+        equipmentModel: row.equipmentModel ?? null,
+        downtimeMinutes: row.downtimeMinutes,
         rootCauseCategory: row.rootCauseCategory,
-        copqEur: row.copqEur,
-        fmeaId: row.fmeaId,
+        riskId: row.riskId,
 
-        team: (teamByCase.get(row.ID) ?? []).map(({ caseId, notificationId, ...rest }) => rest),
-        actions: (actionsByCase.get(row.ID) ?? []).map(({ caseId, notificationId, ...rest }) => rest),
+        team: (teamByCase.get(row.ID) ?? []).map(({ caseId, incidentId, ...rest }) => rest),
+        actions: (actionsByCase.get(row.ID) ?? []).map(({ caseId, incidentId, ...rest }) => rest),
     }));
 
     return { ...base, precedents, candidatesScored: candidates.length, reason: null };
@@ -367,9 +383,9 @@ export async function findPrecedents(
 
     LOG.info(
         result.precedents.length
-            ? `Case ${context.notificationId} · ${profile.label}: `
-              + result.precedents.map((p) => `${p.notificationId} ${p.score}/${p.maxScore}`).join(', ')
-            : `Case ${context.notificationId} · ${profile.label}: không có tiền lệ - ${result.reason}`,
+            ? `Sự cố ${context.incidentId} · ${profile.label}: `
+              + result.precedents.map((p) => `${p.incidentId} ${p.score}/${p.maxScore}`).join(', ')
+            : `Sự cố ${context.incidentId} · ${profile.label}: không có tiền lệ - ${result.reason}`,
     );
     return result;
 }
@@ -424,15 +440,15 @@ export function mergeStepPrecedents(
     const best = new Map<string, Precedent>();
     for (const code of STEP_CODES) {
         for (const p of byStep[code]?.precedents ?? []) {
-            const seen = best.get(p.notificationId);
-            if (!seen || p.score > seen.score) best.set(p.notificationId, p);
+            const seen = best.get(p.incidentId);
+            if (!seen || p.score > seen.score) best.set(p.incidentId, p);
         }
     }
     // Sắp theo điểm giảm dần để `precedents#1` là case mạnh nhất trên toàn cục —
     // model đọc danh sách từ trên xuống, và thứ tự đó phải có nghĩa. Chốt bằng mã
     // case để kết quả tất định khi điểm bằng nhau.
     return [...best.values()].sort(
-        (a, b) => b.score - a.score || a.notificationId.localeCompare(b.notificationId),
+        (a, b) => b.score - a.score || a.incidentId.localeCompare(b.incidentId),
     );
 }
 
@@ -443,7 +459,7 @@ export function mergeStepPrecedents(
  * không phải rải kiểm tra null khắp nơi — một chỗ quên là một `TypeError` giữa
  * lượt phân tích, đắt hơn nhiều so với việc viết báo cáo không có tiền lệ.
  */
-export function emptyPerStepPrecedents(reason = 'Precedent search failed.'): PerStepPrecedents {
+export function emptyPerStepPrecedents(reason = 'Không tìm được tiền lệ do lỗi hệ thống.'): PerStepPrecedents {
     const engine = makeEngineInfo({ engine: 'none', semantic: 'n/a', fallbackReason: reason });
     const blank: PrecedentResult = {
         precedents: [],
@@ -531,7 +547,7 @@ export async function findPrecedentsByStep(
     ) as Record<StepCode, string>;
 
     LOG.info(
-        `Case ${context.notificationId}: ${union.length} tiền lệ hợp nhất từ `
+        `Sự cố ${context.incidentId}: ${union.length} tiền lệ hợp nhất từ `
         + `${usedProfiles.length} profile (${usedKeys.join(', ')}) - `
         + STEP_CODES.map((code) => `${code}→${bindings[code]}:${byStep[code].precedents.length}`).join(' '),
     );
@@ -539,7 +555,7 @@ export async function findPrecedentsByStep(
     const engine = makeEngineInfo({
         engine: 'scoring',
         semantic: !wantsSemantic ? 'not-configured' : semanticAvailable ? 'used' : 'unavailable',
-        fallbackReason: semanticFailure ? `Semantic search skipped: ${semanticFailure}.` : null,
+        fallbackReason: semanticFailure ? `Bỏ qua so khớp ngữ nghĩa: ${semanticFailure}.` : null,
     });
 
     return { union, byStep, profileByStep, engine };

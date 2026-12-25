@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0008",
+  "symptomShortText": "Máy miễn dịch I01 báo lỗi trạm rửa và loại cóng phản ứng",
+  "description": "Máy báo trạm rửa không hút hết dung dịch, nhiều cóng bị loại.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-04-15",
+  "completionDate": "2025-04-28",
+  "referenceNumber": "PBSC-2025-0008",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-IMM",
+    "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+    "equipmentId": "IMM-I01",
+    "name": "Máy miễn dịch I01",
+    "equipmentClass": "immunoassay-analyzer",
+    "model": "IA-1200 (giả lập)",
+    "location": "Phòng miễn dịch"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "E-WSH-07",
+  "operationalImpact": {
+    "description": "Phải chạy lại mẫu miễn dịch",
+    "affectedCount": 16,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố IMM-I01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy miễn dịch I01 (IMM-I01)\nKhoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1\nThời điểm phát hiện: 15/04/2025 14:06\nThời điểm gửi báo cáo: 15/04/2025 14:15\nMô tả: Máy I01 loại nhiều cóng liên tiếp và báo lỗi trạm rửa.",
+      "origin": "manual",
+      "recordedBy": "KTV Miễn dịch 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị IMM-I01",
+      "text": "Nhật ký thiết bị IMM-I01 ngày 15/04/2025\n15/04/2025 13:40 Cảnh báo thể tích dư trong cóng ở trạm rửa vị trí 3\n15/04/2025 14:05 E-WSH-07 Lỗi trạm rửa, dừng nạp mẫu\n15/04/2025 14:50 Ngâm và thông kim hút trạm rửa\n15/04/2025 15:20 Kiểm tra trạm rửa đạt, máy sẵn sàng",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì IMM-I01",
+      "text": "Kim hút số 3 đóng tinh thể muối của dung dịch đệm rửa.\nSổ bảo trì tuần để trống mục rửa trạm 3 tuần liền; mẫu sổ không yêu cầu người thay ca xác nhận.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Sổ bảo trì tuần đủ xác nhận trong 8 tuần, không lặp lại E-WSH-07 trên I01.\nNgười xác minh: Chuyên viên QLCL 1, ngày 28/04/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-04-15T14:05:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-28T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-04-15T14:06:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-28T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-04-15T14:15:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-28T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-04-15T15:20:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-28T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "IMM-I01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-04-28T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Thể tích dư trong cóng sau rửa",
+      "reading": "38",
+      "lowerLimit": null,
+      "upperLimit": 10,
+      "uom": "µL",
+      "result": "Fail",
+      "equipmentId": "IMM-I01"
+    },
+    {
+      "checkItem": "Nhiệt độ phòng máy",
+      "reading": "24",
+      "lowerLimit": 18,
+      "upperLimit": 28,
+      "uom": "°C",
+      "result": "Pass",
+      "equipmentId": "IMM-I01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Miễn dịch 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Miễn dịch"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Bảo trì rửa trạm hằng tuần không có người chịu trách nhiệm khi người phụ trách nghỉ",
+      "metricValue": "Sổ bảo trì trống 3 tuần",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Bơm chân không yếu",
+      "metricValue": "Áp hút bình thường sau khi thông kim",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao cóng bị loại?",
+      "answer": "Trạm rửa không hút hết dung dịch.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao không hút hết?",
+      "answer": "Kim hút đóng tinh thể muối.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao tinh thể tích tụ? (nguyên nhân gốc)",
+      "answer": "Rửa trạm hằng tuần bị bỏ 3 tuần do không có người thay thế được phân công.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Thông kim hút, chạy lại mẫu bị loại và nội kiểm",
+      "status": "Completed",
+      "taskProcessor": "KTV Miễn dịch 1",
+      "plannedEndDate": "2025-04-15",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Phân công người thay thế cho bảo trì tuần trong lịch ca",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-04-28",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Trưởng nhóm rà soát sổ bảo trì tuần vào thứ Sáu",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-04-28",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-IMM-01",
+      "partnerName": "KTV Miễn dịch 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lỗi ở trạm rửa vị trí 3",
+    "isNot": "Vị trí 1 và 2 hút bình thường",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Mã lỗi và vị trí cóng chỉ đúng kim bị tắc",
+    "whatDidnt": "Ô trống trong sổ không được ai rà soát"
+  }
+}

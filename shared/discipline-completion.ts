@@ -51,7 +51,8 @@ export type CompletionIssue =
     | 'not-done'
     | 'no-assignee'
     | 'evidence-missing'
-    | 'prerequisite-open';
+    | 'prerequisite-open'
+    | 'not-effective';
 
 export interface CompletionBlocker {
     /** Bước đang bị chặn. */
@@ -111,6 +112,8 @@ export interface CompletionInput {
 
 const label = (task: ActionTask) => `${task.name || task.id}`;
 
+const STATUS_LABEL = { Planned: 'đã lên kế hoạch', Open: 'đang mở', Done: 'đã xong' } as const;
+
 /**
  * Từng task phải có người phụ trách, đã Done, và có bằng chứng NẾU task đó yêu
  * cầu bằng chứng. Task không yêu cầu bằng chứng thì KHÔNG bị đòi thêm — "không
@@ -130,11 +133,11 @@ function taskExecutionBlockers(
     for (const task of tasks) {
         const ref = { code, taskId: task.id, taskName: task.name };
         if (!task.assignee) {
-            blockers.push({ ...ref, issue: 'no-assignee', message: `${owner} task "${label(task)}" has no assignee.` });
+            blockers.push({ ...ref, issue: 'no-assignee', message: `Tác vụ ${owner} "${label(task)}" chưa có người phụ trách.` });
         }
         const status = normalizeActionStatus(task.status);
         if (status !== 'Done') {
-            blockers.push({ ...ref, issue: 'not-done', message: `${owner} task "${label(task)}" is ${status}, not Done.` });
+            blockers.push({ ...ref, issue: 'not-done', message: `Tác vụ ${owner} "${label(task)}" chưa hoàn thành (trạng thái ${STATUS_LABEL[status]}).` });
         }
         // Bằng chứng: file trong TaskEvidences, hoặc file đính kèm lưu sẵn trong
         // task (dữ liệu nạp từ kho/seed mang theo `attachments`).
@@ -144,7 +147,7 @@ function taskExecutionBlockers(
             blockers.push({
                 ...ref,
                 issue: 'evidence-missing',
-                message: `${owner} task "${label(task)}" requires completion evidence and none is uploaded.`,
+                message: `Tác vụ ${owner} "${label(task)}" yêu cầu bằng chứng hoàn thành nhưng chưa có tệp nào.`,
             });
         }
     }
@@ -159,7 +162,8 @@ function taskExecutionBlockers(
  * - D5: chỉ là GIAO VIỆC — duyệt được ngay khi có ít nhất một task đã có người
  *   nhận. Việc làm xong và nộp bằng chứng thuộc về D6, nên D5 không đòi Done.
  * - D6: quản lý thực thi task của D5 — mọi task D5 phải có người, Done, và có
- *   bằng chứng nếu bắt buộc; D5 chưa giao task nào thì chưa có gì để kiểm.
+ *   bằng chứng nếu bắt buộc; D5 chưa giao task nào thì chưa có gì để kiểm. Ngoài
+ *   ra phải có kết quả xác minh "effective" do người ghi.
  * - Bước khác: không có luật task — cổng D8 nằm ở `evaluateClosureGate`.
  */
 export function evaluateDisciplineCompletion(input: CompletionInput): CompletionVerdict {
@@ -172,7 +176,7 @@ export function evaluateDisciplineCompletion(input: CompletionInput): Completion
             blockers.push({
                 code,
                 issue: 'no-actions',
-                message: 'D5 has no assigned corrective task yet - assign at least one task to an owner.',
+                message: 'D5 chưa giao hành động khắc phục nào - hãy giao ít nhất một việc cho một người.',
             });
         }
     } else if (ACTION_STEP_PREFIX[code]) {
@@ -181,7 +185,7 @@ export function evaluateDisciplineCompletion(input: CompletionInput): Completion
             blockers.push({
                 code,
                 issue: 'no-actions',
-                message: 'D7 has no preventive action yet - add or accept at least one.',
+                message: 'D7 chưa có hành động phòng ngừa - hãy thêm hoặc nhận ít nhất một hành động.',
             });
         }
         blockers.push(...taskExecutionBlockers(code, code, tasks, input.evidenceTaskIds));
@@ -194,10 +198,20 @@ export function evaluateDisciplineCompletion(input: CompletionInput): Completion
             blockers.push({
                 code,
                 issue: 'prerequisite-open',
-                message: 'D5 has no assigned corrective task yet - there is nothing to verify.',
+                message: 'D5 chưa giao hành động khắc phục nào nên chưa có gì để xác minh.',
             });
         }
         blockers.push(...taskExecutionBlockers(code, 'D5', d5Tasks, input.evidenceTaskIds));
+        // Recorded by a person through `recordEffectiveness`; nothing else writes it.
+        if (result?.verification?.effectiveness?.result !== 'effective') {
+            blockers.push({
+                code,
+                issue: 'not-effective',
+                message: result?.verification?.effectiveness
+                    ? 'Kết quả xác minh là KHÔNG hiệu quả: cần quay lại phân tích hoặc khắc phục trước khi duyệt D6.'
+                    : 'Chưa ghi kết quả xác minh hiệu quả: D6 chỉ duyệt được khi kết quả là "Hiệu quả".',
+            });
+        }
     }
 
     return { canApprove: blockers.length === 0, blockers };
@@ -206,6 +220,6 @@ export function evaluateDisciplineCompletion(input: CompletionInput): Completion
 /** Một câu gộp cho thông báo lỗi 400. */
 export function describeBlockers(blockers: CompletionBlocker[]): string {
     if (blockers.length === 0) return '';
-    const head = `Cannot approve ${blockers[0].code}: ${blockers.length} item${blockers.length > 1 ? 's' : ''} still open.`;
+    const head = `Chưa duyệt được ${blockers[0].code}: còn ${blockers.length} việc.`;
     return [head, ...blockers.map((b) => `• ${b.message}`)].join('\n');
 }

@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0031",
+  "symptomShortText": "Kim hút máy đông máu C02 va vào nắp ống mẫu và máy dừng",
+  "description": "Kim báo va chạm khi hút ống mẫu cao hơn loại thường dùng.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-12-04",
+  "completionDate": "2025-12-16",
+  "referenceNumber": "PBSC-2025-0031",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-C02",
+    "name": "Máy đông máu C02",
+    "equipmentClass": "coagulation-analyzer",
+    "model": "CG-210 (giả lập)",
+    "location": "Phòng đông máu"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "E-PRB-11",
+  "operationalImpact": {
+    "description": "Chậm kết quả đông máu đầu ca",
+    "affectedCount": 10,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-C02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy đông máu C02 (HEM-C02)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 04/12/2025 07:30\nThời điểm gửi báo cáo: 04/12/2025 07:45\nMô tả: Kim hút chạm nắp ống, ống cao hơn ống thường dùng.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-C02",
+      "text": "Nhật ký thiết bị HEM-C02 ngày 04/12/2025\n04/12/2025 07:25 Nạp giá mẫu đầu ca\n04/12/2025 07:30 E-PRB-11 Kim hút phát hiện va chạm, dừng máy\n04/12/2025 09:00 Kỹ sư thiết bị căn chỉnh lại kim hút\n04/12/2025 09:50 Chạy thử và nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra kim hút",
+      "text": "Ống lấy mẫu loại mới cao hơn 8 mm được đưa vào dùng từ tuần này.\nKhông có danh sách loại ống máy chấp nhận và không đánh giá khi đổi loại ống.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Sau khi khai loại ống trên máy, 3 tuần không va kim.\nNgười xác minh: Chuyên viên QLCL 1, ngày 16/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-12-04T07:30:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-12-04T07:30:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-12-04T07:45:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-12-04T09:50:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-16T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-C02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-16T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Chiều cao ống mẫu",
+      "reading": "83",
+      "lowerLimit": null,
+      "upperLimit": 75,
+      "uom": "mm",
+      "result": "Fail",
+      "equipmentId": "HEM-C02"
+    },
+    {
+      "checkItem": "Vị trí kim hút so với chuẩn",
+      "reading": "Lệch sau va chạm",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "HEM-C02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Loại ống mẫu mới được đưa vào dùng mà không đánh giá tương thích với máy",
+      "metricValue": "Ống cao 83 mm, giới hạn 75 mm",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Man",
+      "description": "Xếp ống sai vị trí",
+      "metricValue": "Ống đặt đúng vị trí",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao kim va chạm?",
+      "answer": "Ống cao hơn giới hạn của giá mẫu.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao dùng ống đó? (nguyên nhân gốc)",
+      "answer": "Loại ống mới được đưa vào dùng không qua đánh giá tương thích.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Tạm dùng ống loại cũ cho máy đông máu",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-12-04",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Căn chỉnh kim và khai loại ống chấp nhận trên máy",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-12-16",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Đánh giá tương thích thiết bị trước khi đổi loại ống hoặc vật tư tiêu hao",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-16",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Va kim với ống loại mới",
+    "isNot": "Ống loại cũ cùng giá không va",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "So chiều cao hai loại ống chỉ ra ngay khác biệt",
+    "whatDidnt": "Phòng vật tư và khoa không trao đổi khi đổi loại ống"
+  }
+}

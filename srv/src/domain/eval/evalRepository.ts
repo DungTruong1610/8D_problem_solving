@@ -41,7 +41,7 @@ export async function snapshotConfig(judgeActivity: string): Promise<ConfigSnaps
     const db = await cds.connect.to('db');
 
     const stepPromptVersions: Record<string, number> = {};
-    let retrievalEngine = 'unknown';
+    const retrievalEngine = 'scoring';
 
     try {
         const rows = (await db.run(
@@ -50,16 +50,6 @@ export async function snapshotConfig(judgeActivity: string): Promise<ConfigSnaps
         for (const r of rows) stepPromptVersions[String(r.stepCode)] = Number(r.version) || 0;
     } catch (e: any) {
         LOG.warn(`Không đọc được version prompt cho ảnh chụp: ${e.message}`);
-    }
-
-    try {
-        const rows = (await db.run(
-            SELECT.one.from('cnma.proresolve.GraphRetrievalSettings').columns('engine'),
-        )) as { engine?: string } | null;
-        retrievalEngine = String(rows?.engine ?? 'scoring');
-    } catch {
-        // Bảng chưa deploy ⇒ engine chấm điểm. Không đáng làm hỏng lượt chạy.
-        retrievalEngine = 'scoring';
     }
 
     // Thời điểm chụp truyền vào từ ngoài khi có; ở đây dùng giờ hệ thống vì đó
@@ -118,7 +108,7 @@ export async function saveCaseScores(
             ID: cds.utils.uuid(),
             run_ID: runId,
             report_ID: reportId ?? null,
-            notificationId: judged.notificationId,
+            incidentId: judged.incidentId,
             phase: p.phase,
             qualityScore: p.score,
             maxScore: p.maxScore,

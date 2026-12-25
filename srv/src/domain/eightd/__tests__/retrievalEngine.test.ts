@@ -1,37 +1,27 @@
 /**
  * Nhãn engine tìm tiền lệ, và việc nó đi qua được lưu-đọc.
  *
- * Thứ cần giữ: màn hình phải nói đúng engine đã chạy, phân biệt "chọn chấm
- * điểm" với "rơi về chấm điểm vì graph / embedding không có", và dữ liệu cũ
- * không có trường này thì nói "không biết" chứ không đoán.
+ * Thứ cần giữ: màn hình phải nói đúng engine đã chạy, phân biệt "không cấu hình
+ * ngữ nghĩa" với "không nhúng được", và dữ liệu không có trường này thì nói
+ * "không biết" chứ không đoán.
  */
 
 import { engineLabel, makeEngineInfo, readEngineInfo } from '../../../../../shared/retrieval-engine';
 import { NO_PRECEDENT_REASON, normalizePrecedents } from '../../../../../shared/precedent-shape';
 
 describe('engineLabel', () => {
-    it('graph', () => {
-        expect(engineLabel({ engine: 'graph', semantic: 'n/a', fallbackReason: null })).toBe('Graph retrieval');
-    });
-
     it('chấm điểm theo cấu hình — không phải dự phòng', () => {
-        expect(engineLabel({ engine: 'scoring', semantic: 'not-configured', fallbackReason: null })).toBe('Attribute scoring');
-        expect(engineLabel({ engine: 'scoring', semantic: 'used', fallbackReason: null })).toBe('Attribute + semantic scoring');
+        expect(engineLabel({ engine: 'scoring', semantic: 'not-configured', fallbackReason: null })).toBe('So khớp theo thuộc tính');
+        expect(engineLabel({ engine: 'scoring', semantic: 'used', fallbackReason: null })).toBe('So khớp theo thuộc tính và ngữ nghĩa');
     });
 
-    it('không nhúng được thì nói rõ là dự phòng, semantic không có', () => {
-        expect(engineLabel({ engine: 'scoring', semantic: 'unavailable', fallbackReason: 'no JINA_API_KEY' }))
-            .toBe('Scoring fallback - semantic search unavailable');
-    });
-
-    it('graph không chạy được thì nói rõ là dự phòng từ graph', () => {
-        expect(engineLabel({ engine: 'scoring', semantic: 'used', fallbackReason: 'Graph retrieval failed: x.' }))
-            .toBe('Scoring fallback - graph unavailable');
+    it('không nhúng được thì nói rõ là không có so khớp ngữ nghĩa', () => {
+        expect(engineLabel({ engine: 'scoring', semantic: 'unavailable', fallbackReason: 'thiếu khóa embedding' }))
+            .toBe('So khớp theo thuộc tính (không có so khớp ngữ nghĩa)');
     });
 
     it('không chạy gì', () => {
-        expect(engineLabel({ engine: 'none', semantic: 'n/a', fallbackReason: 'Precedent search failed.' }))
-            .toBe('Precedent search did not run');
+        expect(engineLabel({ engine: 'none', semantic: 'n/a', fallbackReason: 'lỗi' })).toBe('Chưa tìm được tiền lệ');
     });
 });
 
@@ -49,7 +39,7 @@ describe('readEngineInfo', () => {
 
 describe('normalizePrecedents — engine và lý do cụ thể', () => {
     it('mang engine theo', () => {
-        const engine = makeEngineInfo({ engine: 'graph', semantic: 'n/a', fallbackReason: null });
+        const engine = makeEngineInfo({ engine: 'scoring', semantic: 'used', fallbackReason: null });
         expect(normalizePrecedents({ union: [], byStep: {}, engine }).engine).toEqual(engine);
     });
 

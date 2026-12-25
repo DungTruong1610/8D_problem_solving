@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0021",
+  "symptomShortText": "Tủ ấm ngân hàng máu hiển thị 37.0 °C nhưng nhiệt kế đối chiếu chỉ 35.4 °C",
+  "description": "Đối chiếu đầu ca phát hiện đầu dò của tủ lệch so với nhiệt kế chuẩn.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-09-25",
+  "completionDate": "2025-10-08",
+  "referenceNumber": "PBSC-2025-0021",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "BLOOD-BANK",
+    "name": "Khoa Truyền máu"
+  },
+  "equipment": {
+    "equipmentId": "BB-IN01",
+    "name": "Tủ ấm ủ mẫu IN01",
+    "equipmentClass": "incubator",
+    "model": "IC-80 (giả lập)",
+    "location": "Phòng xét nghiệm truyền máu"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "T-ALM-01",
+  "operationalImpact": {
+    "description": "Phải ủ mẫu ở tủ khác",
+    "affectedCount": 8,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố BB-IN01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Tủ ấm ủ mẫu IN01 (BB-IN01)\nKhoa: Khoa Truyền máu. Người báo: KTV Truyền máu 1\nThời điểm phát hiện: 25/09/2025 08:00\nThời điểm gửi báo cáo: 25/09/2025 08:10\nMô tả: Nhiệt kế đối chiếu trong tủ thấp hơn số trên màn hình hơn 1.5 độ.",
+      "origin": "manual",
+      "recordedBy": "KTV Truyền máu 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị BB-IN01",
+      "text": "Nhật ký thiết bị BB-IN01 ngày 25/09/2025\n25/09/2025 07:55 Hiển thị nhiệt độ 37.0 °C\n25/09/2025 08:00 T-ALM-01 Đối chiếu nhiệt kế không đạt, ngừng sử dụng tủ\n25/09/2025 11:00 Thay đầu dò nhiệt và hiệu chuẩn lại\n25/09/2025 13:30 Chênh lệch còn 0.1 °C, đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ hiệu chuẩn BB-IN01",
+      "text": "Đầu dò nhiệt trôi.\nĐối chiếu nhiệt kế trước đây chỉ ghi số trên màn hình, không ghi số nhiệt kế độc lập.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Đối chiếu hằng ngày 4 tuần, chênh lệch tối đa 0.2 °C.\nNgười xác minh: Chuyên viên QLCL 1, ngày 08/10/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-09-25T08:00:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-08T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-09-25T08:00:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-08T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-09-25T08:10:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-08T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-09-25T13:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-08T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "BB-IN01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-10-08T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ tủ ấm",
+      "reading": "35.4",
+      "lowerLimit": 36.5,
+      "upperLimit": 37.5,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "BB-IN01"
+    },
+    {
+      "checkItem": "Chênh lệch hiển thị và nhiệt kế đối chiếu",
+      "reading": "1.6",
+      "lowerLimit": null,
+      "upperLimit": 0.5,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "BB-IN01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Truyền máu 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Truyền máu"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Measurement",
+      "description": "Biểu mẫu theo dõi chỉ ghi số hiển thị của tủ nên đầu dò trôi không bị phát hiện",
+      "metricValue": "Lệch 1.6 °C",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Environment",
+      "description": "Phòng lạnh làm hạ nhiệt tủ",
+      "metricValue": "Phòng 24 °C",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nhiệt độ thực thấp?",
+      "answer": "Đầu dò trôi nên bộ điều khiển gia nhiệt thiếu.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao đầu dò trôi mà không biết? (nguyên nhân gốc)",
+      "answer": "Biểu mẫu không yêu cầu ghi số nhiệt kế độc lập.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Chuyển mẫu sang tủ ấm đã đối chiếu đạt",
+      "status": "Completed",
+      "taskProcessor": "KTV Truyền máu 1",
+      "plannedEndDate": "2025-09-25",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay đầu dò và hiệu chuẩn",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-10-08",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Sửa biểu mẫu để ghi cả số hiển thị, số nhiệt kế đối chiếu và chênh lệch",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-10-08",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BB-01",
+      "partnerName": "KTV Truyền máu 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lệch trên BB-IN01",
+    "isNot": "Các tủ ấm khác chênh dưới 0.3 °C",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Có nhiệt kế độc lập trong tủ",
+    "whatDidnt": "Số liệu theo dõi cũ không dùng được để xác định thời điểm bắt đầu lệch"
+  }
+}

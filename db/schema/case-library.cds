@@ -16,134 +16,47 @@ using { cuid, managed } from '@sap/cds/common';
  * trên dòng để lọc bằng index. Dựng bảng Material/WorkCenter riêng chỉ để join
  * lại đúng một dòng là trả giá bằng mọi câu truy vấn mà không được gì.
  */
-@assert.unique: { notification: [notificationId] }
+@assert.unique: { incident: [incidentId] }
 entity HistoricalCases : cuid, managed {
 
-    /** Khoá nghiệp vụ. Mọi trích dẫn tiền lệ đều dùng mã này. */
-    notificationId    : String(30)  @mandatory;
+    /** Business key. Every precedent citation uses it. */
+    incidentId        : String(30)  @mandatory;
 
-    // ── Header ───────────────────────────────────────────────────────────────
-    origin            : String(30);
     symptomShortText  : String(255);
-    /** In Process | Completed | Closed. Chỉ case đã đóng mới được làm tiền lệ. */
-    sapStatus         : String(30);
+    /** In Process | Completed | Closed. Only closed cases are precedents. */
+    recordStatus      : String(30);
     foundDate         : Date;
     completionDate    : Date;
-    quantityExtent    : String(60);
+    operationalImpact : String(500);
+    affectedCount     : Integer;
+    affectedUnit      : String(20);
 
-    // ── Ba khoá chấm điểm ────────────────────────────────────────────────────
-    workCenterId      : String(30);
-    workCenterDesc    : String(255);
-    /**
-     * Nhóm mã lỗi (catalog type 9). Lưu ở đây để tiêu chí "cùng nhóm mã lỗi" có
-     * cái mà so — nhưng CHƯA có trọng số nào: tiêu chí đó thuộc luồng AI
-     * (RET-07), không thuộc đợt này. Cột được nạp trước, để khi luồng kia bật
-     * tiêu chí lên thì không phải nạp lại toàn bộ kho.
-     *
-     * Null ở case cũ nhập từ workbook — workbook không khai nhóm.
-     */
-    defectCodeGroup   : String(30);
-    defectCode        : String(30);
-    defectText        : String(255);
-    materialId        : String(30);
-    materialDesc      : String(255);
+    // ── Scoring keys ─────────────────────────────────────────────────────────
+    departmentId      : String(20);
+    departmentName    : String(120);
+    incidentTypeCode  : String(30);
+    incidentTypeText  : String(120);
+    errorCode         : String(30);
+    equipmentId       : String(30);
+    equipmentName     : String(160);
+    equipmentClass    : String(40);
+    equipmentModel    : String(80);
+    downtimeMinutes   : Integer;
 
-    /**
-     * Nhóm vật tư (MATKL của SAP) — dùng cho tiêu chí "cùng họ vật tư: +1".
-     *
-     * Suy ra LÚC NẠP, không tính lại mỗi lần chấm: chấm điểm phải là phép so
-     * sánh thuần. Null khi nguồn không khai nhóm — khi đó tiêu chí này không
-     * bao giờ ăn điểm, thay vì đoán bừa một họ.
-     */
-    materialFamily    : String(30);
-
-    /**
-     * Token đã chuẩn hoá của `defectText`, phân tách bằng khoảng trắng.
-     *
-     * Cũng tính sẵn lúc nạp vì lý do trên. Tiêu chí "trùng từ khoá mô tả lỗi"
-     * so hai chuỗi này chứ không so `defectText` thô — nếu không thì mỗi lần
-     * chấm lại phải tách từ, bỏ dấu, hạ chữ hoa cho cả kho.
-     */
-    defectKeywords    : String(500);
-
-    /**
-     * Token của `defectText` **và** `symptomShortText` gộp lại — nguồn của đỉnh
-     * `Keyword` trong graph.
-     *
-     * ── Vì sao không dùng lại `defectKeywords` ──
-     * Cột kia chỉ tách từ `defectText`, tức là văn bản của DANH MỤC mã lỗi. Câu
-     * chữ của người vận hành nằm ở `symptomShortText` và chưa bao giờ được đọc.
-     * Hậu quả đo được: case `8D-10048880` mang tiêu đề *"Bracket housing pocket
-     * depth varying unit to unit"* ăn 0 điểm trước một case mô tả *"pocket depth
-     * reading shallow"* — cụm từ khớp rõ nhất trong cả phép thử vô hình với engine,
-     * vì nó nằm ở đúng cái trường không ai so. Đây là phát hiện R3(b) trong
-     * `docs/PRECEDENT-RETRIEVAL-REVIEW.md`.
-     *
-     * ── Vì sao là cột chứ không tách trong SQL của view ──
-     * View graph chỉ được phép cắt chuỗi theo khoảng trắng. Nếu nó tự hạ chữ hoa,
-     * tự loại stopword, tự lọc độ dài thì đó là BẢN THỨ HAI của
-     * `tokenizeDefectText` — và hai bản sẽ lệch nhau ngay lần đầu ai đó thêm một
-     * stopword, một cách âm thầm: không bao giờ khớp mà cũng không bao giờ báo lỗi.
-     * Cột này được tính bằng CHÍNH hàm đó lúc nạp kho, nên view chỉ còn việc
-     * `SUBSTR_REGEXPR('[^ ]+' …)`.
-     *
-     * Dài 1000 vì nó gộp hai nguồn; `defectKeywords` 500 chỉ gánh một.
-     */
+    /** Normalised tokens of `incidentTypeText`, computed at load time. */
+    incidentKeywords  : String(500);
+    /** Normalised tokens of `incidentTypeText` and `symptomShortText`. */
     searchKeywords    : String(1000);
 
-    /**
-     * Dòng này vào kho bằng đường nào.
-     *
-     *   closed-in-app  case do chính app này đóng ở D8
-     *   imported       nạp hàng loạt từ dữ liệu cũ (workbook, export SAP)
-     *
-     * ── Vì sao phải phân biệt ──
-     * Khi ai đó hỏi "sao AI lại gợi ý cái này", điều đầu tiên muốn biết là tiền lệ
-     * đó có phải một case thật đã đóng hay chỉ là một dòng di trú. Hai thứ đó không
-     * đáng tin ngang nhau: case đóng trong app có vết duyệt của con người trên từng
-     * bước D, dòng import thì chỉ có những gì file cũ ghi lại.
-     *
-     * Chỉ có ĐÚNG hai đường vào kho, và cả hai đều điền cột này. Không có đường
-     * thứ ba: `HistoricalCases` không mở CREATE trên service nữa.
-     */
+    /** closed-in-app (approved D8 here) | imported (synthetic library seed). */
     provenance        : String(20);
-
-    /**
-     * ID của lượt chạy 8D đã sinh ra dòng này. Null với dòng import.
-     *
-     * `notificationId` không thay được cột này: một case có thể được phân tích lại
-     * nhiều lần, nên có nhiều `Reports` cùng mang một số. Cột này chỉ đúng một lượt
-     * — chính lượt mà con người đã duyệt xong và bấm đóng.
-     */
+    /** Report that produced the row; null for imported rows. */
     sourceReportID    : String(36);
 
-    // ── Bối cảnh hiển thị trong panel tiền lệ ────────────────────────────────
-    batchId           : String(30);
     rootCauseCategory : String(30);
-    copqEur           : Decimal(15, 2);
-    fmeaId            : String(30);
-
-    /** JSON gốc của case, giữ nguyên vẹn — dựng lại chi tiết mà không cần bảng phụ. */
+    riskId            : String(30);
     sourcePayload     : LargeString;
-
-    /**
-     * `sourcePayload` đã làm phẳng thành map `đường dẫn → giá trị`, tính lúc nạp.
-     *
-     * ── Vì sao cần cột này khi đã có `sourcePayload` ──
-     * Admin kéo một field bất kỳ của SAP vào profile chấm điểm — kể cả field
-     * không có cột riêng ở trên, ví dụ `causesIshikawa[].category`. Chấm điểm
-     * phải đọc được nó mà KHÔNG phải parse lại cả cây JSON cho từng ứng viên,
-     * từng tiêu chí, từng lần chấm.
-     *
-     * ── Vì sao không thêm cột thật cho mỗi field ──
-     * Payload SAP có ~50 leaf field và còn đổi. Mỗi field mới một cột nghĩa là
-     * mỗi lần SAP thêm trường là một lần migration schema — trong khi giá trị
-     * của tính năng này nằm ở chỗ admin tự cấu hình được mà không cần deploy.
-     *
-     * Đánh đổi đã biết: field trong map này KHÔNG lọc trước được bằng SQL, chỉ
-     * chấm trong TS. Chấp nhận được vì `fetchCandidates` vốn đã quét toàn bộ kho
-     * mỗi khi tiêu chí ngữ nghĩa bật — xem `nonFilterableReach`.
-     */
+    /** `sourcePayload` flattened to `path -> value` for profile scoring. */
     attributesJson    : LargeString;
 
     // ── Tìm theo ngữ nghĩa ───────────────────────────────────────────────────
@@ -199,7 +112,7 @@ entity HistoricalTeamMembers : cuid {
 
     partnerId     : String(30)  @mandatory;
     partnerName   : String(100);
-    /** Quality Engineer, Production Engineer, … — gom nhóm theo cột này ra "vai trò". */
+    /** Biomedical engineer, quality officer, … — grouped to suggest roles. */
     functionTitle : String(100);
     /** 8D Team Leader | 8D Team Member. */
     partnerRole   : String(50);

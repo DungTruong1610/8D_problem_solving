@@ -1,30 +1,13 @@
 /**
  * Đề xuất bảo trì / kiểm soát phòng ngừa — LUẬT, không hỏi model.
  *
- * ── Vì sao không "dự đoán bảo trì" ──
- * App không có nhật ký bảo trì, không có danh mục thiết bị, không có dữ liệu cảm
- * biến. Dự đoán trên nền đó là bịa số — trái đúng nguyên tắc của sản phẩm (TC-04
- * thà từ chối còn hơn trích một tiền lệ yếu). Nên ở đây chỉ dùng thứ con người
- * ĐÃ duyệt: nguyên nhân gốc D4 (chuỗi 5-Why + Ishikawa có đánh dấu) và hành động
- * phòng ngừa của case đã đóng cùng loại lỗi.
+ * Không "dự đoán bảo trì": chỉ dùng thứ con người ĐÃ duyệt (nguyên nhân gốc D4
+ * và hành động phòng ngừa của hồ sơ đã đóng cùng loại). Loại kiểm soát do nhóm
+ * 6M người đã đánh dấu quyết định. "Lỗi con người" là bề mặt: đi xuống chuỗi
+ * 5-Why tới nguyên nhân hệ thống. Chu kỳ / ngưỡng chỉ bóc từ chính văn bản số
+ * đo; không có thì để null và hỏi người.
  *
- * ── Vì sao loại kiểm soát do luật quyết ──
- * Một mã sai trông y hệt mã đúng và được đếm y hệt — cùng lý do `classifyTaskCode`
- * là luật. Bảo trì chỉ là MỘT loại kiểm soát: nguyên nhân thuộc Method thì đáp án
- * là sửa hướng dẫn công việc, không phải lịch bảo trì.
- *
- * ── Đi sâu, không đi ngang ──
- * "Lỗi người vận hành" là bề mặt. Khi nhóm được đánh dấu là Man, đi XUỐNG chuỗi
- * 5-Why tới câu sâu nhất chỉ ra một nguyên nhân hệ thống mà nhà máy kiểm soát
- * được. Không xếp hạng các nhóm nguyên nhân và không nhặt một nhóm người đã đánh
- * N chỉ để "có đáp án bảo trì" — dữ liệu chỉ có Y/N, xếp hạng là phán xét chưa
- * ai duyệt.
- *
- * ── Không bịa số ──
- * Khoảng / ngưỡng chỉ được bóc từ chính văn bản số đo ("41,200 of 30,000
- * strokes"). Không có thì để null và dừng hỏi người.
- *
- * Module thuần: không import cds, test được bằng dữ liệu bảng.
+ * Module thuần: không import cds.
  */
 
 import type { Stop } from '../stops';
@@ -56,29 +39,30 @@ export const CATEGORY_CONTROL: Record<Category, ControlType> = {
 const NEEDS_INTERVAL = new Set<ControlType>(['preventive-maintenance', 'calibration', 'condition-monitoring']);
 
 const CONTROL_LABEL: Record<ControlType, string> = {
-    'preventive-maintenance': 'Preventive maintenance / tool-life limit',
-    calibration: 'Calibrate the measuring equipment',
-    'error-proofing': 'Error-proofing (poka-yoke)',
-    'work-instruction': 'Revise the work instruction',
-    'incoming-inspection': 'Incoming inspection / supplier action',
-    'condition-monitoring': 'Monitor environmental conditions',
-    'inspection-frequency': 'Increase inspection frequency',
+    'preventive-maintenance': 'Bảo trì định kỳ / giới hạn tuổi thọ linh kiện',
+    calibration: 'Hiệu chuẩn thiết bị đo',
+    'error-proofing': 'Chống nhầm lẫn (khóa thao tác sai)',
+    'work-instruction': 'Sửa đổi quy trình hoặc hướng dẫn thao tác',
+    'incoming-inspection': 'Kiểm tra vật tư đầu vào / yêu cầu nhà cung cấp',
+    'condition-monitoring': 'Giám sát điều kiện môi trường',
+    'inspection-frequency': 'Tăng tần suất kiểm tra',
 };
 
 /**
  * Từ khoá nhận ra nguyên nhân HỆ THỐNG trong một câu why — chỉ dùng khi nhóm
- * được đánh dấu là Man. Thứ tự là thứ tự ưu tiên khi một câu khớp nhiều nhóm.
+ * được đánh dấu là Man. Thứ tự là thứ tự ưu tiên. Không dùng `\b`: nó không
+ * hiểu chữ có dấu.
  */
 const SYSTEM_CAUSE_KEYWORDS: [Category, RegExp][] = [
-    ['Machine', /\b(machine|tool|broach|insert|spindle|fixture|die|mou?ld|wear|tool[- ]?life|strokes?|cycles?|maintenance|PM plan|lubricat\w*|controller)\b/i],
-    ['Measurement', /\b(gauges?|gages?|calibrat\w*|measur\w*|R&R|CMM|sensor|instrument|torque wrench)\b/i],
-    ['Method', /\b(procedure|instruction|SOP|DOC-\d+|checklist|standard work|no step|work method)\b/i],
-    ['Material', /\b(supplier|raw material|incoming|certificate|mill cert)\b/i],
-    ['Environment', /\b(temperature|humidity|dust|contamination|ambient|vibration)\b/i],
+    ['Machine', /(thiết bị|máy|bơm|ống|linh kiện|bảo trì|bảo dưỡng|hao mòn|mòn|tuổi thọ|phần mềm thiết bị)/i],
+    ['Measurement', /(hiệu chuẩn|đo lường|cảm biến|nhiệt kế|áp kế|nội kiểm|dữ liệu)/i],
+    ['Method', /(quy trình|hướng dẫn|sop|bảng kiểm|biểu mẫu|chưa quy định|không quy định)/i],
+    ['Material', /(hóa chất|hoá chất|thuốc thử|vật tư|phụ kiện|nhà cung cấp|lô)/i],
+    ['Environment', /(nhiệt độ phòng|độ ẩm|bụi|nguồn điện|môi trường|rung)/i],
 ];
 
-/** Nguyên nhân nằm ngoài tầm kiểm soát của nhà máy. Khớp ⇒ câu why đó không dùng được. */
-const EXTERNAL_CAUSE = /\b(force majeure|natural disaster|earthquake|flood|typhoon|storm|lightning|grid (?:power )?(?:outage|failure)|utility (?:outage|failure)|customer misuse|misused by (?:the )?customer|in transit|transport damage|carrier damage|outside (?:our|the plant'?s) control|uncontrollable)\b/i;
+/** Nguyên nhân nằm ngoài tầm kiểm soát của bệnh viện. */
+const EXTERNAL_CAUSE = /(thiên tai|động đất|lũ lụt|ngập lụt|bão|sét đánh|mất điện lưới|sự cố điện lưới|bất khả kháng|ngoài tầm kiểm soát)/i;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Chuẩn hoá D4
@@ -179,8 +163,8 @@ export function classifyControl(rootCause: RootCauseInput): ControlClassificatio
         return {
             controllable: false, category: rootCause.category, controlType: null, whyStepUsed: null, whyText: null,
             reason: rootCause.whyChain.length
-                ? 'Every answer in the 5-Why chain points to a cause outside what the plant controls.'
-                : 'The 5-Why chain is empty - there is no controllable cause to build on.',
+                ? 'Mọi câu trả lời trong chuỗi 5-Why đều là nguyên nhân ngoài tầm kiểm soát.'
+                : 'Chuỗi 5-Why đang trống nên chưa có nguyên nhân kiểm soát được.',
         };
     }
     const deepest = controllable[controllable.length - 1];
@@ -192,7 +176,7 @@ export function classifyControl(rootCause: RootCauseInput): ControlClassificatio
                 return {
                     controllable: true, category: hit[0], controlType: CATEGORY_CONTROL[hit[0]],
                     whyStepUsed: w.step, whyText: w.answer,
-                    reason: `Surface cause is Man; why #${w.step} points to a ${hit[0]} system cause.`,
+                    reason: `Nguyên nhân bề mặt là con người; câu why #${w.step} chỉ ra nguyên nhân hệ thống (${hit[0]}).`,
                 };
             }
         }
@@ -201,13 +185,13 @@ export function classifyControl(rootCause: RootCauseInput): ControlClassificatio
     if (!rootCause.category) {
         return {
             controllable: true, category: null, controlType: null, whyStepUsed: deepest.step, whyText: deepest.answer,
-            reason: 'D4 has no 6M category marked as the root cause (Ishikawa Y).',
+            reason: 'D4 chưa đánh dấu nhánh 6M nào là nguyên nhân gốc.',
         };
     }
     return {
         controllable: true, category: rootCause.category, controlType: CATEGORY_CONTROL[rootCause.category],
         whyStepUsed: deepest.step, whyText: deepest.answer,
-        reason: `${rootCause.category} is marked as the root cause; using the deepest why #${deepest.step}.`,
+        reason: `Nhánh ${rootCause.category} được đánh dấu là nguyên nhân gốc; dùng câu why sâu nhất #${deepest.step}.`,
     };
 }
 
@@ -223,33 +207,21 @@ export interface Interval {
     sourceText: string;
 }
 
-const UNIT = '(strokes?|cycles?|shots?|hits?|parts?|pcs|pieces?|hours?|hrs?|days?|weeks?|months?|shifts?)';
-const NUM = '(\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?)';
-const UNIT_CANON: [RegExp, string][] = [
-    [/^stroke/, 'strokes'], [/^cycle/, 'cycles'], [/^shot/, 'shots'], [/^hit/, 'hits'],
-    [/^(part|pcs|piece)/, 'parts'], [/^(hour|hr)/, 'hours'], [/^day/, 'days'], [/^week/, 'weeks'],
-    [/^month/, 'months'], [/^shift/, 'shifts'],
-];
-const canonUnit = (u: string) => UNIT_CANON.find(([re]) => re.test(u.toLowerCase()))?.[1] ?? u.toLowerCase();
-// Dấu phẩy chỉ được hiểu là phân cách hàng nghìn ("41,200"). "0,32" không khớp NUM
-// nên không bao giờ bị đọc nhầm thành 32.
-const toNumber = (s: string) => Number(s.replace(/,/g, ''));
+const UNIT = '(giờ|ngày|tuần|tháng|năm|lần|chu kỳ|ca|xét nghiệm|test|mẫu)';
+// Chỉ số nguyên, cho phép phân cách hàng nghìn: "2.000 giờ", "2000 giờ".
+const NUM = '(\\d{1,3}(?:[.,]\\d{3})+|\\d+)';
+const toNumber = (s: string) => Number(s.replace(/[.,]/g, ''));
 
 const PATTERNS: { re: RegExp; read: (m: RegExpMatchArray) => Omit<Interval, 'sourceText'> }[] = [
-    // "41,200 of 30,000 strokes" · "41,200 strokes against a 30,000 stroke limit"
+    // "2.400/2.000 giờ" · "2400 giờ so với giới hạn 2000 giờ"
     {
-        re: new RegExp(`${NUM}\\s*(?:${UNIT}\\s+)?(?:of|vs\\.?|against(?:\\s+an?)?)\\s+${NUM}[\\s-]*${UNIT}`, 'i'),
-        read: (m) => ({ actual: toNumber(m[1]), limit: toNumber(m[3]), unit: canonUnit(m[4]) }),
+        re: new RegExp(`${NUM}\\s*(?:${UNIT}\\s*)?(?:/|trên|so với)\\s*(?:giới hạn(?: thay(?: thế)?)?\\s+)?${NUM}\\s*${UNIT}`, 'i'),
+        read: (m) => ({ actual: toNumber(m[1]), limit: toNumber(m[3]), unit: m[4].toLowerCase() }),
     },
-    // "every 500 cycles"
+    // "mỗi 500 giờ" · "định kỳ 6 tháng" · "giới hạn thay thế 2000 giờ"
     {
-        re: new RegExp(`every\\s+${NUM}\\s*${UNIT}`, 'i'),
-        read: (m) => ({ actual: null, limit: toNumber(m[1]), unit: canonUnit(m[2]) }),
-    },
-    // "30,000 stroke limit" · "90-day interval"
-    {
-        re: new RegExp(`${NUM}[\\s-]*${UNIT}\\s+(?:replacement\\s+)?(?:limit|interval)`, 'i'),
-        read: (m) => ({ actual: null, limit: toNumber(m[1]), unit: canonUnit(m[2]) }),
+        re: new RegExp(`(?:mỗi|định kỳ|giới hạn(?: thay(?: thế)?)?|chu kỳ thay(?: thế)?|tuổi thọ)(?: là)?\\s+${NUM}\\s*${UNIT}`, 'i'),
+        read: (m) => ({ actual: null, limit: toNumber(m[1]), unit: m[2].toLowerCase() }),
     },
 ];
 
@@ -257,7 +229,7 @@ const PATTERNS: { re: RegExp; read: (m: RegExpMatchArray) => Omit<Interval, 'sou
 export function extractInterval(evidence: string | readonly string[]): Interval | null {
     for (const text of (typeof evidence === 'string' ? [evidence] : evidence)) {
         for (const p of PATTERNS) {
-            const m = str(text).match(p.re);
+            const m = str(text).normalize('NFC').match(p.re);
             if (m) {
                 const value = p.read(m);
                 if (Number.isFinite(value.limit) && value.limit > 0) return { ...value, sourceText: m[0] };
@@ -339,7 +311,7 @@ export interface MaintenanceProposal {
 }
 
 export interface HistoryCase {
-    notificationId: string;
+    incidentId: string;
     foundDate: string | null;
     completionDate: string | null;
     rootCauseCategory: string | null;
@@ -347,23 +319,23 @@ export interface HistoryCase {
 }
 
 export interface PlanInput {
-    notificationId: string;
-    defectCode: string | null;
-    workCenterId: string | null;
+    incidentId: string;
+    incidentTypeCode: string | null;
+    equipmentClass: string | null;
     foundDate: string | null;
     d4Approved: boolean;
     d4Result: unknown;
     recordedRootCauseCategory: string | null;
-    /** Case ĐÃ ĐÓNG cùng mã lỗi + work center, không gồm case hiện tại. */
+    /** Hồ sơ ĐÃ ĐÓNG cùng loại sự cố + loại thiết bị, không gồm hồ sơ hiện tại. */
     history: HistoryCase[];
 }
 
 export interface MaintenancePlan {
-    defectType: { defectCode: string | null; workCenterId: string | null };
+    group: { incidentTypeCode: string | null; equipmentClass: string | null };
     /** Có giá trị ⇒ từ chối, không có đề xuất nào. */
     refusal: string | null;
     classification: ControlClassification | null;
-    occurrences: { notificationId: string; foundDate: string; current: boolean }[];
+    occurrences: { incidentId: string; foundDate: string; current: boolean }[];
     intervals: RecurrenceResult;
     pastPreventiveActions: { caseId: string; text: string }[];
     proposals: MaintenanceProposal[];
@@ -372,15 +344,15 @@ export interface MaintenancePlan {
 }
 
 function planStop(type: Stop['type'], rule: string, fields: Pick<Stop, 'reason' | 'questionForHuman' | 'requiredRole' | 'facts'>): Stop {
-    return { id: `${type}:${rule}:D7`, type, rule, step: 'D7', blocking: false, ...fields };
+    return { id: `${type}:${rule}:D7`, type, rule, step: 'D7', blocking: false, resolvableByNote: true, ...fields };
 }
 
 export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOString()): MaintenancePlan {
     const occurrences = [
         ...input.history
             .filter((h) => h.foundDate)
-            .map((h) => ({ notificationId: h.notificationId, foundDate: String(h.foundDate).slice(0, 10), current: false })),
-        ...(input.foundDate ? [{ notificationId: input.notificationId, foundDate: input.foundDate.slice(0, 10), current: true }] : []),
+            .map((h) => ({ incidentId: h.incidentId, foundDate: String(h.foundDate).slice(0, 10), current: false })),
+        ...(input.foundDate ? [{ incidentId: input.incidentId, foundDate: input.foundDate.slice(0, 10), current: true }] : []),
     ].sort((a, b) => a.foundDate.localeCompare(b.foundDate));
 
     // Ngày áp dụng hành động = case đóng muộn nhất TRƯỚC lần xảy ra hiện tại.
@@ -392,19 +364,19 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
         .pop() ?? null;
 
     const base: MaintenancePlan = {
-        defectType: { defectCode: input.defectCode, workCenterId: input.workCenterId },
+        group: { incidentTypeCode: input.incidentTypeCode, equipmentClass: input.equipmentClass },
         refusal: null,
         classification: null,
         occurrences,
         intervals: recurrenceIntervals(occurrences.map((o) => o.foundDate), actionDate),
-        pastPreventiveActions: input.history.flatMap((h) => h.preventiveActions.map((text) => ({ caseId: h.notificationId, text }))),
+        pastPreventiveActions: input.history.flatMap((h) => h.preventiveActions.map((text) => ({ caseId: h.incidentId, text }))),
         proposals: [],
         stops: [],
         generatedAt: now,
     };
 
     if (!input.d4Approved) {
-        return { ...base, refusal: 'D4 is not approved yet - proposals are only made on a root cause a person has approved.' };
+        return { ...base, refusal: 'D4 chưa được duyệt: chỉ đề xuất dựa trên nguyên nhân gốc đã có người duyệt.' };
     }
 
     const rootCause = normalizeRootCause(input.d4Result, input.recordedRootCauseCategory);
@@ -417,18 +389,18 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
             proposals: [{
                 id: 'inspection-frequency:0',
                 controlType: 'inspection-frequency',
-                task: `${CONTROL_LABEL['inspection-frequency']} for this defect type until someone identifies a cause the plant controls.`,
+                task: `${CONTROL_LABEL['inspection-frequency']} cho loại sự cố này cho tới khi xác định được nguyên nhân kiểm soát được.`,
                 interval: null,
                 owner: null,
                 rootCauseCategory: rootCause.category,
                 whyStepUsed: null,
-                sourceCaseIds: [input.notificationId],
+                sourceCaseIds: [input.incidentId],
                 status: 'Proposed',
             }],
             stops: [planStop('outside-scope', 'maintenance-no-controllable-cause', {
                 reason: cls.reason,
-                questionForHuman: 'Is this cause really outside what the plant controls? If not, add a why that points to a cause the plant controls.',
-                requiredRole: 'Quality Manager',
+                questionForHuman: 'Nguyên nhân này có thật sự ngoài tầm kiểm soát không? Nếu không, bổ sung câu why chỉ ra nguyên nhân kiểm soát được.',
+                requiredRole: 'Quality',
                 facts: rootCause.whyChain.map((w) => `why #${w.step}: ${w.answer}`),
             })],
         };
@@ -439,8 +411,8 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
             ...base,
             stops: [planStop('unverified-facts', 'maintenance-no-root-category', {
                 reason: cls.reason,
-                questionForHuman: 'Which 6M category is the root cause? Mark it on the D4 Ishikawa, then regenerate the proposals.',
-                requiredRole: 'Quality Engineer',
+                questionForHuman: 'Nhánh 6M nào là nguyên nhân gốc? Đánh dấu trên Ishikawa của D4 rồi tạo lại đề xuất.',
+                requiredRole: 'Engineer',
                 facts: rootCause.statement ? [rootCause.statement] : [],
             })],
         };
@@ -449,8 +421,8 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
     // Case đóng chỉ được trích làm nguồn khi cùng nhóm nguyên nhân — trích một case
     // khác nguyên nhân là gán cho đề xuất một bằng chứng nó không có.
     const sourceCaseIds = [
-        input.notificationId,
-        ...input.history.filter((h) => normalizeCategory(h.rootCauseCategory) === cls.category).map((h) => h.notificationId),
+        input.incidentId,
+        ...input.history.filter((h) => normalizeCategory(h.rootCauseCategory) === cls.category).map((h) => h.incidentId),
     ];
     const usedWhy = rootCause.whyChain.find((w) => w.step === cls.whyStepUsed);
     const evidence = [...rootCause.markedEvidence, usedWhy?.answer ?? '', usedWhy?.evidence ?? ''];
@@ -458,7 +430,7 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
     const drafts: Omit<MaintenanceProposal, 'status' | 'owner' | 'rootCauseCategory' | 'whyStepUsed' | 'sourceCaseIds'>[] = [{
         id: `${cls.controlType}:${cls.whyStepUsed ?? 0}`,
         controlType: cls.controlType,
-        task: `${CONTROL_LABEL[cls.controlType]} - addresses: ${cls.whyText}`,
+        task: `${CONTROL_LABEL[cls.controlType]} - xử lý: ${cls.whyText}`,
         interval: NEEDS_INTERVAL.has(cls.controlType) ? extractInterval(evidence) : null,
     }];
     if (cls.controlType === 'error-proofing') {
@@ -466,7 +438,7 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
         drafts.push({
             id: `preventive-maintenance:poka-yoke:${cls.whyStepUsed ?? 0}`,
             controlType: 'preventive-maintenance',
-            task: 'Add a maintenance checklist item: verify the error-proofing (poka-yoke) device still works.',
+            task: 'Thêm mục bảo trì định kỳ: kiểm tra cơ chế chống nhầm lẫn còn hoạt động.',
             interval: extractInterval(evidence),
         });
     }
@@ -483,9 +455,9 @@ export function buildMaintenancePlan(input: PlanInput, now = new Date().toISOStr
     const stops = proposals
         .filter((p) => !p.interval && (NEEDS_INTERVAL.has(p.controlType)))
         .map((p) => planStop('unverified-facts', `maintenance-interval-missing:${p.id}`, {
-            reason: `The evidence has no measured interval or limit for "${CONTROL_LABEL[p.controlType]}".`,
-            questionForHuman: 'What is the interval or limit? A person must enter it from a real measurement - the system does not set numbers.',
-            requiredRole: 'Maintenance Engineer',
+            reason: `Bằng chứng không có chu kỳ hay ngưỡng đo được cho "${CONTROL_LABEL[p.controlType]}".`,
+            questionForHuman: 'Chu kỳ hoặc ngưỡng là bao nhiêu? Người có thẩm quyền nhập từ số liệu thật; hệ thống không tự đặt số.',
+            requiredRole: 'Engineer',
             facts: evidence.filter(Boolean).slice(0, 5),
         }));
 
@@ -531,7 +503,7 @@ export function applyDecision(
     const plan = parseObject(storedPlan);
     const list: MaintenanceProposal[] = Array.isArray(plan.proposals) ? plan.proposals : [];
     const target = list.find((p) => p?.id === proposalId);
-    if (!target) throw Object.assign(new Error(`Proposal ${proposalId} not found in the saved maintenance plan.`), { code: 404 });
+    if (!target) throw Object.assign(new Error(`Không tìm thấy đề xuất ${proposalId} trong kế hoạch đã lưu.`), { code: 404 });
 
     const proposal: MaintenanceProposal = {
         ...target,
@@ -563,72 +535,68 @@ export function approvedProposalsOf(storedPlan: unknown): MaintenanceProposal[] 
 
 export interface HistoryReport {
     ID: string;
-    notificationId: string;
-    defectCode: string | null;
-    defectText: string | null;
-    workCenterId: string | null;
-    workCenterDesc: string | null;
+    incidentId: string;
+    incidentTypeCode: string | null;
+    incidentTypeText: string | null;
+    equipmentClass: string | null;
     foundDate: string | null;
-    /** `preventive.maintenancePlan` trên D7 của report, nếu có. */
+    /** `preventive.maintenancePlan` trên D7 của báo cáo, nếu có. */
     plan: unknown;
 }
 
 export interface HistoryOccurrence {
-    notificationId: string;
-    defectCode: string | null;
-    workCenterId: string | null;
+    incidentId: string;
+    incidentTypeCode: string | null;
+    equipmentClass: string | null;
     foundDate: string | null;
 }
 
 export interface MaintenanceHistoryEntry extends MaintenanceProposal {
     reportID: string;
-    notificationId: string;
+    incidentId: string;
 }
 
 export interface MaintenanceHistoryGroup {
-    defectCode: string;
-    defectText: string | null;
-    workCenterId: string;
-    workCenterDesc: string | null;
-    /** Số case thật (có ngày phát hiện) của loại lỗi này — report và case đã đóng, không đếm trùng. */
+    incidentTypeCode: string;
+    incidentTypeText: string | null;
+    equipmentClass: string;
+    /** Số sự cố thật (có ngày phát hiện) của nhóm này, không đếm trùng. */
     occurrenceCount: number;
-    /** Khoảng ngày giữa hai lần xảy ra gần nhất. null khi chưa đủ 2 lần — không bao giờ ước lượng. */
+    /** Khoảng ngày giữa hai lần gần nhất. null khi chưa đủ 2 lần — không ước lượng. */
     latestGapDays: number | null;
     proposals: MaintenanceHistoryEntry[];
 }
 
-const typeKey = (defectCode: string | null, workCenterId: string | null) => `${defectCode ?? ''}|${workCenterId ?? ''}`;
+const typeKey = (incidentTypeCode: string | null, equipmentClass: string | null) => `${incidentTypeCode ?? ''}|${equipmentClass ?? ''}`;
 
 /**
- * Gom đề xuất đã duyệt theo loại lỗi (mã lỗi + work center). Chỉ loại lỗi có ít
- * nhất một đề xuất đã duyệt mới thành nhóm; nhóm có quyết định mới nhất đứng đầu.
+ * Gom đề xuất đã duyệt theo loại sự cố + loại thiết bị. Chỉ nhóm có ít nhất một
+ * đề xuất đã duyệt; nhóm có quyết định mới nhất đứng đầu.
  */
 export function groupMaintenanceHistory(reports: readonly HistoryReport[], closedCases: readonly HistoryOccurrence[]): MaintenanceHistoryGroup[] {
     const groups = new Map<string, MaintenanceHistoryGroup>();
     for (const r of reports) {
-        if (!r.defectCode || !r.workCenterId) continue;
+        if (!r.incidentTypeCode || !r.equipmentClass) continue;
         const approved = approvedProposalsOf(r.plan);
         if (!approved.length) continue;
-        const key = typeKey(r.defectCode, r.workCenterId);
+        const key = typeKey(r.incidentTypeCode, r.equipmentClass);
         const group = groups.get(key) ?? {
-            defectCode: r.defectCode,
-            defectText: r.defectText,
-            workCenterId: r.workCenterId,
-            workCenterDesc: r.workCenterDesc,
+            incidentTypeCode: r.incidentTypeCode,
+            incidentTypeText: r.incidentTypeText,
+            equipmentClass: r.equipmentClass,
             occurrenceCount: 0,
             latestGapDays: null,
             proposals: [],
         };
-        group.proposals.push(...approved.map((p) => ({ ...p, reportID: r.ID, notificationId: r.notificationId })));
+        group.proposals.push(...approved.map((p) => ({ ...p, reportID: r.ID, incidentId: r.incidentId })));
         groups.set(key, group);
     }
 
     for (const [key, group] of groups) {
-        // Một case có thể nằm ở cả `Reports` lẫn kho case đóng (case đóng trong app
-        // được ghi bù vào kho) — đếm theo mã case, không theo dòng.
+        // Một sự cố có thể vừa có báo cáo vừa nằm trong kho — đếm theo mã sự cố.
         const foundBy = new Map<string, string>();
         for (const o of [...closedCases, ...reports]) {
-            if (typeKey(o.defectCode, o.workCenterId) === key && o.foundDate) foundBy.set(o.notificationId, String(o.foundDate).slice(0, 10));
+            if (typeKey(o.incidentTypeCode, o.equipmentClass) === key && o.foundDate) foundBy.set(o.incidentId, String(o.foundDate).slice(0, 10));
         }
         const { gaps } = recurrenceIntervals([...foundBy.values()], null);
         group.occurrenceCount = foundBy.size;

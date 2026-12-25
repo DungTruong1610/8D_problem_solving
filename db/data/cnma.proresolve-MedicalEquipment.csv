@@ -1,0 +1,25 @@
+equipmentId;name;equipmentClass;model;serialNumber;departmentId;location;commissionedOn
+LAB-A01;Máy sinh hóa A01;chemistry-analyzer;CA-800 (giả lập);SN-GL-LAB-A01;LAB-BIO;Phòng máy sinh hóa 1;2022-03-15
+LAB-A02;Máy sinh hóa A02;chemistry-analyzer;CA-800 (giả lập);SN-GL-LAB-A02;LAB-BIO;Phòng máy sinh hóa 1;2022-03-15
+LAB-A03;Máy sinh hóa A03;chemistry-analyzer;CA-450 (giả lập);SN-GL-LAB-A03;LAB-BIO;Phòng máy sinh hóa 2;2020-07-02
+LAB-W01;Hệ thống nước tinh khiết W01;water-system;PW-200 (giả lập);SN-GL-LAB-W01;LAB-BIO;Phòng kỹ thuật nước;2021-11-20
+LAB-CT01;Máy ly tâm CT01;centrifuge;CF-24 (giả lập);SN-GL-LAB-CT01;LAB-BIO;Khu nhận mẫu sinh hóa;2021-05-10
+LAB-U01;Máy phân tích nước tiểu U01;urine-analyzer;UA-300 (giả lập);SN-GL-LAB-U01;LAB-BIO;Phòng nước tiểu;2023-02-01
+LAB-RF01;Tủ lạnh hóa chất sinh hóa RF01;refrigerator;RF-600 (giả lập);SN-GL-LAB-RF01;LAB-BIO;Kho hóa chất sinh hóa;2019-09-12
+HEM-H01;Máy huyết học H01;hematology-analyzer;HX-500 (giả lập);SN-GL-HEM-H01;LAB-HEM;Phòng máy huyết học;2021-04-18
+HEM-H02;Máy huyết học H02;hematology-analyzer;HX-500 (giả lập);SN-GL-HEM-H02;LAB-HEM;Phòng máy huyết học;2023-06-05
+HEM-C01;Máy đông máu C01;coagulation-analyzer;CG-210 (giả lập);SN-GL-HEM-C01;LAB-HEM;Phòng đông máu;2020-10-22
+HEM-C02;Máy đông máu C02;coagulation-analyzer;CG-210 (giả lập);SN-GL-HEM-C02;LAB-HEM;Phòng đông máu;2023-01-16
+HEM-CT01;Máy ly tâm huyết học CT01;centrifuge;CF-24 (giả lập);SN-GL-HEM-CT01;LAB-HEM;Khu nhận mẫu huyết học;2019-08-08
+IMM-I01;Máy miễn dịch I01;immunoassay-analyzer;IA-1200 (giả lập);SN-GL-IMM-I01;LAB-IMM;Phòng miễn dịch;2022-09-30
+IMM-I02;Máy miễn dịch I02;immunoassay-analyzer;IA-1200 (giả lập);SN-GL-IMM-I02;LAB-IMM;Phòng miễn dịch;2024-02-14
+IMM-RF01;Tủ lạnh hóa chất miễn dịch RF01;refrigerator;RF-600 (giả lập);SN-GL-IMM-RF01;LAB-IMM;Kho hóa chất miễn dịch;2020-03-03
+IMM-CT01;Máy ly tâm miễn dịch CT01;centrifuge;CF-24 (giả lập);SN-GL-IMM-CT01;LAB-IMM;Khu nhận mẫu miễn dịch;2018-12-01
+MIC-IN01;Tủ ấm vi sinh IN01;incubator;IC-150 (giả lập);SN-GL-MIC-IN01;LAB-MIC;Phòng cấy;2021-01-25
+MIC-IN02;Tủ ấm vi sinh IN02;incubator;IC-150 (giả lập);SN-GL-MIC-IN02;LAB-MIC;Phòng cấy;2021-01-25
+MIC-ID01;Hệ thống vi sinh ID01;microbiology-system;MB-Auto 60 (giả lập);SN-GL-MIC-ID01;LAB-MIC;Phòng định danh;2026-11-30
+MIC-RF01;Tủ lạnh môi trường cấy RF01;refrigerator;RF-600 (giả lập);SN-GL-MIC-RF01;LAB-MIC;Kho môi trường;2022-05-19
+BB-RF01;Tủ lạnh bảo quản máu RF01;refrigerator;BR-450 (giả lập);SN-GL-BB-RF01;BLOOD-BANK;Phòng bảo quản máu;2021-06-11
+BB-RF02;Tủ lạnh bảo quản máu RF02;refrigerator;BR-450 (giả lập);SN-GL-BB-RF02;BLOOD-BANK;Phòng bảo quản máu;2023-08-07
+BB-CT01;Máy ly tâm lạnh ngân hàng máu CT01;centrifuge;CF-6R (giả lập);SN-GL-BB-CT01;BLOOD-BANK;Phòng điều chế;2020-04-27
+BB-IN01;Tủ ấm ủ mẫu IN01;incubator;IC-80 (giả lập);SN-GL-BB-IN01;BLOOD-BANK;Phòng xét nghiệm truyền máu;2022-01-09

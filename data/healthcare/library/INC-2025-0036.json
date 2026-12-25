@@ -1,0 +1,233 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0036",
+  "symptomShortText": "Nội kiểm nước tiểu không đạt do đầu đọc quang bám bẩn",
+  "description": "Nội kiểm mức bất thường đọc thấp ở nhiều chỉ số.",
+  "recordStatus": "Closed",
+  "severity": "Low",
+  "foundDate": "2025-12-22",
+  "completionDate": "2025-12-31",
+  "referenceNumber": "PBSC-2025-0036",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-U01",
+    "name": "Máy phân tích nước tiểu U01",
+    "equipmentClass": "urine-analyzer",
+    "model": "UA-300 (giả lập)",
+    "location": "Phòng nước tiểu"
+  },
+  "incidentType": {
+    "code": "EQ-QC-FAIL",
+    "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+    "description": "Hoãn trả kết quả nước tiểu",
+    "affectedCount": 18,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-U01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy phân tích nước tiểu U01 (LAB-U01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 22/12/2025 08:10\nThời điểm gửi báo cáo: 22/12/2025 08:25\nMô tả: Nội kiểm nước tiểu đầu ca không đạt, đổi hộp que vẫn vậy.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-U01",
+      "text": "Nhật ký thiết bị LAB-U01 ngày 22/12/2025\n22/12/2025 08:00 Chạy nội kiểm đầu ngày\n22/12/2025 08:10 Nội kiểm không đạt, khóa trả kết quả\n22/12/2025 08:50 Vệ sinh đầu đọc và khay que\n22/12/2025 09:20 Nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra đầu đọc",
+      "text": "Đầu đọc quang bám cặn nước tiểu khô.\nPhiếu vệ sinh hằng ngày chỉ gồm khay thải và bề mặt ngoài, không có đầu đọc.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Nội kiểm đạt 15 ngày liên tục sau khi sửa phiếu vệ sinh.\nNgười xác minh: Chuyên viên QLCL 1, ngày 31/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-12-22T08:10:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-31T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-12-22T08:10:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-31T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-12-22T08:25:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-31T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-12-22T09:20:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-31T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-U01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-31T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Đầu đọc quang của máy nước tiểu",
+      "reading": "Bám cặn",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "LAB-U01"
+    },
+    {
+      "checkItem": "Hạn dùng que thử",
+      "reading": "Còn hạn",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "LAB-U01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Phiếu vệ sinh hằng ngày không có hạng mục đầu đọc quang",
+      "metricValue": "Đầu đọc bám cặn",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Material",
+      "description": "Que thử hỏng",
+      "metricValue": "Đổi hộp mới vẫn không đạt",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nội kiểm không đạt?",
+      "answer": "Đầu đọc quang bám cặn làm giảm tín hiệu.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao đầu đọc bẩn? (nguyên nhân gốc)",
+      "answer": "Phiếu vệ sinh không có hạng mục này.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Khóa trả kết quả tới khi nội kiểm đạt",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-12-22",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Vệ sinh đầu đọc theo hướng dẫn của thiết bị",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-12-31",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Thêm vệ sinh đầu đọc vào phiếu vệ sinh hằng ngày",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-31",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Nhiều chỉ số đọc thấp",
+    "isNot": "Không liên quan hộp que cụ thể",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Đổi que trước để loại nguyên nhân vật tư",
+    "whatDidnt": "Cặn tích tụ không nhìn thấy khi máy đóng nắp"
+  }
+}

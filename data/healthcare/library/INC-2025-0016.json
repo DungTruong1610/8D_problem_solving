@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0016",
+  "symptomShortText": "Nội kiểm đông máu trên máy C02 kéo dài bất thường trong ngày mưa ẩm",
+  "description": "Nội kiểm thời gian đông kéo dài ở cả hai mức, lặp lại sau khi chạy lại.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-07-23",
+  "completionDate": "2025-08-06",
+  "referenceNumber": "PBSC-2025-0016",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-C02",
+    "name": "Máy đông máu C02",
+    "equipmentClass": "coagulation-analyzer",
+    "model": "CG-210 (giả lập)",
+    "location": "Phòng đông máu"
+  },
+  "incidentType": {
+    "code": "EQ-QC-FAIL",
+    "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+    "description": "Hoãn trả kết quả đông máu",
+    "affectedCount": 14,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-C02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy đông máu C02 (HEM-C02)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 23/07/2025 08:05\nThời điểm gửi báo cáo: 23/07/2025 08:15\nMô tả: Nội kiểm PT và APTT đầu ca đều kéo dài.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-C02",
+      "text": "Nhật ký thiết bị HEM-C02 ngày 23/07/2025\n23/07/2025 07:50 Độ ẩm phòng ghi nhận 86 %\n23/07/2025 08:05 Nội kiểm đông máu không đạt, khóa trả kết quả\n23/07/2025 09:20 Thay hộp cóng và hóa chất mới mở, bật máy hút ẩm\n23/07/2025 10:00 Nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra phòng máy",
+      "text": "Cửa sổ phòng máy để mở, hộp cóng phản ứng đã mở từ tuần trước đọng ẩm.\nPhòng không có máy hút ẩm và không quy định đóng cửa.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Độ ẩm phòng 45–65 % trong 4 tuần, nội kiểm đông máu đạt.\nNgười xác minh: Chuyên viên QLCL 1, ngày 06/08/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-07-23T08:05:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-08-06T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-07-23T08:05:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-08-06T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-07-23T08:15:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-08-06T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-07-23T10:00:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-08-06T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-C02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-08-06T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Độ ẩm phòng máy",
+      "reading": "86",
+      "lowerLimit": 30,
+      "upperLimit": 70,
+      "uom": "%",
+      "result": "Fail",
+      "equipmentId": "HEM-C02"
+    },
+    {
+      "checkItem": "Nhiệt độ phòng máy",
+      "reading": "25",
+      "lowerLimit": 18,
+      "upperLimit": 28,
+      "uom": "°C",
+      "result": "Pass",
+      "equipmentId": "HEM-C02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Environment",
+      "description": "Phòng máy không được kiểm soát độ ẩm làm cóng và hóa chất đã mở hút ẩm",
+      "metricValue": "Độ ẩm 86 %",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Material",
+      "description": "Hóa chất hết hạn",
+      "metricValue": "Còn hạn",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nội kiểm kéo dài?",
+      "answer": "Cóng và hóa chất đã mở bị ẩm.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao bị ẩm? (nguyên nhân gốc)",
+      "answer": "Phòng máy có độ ẩm 86 % và không có biện pháp kiểm soát.",
+      "evidenceCitation": "checks#1"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Khóa trả kết quả, chuyển mẫu sang HEM-C01 sau khi nội kiểm C01 đạt",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-07-23",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Bố trí máy hút ẩm và đóng kín phòng máy",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-08-06",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Ghi độ ẩm mỗi ca và quy định đậy kín cóng, hóa chất sau mở",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-08-06",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lệch trên C02 đặt cạnh cửa sổ",
+    "isNot": "C01 ở phía trong đạt nội kiểm",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-ENV-01",
+    "description": "Nhiệt độ hoặc độ ẩm phòng máy ngoài giới hạn"
+  },
+  "lessonsLearned": {
+    "whatWorked": "So sánh hai máy cùng loại giúp tách yếu tố môi trường",
+    "whatDidnt": "Độ ẩm không được theo dõi trước sự cố"
+  }
+}

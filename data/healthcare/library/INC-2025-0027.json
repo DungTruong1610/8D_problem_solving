@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0027",
+  "symptomShortText": "Tủ máu RF01 báo nhiệt độ cao, dàn ngưng phủ bụi dày",
+  "description": "Cảnh báo nhiệt độ lặp lại dù cửa và gioăng kín.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-11-12",
+  "completionDate": "2025-11-26",
+  "referenceNumber": "PBSC-2025-0027",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "BLOOD-BANK",
+    "name": "Khoa Truyền máu"
+  },
+  "equipment": {
+    "equipmentId": "BB-RF01",
+    "name": "Tủ lạnh bảo quản máu RF01",
+    "equipmentClass": "refrigerator",
+    "model": "BR-450 (giả lập)",
+    "location": "Phòng bảo quản máu"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "T-ALM-01",
+  "operationalImpact": {
+    "description": "Chuyển đơn vị bảo quản sang tủ dự phòng",
+    "affectedCount": 22,
+    "affectedUnit": "đơn vị"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố BB-RF01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Tủ lạnh bảo quản máu RF01 (BB-RF01)\nKhoa: Khoa Truyền máu. Người báo: KTV Truyền máu 1\nThời điểm phát hiện: 12/11/2025 16:21\nThời điểm gửi báo cáo: 12/11/2025 16:25\nMô tả: Tủ RF01 lại báo nhiệt độ, lần này cửa đóng kín.",
+      "origin": "manual",
+      "recordedBy": "KTV Truyền máu 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị BB-RF01",
+      "text": "Nhật ký thiết bị BB-RF01 ngày 12/11/2025\n12/11/2025 15:50 Máy nén chạy liên tục\n12/11/2025 16:20 T-ALM-01 Nhiệt độ trong tủ vượt ngưỡng trên, ngừng sử dụng tủ\n12/11/2025 17:00 Vệ sinh dàn ngưng\n12/11/2025 18:10 Nhiệt độ ổn định trong dải",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì BB-RF01",
+      "text": "Dàn ngưng phủ bụi dày, quạt giải nhiệt bị cản.\nSau sự cố gioăng tháng 01, kế hoạch bổ sung kiểm tra gioăng nhưng không có vệ sinh dàn ngưng.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Nhiệt độ ổn định 30 ngày, thời gian máy nén chạy giảm còn 45 %.\nNgười xác minh: Chuyên viên QLCL 1, ngày 26/11/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-11-12T16:20:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-11-12T16:21:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-11-12T16:25:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-11-12T18:10:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-26T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "BB-RF01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-26T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ trong tủ máu",
+      "reading": "7.0",
+      "lowerLimit": 2,
+      "upperLimit": 6,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "BB-RF01"
+    },
+    {
+      "checkItem": "Độ kín gioăng cửa tủ",
+      "reading": "Kín",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "BB-RF01"
+    },
+    {
+      "checkItem": "Dàn ngưng và quạt giải nhiệt",
+      "reading": "Phủ bụi dày",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "BB-RF01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Truyền máu 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Truyền máu"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Kế hoạch bảo trì tủ bảo quản không có vệ sinh dàn ngưng định kỳ",
+      "metricValue": "Dàn ngưng phủ bụi dày",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Gioăng cửa hở lại",
+      "metricValue": "Gioăng kín",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nhiệt độ cao?",
+      "answer": "Máy nén không giải được nhiệt.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao không giải được nhiệt?",
+      "answer": "Dàn ngưng phủ bụi.",
+      "evidenceCitation": "checks#3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao bụi tích tụ? (nguyên nhân gốc)",
+      "answer": "Không có lịch vệ sinh dàn ngưng.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Chuyển đơn vị bảo quản sang BB-RF02 và theo dõi nhiệt độ",
+      "status": "Completed",
+      "taskProcessor": "KTV Truyền máu 1",
+      "plannedEndDate": "2025-11-12",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Vệ sinh dàn ngưng và quạt của RF01, RF02",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-11-26",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Bổ sung vệ sinh dàn ngưng 3 tháng cho mọi tủ bảo quản",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-11-26",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BB-01",
+      "partnerName": "KTV Truyền máu 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Cảnh báo khi cửa và gioăng kín",
+    "isNot": "Sự cố tháng 01 do gioăng rách",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-REF-01",
+    "description": "Nhiệt độ bảo quản vượt dải do cửa, dàn ngưng, cách xếp hoặc kênh cảnh báo"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Kiểm tra gioăng trước theo tiền lệ rồi loại trừ nhanh",
+    "whatDidnt": "Rà soát sau sự cố đầu chưa xét toàn bộ hạng mục bảo trì tủ"
+  }
+}

@@ -34,3 +34,34 @@ describe('effectiveThinkingBudget', () => {
         expect(effectiveThinkingBudget('anthropic--claude-4.5-haiku', undefined)).toBeUndefined();
     });
 });
+
+describe('chọn provider chat', () => {
+    const KEYS = [
+        'MOCK_LLM', 'DEEPSEEK_API_KEY', 'GEMINI_API_KEY', 'LOCAL_LLM_URL', 'OPENAI_BASE_URL', 'AICORE_SERVICE_KEY',
+        'AICORE_AUTH_URL', 'AICORE_CLIENT_ID', 'EMBEDDING_API_KEY', 'JINA_API_KEY', 'EMBEDDING_BASE_URL',
+    ];
+    const saved = { ...process.env };
+    afterEach(() => { process.env = { ...saved }; });
+
+    /** A fresh module registry: the provider is chosen once per process. */
+    function providerFor(env: Record<string, string>): string {
+        for (const key of KEYS) delete process.env[key];
+        Object.assign(process.env, env);
+        let name = '';
+        jest.isolateModules(() => { name = require('../llmClient').chatProviderName(); });
+        return name;
+    }
+
+    it.each([
+        ['MOCK_LLM=true dù có khoá', { MOCK_LLM: 'true', DEEPSEEK_API_KEY: 'x' }],
+        ['không có cấu hình nào', {}],
+        ['chỉ có embedding', { JINA_API_KEY: 'x' }],
+    ])('%s: báo đúng tên mock', (_label, env) => {
+        expect(providerFor(env)).toBe('mock');
+    });
+
+    it('có provider thật thì không gọi là mock', () => {
+        // Only constructed, never called.
+        expect(providerFor({ LOCAL_LLM_URL: 'http://127.0.0.1:9' })).not.toContain('mock');
+    });
+});

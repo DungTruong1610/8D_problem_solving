@@ -1,0 +1,8 @@
+departmentId;hospitalId;name
+LAB-BIO;HOSP-01;Khoa Hóa sinh
+LAB-HEM;HOSP-01;Khoa Huyết học
+LAB-IMM;HOSP-01;Khoa Miễn dịch
+LAB-MIC;HOSP-01;Khoa Vi sinh
+BLOOD-BANK;HOSP-01;Khoa Truyền máu
+MED-EQUIP;HOSP-01;Phòng Vật tư – Thiết bị y tế
+QM;HOSP-01;Phòng Quản lý chất lượng

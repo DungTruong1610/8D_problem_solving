@@ -1,19 +1,11 @@
 /**
  * Hai hàm suy ra cột worklist của `Reports`: `isoDateOrNull` và `teamLeaderRefFrom`.
  *
- * ── Vì sao đáng test ──
- * Cả hai đọc JSON tự do và ghi ra một CỘT. Cột thì được `$orderby` và `$filter`
- * theo — nghĩa là sai ở đây không hiện thành lỗi, nó hiện thành một danh sách
- * sắp xếp sai hoặc một bộ lọc bỏ sót case. Không có màn hình nào nói "giá trị
- * này suy ra sai"; case chỉ đơn giản không xuất hiện ở chỗ người ta tìm.
- *
- * Riêng `isoDateOrNull`: nguồn của nó là `customer.slaResponseDue`, một chuỗi tự
- * do mang sentinel 'N/A' ở case nội bộ. Ép sentinel thành ngày là bịa ra một hạn
- * cho case vốn không có hạn — và một hạn bịa thì trông y hệt hạn thật.
+ * Cả hai đọc JSON tự do và ghi ra một CỘT được `$orderby` / `$filter`: sai ở đây
+ * không hiện thành lỗi mà thành một danh sách xếp sai hoặc bộ lọc bỏ sót hồ sơ.
  */
 
 import {
-    customerRefOrNull,
     isoDateOrNull,
     teamLeaderFrom,
     teamLeaderRefFrom,
@@ -46,45 +38,6 @@ describe('isoDateOrNull', () => {
         expect(isoDateOrNull(undefined)).toBeNull();
         expect(isoDateOrNull(20260504)).toBeNull();
         expect(isoDateOrNull(new Date('2026-05-04'))).toBeNull();
-    });
-});
-
-describe('customerRefOrNull', () => {
-    it('giữ nguyên số hiệu khiếu nại thật', () => {
-        expect(customerRefOrNull('CC-2026-0442')).toBe('CC-2026-0442');
-        expect(customerRefOrNull('  CC-2026-0442  ')).toBe('CC-2026-0442');
-    });
-
-    // Chuỗi đầu tiên là giá trị có thật ở 16/26 báo cáo hiện có. Ba chuỗi sau là
-    // các biến thể mà người và model sẽ viết ra — bắt cả họ bằng một luật, chứ
-    // không bằng một danh sách phải bảo trì.
-    it.each([
-        'N/A - internal defect, no customer reference',
-        'N/A',
-        'n/a',
-        'NA',
-    ])('bỏ sentinel %s', (raw) => {
-        expect(customerRefOrNull(raw)).toBeNull();
-    });
-
-    // 'NAVISTAR-2026-11' bắt đầu bằng 'NA' nhưng là số hiệu thật. Ranh giới từ
-    // trong regex là thứ giữ nó lại — không có nó, một khách hàng mất số hiệu.
-    it('không bắt nhầm số hiệu chỉ vì nó bắt đầu bằng NA', () => {
-        expect(customerRefOrNull('NAVISTAR-2026-11')).toBe('NAVISTAR-2026-11');
-    });
-
-    it('trả null cho rỗng và cho thứ không phải chuỗi', () => {
-        expect(customerRefOrNull('')).toBeNull();
-        expect(customerRefOrNull('   ')).toBeNull();
-        expect(customerRefOrNull(null)).toBeNull();
-        expect(customerRefOrNull(undefined)).toBeNull();
-        expect(customerRefOrNull(4420)).toBeNull();
-    });
-
-    // Cột là NVARCHAR(50). Cắt ở đây chứ không để driver ném lỗi ở giữa một lần
-    // ghi báo cáo — một số hiệu dài bất thường không đáng làm hỏng cả case.
-    it('cắt đúng độ dài cột', () => {
-        expect(customerRefOrNull('C'.repeat(80))).toHaveLength(50);
     });
 });
 

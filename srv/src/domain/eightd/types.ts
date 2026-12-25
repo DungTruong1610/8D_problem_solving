@@ -1,47 +1,79 @@
 /**
- * Hợp đồng dữ liệu của pipeline 8D.
+ * Data contract of the 8D pipeline.
  *
- *   raw JSON  →  CaseContext  →  EightDResult
+ *   IncidentPayload (JSON)  →  CaseContext  →  EightDResult
  *
- * `CaseContext` là ranh giới quan trọng nhất trong toàn bộ tính năng: nó là tập
- * fact đã được xác minh. Mọi thứ sau nó chỉ được diễn đạt lại những fact này,
- * không được thêm fact mới. Model nào bịa ra một con số không có ở đây là sai,
- * và `sources` trên mỗi discipline tồn tại để bắt được điều đó.
+ * `CaseContext` is the most important boundary of the product: it is the set of
+ * recorded facts. Everything after it may only restate these facts. A number, a
+ * time, an equipment code or a source that is not here does not exist, and
+ * `sources` on every discipline exists to catch a model that says otherwise.
  */
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bước 1 — facts
-// ─────────────────────────────────────────────────────────────────────────────
+import type { Observation, Timeline } from '../../../../shared/incident-timeline';
 
-export const ORIGIN_INTERNAL = 'Q3 - Internal Defect';
-export const ORIGIN_CUSTOMER = 'Q1 - Customer Complaint';
+export type { Observation, Timeline };
+
+export const SOURCE_KINDS = [
+    'incident-slip', 'device-log', 'handover-note', 'maintenance-record', 'inspection-report', 'other',
+] as const;
+export type SourceKind = (typeof SOURCE_KINDS)[number];
+
+export interface IncidentSource {
+    /** 'S1', 'S2' … observations point at it. */
+    sourceId: string;
+    kind: SourceKind | string;
+    title: string;
+    text: string;
+    /** manual | import | smartreader | smartreader-mock | smartvoice | smartvoice-mock */
+    origin: string;
+    recordedBy?: string | null;
+}
+
 /**
- * Q2 — lỗi do nhà cung cấp.
- *
- * Đường nhập JSON vẫn ánh xạ được Q2 từ trước, và kho case có case Q2, nhưng
- * dropdown của form chỉ có Q1 và Q3. Nghĩa là có một loại case chỉ vào được hệ
- * thống qua cửa import, không ai gõ tay được — và không ai biết vì sao.
+ * The one input format: form, JSON import, OCR intake, seed data and re-analysis
+ * all go through it. Every field may be missing; missing stays missing.
  */
-export const ORIGIN_SUPPLIER = 'Q2 - Supplier Defect';
+export interface IncidentPayload {
+    schemaVersion?: string;
+    incidentId: string;
+    symptomShortText: string;
+    description?: string | null;
+    recordStatus?: string | null;
+    severity?: string | null;
+    foundDate?: string | null;
+    completionDate?: string | null;
+    referenceNumber?: string | null;
+    hospital?: { hospitalId?: string | null; name?: string | null } | null;
+    department?: { departmentId?: string | null; name?: string | null } | null;
+    equipment?: {
+        equipmentId?: string | null; name?: string | null; equipmentClass?: string | null;
+        model?: string | null; location?: string | null;
+    } | null;
+    incidentType?: { code?: string | null; text?: string | null } | null;
+    errorCode?: string | null;
+    operationalImpact?: { description?: string | null; affectedCount?: number | null; affectedUnit?: string | null } | null;
+    sources?: IncidentSource[];
+    observations?: Observation[];
+    checks?: {
+        checkItem: string; reading?: string | null; lowerLimit?: number | null; upperLimit?: number | null;
+        uom?: string | null; result?: 'Pass' | 'Fail' | '' | null; equipmentId?: string | null;
+    }[];
+    responsibility?: { reportedBy?: string | null; coordinator?: string | null; departmentRep?: string | null } | null;
 
-export type Origin =
-    | typeof ORIGIN_INTERNAL
-    | typeof ORIGIN_CUSTOMER
-    | typeof ORIGIN_SUPPLIER;
-
-/**
- * Nguồn gốc này có lô kiểm tra được không?
- *
- * Lô kiểm tra là một đối tượng của NHÀ MÁY MÌNH. Khiếu nại khách hàng đến sau
- * khi hàng đã rời cổng — cái lô kiểm tra đã đóng từ lâu, và nếu nó bắt được lỗi
- * này thì hàng đã không đi. Gắn một số lô vào case Q1 là dựng một mắt xích
- * không tồn tại, rồi mọi thứ đọc chuỗi đó về sau sẽ tin nó.
- *
- * Đặt ở đây chứ không nằm trong component: cả form lẫn pipeline phía server đều
- * cần cùng câu trả lời, và hai bản sao của một luật sẽ lệch nhau.
- */
-export function originAllowsInspectionLot(origin: string): boolean {
-    return String(origin ?? '').trim() !== ORIGIN_CUSTOMER;
+    // ── Present only on investigated cases (history, or typed by people) ─────
+    causesIshikawa?: {
+        category: string; description: string; metricValue?: string | null;
+        isRootCause?: boolean | 'Y' | 'N'; source?: string;
+    }[];
+    fiveWhyChain?: { stepNo: number; question: string; answer: string; evidenceCitation?: string }[];
+    actions?: {
+        actionType: 'Containment' | 'Corrective' | 'Preventive'; actionText: string; status?: string;
+        taskProcessor?: string | null; plannedEndDate?: string | null; timeEffort?: number | null;
+    }[];
+    teamAssignments?: TeamRow[];
+    isIsNot?: { is: string; isNot: string; notes?: string | null } | null;
+    riskLink?: { riskId: string; description?: string | null } | null;
+    lessonsLearned?: { whatWorked: string; whatDidnt: string } | null;
 }
 
 export const ISHIKAWA_CATEGORIES = [
@@ -87,70 +119,39 @@ export interface TeamRow {
     phone?: string | null;
 }
 
-/**
- * Phán quyết của người kiểm cho MỘT đặc tính — bước ③ của chuỗi SAP.
- *
- * Đây là dữ kiện, không phải suy luận: người kiểm nhìn số đo, đối chiếu spec, rồi
- * quyết. Có nó thì `outOfSpec` không còn phải đoán từ chuỗi.
- */
-export const VALUATIONS = ['Accepted', 'Rejected'] as const;
-export type Valuation = (typeof VALUATIONS)[number];
+export const CHECK_RESULTS = ['Pass', 'Fail'] as const;
+export type CheckResult = (typeof CHECK_RESULTS)[number];
 
-export function isValuation(v: unknown): v is Valuation {
-    return VALUATIONS.includes(String(v ?? '').trim() as Valuation);
+export function isCheckResult(v: unknown): v is CheckResult {
+    return CHECK_RESULTS.includes(String(v ?? '').trim() as CheckResult);
 }
 
-export interface InspectionRow {
-    characteristic: string;
-    measuredValue: string;
-    /**
-     * Spec dạng chuỗi để HIỂN THỊ và để trích dẫn trong 8D.
-     *
-     * Dựng từ hai giới hạn bên dưới khi có chúng; ở dữ liệu cũ (workbook, JSON
-     * import) đây là văn bản tự do và là thứ duy nhất có. Không còn là nguồn duy
-     * nhất để kết luận vượt spec — xem `resolveOutOfSpec`.
-     */
-    specValue: string;
-    /**
-     * Giới hạn dưới / trên đã tách thành SỐ, và đơn vị đứng riêng.
-     *
-     * ── Vì sao tách ──
-     * Một chuỗi 'max 0.10mm' phải được parse lại mỗi lần muốn so, và parse hỏng
-     * thì `outOfSpec` về null — trong khi `postProcess` chọn đặc tính cho Is/Is-Not
-     * DỰA TRÊN `outOfSpec`. Nghĩa là một lỗi parse âm thầm đổi luôn đặc tính mà D2
-     * đem ra so sánh. Số thì không parse hỏng được.
-     *
-     * `null` ở một vế nghĩa là spec một phía: chỉ `max` hoặc chỉ `min`. Cả hai null
-     * nghĩa là dòng này chưa khai giới hạn — và khi đó `valuation` phải gánh.
-     */
-    specLowerLimit: number | null;
-    specUpperLimit: number | null;
-    specUom: string | null;
-    /** Bước ③ của SAP. Người kiểm quyết định; ta không suy ra hộ. */
-    valuation: Valuation | null;
-    equipment?: string | null;
-    /**
-     * Có vượt spec không.
-     *
-     * Thứ tự nguồn: `valuation` → hai giới hạn số → parse chuỗi `specValue` (chỉ
-     * còn cho dữ liệu cũ). `null` khi không nguồn nào kết luận được. Để null chứ
-     * không đoán — một phán quyết sai ở đây sẽ được model dùng làm bằng chứng cho
-     * D2 và D4.
-     */
-    outOfSpec: boolean | null;
+/** One reading taken while checking the equipment. */
+export interface CheckRow {
+    checkItem: string;
+    reading: string;
+    /** Limits as display/citation text, e.g. '1.2 – 1.6 bar'. */
+    limitText: string;
+    lowerLimit: number | null;
+    upperLimit: number | null;
+    uom: string | null;
+    /** Decided by the person who checked; never inferred. */
+    result: CheckResult | null;
+    equipmentId?: string | null;
+    /** result → numeric limits → null. Null is "cannot tell", never "fine". */
+    outOfLimit: boolean | null;
 }
 
-export interface HistoricalInspectionLot {
-    lotId: string;
-    materialId: string;
-    characteristic: string;
-    equipment?: string | null;
-    /** Work center của lô. Có thật trên bảng chứ không cắt từ mã equipment. */
-    workCenterId?: string | null;
-    measuredValue?: string | null;
+export interface HistoricalCheck {
+    recordId: string;
+    equipmentId: string;
+    equipmentClass?: string | null;
+    departmentId?: string | null;
+    checkItem: string;
+    reading?: string | null;
+    uom?: string | null;
     conforming: boolean;
-    lotDate?: string | null;
-    plant?: string | null;
+    recordDate?: string | null;
 }
 
 export interface IshikawaRow {
@@ -170,146 +171,76 @@ export interface FiveWhyRow {
     isRootCauseStep: boolean;
 }
 
-/**
- * Tập fact đã xác minh của một case. Đây là thứ duy nhất được gửi cho model ở
- * bước sinh 8D — dataset thô không bao giờ đi thẳng vào prompt.
- */
+/** The recorded facts of one case. The only thing a model is ever shown. */
 export interface CaseContext {
-    notificationId: string;
-    origin: Origin | string;
-    /** true khi origin = Q1. Quyết định có sinh customerSummary hay không. */
-    isCustomerFacing: boolean;
+    incidentId: string;
 
     header: {
         symptomShortText: string;
-        status: string;
+        description: string;
+        recordStatus: string;
+        severity: string;
         foundDate: string | null;
         completionDate: string | null;
-        /**
-         * Chuỗi hiển thị của lượng ảnh hưởng ('128 units affected', hoặc '128 PC'
-         * ghép từ hai trường dưới).
-         *
-         * GIỮ LẠI dù đã có số: nó là một `evidence path` mà model được phép trích
-         * dẫn (`header.quantityExtent`), và toàn bộ kho tiền lệ lưu bằng cột này.
-         * Bỏ đi là đổi hợp đồng trích dẫn của mọi case cũ để lấy về đúng một trường
-         * mà UI chỉ đem ra in.
-         */
-        quantityExtent: string;
-        /**
-         * Lượng ảnh hưởng dạng SỐ, kèm đơn vị. Đây mới là thứ đếm được.
-         *
-         * `null` ở case cũ: workbook chỉ ghi văn xuôi, và ép một câu chữ thành số
-         * là tự nhận rủi ro parse sai để đổi lấy một con số không ai kiểm chứng.
-         */
-        defectQuantity: number | null;
-        defectQuantityUom: string | null;
+        operationalImpact: string;
+        affectedCount: number | null;
+        affectedUnit: string | null;
         teamSize: number | null;
-        entryMode?: string | null;
-        inspectionLotId?: string | null;
-        /** Số tham chiếu bên ngoài (khiếu nại của khách, phiếu giao của NCC, ticket). */
         referenceNumber?: string | null;
     };
 
-    product: {
-        /**
-         * Nhà máy (WERKS). Chuỗi rỗng ở dữ liệu cũ — workbook không khai nhà máy.
-         * Cần cho F4 lô kiểm tra (lọc theo vật tư + nhà máy) ở bước sau.
-         */
-        plant: string;
-        materialId: string;
-        materialDesc: string;
-        /**
-         * Nhóm vật tư (MATKL của SAP). Dùng cho tiêu chí "cùng họ vật tư: +1"
-         * khi tìm tiền lệ.
-         *
-         * Chuỗi rỗng khi nguồn không khai nhóm — khi đó tiêu chí đó không bao
-         * giờ ăn điểm. Cố ý không suy ra từ tiền tố mã vật tư: `MAT-10247` và
-         * `MAT-10318` giống nhau bốn ký tự đầu mà chẳng liên quan gì nhau.
-         */
-        materialGroup: string;
-        batchId: string;
-        /**
-         * Nhóm mã lỗi (catalog type 9). Mã lỗi chỉ duy nhất TRONG một nhóm, nên
-         * `defectCode` một mình là khoá thiếu vế — hai nhóm khác nhau có thể cùng
-         * dùng mã `0001`.
-         *
-         * Chuỗi rỗng khi nguồn cũ không khai nhóm. Case import từ workbook nằm hết
-         * ở nhóm này; đừng suy ngược nhóm từ mã, vì suy sai thì D2 in ra một khoá
-         * nghe rất SAP mà tra không ra.
-         */
-        defectCodeGroup: string;
-        defectCode: string;
-        defectText: string;
-        /**
-         * Mức nghiêm trọng của mã lỗi (SAP FECLAS). Lấy từ danh mục qua F4, không
-         * do người nhập gõ — cùng một mã lỗi phải luôn có cùng mức, nếu không thì
-         * xếp hạng ưu tiên giữa các case mất hết ý nghĩa.
-         */
-        defectClass: string;
-        workCenterId: string;
-        workCenterDesc: string;
+    /** Empty string = not recorded. */
+    asset: {
+        hospitalId: string;
+        hospitalName: string;
+        departmentId: string;
+        departmentName: string;
+        equipmentId: string;
+        equipmentName: string;
+        equipmentClass: string;
+        equipmentModel: string;
+        errorCode: string;
+        location: string;
+        incidentTypeCode: string;
+        incidentTypeText: string;
     };
 
-    inspections: InspectionRow[];
-
-    /** Lịch sử kiểm tra theo lô — nguồn dân số để phân tích Is / Is-Not. */
-    historicalInspectionLots?: HistoricalInspectionLot[];
+    sources: IncidentSource[];
+    observations: Observation[];
+    /** Always `computeTimeline(observations)`; never produced by a model. */
+    timeline: Timeline;
+    checks: CheckRow[];
+    /** Routine check history: the comparison population for Is / Is-Not. */
+    historicalChecks?: HistoricalCheck[];
 
     isIsNot: { is: string; isNot: string; notes: string | null } | null;
 
-    /** Dòng Ishikawa có `is_root_cause = 'Y'`. Dataset đảm bảo đúng một dòng. */
-    rootCause: {
-        category: string;
-        description: string;
-        metricValue: string | null;
-        source: string;
-    } | null;
+    /** The Ishikawa row a person marked as root cause, if any. */
+    rootCause: { category: string; description: string; metricValue: string | null; source: string } | null;
 
     ishikawa: IshikawaRow[];
     fiveWhy: FiveWhyRow[];
 
-    /** Đã gom sẵn theo `ACTION_TYPE_TO_STEP`. Mảng rỗng = case chưa có loại đó. */
     actions: {
         containment: ActionRow[];  // → D3
         corrective: ActionRow[];   // → D5
         preventive: ActionRow[];   // → D7
     };
 
-    team: {
-        leader: TeamRow | null;
-        members: TeamRow[];
-    };
+    team: { leader: TeamRow | null; members: TeamRow[] };
 
-    fmea: { fmeaId: string; description: string; workCenterId?: string | null; materialId?: string | null } | null;
-    copqEur: number | null;
+    risk: { riskId: string; description: string; equipmentClass?: string | null } | null;
     lessonsLearned: { whatWorked: string; whatDidnt: string } | null;
 
-    customer: {
-        complaintReference: string | null;
-        plantContact: string | null;
-        slaResponseDue: string | null;
-        /**
-         * false với case Q3 — khi đó ba trường trên là chuỗi 'N/A - ...' CÓ CHỦ
-         * ĐÍCH, không phải thiếu dữ liệu. Phân biệt hai thứ này để model không
-         * báo "thiếu thông tin khách hàng" cho một lỗi nội bộ vốn không có khách.
-         */
-        applicable: boolean;
-    };
-
-    /** Người báo cáo, điều phối và phòng ban liên quan (Section 4 Responsibility). */
     responsibility: {
         reportedBy: string | null;
         coordinator: string | null;
-        department: string | null;
+        departmentRep: string | null;
     };
 
-    /**
-     * Những gì mapper không nhận ra. Bước AI parseData đọc phần này để bắt các
-     * trường mà export SAP thật có nhưng Golden Dataset chưa có.
-     */
+    /** Input keys the mapper did not recognise. */
     unmapped: Record<string, unknown>;
-
-    /** Cảnh báo từ mapper: dữ liệu thiếu hoặc bất thường, không đủ để chặn. */
+    /** Mapper warnings: missing or unusual data that does not block. */
     gaps: string[];
 }
 
@@ -323,14 +254,14 @@ export type DisciplineCode = (typeof DISCIPLINE_CODES)[number];
 export type StepCode = DisciplineCode;
 
 export const DISCIPLINE_TITLES: Record<DisciplineCode, string> = {
-    D1: 'Establish the Team',
-    D2: 'Describe the Problem',
-    D3: 'Interim Containment Actions',
-    D4: 'Root Cause Analysis',
-    D5: 'Permanent Corrective Actions',
-    D6: 'Verify Effectiveness',
-    D7: 'Prevent Recurrence',
-    D8: 'Closure and Recognition',
+    D1: 'Lập nhóm điều tra',
+    D2: 'Mô tả sự cố',
+    D3: 'Biện pháp tạm thời',
+    D4: 'Phân tích nguyên nhân gốc',
+    D5: 'Hành động khắc phục',
+    D6: 'Xác minh hiệu quả',
+    D7: 'Phòng ngừa tái diễn',
+    D8: 'Đóng hồ sơ',
 };
 
 export interface DisciplineDraft {
@@ -357,9 +288,7 @@ export interface DisciplineDraft {
 
 export interface EightDResult {
     internalSummary: string;
-    /** null khi origin = Q3 — ràng buộc Q1-ONLY-CUSTOMER-FIELDS. */
-    customerSummary: string | null;
-    /** Đúng 8 phần tử, sắp theo `sequence`. */
+    /** Exactly 8 entries, ordered by `sequence`. */
     disciplines: DisciplineDraft[];
 }
 

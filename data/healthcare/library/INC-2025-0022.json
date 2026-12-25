@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0022",
+  "symptomShortText": "Máy huyết học H02 dừng vì hết dung dịch ly giải, kho khoa không còn dự trữ",
+  "description": "Hết dung dịch ly giải giữa ca, phải chờ lĩnh từ kho bệnh viện.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-10-03",
+  "completionDate": "2025-10-17",
+  "referenceNumber": "PBSC-2025-0022",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-HEM",
+    "name": "Khoa Huyết học"
+  },
+  "equipment": {
+    "equipmentId": "HEM-H02",
+    "name": "Máy huyết học H02",
+    "equipmentClass": "hematology-analyzer",
+    "model": "HX-500 (giả lập)",
+    "location": "Phòng máy huyết học"
+  },
+  "incidentType": {
+    "code": "EQ-CONSUMABLE",
+    "text": "Gián đoạn do vật tư/hóa chất"
+  },
+  "errorCode": "H-RGT-09",
+  "operationalImpact": {
+    "description": "Dồn mẫu công thức máu sang H01",
+    "affectedCount": 46,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố HEM-H02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy huyết học H02 (HEM-H02)\nKhoa: Khoa Huyết học. Người báo: KTV Huyết học 1\nThời điểm phát hiện: 03/10/2025 10:15\nThời điểm gửi báo cáo: 03/10/2025 10:25\nMô tả: Hết dung dịch ly giải, tủ dự trữ khoa trống.",
+      "origin": "manual",
+      "recordedBy": "KTV Huyết học 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị HEM-H02",
+      "text": "Nhật ký thiết bị HEM-H02 ngày 03/10/2025\n03/10/2025 09:50 Cảnh báo dung dịch ly giải dưới 5 %\n03/10/2025 10:15 H-RGT-09 Hết dung dịch ly giải, dừng máy\n03/10/2025 14:50 Nhận dung dịch từ kho bệnh viện\n03/10/2025 15:40 Chạy nền và nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Sổ theo dõi hóa chất khoa Huyết học",
+      "text": "Không có mức tồn tối thiểu cho dung dịch ly giải.\nLĩnh hóa chất theo ước lượng hằng tuần, tuần này số mẫu tăng.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Ba tháng áp dụng mức tồn tối thiểu, không lần nào hết hóa chất.\nNgười xác minh: Chuyên viên QLCL 1, ngày 17/10/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-10-03T10:15:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-10-17T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-10-03T10:15:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-10-17T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-10-03T10:25:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-10-17T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-10-03T15:40:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-10-17T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "HEM-H02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-10-17T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Số can dung dịch ly giải dự trữ",
+      "reading": "0",
+      "lowerLimit": 2,
+      "upperLimit": null,
+      "uom": "can",
+      "result": "Fail",
+      "equipmentId": "HEM-H02"
+    },
+    {
+      "checkItem": "Đường dung dịch ly giải",
+      "reading": "Không rò rỉ",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "HEM-H02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Huyết học 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Huyết học"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Không quy định mức tồn tối thiểu và điểm đặt lĩnh cho hóa chất huyết học",
+      "metricValue": "Tồn dự trữ 0",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Máy tiêu hao bất thường do rò",
+      "metricValue": "Không rò rỉ",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy dừng?",
+      "answer": "Hết dung dịch ly giải.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao không có can thay?",
+      "answer": "Kho khoa không còn dự trữ.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao hết dự trữ? (nguyên nhân gốc)",
+      "answer": "Không có mức tồn tối thiểu, lĩnh theo ước lượng.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Chạy mẫu trên HEM-H01 và lĩnh khẩn từ kho bệnh viện",
+      "status": "Completed",
+      "taskProcessor": "KTV Huyết học 1",
+      "plannedEndDate": "2025-10-03",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Đặt mức tồn tối thiểu 2 can cho mỗi loại dung dịch huyết học",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-10-17",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Kiểm kê hóa chất thứ Hai và thứ Năm, tự đề nghị lĩnh khi chạm mức tối thiểu",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-10-17",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-HEM-01",
+      "partnerName": "KTV Huyết học 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Thiếu dung dịch ly giải",
+    "isNot": "Dung dịch pha loãng còn đủ",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-HEM-01",
+    "description": "Gián đoạn do thiếu dung dịch, hóa chất huyết học"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Máy dự phòng cùng loại giữ được hoạt động",
+    "whatDidnt": "Cảnh báo trên máy đến quá muộn để lĩnh"
+  }
+}

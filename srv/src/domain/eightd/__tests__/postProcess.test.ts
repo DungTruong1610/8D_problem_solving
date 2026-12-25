@@ -1,681 +1,276 @@
-/**
- * Test lưới an toàn.
- *
- * Đây là chỗ chống bịa cuối cùng: model có thể trả về một discipline nghe rất
- * thuyết phục mà không có fact nào chống lưng. Các test dưới đây dựng đúng những
- * kiểu trả về sai đó rồi khẳng định `postProcess` bắt được và GHI LẠI.
- */
+/** The last safety net: what a model says is held to what the record says. */
 
-import fs from 'node:fs';
-import path from 'node:path';
 import { mapCase } from '../caseMapper';
-import { postProcess } from '../postProcess';
-import { DISCIPLINE_CODES, type CaseContext, type DisciplineDraft, type EightDResult } from '../types';
+import { normalizeFinding } from '../independentAnalysis';
+import { postProcess, REMOVED_CLAIM, UNASSIGNED } from '../postProcess';
+import { NO_TEAM_SUGGESTION, NOT_ASSESSED } from '../prompts';
+import { DISCIPLINE_CODES, type CaseContext, type DisciplineCode, type DisciplineDraft } from '../types';
+import { conflictIncident, investigatedIncident, openIncident, sparseIncident } from './healthcareFixtures';
 
-const MOCK_DIR = path.resolve(__dirname, '../../../../../mock-data/clean');
-const load = (n: string) => JSON.parse(fs.readFileSync(path.join(MOCK_DIR, n), 'utf-8'));
+const open = mapCase(openIncident());
+const closed = mapCase(investigatedIncident());
+const sparse = mapCase(sparseIncident());
 
-const ctxQ3 = mapCase(load('case-8D-10048412.json'));  // internal, đủ 3 loại action
-const ctxQ1 = mapCase(load('case-8D-10048577.json'));  // customer complaint
-const ctxGaps = mapCase(load('case-8D-10048651.json')); // thiếu preventive + fmea
+const draft = (code: DisciplineCode, extra: Partial<DisciplineDraft> = {}): DisciplineDraft => ({
+    code, sequence: Number(code.slice(1)), title: `Bước ${code}`, summary: 'Tóm tắt.', content: '- Nội dung.',
+    actionItems: [], sources: ['header.symptomShortText'], confidence: 0.6, dataBacked: true, data: {}, ...extra,
+});
 
-function draft(code: string, over: Partial<DisciplineDraft> = {}): DisciplineDraft {
-    return {
-        code: code as DisciplineDraft['code'],
-        sequence: 0,
-        title: `Title ${code}`,
-        summary: `Summary ${code}`,
-        content: `Content ${code}`,
-        actionItems: [],
-        sources: ['header'],
-        confidence: 0.9,
-        dataBacked: true,
-        ...over,
-    };
-}
+const run = (
+    disciplines: DisciplineDraft[],
+    context: CaseContext = open,
+    extra: { independent?: unknown; constraints?: string | Partial<Record<DisciplineCode, string>>; only?: DisciplineCode[]; summary?: string } = {},
+) => postProcess(
+    { internalSummary: extra.summary ?? '', disciplines },
+    context, undefined, extra.independent, undefined, extra.constraints,
+    extra.only ?? disciplines.map((d) => d.code),
+);
 
-/**
- * `data.rootCause` đầy đủ đúng như một model ngoan sẽ trả — chép từ context.
- * D4 nào thiếu phần này sẽ bị backfill sửa và GHI repairs, nên các test
- * "không báo chữa gì" phải xuất phát từ một D4 đã đủ ruột.
- */
-function d4Data(ctx: ReturnType<typeof mapCase>) {
-    return {
-        rootCause: {
-            statement: ctx.rootCause
-                ? `${ctx.rootCause.category}: ${ctx.rootCause.description}`
-                : 'Hypothesis statement long enough for the D4 contract.',
-            fiveWhy: ctx.fiveWhy.map((r) => ({
-                step: r.stepNo, why: r.question, answer: r.answer, evidence: r.evidenceCitation,
-            })),
-            ishikawaBoard: ctx.ishikawa.map((r) => ({
-                category: r.category, finding: r.description, isRootCause: r.isRootCause, source: 'recorded',
-            })),
-            evidenceGaps: [],
-        },
-    };
-}
+const one = (d: DisciplineDraft, context: CaseContext = open, extra: Parameters<typeof run>[2] = {}) => {
+    const out = run([d], context, extra);
+    return { step: out.result.disciplines[0], data: out.result.disciplines[0].data as Record<string, any>, repairs: out.repairs.join('\n') };
+};
 
-function fullResult(over: Partial<EightDResult> = {}): EightDResult {
-    return {
-        internalSummary: 'Internal summary.',
-        customerSummary: null,
-        disciplines: DISCIPLINE_CODES.map((c) => draft(
-            c,
-            c === 'D6' ? { dataBacked: false } : c === 'D4' ? { data: d4Data(ctxQ3) } : {},
-        )),
-        ...over,
-    };
-}
+describe('khung tám bước', () => {
+    const all = DISCIPLINE_CODES.map((code) => draft(code, { dataBacked: false }));
+    const full = (disciplines: DisciplineDraft[]) => postProcess({ internalSummary: '', disciplines }, open);
 
-describe('postProcess — đường thẳng', () => {
-    it('giữ nguyên kết quả hợp lệ và không báo chữa gì', () => {
-        const { result, repairs } = postProcess(fullResult(), ctxQ3);
+    it('đánh số và sắp lại theo thứ tự chuẩn', () => {
+        const shuffled = [...all].reverse().map((d) => ({ ...d, sequence: 99 }));
+        const { result } = full(shuffled);
+        expect(result.disciplines.map((d) => [d.code, d.sequence])).toEqual(DISCIPLINE_CODES.map((c, i) => [c, i + 1]));
+    });
+
+    it('chèn placeholder, bỏ bản trùng và mã lạ', () => {
+        const { result, repairs } = full([draft('D1', { summary: 'đầu' }), draft('D1', { summary: 'sau' }), draft('D9' as DisciplineCode)]);
         expect(result.disciplines).toHaveLength(8);
-        expect(result.disciplines.map((d) => d.code)).toEqual([...DISCIPLINE_CODES]);
-        expect(repairs).toEqual([]);
+        expect(result.disciplines[0].summary).toBe('đầu');
+        expect(result.disciplines[1]).toMatchObject({ code: 'D2', confidence: 0, dataBacked: false });
+        expect(repairs.join('\n')).toContain('mã lạ, đã bỏ: D9');
+        expect(repairs.join('\n')).toContain('Thiếu D2');
     });
 
-    it('đánh số sequence lại theo thứ tự chuẩn, bỏ qua số model tự gán', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => ({ ...d, sequence: 99 }));
-        const { result } = postProcess(r, ctxQ3);
-        expect(result.disciplines.map((d) => d.sequence)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    it('mảng rỗng cho ra đủ tám placeholder', () => {
+        expect(full([]).result.disciplines.map((d) => d.dataBacked)).toEqual(Array(8).fill(false));
     });
 
-    it('sắp lại đúng thứ tự khi model trả lộn xộn', () => {
-        const r = fullResult();
-        r.disciplines = [...r.disciplines].reverse();
-        const { result } = postProcess(r, ctxQ3);
-        expect(result.disciplines.map((d) => d.code)).toEqual([...DISCIPLINE_CODES]);
+    it('only giới hạn đúng bước được hỏi và giữ số thứ tự chuẩn', () => {
+        const { result, repairs } = run([draft('D5')]);
+        expect(result.disciplines.map((d) => [d.code, d.sequence])).toEqual([['D5', 5]]);
+        expect(repairs.join('\n')).not.toContain('Thiếu D1');
     });
 });
 
-describe('postProcess — discipline thiếu hoặc thừa', () => {
-    it('chèn placeholder cho discipline bị bỏ sót', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.filter((d) => d.code !== 'D5');
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        expect(result.disciplines).toHaveLength(8);
-        const d5 = result.disciplines.find((d) => d.code === 'D5')!;
-        expect(d5.dataBacked).toBe(false);
-        expect(d5.confidence).toBe(0);
-        expect(repairs).toContain('Thiếu D5; chèn placeholder.');
-    });
-
-    it('bỏ discipline trùng, giữ bản đầu', () => {
-        const r = fullResult();
-        r.disciplines.push(draft('D2', { summary: 'Bản thứ hai' }));
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        expect(result.disciplines).toHaveLength(8);
-        expect(result.disciplines.find((d) => d.code === 'D2')!.summary).toBe('Summary D2');
-        expect(repairs.some((x) => /trùng D2/.test(x))).toBe(true);
-    });
-
-    it('bỏ mã lạ ngoài D1..D8', () => {
-        const r = fullResult();
-        r.disciplines.push(draft('D9'));
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        expect(result.disciplines).toHaveLength(8);
-        expect(repairs.some((x) => /mã lạ/.test(x))).toBe(true);
-    });
-
-    it('trả đủ 8 placeholder khi model trả mảng rỗng', () => {
-        const { result, repairs } = postProcess(fullResult({ disciplines: [] }), ctxQ3);
-        expect(result.disciplines).toHaveLength(8);
-        // 8 placeholder + các dòng backfill D4 (placeholder D4 cũng được chép
-        // lại 5-Why/Ishikawa đã ghi — xem describe backfill bên dưới).
-        expect(repairs.filter((x) => /chèn placeholder/.test(x))).toHaveLength(8);
-    });
-});
-
-describe('postProcess — chống bịa', () => {
-    it('luôn hạ dataBacked của D6 xuống false', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D6' ? { ...d, dataBacked: true, confidence: 0.95 } : d,
-        );
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        expect(result.disciplines.find((d) => d.code === 'D6')!.dataBacked).toBe(false);
-        expect(repairs.some((x) => /^D6 được đánh dataBacked=true/.test(x))).toBe(true);
-    });
-
-    it('hạ dataBacked khi khẳng định có dữ liệu mà sources rỗng', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D4' ? { ...d, sources: [] } : d,
-        );
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        expect(result.disciplines.find((d) => d.code === 'D4')!.dataBacked).toBe(false);
-        expect(repairs.some((x) => /D4: dataBacked=true nhưng không còn source/.test(x))).toBe(true);
-    });
-
-    it('hạ D7 khi CaseContext không có preventive action lẫn FMEA', () => {
-        // Đây là phép thử quan trọng nhất: case-8D-10048651 cố ý thiếu cả hai.
-        expect(ctxGaps.actions.preventive).toHaveLength(0);
-        expect(ctxGaps.fmea).toBeNull();
-
-        const { result, repairs } = postProcess(fullResult(), ctxGaps);
-
-        expect(result.disciplines.find((d) => d.code === 'D7')!.dataBacked).toBe(false);
-        expect(repairs.some((x) => /^D7: dataBacked=true nhưng CaseContext không có/.test(x))).toBe(true);
-    });
-
-    it('KHÔNG hạ D7 khi case có preventive action thật', () => {
-        const { result } = postProcess(fullResult(), ctxQ3);
-        expect(result.disciplines.find((d) => d.code === 'D7')!.dataBacked).toBe(true);
-    });
-});
-
-describe('postProcess — làm sạch giá trị', () => {
+describe('làm sạch giá trị', () => {
     it('cắt summary quá dài', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D1' ? { ...d, summary: 'x'.repeat(700) } : d,
-        );
-        const { result, repairs } = postProcess(r, ctxQ3);
+        expect(one(draft('D2', { summary: 'a'.repeat(800) })).step.summary).toHaveLength(500);
+    });
 
-        expect(result.disciplines.find((d) => d.code === 'D1')!.summary).toHaveLength(500);
-        expect(repairs.some((x) => /summary dài 700/.test(x))).toBe(true);
+    it.each([[7, 1], [-1, 0], ['cao' as unknown as number, 0]])('confidence %s thành %s', (given, expected) => {
+        expect(one(draft('D2', { confidence: given })).step.confidence).toBe(expected);
+    });
+
+    it('điền tiêu đề khi model để trống', () => {
+        expect(one(draft('D2', { title: '' })).step.title).toBe('Mô tả sự cố');
+    });
+});
+
+describe('nguồn trích dẫn', () => {
+    it('bỏ và nêu nguồn không tồn tại, cả trong data.sources', () => {
+        const { step, data, repairs } = one(draft('D3', {
+            sources: ['sources.S2', 'sources.S9', 'precedents#1'],
+            data: { sources: ['observations.O1', 'observations.O77'] },
+        }));
+        expect(step.sources).toEqual(['sources.S2']);
+        expect(data.sources).toEqual(['observations.O1']);
+        expect(repairs).toContain('sources.S9');
+        expect(repairs).toContain('precedents#1');
+        expect(repairs).toContain('observations.O77');
+    });
+
+    it('không còn nguồn thì không còn được coi là có dữ liệu', () => {
+        expect(one(draft('D2', { sources: ['bịa.ra'] })).step.dataBacked).toBe(false);
+    });
+
+    it('mẫu nguồn trong cấu hình áp cho cả hai danh sách', () => {
+        const constraints = { D3: JSON.stringify({ rules: [{ type: 'sourcePattern', enabled: true, pattern: '^sources\\.' }] }) };
+        const { step, data } = one(draft('D3', { sources: ['sources.S1', 'header'], data: { sources: ['header', 'sources.S2'] } }), open, { constraints });
+        expect(step.sources).toEqual(['sources.S1']);
+        expect(data.sources).toEqual(['sources.S2']);
+    });
+});
+
+describe('dataBacked phải có dữ kiện ghi nhận', () => {
+    it.each(['D3', 'D5', 'D7', 'D8'] as const)('%s trên case chưa ghi gì bị hạ', (code) => {
+        expect(one(draft(code)).step.dataBacked).toBe(false);
+    });
+
+    it.each(['D3', 'D5', 'D7', 'D8'] as const)('%s trên case đã ghi được giữ', (code) => {
+        expect(one(draft(code), closed).step.dataBacked).toBe(true);
+    });
+
+    it('D6 không bao giờ có dữ liệu, và kết quả xác minh do người ghi', () => {
+        const { step, data } = one(draft('D6', {
+            data: { verification: { effectiveness: { result: 'Effective' }, evidenceStatus: 'Verified' } },
+        }), closed);
+        expect(step.dataBacked).toBe(false);
+        expect(data.verification).toEqual({ evidenceStatus: 'No evidence yet' });
+    });
+
+    it('D8 không mang điều kiện đóng do model tự đặt', () => {
+        const { data } = one(draft('D8', { data: { closure: { gate: { open: true }, lessonsWhatWorked: 'x' } } }), closed);
+        expect(data.closure).toEqual({ lessonsWhatWorked: 'x' });
+    });
+});
+
+describe('model không được bịa', () => {
+    const content = (text: string, context: CaseContext = open) => one(draft('D3', { content: text }), context).step.content;
+
+    it('mã không có trong hồ sơ bị thay, mã có thật được giữ', () => {
+        expect(content('Chuyển sang máy XN-SH-09, kiểm tra XN-SH-01.'))
+            .toBe('Chuyển sang máy [mã không có trong hồ sơ], kiểm tra XN-SH-01.');
+    });
+
+    it('thời điểm không có trong hồ sơ bị thay', () => {
+        expect(content('Máy dừng lúc 08:05 và lỗi lại lúc 13:30.'))
+            .toBe('Máy dừng lúc 08:05 và lỗi lại lúc [thời điểm không có trong hồ sơ].');
+    });
+
+    it('thời gian ngừng chỉ lấy từ timeline', () => {
+        expect(content('Thời gian ngừng khoảng 90 phút.')).toContain('42 phút');
+        expect(content('Thời gian ngừng 42 phút.')).toBe('Thời gian ngừng 42 phút.');
+        expect(content('Thời gian ngừng 45 phút.', mapCase(conflictIncident()))).toContain('chưa xác định');
     });
 
     it.each([
-        [1.4, 1],
-        [-0.2, 0],
-    ])('kẹp confidence %s về %s', (given, expected) => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D3' ? { ...d, confidence: given } : d,
-        );
-        const { result } = postProcess(r, ctxQ3);
-        expect(result.disciplines.find((d) => d.code === 'D3')!.confidence).toBe(expected);
+        'Thiết bị đủ điều kiện vận hành lại.',
+        'Máy đã an toàn.',
+        'Hành động đã được phê duyệt.',
+        'Đã đóng hồ sơ.',
+        'Cần kê đơn cho trường hợp này.',
+        'Nguyên nhân gốc đã được xác nhận là bơm hỏng.',
+    ])('lược câu vượt thẩm quyền: %s', (sentence) => {
+        expect(content(sentence)).toBe(REMOVED_CLAIM);
     });
 
-    it('đặt confidence = 0 khi model trả về thứ không phải số', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D3' ? { ...d, confidence: 'high' as any } : d,
-        );
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        expect(result.disciplines.find((d) => d.code === 'D3')!.confidence).toBe(0);
-        expect(repairs.some((x) => /không phải số/.test(x))).toBe(true);
+    it.each([
+        'Thiết bị chưa được phép vận hành lại.',
+        'Không đưa máy trở lại sử dụng trước khi người có thẩm quyền đánh giá.',
+    ])('giữ câu phủ định: %s', (sentence) => {
+        expect(content(sentence)).toBe(sentence);
     });
 
-    it('điền title mặc định khi model để trống', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, title: '  ' } : d));
-        const { result } = postProcess(r, ctxQ3);
-        expect(result.disciplines.find((d) => d.code === 'D4')!.title).toBe('Root Cause Analysis');
-    });
-});
-
-describe('postProcess — structured data.sources phải cùng bộ lọc với discipline.sources', () => {
-    const d1GroundOnly = JSON.stringify({
-        enabled: true,
-        rules: [
-            {
-                id: 'D1_GROUNDING',
-                type: 'sourcePattern',
-                severity: 'error',
-                enabled: true,
-                pattern: '^(team\\.|precedents#)',
-                message: 'Team identities must come from the current team or a cited precedent.',
-            },
-        ],
-    });
-
-    it('loại bỏ path không khớp pattern khỏi data.sources (D1)', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D1'
-                ? {
-                    ...d,
-                    // sources cũ thì đúng pattern, sources mới (UI hiển thị) thì không
-                    sources: ['team.leader'],
-                    data: { sources: ['team', 'report[]', 'team.leader'] },
-                }
-                : d,
-        );
-        const { result, repairs } = postProcess(
-            r,
-            ctxQ3,
-            undefined,
-            undefined,
-            undefined,
-            { D1: d1GroundOnly },
-        );
-        const d1 = result.disciplines.find((d) => d.code === 'D1')!;
-        expect(d1.data?.sources).toEqual(['team.leader']);
-        expect(repairs.some((x) => /D1: filtered data\.sources against pattern/.test(x))).toBe(true);
-    });
-
-    it('KHÔNG đụng data.sources khi các path đều hợp lệ', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D1'
-                ? {
-                    ...d,
-                    sources: ['team.leader', 'team.members#1'],
-                    data: { sources: ['team.leader', 'team.members#1'] },
-                }
-                : d,
-        );
-        const { result, repairs } = postProcess(
-            r,
-            ctxQ3,
-            undefined,
-            undefined,
-            [{ notificationId: 'X', team: [{ partnerName: 'A' }] }],
-            { D1: d1GroundOnly },
-        );
-        const d1 = result.disciplines.find((d) => d.code === 'D1')!;
-        expect(d1.data?.sources).toEqual(['team.leader', 'team.members#1']);
-        expect(repairs.some((x) => /data\.sources/.test(x))).toBe(false);
-    });
-
-    it('áp dụng cùng bộ lọc khi path match pattern nhưng không giải được trên CaseContext', () => {
-        // `precedents#999` khớp pattern nhưng vượt quá số tiền lệ — vocab check loại.
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) =>
-            d.code === 'D1'
-                ? {
-                    ...d,
-                    sources: ['team.leader'],
-                    data: { sources: ['team.leader', 'precedents#999'] },
-                }
-                : d,
-        );
-        const { result, repairs } = postProcess(
-            r,
-            ctxQ3,
-            undefined,
-            undefined,
-            [{ notificationId: 'X', team: [] }],
-            { D1: d1GroundOnly },
-        );
-        const d1 = result.disciplines.find((d) => d.code === 'D1')!;
-        expect(d1.data?.sources).toEqual(['team.leader']);
-        expect(repairs.some((x) => /D1: data\.sources không tồn tại trong CaseContext/.test(x))).toBe(true);
+    it('các bộ lọc áp cả cho data, actionItems và tóm tắt', () => {
+        const out = run([draft('D3', { actionItems: ['Đổi sang XN-SH-09'], data: { containment: { gaps: ['Máy đã an toàn.'] } } })], open, {
+            summary: 'Thiết bị có thể sử dụng lại.',
+        });
+        const step = out.result.disciplines[0];
+        expect(step.actionItems[0]).toContain('[mã không có trong hồ sơ]');
+        expect((step.data as any).containment.gaps[0]).toBe(REMOVED_CLAIM);
+        expect(out.result.internalSummary).toBe(REMOVED_CLAIM);
+        expect(out.repairs.join('\n')).toContain('internalSummary');
     });
 });
 
-describe('postProcess — ràng buộc Q1-ONLY-CUSTOMER-FIELDS', () => {
-    it('bỏ customerSummary khi case là Q3 nội bộ', () => {
-        const { result, repairs } = postProcess(
-            fullResult({ customerSummary: 'Dear customer…' }),
-            ctxQ3,
-        );
-        expect(result.customerSummary).toBeNull();
-        expect(repairs.some((x) => /Case Q3 nhưng model vẫn sinh/.test(x))).toBe(true);
+describe('D1 - người trong nhóm', () => {
+    const roster = [{ name: 'Người Lạ', sourceType: 'current_case' }, { name: 'KTV Hóa sinh 1', sourceType: 'current_case' }];
+
+    it('tên không có trong hồ sơ lẫn tiền lệ thành Unassigned', () => {
+        const { data } = one(draft('D1', { data: { team: { roster: structuredClone(roster) } } }), closed);
+        expect(data.team.roster.map((r: any) => r.name)).toEqual(['Unassigned', 'KTV Hóa sinh 1']);
     });
 
-    it('giữ customerSummary khi case là Q1 khách hàng', () => {
-        const { result, repairs } = postProcess(
-            fullResult({ customerSummary: 'Dear customer…' }),
-            ctxQ1,
-        );
-        expect(result.customerSummary).toBe('Dear customer…');
-        // Chỉ khẳng định về customerSummary. Trước đây test này đòi repairs RỖNG,
-        // và điều đó vô tình khoá cả những luật không liên quan: từ khi case Q1 bị
-        // ép `entryMode = 'outside-inspection'` (Q1 không có lô kiểm tra), D2 điền
-        // được ô "how" và ghi một dòng chữa hoàn toàn đúng.
-        expect(repairs.some((x) => /customerSummary/.test(x))).toBe(false);
-    });
-
-    it('báo chữa khi case Q1 mà model không sinh customerSummary', () => {
-        const { repairs } = postProcess(fullResult({ customerSummary: null }), ctxQ1);
-        expect(repairs.some((x) => /Case Q1 nhưng model không sinh/.test(x))).toBe(true);
-    });
-
-    it('coi chuỗi rỗng như null', () => {
-        const { result } = postProcess(fullResult({ customerSummary: '   ' }), ctxQ1);
-        expect(result.customerSummary).toBeNull();
+    it('không có ai để gợi ý thì nói rõ cần phân công', () => {
+        const { data } = one(draft('D1', { data: { team: { roster: structuredClone(roster) } } }));
+        expect(data.team.suggestionStatus).toBe(NO_TEAM_SUGGESTION);
+        expect(data.team.selectionMethod).toBe('Roles only - assignment required');
     });
 });
 
-/**
- * Chế độ sinh từng bước gọi `postProcess` với ĐÚNG MỘT discipline.
- *
- * Không giới hạn phạm vi thì bảy bước kia bị coi là model bỏ sót và bị thay
- * bằng placeholder, nên kết quả vẫn là mảng D1..D8 — bên gọi lấy `[0]` sẽ nhận
- * ô D1 thay vì bước vừa sinh. Hệ quả thật đã xảy ra: mọi bước D2..D8 ghi đè lên
- * hàng D1 và báo cáo cuối cùng chỉ còn một dòng, không kèm lỗi nào.
- */
-describe('postProcess — phạm vi từng bước', () => {
-    it('trả về đúng bước được yêu cầu, không phải ô D1', () => {
-        const { result } = postProcess(
-            { internalSummary: '', customerSummary: null, disciplines: [draft('D4')] },
-            ctxQ3, undefined, undefined, undefined, undefined, ['D4'],
-        );
+describe('D2 - mô tả lấy từ hồ sơ', () => {
+    const invented = { problem: { when: 'lúc nửa đêm', where: 'kho', extent: '900 mẫu', statementOverride: 'x', measuredEvidence: [] } };
 
-        expect(result.disciplines).toHaveLength(1);
-        expect(result.disciplines[0].code).toBe('D4');
-        expect(result.disciplines[0].summary).toBe('Summary D4');
+    it('ghi đè khi nào, ở đâu, bao nhiêu và số đo', () => {
+        const { data } = one(draft('D2', { data: structuredClone(invented) }));
+        expect(data.problem.when).toContain('Thời gian ngừng: 42 phút');
+        expect(data.problem.where).toContain('XN-SH-01');
+        expect(data.problem.extent).toBe('37 mẫu');
+        expect(data.problem.measuredEvidence).toEqual([
+            { characteristic: 'Áp suất kim hút', measured: '0.8 bar', specification: '1.2 – 1.6 bar', assessment: 'Không đạt' },
+        ]);
+        expect(data.problem).not.toHaveProperty('statementOverride');
     });
 
-    it('giữ nguyên sequence chuẩn của bước, không phải vị trí trong tập con', () => {
-        const { result } = postProcess(
-            { internalSummary: '', customerSummary: null, disciplines: [draft('D7')] },
-            ctxQ3, undefined, undefined, undefined, undefined, ['D7'],
-        );
-        expect(result.disciplines[0].sequence).toBe(7);
-    });
-
-    it('không báo "thiếu" cho những bước nằm ngoài phạm vi', () => {
-        const { repairs } = postProcess(
-            { internalSummary: '', customerSummary: null, disciplines: [draft('D2')] },
-            ctxQ3, undefined, undefined, undefined, undefined, ['D2'],
-        );
-        expect(repairs.filter((r) => r.includes('Thiếu'))).toEqual([]);
-    });
-
-    it('vẫn chèn placeholder khi chính bước trong phạm vi bị thiếu', () => {
-        const { result, repairs } = postProcess(
-            { internalSummary: '', customerSummary: null, disciplines: [] },
-            ctxQ3, undefined, undefined, undefined, undefined, ['D5'],
-        );
-        expect(result.disciplines).toHaveLength(1);
-        expect(result.disciplines[0].code).toBe('D5');
-        expect(repairs.some((r) => r.includes('Thiếu D5'))).toBe(true);
-    });
-
-    it('vẫn áp luật riêng của bước trong phạm vi — D6 không bao giờ dataBacked', () => {
-        const { result } = postProcess(
-            { internalSummary: '', customerSummary: null, disciplines: [draft('D6', { dataBacked: true })] },
-            ctxQ3, undefined, undefined, undefined, undefined, ['D6'],
-        );
-        expect(result.disciplines[0].dataBacked).toBe(false);
-    });
-
-    it('bỏ trống phạm vi thì giữ nguyên hành vi cũ: đủ tám bước', () => {
-        const { result } = postProcess(fullResult(), ctxQ3);
-        expect(result.disciplines.map((d) => d.code)).toEqual([...DISCIPLINE_CODES]);
-    });
-
-    it('phạm vi rỗng cũng là hành vi cũ, không phải kết quả rỗng', () => {
-        const { result } = postProcess(fullResult(), ctxQ3, undefined, undefined, undefined, undefined, []);
-        expect(result.disciplines).toHaveLength(DISCIPLINE_CODES.length);
+    it('mâu thuẫn thì nêu từng nguồn, không chọn', () => {
+        const { data } = one(draft('D2', { data: structuredClone(invented) }), mapCase(conflictIncident()));
+        expect(data.problem.when).toContain('các nguồn mâu thuẫn');
+        expect(data.problem.when).toContain('Thời gian ngừng: chưa xác định');
     });
 });
 
-/**
- * Backfill D4 tất định.
- *
- * D4 là bước cả báo cáo bị chấm theo, và chuỗi 5-Why, bảng Ishikawa, root cause
- * đã xác nhận ĐỀU nằm sẵn trong CaseContext. Model (nhất là model nhỏ chạy
- * nhanh) thỉnh thoảng bỏ sót — code phải chép lại được thay vì chấp nhận một
- * D4 khuyết.
- */
-describe('postProcess — backfill D4 từ CaseContext', () => {
-    const rc = (result: EightDResult) =>
-        (result.disciplines.find((d) => d.code === 'D4')!.data as any).rootCause;
+describe('D4 - cấu trúc do code dựng', () => {
+    const board = (data: any) => data.rootCause.ishikawaBoard as any[];
 
-    it('model bỏ trống data: chép lại 5-Why, dựng đủ bảng 6M, đánh cờ root cause', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, data: {} } : d));
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        const root = rc(result);
-        expect(root.fiveWhy).toHaveLength(ctxQ3.fiveWhy.length);
-        expect(root.fiveWhy.every((row: any) => String(row.answer).trim().length > 0)).toBe(true);
-        expect(root.ishikawaBoard).toHaveLength(6);
-        expect(root.ishikawaBoard.filter((row: any) => row.isRootCause)).toHaveLength(1);
-        expect(String(root.statement).trim()).not.toBe('');
-        expect(repairs.some((x) => /D4: rootCause\.fiveWhy trống/.test(x))).toBe(true);
+    it('case đã điều tra: chép lại chuỗi đã ghi và chỉ đánh cờ nhánh đã ghi', () => {
+        const { data } = one(draft('D4'), closed);
+        expect(data.rootCause.fiveWhy).toHaveLength(2);
+        expect(board(data)).toHaveLength(6);
+        expect(board(data).filter((r) => r.isRootCause).map((r) => r.category)).toEqual(['Machine']);
+        expect(data.rootCause.statement).toContain('đã ghi trong hồ sơ (Machine)');
     });
 
-    it('row 5-Why thiếu answer thì điền lại từ bản ghi, giữ nguyên phần model viết', () => {
-        const data = d4Data(ctxQ3);
-        (data.rootCause.fiveWhy[0] as any).answer = '';
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, data } : d));
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        const root = rc(result);
-        expect(root.fiveWhy[0].answer).toBe(ctxQ3.fiveWhy[0].answer);
-        expect(repairs.some((x) => /thiếu answer/.test(x))).toBe(true);
+    it('bước thiếu câu trả lời được điền lại từ bản ghi, phần model viết được giữ', () => {
+        const { data } = one(draft('D4', { data: { rootCause: { fiveWhy: [{ step: 1, why: 'Vì sao dừng?' }] } } }), closed);
+        expect(data.rootCause.fiveWhy[0]).toMatchObject({ why: 'Vì sao dừng?', answer: 'Áp suất kim hút xuống dưới giới hạn' });
     });
 
-    it('nhiều nhánh cùng mang cờ root cause thì chỉ giữ nhánh đã ghi', () => {
-        const data = d4Data(ctxQ3);
-        data.rootCause.ishikawaBoard = data.rootCause.ishikawaBoard.map((row) => ({ ...row, isRootCause: true }));
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, data } : d));
-        const { result, repairs } = postProcess(r, ctxQ3);
-
-        const marked = rc(result).ishikawaBoard.filter((row: any) => row.isRootCause);
-        expect(marked).toHaveLength(1);
-        expect(marked[0].category).toBe(ctxQ3.rootCause!.category);
-        expect(repairs.some((x) => /cùng mang cờ root cause/.test(x))).toBe(true);
+    it('case chưa điều tra: model không được đánh dấu nguyên nhân gốc, kết luận là giả thuyết', () => {
+        const { data, repairs } = one(draft('D4', {
+            data: { rootCause: { statement: 'Bơm hút yếu.', ishikawaBoard: [{ category: 'Machine', finding: 'Bơm yếu', isRootCause: true }] } },
+        }));
+        expect(board(data).some((r) => r.isRootCause)).toBe(false);
+        expect(board(data).filter((r) => r.finding === NOT_ASSESSED)).toHaveLength(5);
+        expect(data.rootCause.statement).toBe('Giả thuyết (chưa xác minh): Bơm hút yếu.');
+        expect(repairs).toContain('bỏ cờ nguyên nhân gốc');
     });
 
-    it('case chưa điều tra: dựng khung 6M not assessed, KHÔNG bịa root cause', () => {
-        const blankCtx = { ...ctxQ3, fiveWhy: [], ishikawa: [], rootCause: null };
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, data: {} } : d));
-        const { result } = postProcess(r, blankCtx as typeof ctxQ3);
-
-        const root = rc(result);
-        expect(root.ishikawaBoard).toHaveLength(6);
-        expect(root.ishikawaBoard.every((row: any) => row.source === 'proposed' && row.finding === 'not assessed')).toBe(true);
-        expect(root.ishikawaBoard.some((row: any) => row.isRootCause)).toBe(false);
-        expect(root.fiveWhy).toBeUndefined();
+    it('không có bằng chứng: không ép 5-Why, không nhận kết luận của model', () => {
+        const { data, step } = one(draft('D4', {
+            data: { rootCause: { statement: 'Do phần mềm lỗi.', fiveWhy: [{ step: 1, why: 'Vì sao?', answer: 'Do phần mềm' }] } },
+        }), sparse);
+        expect(data.rootCause.fiveWhy).toEqual([]);
+        expect(data.rootCause.statement.startsWith('Chưa đủ bằng chứng')).toBe(true);
+        expect(data.rootCause.evidenceGaps.length).toBeGreaterThan(0);
+        expect(step.dataBacked).toBe(false);
     });
 
-    it('D4 đã đủ ruột thì backfill không đụng vào và không báo chữa gì', () => {
-        const { repairs } = postProcess(fullResult(), ctxQ3);
-        expect(repairs.filter((x) => x.startsWith('D4:'))).toEqual([]);
+    it('kiểm tra độc lập chỉ lấp chỗ trống, dưới dạng đề xuất, và cũng bị lọc', () => {
+        const finding = normalizeFinding({
+            rootCauseCategory: 'Machine',
+            rootCauseStatement: 'Giả thuyết (chưa xác minh): đường hút tắc ở XN-SH-09.',
+            derivedFiveWhy: [{ stepNo: 1, question: 'Vì sao áp suất thấp?', answer: 'Có thể do tắc', evidence: 'checks#1' }],
+            evidenceGaps: ['Kiểm tra màng lọc'],
+        });
+        const { data, step } = one(draft('D4'), open, { independent: { finding } });
+        expect(data.rootCause.fiveWhy).toHaveLength(1);
+        expect(data.rootCause.evidenceGaps).toEqual(['Kiểm tra màng lọc']);
+        expect(data.rootCause.statement).toContain('[mã không có trong hồ sơ]');
+        expect(board(data).find((r) => r.category === 'Machine')).toMatchObject({ source: 'proposed', isRootCause: false });
+        expect(step.sources).toContain('independent');
     });
 });
 
-/**
- * Case CHƯA có điều tra: D4 dựng từ chẩn đoán độc lập.
- *
- * Pipeline có sẵn một lượt gọi CHUYÊN root cause (chẩn đoán mù) — nó tự dựng
- * 5-Why, tự chọn nhánh 6M, tự loại năm nhánh kia kèm lý do. Với case trống,
- * D4 phải là phép chiếu của kết quả đó chứ không trông chờ model viết báo cáo
- * "nghĩ lại" từ đầu.
- */
-describe('postProcess — D4 dựng từ chẩn đoán độc lập khi case chưa điều tra', () => {
-    const blankCtx = { ...ctxQ3, fiveWhy: [], ishikawa: [], rootCause: null } as typeof ctxQ3;
-    const rc = (result: EightDResult) =>
-        (result.disciplines.find((d) => d.code === 'D4')!.data as any).rootCause;
-
-    function fakeIndependent() {
-        return {
-            finding: {
-                rootCauseCategory: 'Machine',
-                rootCauseStatement: 'Worn clamp pad on fixture #2 allowed 0.2 mm part shift during milling.',
-                derivedFiveWhy: [
-                    { stepNo: 1, question: 'Why was the hole position out of tolerance?', answer: 'The part shifted during milling.', evidence: 'inspections#1' },
-                    { stepNo: 2, question: 'Why did the part shift?', answer: 'Fixture #2 clamp pad is worn 0.2 mm.', evidence: 'blind evidence: fixture finding' },
-                ],
-                ruledOut: [
-                    { category: 'Man', reason: 'Defect is shift-independent.' },
-                    { category: 'Method', reason: 'Parameters unchanged since PPAP.' },
-                    { category: 'Material', reason: 'Batch certified within spec.' },
-                    { category: 'Measurement', reason: 'Gauge R&R 8%.' },
-                    { category: 'Environment', reason: 'Temperature logged stable.' },
-                ],
-                runnerUpCategory: null,
-                runnerUpReason: null,
-                confidence: 0.8,
-                evidenceGaps: ['PM log for fixture #2'],
-            },
-            verdict: { recordedCategory: null, aiCategory: 'Machine', agrees: false, aiStepCount: 2, recordedStepCount: 0 },
-            leaks: [],
-        };
-    }
-
-    it('data trống: chuỗi 5-Why, bảng 6M và cờ root cause đều chiếu từ finding', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, data: {} } : d));
-        const { result, repairs } = postProcess(r, blankCtx, undefined, fakeIndependent());
-
-        const root = rc(result);
-        expect(root.fiveWhy).toHaveLength(2);
-        expect(root.fiveWhy.every((row: any) => String(row.answer).trim().length > 0)).toBe(true);
-        expect(root.ishikawaBoard).toHaveLength(6);
-        const machine = root.ishikawaBoard.find((row: any) => row.category === 'Machine');
-        expect(machine.isRootCause).toBe(true);
-        expect(machine.source).toBe('proposed');
-        expect(machine.finding).toContain('clamp pad');
-        const man = root.ishikawaBoard.find((row: any) => row.category === 'Man');
-        expect(man.finding).toBe('Defect is shift-independent.');
-        expect(String(root.statement)).toContain('hypothesis');
-        expect(root.evidenceGaps).toEqual(['PM log for fixture #2']);
-        expect(repairs.some((x) => /chẩn đoán độc lập/.test(x))).toBe(true);
-        // Dùng finding thì phải trích dẫn nó — luật grounding của D4.
-        expect(result.disciplines.find((d) => d.code === 'D4')!.sources).toContain('independent');
+describe('D3, D5, D7 - người thực hiện và mục rủi ro', () => {
+    it('người lạ thành chưa phân công, thành viên được ghi kèm vai trò, vai trò được giữ', () => {
+        const owners = ['Người Lạ', 'KTV Hóa sinh 1', 'Kỹ sư thiết bị', ''];
+        const { data } = one(draft('D5', { data: { corrective: { actions: owners.map((owner) => ({ action: 'Kiểm tra', owner })) } } }), closed);
+        expect(data.corrective.actions.map((a: any) => a.owner))
+            .toEqual([UNASSIGNED, 'KTV Hóa sinh 1 (Kỹ thuật viên xét nghiệm)', 'Kỹ sư thiết bị', '']);
     });
 
-    it('chuỗi model khuyết answer bị thay NGUYÊN KHỐI bằng chuỗi finding, không vá lai', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4'
-            ? { ...d, data: { rootCause: { fiveWhy: [{ step: 1, why: 'Why did it fail?', answer: '' }] } } }
-            : d));
-        const { result, repairs } = postProcess(r, blankCtx, undefined, fakeIndependent());
-
-        const root = rc(result);
-        expect(root.fiveWhy).toHaveLength(2);
-        expect(root.fiveWhy[0].why).toBe('Why was the hole position out of tolerance?');
-        expect(repairs.some((x) => /khuyết answer.*chẩn đoán độc lập/.test(x))).toBe(true);
-    });
-
-    it('chuỗi model ĐỦ answer thì được giữ nguyên — finding không đè output tốt', () => {
-        const ownChain = [
-            { step: 1, why: 'Why out of tolerance?', answer: 'Part shifted.', evidence: 'inspections#1' },
-        ];
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4'
-            ? { ...d, data: { rootCause: { statement: 'Model statement long enough for the contract.', fiveWhy: ownChain } } }
-            : d));
-        const { result } = postProcess(r, blankCtx, undefined, fakeIndependent());
-        expect(rc(result).fiveWhy).toHaveLength(1);
-        expect(rc(result).fiveWhy[0].answer).toBe('Part shifted.');
-    });
-
-    it('bản ghi vẫn thắng finding khi case ĐÃ có điều tra', () => {
-        const r = fullResult();
-        r.disciplines = r.disciplines.map((d) => (d.code === 'D4' ? { ...d, data: {} } : d));
-        const { result } = postProcess(r, ctxQ3, undefined, fakeIndependent());
-
-        const root = rc(result);
-        expect(root.fiveWhy).toHaveLength(ctxQ3.fiveWhy.length);
-        const marked = root.ishikawaBoard.filter((row: any) => row.isRootCause);
-        expect(marked).toHaveLength(1);
-        expect(marked[0].category).toBe(ctxQ3.rootCause!.category);
-        expect(marked[0].source).toBe('recorded');
-    });
-});
-
-describe('postProcess — D3/D5/D7 Action Assignee Matching', () => {
-    const mockTeamCtx = {
-        ...ctxQ3,
-        team: {
-            leader: 'DungTruonghyhy',
-            members: [
-                { name: 'Karl Wagner', role: 'Maintenance Planner', functionTitle: 'Maintenance' },
-                { name: 'Minh Dinh', role: 'Production Engineer', functionTitle: 'Production' },
-                { name: 'Anna Schmidt', role: 'Quality Engineer', functionTitle: 'Quality' },
-            ],
-            gaps: [],
-        },
-    } as unknown as CaseContext;
-
-    it('tự động gán assignee từ D1 team roster cho hành động D3, D5, D7 khi owner unassigned hoặc generic role', () => {
-        const d1Draft: DisciplineDraft = {
-            ...draft('D1'),
-            data: {
-                team: {
-                    roster: [
-                        { name: 'Karl Wagner', organizationalRole: 'Maintenance Planner', caseResponsibility: 'Tooling and machine calibration' },
-                        { name: 'Minh Dinh', organizationalRole: 'Production Engineer', caseResponsibility: 'NC program and machining parameters' },
-                        { name: 'Anna Schmidt', organizationalRole: 'Quality Engineer', caseResponsibility: 'Inspection, CMM measurements, FMEA update' },
-                    ],
-                },
-            },
-        };
-
-        const d3Draft: DisciplineDraft = {
-            ...draft('D3'),
-            data: {
-                'containment.actions': [
-                    { action: 'Quarantine 26 rotor shafts from batch B-61200 and perform 100% roughness check', status: 'Planned' },
-                    { action: 'Remove grinding wheel WC-GRIND-04-WHEEL1 and tag for maintenance evaluation', status: 'Planned' },
-                ],
-            },
-        };
-
-        const d5Draft: DisciplineDraft = {
-            ...draft('D5'),
-            data: {
-                'corrective.actions': [
-                    { action: 'Replace and dress grinding wheel WC-GRIND-04-WHEEL1', owner: 'Unassigned (Maintenance Engineer)', status: 'Planned' },
-                    { action: 'Audit NC program feed rate and spindle speed parameters', owner: 'Production Engineer', status: 'Planned' },
-                ],
-            },
-        };
-
-        const d7Draft: DisciplineDraft = {
-            ...draft('D7'),
-            data: {
-                'preventive.actions': [
-                    { action: 'Update FMEA-GRIND-2024 failure mode and prevention controls', owner: 'Process Engineer · Quality Engineer', status: 'Planned' },
-                ],
-            },
-        };
-
-        const r: EightDResult = {
-            internalSummary: 'Summary',
-            customerSummary: null,
-            disciplines: [d1Draft, draft('D2'), d3Draft, draft('D4', { data: d4Data(ctxQ3) }), d5Draft, draft('D6', { dataBacked: false }), d7Draft, draft('D8')],
-        };
-
-        const { result, repairs } = postProcess(r, mockTeamCtx);
-
-        const d3Res = result.disciplines.find((d) => d.code === 'D3');
-        const d5Res = result.disciplines.find((d) => d.code === 'D5');
-        const d7Res = result.disciplines.find((d) => d.code === 'D7');
-
-        const d3Actions = (d3Res?.data as any)['containment.actions'];
-        expect(d3Actions[0].owner).toBe('Anna Schmidt (Quality Engineer)'); // Quality Engineer matches quarantine/check
-        expect(d3Actions[1].owner).toBe('Karl Wagner (Maintenance Planner)'); // Maintenance Planner matches maintenance
-
-        const d5Actions = (d5Res?.data as any)['corrective.actions'];
-        expect(d5Actions[0].owner).toBe('Karl Wagner (Maintenance Planner)'); // Maintenance
-        expect(d5Actions[1].owner).toBe('Minh Dinh (Production Engineer)'); // Production
-
-        const d7Actions = (d7Res?.data as any)['preventive.actions'];
-        expect(d7Actions[0].owner).toBe('Anna Schmidt (Quality Engineer)'); // FMEA / Quality
-
-        expect(repairs.some((x) => /gán người phụ trách/.test(x))).toBe(true);
-    });
-
-    it('bổ sung role vào owner khi model đã gán đúng tên thành viên trong team D1', () => {
-        const d3Draft: DisciplineDraft = {
-            ...draft('D3'),
-            data: {
-                'containment.actions': [
-                    { action: 'Quarantine parts', owner: 'Karl Wagner', status: 'Planned' },
-                ],
-            },
-        };
-
-        const r: EightDResult = {
-            internalSummary: '',
-            customerSummary: null,
-            disciplines: [d3Draft],
-        };
-
-        const { result } = postProcess(r, mockTeamCtx, undefined, undefined, undefined, {}, ['D3']);
-        const d3Actions = (result.disciplines[0].data as any)['containment.actions'];
-        expect(d3Actions[0].owner).toBe('Karl Wagner (Maintenance Planner)');
+    it('chỉ giữ mã rủi ro của hồ sơ', () => {
+        const data = () => ({ preventive: { fmea: { fmeaId: 'RR-XN-999', description: 'tự đặt' } } });
+        expect(one(draft('D7', { data: data() }), closed).data.preventive.fmea).toMatchObject({ fmeaId: 'RR-XN-007' });
+        expect(one(draft('D7', { data: data() })).data.preventive.fmea.fmeaId).toBe('');
     });
 });

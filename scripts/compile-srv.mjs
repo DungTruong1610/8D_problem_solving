@@ -48,6 +48,9 @@ function stripTs(dir) {
 
 const removed = stripTs(GEN_SRV);
 
+// Kho tiền lệ và tài liệu quy trình được đọc lúc chạy, theo đường dẫn tương đối.
+fs.cpSync(path.join(ROOT, 'data', 'healthcare'), path.join(ROOT, 'gen', 'srv', 'data', 'healthcare'), { recursive: true });
+
 // Không có server.js thì toàn bộ bootstrap không chạy — thà fail ở đây còn hơn
 // phát hiện sau khi deploy xong.
 const serverJs = path.join(GEN_SRV, 'server.js');

@@ -21,8 +21,11 @@ import cds from '@sap/cds';
 import type { AnalyzeOutcome, CaseContext, DisciplineCode } from './types';
 import {
     blockingPreviousStep,
+    canReview,
     evaluateClosureGate,
+    hasRole,
     normalizeStatus,
+    reviewerRole,
     type ClosureGate,
     type ReviewStatus,
 } from './review';
@@ -43,57 +46,35 @@ import {
     type AuditEventType,
     type ReportFacts,
 } from './auditTrail';
-import { evaluateStops, type Stop } from './stops';
+import { evaluateStops, type ActionStep, type Stop } from './stops';
+import { draftResultJson, isRootCauseMarkKey, personRootCause } from './personInput';
+import { computeTimeline, FIELD_LABEL } from '../../../../shared/incident-timeline';
 import { getPath } from './runtimeConfig';
-import { writeClosedCaseToLibrary, type WriteBackResult } from './precedent/closedCaseWriteBack';
+import { removeClosedCaseFromLibrary, writeClosedCaseToLibrary, type WriteBackResult } from './precedent/closedCaseWriteBack';
 
 const REPORTS = 'cnma.proresolve.Reports';
 const DISCIPLINES = 'cnma.proresolve.Disciplines';
 const REVIEW_EVENTS = 'cnma.proresolve.ReviewEvents';
 const TASK_EVIDENCES = 'cnma.proresolve.TaskEvidences';
 const HISTORICAL_TEAM_MEMBERS = 'cnma.proresolve.HistoricalTeamMembers';
+const INCIDENTS = 'cnma.proresolve.Incidents';
 
 export interface ReportRow {
     ID: string;
-    notificationId: string;
+    incidentId: string;
     status: string;
     sourcePayload: string;
 }
 
 /**
- * Ngày ISO, hoặc null cho mọi thứ khác.
- *
- * `customer.slaResponseDue` là chuỗi tự do: ngày ISO ở case Q1, và sentinel
- * 'N/A' / 'N/A - Internal Defect' ở case nội bộ. Cột `Reports.slaResponseDue`
- * là kiểu Date và tồn tại để so với hôm nay — nên bất cứ thứ gì không phải một
- * ngày thật đều phải thành null chứ không phải thành một ngày đoán ra.
- *
- * Kiểm cả regex lẫn `Date.parse`: '2026-13-45' khớp regex nhưng không phải ngày.
+ * Ngày ISO, hoặc null cho mọi thứ khác. Kiểm cả regex lẫn `Date.parse`:
+ * '2026-13-45' khớp regex nhưng không phải ngày.
  */
 export function isoDateOrNull(v: unknown): string | null {
     if (typeof v !== 'string') return null;
     const s = v.trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
     return Number.isNaN(Date.parse(s)) ? null : s;
-}
-
-/**
- * Số hiệu khiếu nại của khách, hoặc null khi case không có khách.
- *
- * `customer.complaintReference` cũng là chuỗi tự do như `slaResponseDue`, và ở
- * case nội bộ nó mang nguyên một câu tiếng Anh: 'N/A - internal defect, no
- * customer reference'. Đổ câu đó vào một cột dài 50 ký tự rồi hiển thị nó cạnh
- * nhãn Origin thì cột trông như có dữ liệu trong khi thực ra không có.
- *
- * Bắt mọi biến thể bắt đầu bằng 'N/A', không chỉ đúng hai chuỗi đã thấy: đây là
- * trường do người và do model điền, và danh sách sentinel sẽ còn dài ra.
- */
-export function customerRefOrNull(v: unknown): string | null {
-    if (typeof v !== 'string') return null;
-    const s = v.trim();
-    if (!s) return null;
-    if (/^n\s*\/?\s*a\b/i.test(s)) return null;
-    return s.slice(0, 50);
 }
 
 /** Trưởng nhóm trong `team.assignedRoster` của D1. Cả hai trường đều có thể rỗng. */
@@ -141,11 +122,23 @@ export function teamLeaderFrom(resultJson: unknown): string | null {
     return ref ? ref.name ?? ref.partnerId : null;
 }
 
-/** Số EUR có thể là chuỗi trong workbook — chỉ ghi khi ra được số thật. */
 function numberOrNull(v: unknown): number | null {
-    if (v == null) return null;
+    if (v == null || v === '') return null;
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
+}
+
+/** The four observed times and the downtime, as columns. Missing stays null. */
+export function timeColumns(context: Pick<CaseContext, 'timeline'>) {
+    const at = (value: string | null | undefined) => (value ? new Date(value).toISOString() : null);
+    const fields = context.timeline?.fields;
+    return {
+        stoppedAt: at(fields?.stoppedAt.value),
+        detectedAt: at(fields?.detectedAt.value),
+        reportedAt: at(fields?.reportedAt.value),
+        restoredAt: at(fields?.restoredAt.value),
+        downtimeMinutes: context.timeline?.downtimeMinutes ?? null,
+    };
 }
 
 /**
@@ -159,81 +152,55 @@ export async function createReport(
     payload: string,
     context: CaseContext,
     title?: string,
+    /** `Incidents.ID` mà báo cáo này mở ra từ đó. */
+    sourceIncidentId?: string | null,
     /**
-     * Số lỗi (`Defects.defectId`) mà báo cáo này mở ra từ đó — chỉ có ở đường
-     * `startEightD`. Đường dán JSON để trống, vì payload dán vào không đến từ
-     * một bản ghi lỗi nào trong hệ thống này.
-     */
-    sourceDefectId?: string | null,
-    /**
-     * Hai CAM KẾT do người mở 8D nhập, ghi đè giá trị suy từ payload.
-     *
-     * ── Vì sao là ghi đè chứ không phải một cột riêng ──
-     * `slaResponseDue` suy từ `caseContext.customer.slaResponseDue` chỉ có giá
-     * trị ở case Q1; case nội bộ ra null, và theo quyết định Q12 hệ thống KHÔNG
-     * được tự bịa một hạn cho chúng. Nhưng "hệ thống không bịa" khác với "không
-     * ai được cam kết": một điều phối viên gõ ngày vào ô này là một CON NGƯỜI
-     * cam kết, và đó chính là thứ Q12 muốn có. Nên cùng một cột, hai đường ghi.
-     *
-     * Để trống thì rơi về giá trị suy từ payload — không phải ghi đè bằng null,
-     * vì như thế mở 8D mà không nhập gì sẽ XOÁ mất hạn SLA thật của case Q1.
+     * Hai CAM KẾT do người mở 8D nhập. Hệ thống không tự bịa hạn: để trống thì
+     * `dueDate` trống.
      */
     commitments?: {
-        slaResponseDue?: string | null;
+        dueDate?: string | null;
         coordinator?: string | null;
     },
 ): Promise<string> {
     const ID = cds.utils.uuid();
-
-    const committedDue = isoDateOrNull(commitments?.slaResponseDue);
-    const committedCoordinator = commitments?.coordinator?.trim() || null;
+    const { header, asset } = context;
 
     await INSERT.into(REPORTS).entries({
         ID,
         status: 'Analyzing',
-        sourceDefectId: sourceDefectId?.trim() || null,
+        sourceIncidentId: sourceIncidentId?.trim() || null,
 
-        notificationId: context.notificationId,
-        origin: context.origin,
-        symptomShortText: title?.trim() || context.header.symptomShortText,
-        sapStatus: context.header.status,
-        foundDate: context.header.foundDate,
-        completionDate: context.header.completionDate,
-        quantityExtent: context.header.quantityExtent,
-        defectQuantity: context.header.defectQuantity,
-        defectQuantityUom: context.header.defectQuantityUom,
-        teamSize: context.header.teamSize,
-        // Ba cột này đã có trong `Reports` từ trước nhưng chưa ai ghi, nên luôn null
-        // trong DB dù `caseContext` giữ đúng giá trị. Danh sách case lọc theo cột,
-        // không theo JSON — để trống là tự làm mù bộ lọc.
-        entryMode: context.header.entryMode ?? null,
-        inspectionLotId: context.header.inspectionLotId ?? null,
-        referenceNumber: context.header.referenceNumber ?? null,
+        incidentId: context.incidentId,
+        symptomShortText: title?.trim() || header.symptomShortText,
+        recordStatus: header.recordStatus || 'In Process',
+        foundDate: header.foundDate,
+        completionDate: header.completionDate,
+        operationalImpact: header.operationalImpact || null,
+        affectedCount: header.affectedCount,
+        affectedUnit: header.affectedUnit,
+        teamSize: header.teamSize,
+        referenceNumber: header.referenceNumber ?? null,
 
-        // Hai cột của worklist. `teamLeader` KHÔNG được đặt ở đây: lúc này chưa
-        // có D1 nào, nên mọi giá trị viết vào cũng chỉ là phỏng đoán. Nó được
-        // ghi khi kỹ sư chốt bảng nhân sự — xem `syncTeamLeader`.
-        customerRef: customerRefOrNull(context.customer?.complaintReference),
-        // Cam kết người dùng gõ đi trước; để trống thì rơi về giá trị suy từ
-        // payload. KHÔNG phải `committedDue ?? null` — mở 8D mà bỏ trống ô hạn
-        // sẽ xoá mất SLA thật của một case Q1.
-        slaResponseDue: committedDue ?? isoDateOrNull(context.customer?.slaResponseDue),
-        coordinator: committedCoordinator ?? context.responsibility?.coordinator ?? null,
+        // `teamLeader` KHÔNG đặt ở đây: ghi khi người ta chốt nhóm ở D1.
+        dueDate: isoDateOrNull(commitments?.dueDate),
+        coordinator: commitments?.coordinator?.trim() || context.responsibility?.coordinator || null,
 
-        plant: context.product.plant,
-        materialId: context.product.materialId,
-        materialDesc: context.product.materialDesc,
-        batchId: context.product.batchId,
-        defectCodeGroup: context.product.defectCodeGroup,
-        defectCode: context.product.defectCode,
-        defectText: context.product.defectText,
-        defectClass: context.product.defectClass,
-        workCenterId: context.product.workCenterId,
-        workCenterDesc: context.product.workCenterDesc,
+        hospitalId: asset.hospitalId || null,
+        departmentId: asset.departmentId || null,
+        departmentName: asset.departmentName || null,
+        equipmentId: asset.equipmentId || null,
+        equipmentName: asset.equipmentName || null,
+        equipmentClass: asset.equipmentClass || null,
+        equipmentModel: asset.equipmentModel || null,
+        incidentTypeCode: asset.incidentTypeCode || null,
+        incidentTypeText: asset.incidentTypeText || null,
+        errorCode: asset.errorCode || null,
+        severity: header.severity || null,
+        ...timeColumns(context),
 
-        copqEur: numberOrNull(context.copqEur),
         rootCauseCategory: context.rootCause?.category ?? null,
-        fmeaId: context.fmea?.fmeaId ?? null,
+        riskId: context.risk?.riskId ?? null,
 
         sourcePayload: payload,
         caseContext: JSON.stringify(context),
@@ -258,6 +225,7 @@ export async function savePartialDiscipline(
     item: PartialDisciplineItem,
 ): Promise<void> {
     const d = item.discipline;
+    const stored = await SELECT.one.from(DISCIPLINES).columns('resultJson').where({ report_ID: reportID, code: d.code }) as any;
     await DELETE.from(DISCIPLINES).where({ report_ID: reportID, code: d.code });
     await INSERT.into(DISCIPLINES).entries({
         ID: cds.utils.uuid(),
@@ -271,7 +239,7 @@ export async function savePartialDiscipline(
         sources: JSON.stringify(d.sources ?? []),
         confidence: d.confidence,
         dataBacked: d.dataBacked,
-        resultJson: item.runtime?.resultJson ?? JSON.stringify(d.data ?? {}),
+        resultJson: draftResultJson(item.runtime?.resultJson ?? JSON.stringify(d.data ?? {}), stored?.resultJson),
         formSchemaJson: item.runtime?.formSchemaJson ?? null,
         validationJson: item.runtime?.validationJson ?? null,
         configVersion: item.runtime?.configVersion ?? null,
@@ -295,13 +263,10 @@ export async function savePartialDiscipline(
  */
 export async function setCaseCommitments(
     reportID: string,
-    commitments: { slaResponseDue: string | null; coordinator: string | null },
+    commitments: { dueDate: string | null; coordinator: string | null },
 ): Promise<boolean> {
     const affected = await UPDATE(REPORTS)
-        .set({
-            slaResponseDue: commitments.slaResponseDue,
-            coordinator: commitments.coordinator,
-        })
+        .set({ dueDate: commitments.dueDate, coordinator: commitments.coordinator })
         .where({ ID: reportID });
     return Number(affected) > 0;
 }
@@ -316,29 +281,13 @@ export async function saveReportContext(
     const ind = independent as
         | { finding?: { confidence?: number }; verdict?: { recordedCategory?: string | null; aiCategory?: string; agrees?: boolean | null } }
         | undefined;
-    // Ghi lại ba cột worklist từ context ĐÃ làm giàu. `createReport` viết chúng
-    // từ context thô; `enrichFromDatabase` có thể BỔ SUNG đúng mấy trường này, và
-    // bỏ qua ở đây thì cột sẽ nói một đằng, `caseContext` một nẻo — sai lệch
-    // không bao giờ báo lỗi, chỉ hiện sai ngày đến hạn.
-    //
-    // ── Vì sao "bổ sung" chứ không phải "ghi đè" ──
-    // Hai cột `slaResponseDue` và `coordinator` có thể đã mang CAM KẾT do người mở
-    // 8D gõ tay (xem `commitments` ở `createReport`). Làm giàu từ DB rồi ghi đè
-    // thẳng sẽ lặng lẽ thay ngày người ta vừa hứa bằng ngày suy từ payload — đúng
-    // cái người dùng cố ý sửa. Nên chỉ lấp chỗ trống, không đụng vào chỗ đã có.
-    const current = await SELECT.one
-        .from(REPORTS)
-        .columns('slaResponseDue', 'coordinator')
-        .where({ ID: reportID });
-
-    const enrichedDue = isoDateOrNull(context.customer?.slaResponseDue);
-    const enrichedCoordinator = context.responsibility?.coordinator ?? null;
+    // Chỉ lấp chỗ trống: `coordinator` có thể là cam kết người mở 8D vừa gõ.
+    const current = await SELECT.one.from(REPORTS).columns('coordinator').where({ ID: reportID });
 
     await UPDATE(REPORTS).set({
         caseContext: JSON.stringify(context),
-        customerRef: customerRefOrNull(context.customer?.complaintReference),
-        slaResponseDue: current?.slaResponseDue ?? enrichedDue,
-        coordinator: current?.coordinator ?? enrichedCoordinator,
+        coordinator: current?.coordinator ?? context.responsibility?.coordinator ?? null,
+        riskId: context.risk?.riskId ?? null,
         precedentsJson: precedents ? JSON.stringify(precedents) : null,
         aiFinding: ind ? JSON.stringify(ind) : null,
         aiRootCause: ind?.verdict?.aiCategory ?? null,
@@ -347,12 +296,13 @@ export async function saveReportContext(
     }).where({ ID: reportID });
 }
 
-/** Hoàn tất phân tích report: ghi hai bản tóm tắt, cập nhật status Analyzed và số đo. */
+/** Hoàn tất phân tích report: ghi tóm tắt, nhà cung cấp AI và số đo của lượt chạy. */
 export async function finalizeReport(
     reportID: string,
     summaryInfo: {
         internalSummary?: string | null;
-        customerSummary?: string | null;
+        /** 'mock' when no model was called; the UI badges it. */
+        aiProvider?: string | null;
         models: { parse: string; analyze: string };
         tokensUsed: number;
         durationMs: number;
@@ -361,7 +311,7 @@ export async function finalizeReport(
     await UPDATE(REPORTS).set({
         status: 'Analyzed',
         internalSummary: summaryInfo.internalSummary ?? null,
-        customerSummary: summaryInfo.customerSummary ?? null,
+        aiProvider: summaryInfo.aiProvider ?? null,
         aiModelParse: summaryInfo.models.parse,
         aiModelAnalyze: summaryInfo.models.analyze,
         analyzedAt: new Date().toISOString(),
@@ -372,10 +322,12 @@ export async function finalizeReport(
 }
 
 /** Ghi kết quả và chuyển sang `Analyzed`. Xoá disciplines cũ trước — xem `reanalyze`. */
-export async function saveResult(reportID: string, outcome: AnalyzeOutcome): Promise<void> {
+export async function saveResult(reportID: string, outcome: AnalyzeOutcome, aiProvider?: string): Promise<void> {
     const { result, context, models, tokensUsed, durationMs } = outcome;
 
-    await DELETE.from(DISCIPLINES).where({ report_ID: reportID });
+    // Only codes the run did not produce: each save below keeps what a person wrote on that step.
+    await DELETE.from(DISCIPLINES)
+        .where({ report_ID: reportID, code: { 'not in': result.disciplines.map((d) => d.code) } });
     for (const d of result.disciplines) {
         await savePartialDiscipline(reportID, {
             discipline: d,
@@ -387,7 +339,7 @@ export async function saveResult(reportID: string, outcome: AnalyzeOutcome): Pro
 
     await finalizeReport(reportID, {
         internalSummary: result.internalSummary,
-        customerSummary: result.customerSummary,
+        aiProvider,
         models,
         tokensUsed,
         durationMs,
@@ -399,6 +351,7 @@ export async function saveDownstreamResult(
     reportID: string,
     outcome: AnalyzeOutcome,
     downstreamCodes: readonly DisciplineCode[],
+    aiProvider?: string,
 ): Promise<void> {
     const { result, models, tokensUsed, durationMs } = outcome;
 
@@ -413,7 +366,7 @@ export async function saveDownstreamResult(
 
     await finalizeReport(reportID, {
         internalSummary: result.internalSummary,
-        customerSummary: result.customerSummary,
+        aiProvider,
         models,
         tokensUsed,
         durationMs,
@@ -438,7 +391,7 @@ export async function markFailed(reportID: string, message: string): Promise<voi
 /** Bản ghi tối thiểu cần cho `reanalyze`. `null` khi không tìm thấy. */
 export async function getReportForRerun(reportID: string): Promise<ReportRow | null> {
     const row = await SELECT.one.from(REPORTS)
-        .columns('ID', 'notificationId', 'status', 'sourcePayload')
+        .columns('ID', 'incidentId', 'status', 'sourcePayload')
         .where({ ID: reportID });
     return (row as ReportRow) ?? null;
 }
@@ -465,7 +418,7 @@ export async function sweepStuckAnalyzing(): Promise<number> {
 
     await UPDATE(REPORTS).set({
         status: 'Failed',
-        errorMessage: 'Server khởi động lại trong lúc đang phân tích. Chạy lại để có kết quả.',
+        errorMessage: 'Máy chủ khởi động lại trong lúc đang phân tích. Chạy lại để có kết quả.',
     }).where({ status: 'Analyzing' });
 
     return stuck.length;
@@ -546,22 +499,22 @@ export async function saveAssignedTeam(
     const row = await SELECT.one.from(DISCIPLINES)
         .columns('ID', 'code', 'report_ID', 'resultJson', 'reviewStatus', 'workState')
         .where({ ID: disciplineID });
-    if (!row) throw Object.assign(new Error(`Discipline ${disciplineID} not found.`), { code: 404 });
+    if (!row) throw Object.assign(new Error(`Không tìm thấy bước ${disciplineID}.`), { code: 404 });
     if (normalizeStatus((row as any).reviewStatus) === 'Approved') {
         throw Object.assign(
-            new Error(`Discipline ${row.code} has been completed and locked. Reopen the step to make changes.`),
+            new Error(`Bước ${row.code} đã duyệt và bị khóa. Mở lại bước để sửa.`),
             { code: 400 },
         );
     }
     if ((row as any).workState !== 'InProgress') {
         throw Object.assign(
-            new Error(`Discipline ${row.code} is not in process (current status: ${(row as any).workState ?? 'NotStarted'}). Switch status to 'In process' to edit.`),
+            new Error(`Bước ${row.code} chưa ở trạng thái "Đang thực hiện". Chuyển trạng thái rồi mới sửa.`),
             { code: 400 },
         );
     }
     if (row.code !== 'D1') {
         throw Object.assign(
-            new Error(`Only D1 has a team roster to save; this discipline is ${row.code}.`),
+            new Error(`Chỉ D1 có bảng phân công nhóm; bước này là ${row.code}.`),
             { code: 400 },
         );
     }
@@ -665,20 +618,21 @@ export async function saveDisciplineFieldValue(
     const row = await SELECT.one.from(DISCIPLINES)
         .columns('ID', 'code', 'report_ID', 'resultJson', 'reviewStatus', 'workState')
         .where({ ID: disciplineID });
-    if (!row) throw Object.assign(new Error(`Discipline ${disciplineID} not found.`), { code: 404 });
+    if (!row) throw Object.assign(new Error(`Không tìm thấy bước ${disciplineID}.`), { code: 404 });
+    await assertReportOpen((row as any).report_ID);
     const isApproved = normalizeStatus((row as any).reviewStatus) === 'Approved';
     const isTaskActionUpdate = fieldKey.endsWith('.assignedActions') || fieldKey === 'assignedActions';
 
     if (isApproved && !isTaskActionUpdate) {
         throw Object.assign(
-            new Error(`Discipline ${row.code} has been completed and locked. Reopen the step to make changes.`),
+            new Error(`Bước ${row.code} đã duyệt và bị khóa. Mở lại bước để sửa.`),
             { code: 400 },
         );
     }
     const taskWriteOpen = isTaskActionUpdate && isTaskWorkOpen(String(row.code), row as any);
     if ((row as any).workState !== 'InProgress' && !taskWriteOpen) {
         throw Object.assign(
-            new Error(`Discipline ${row.code} is not in process (current status: ${(row as any).workState ?? 'NotStarted'}). Switch status to 'In process' to edit.`),
+            new Error(`Bước ${row.code} chưa ở trạng thái "Đang thực hiện". Chuyển trạng thái rồi mới sửa.`),
             { code: 400 },
         );
     }
@@ -686,8 +640,7 @@ export async function saveDisciplineFieldValue(
     const allowed = HUMAN_WRITABLE_FIELDS[String(row.code)];
     if (!allowed?.has(fieldKey)) {
         throw Object.assign(
-            new Error(`"${fieldKey}" is not user-writable on ${row.code}. `
-                + `Allowed: ${allowed ? [...allowed].join(', ') || 'none' : 'none'}.`),
+            new Error(`Không được ghi trường "${fieldKey}" của bước ${row.code}.`),
             { code: 400 },
         );
     }
@@ -729,6 +682,17 @@ export async function saveDisciplineFieldValue(
         await UPDATE(DISCIPLINES).set({
             resultJson: JSON.stringify(data),
         }).where({ ID: disciplineID });
+    }
+
+    // The column feeds the D4 stop rules, the library and the reports: a person's mark wins.
+    if (row.code === 'D4' && isRootCauseMarkKey(fieldKey)) {
+        const report = await SELECT.one.from(REPORTS).columns('caseContext').where({ ID: (row as any).report_ID }) as any;
+        let recorded: string | null = null;
+        try {
+            recorded = JSON.parse(report?.caseContext)?.rootCause?.category || null;
+        } catch { /* no usable context: only the mark counts */ }
+        await UPDATE(REPORTS).set({ rootCauseCategory: personRootCause(data)?.category ?? recorded })
+            .where({ ID: (row as any).report_ID });
     }
 
     if (fieldKey === 'team.assignedRoster') {
@@ -775,16 +739,16 @@ export async function confirmDisciplineField(
     const row = await SELECT.one.from(DISCIPLINES)
         .columns('ID', 'code', 'report_ID', 'resultJson', 'reviewStatus', 'confirmedFieldsJson', 'workState')
         .where({ ID: disciplineID });
-    if (!row) throw Object.assign(new Error(`Discipline ${disciplineID} not found.`), { code: 404 });
+    if (!row) throw Object.assign(new Error(`Không tìm thấy bước ${disciplineID}.`), { code: 404 });
     if (normalizeStatus((row as any).reviewStatus) === 'Approved') {
         throw Object.assign(
-            new Error(`Discipline ${row.code} has been completed and locked. Reopen the step to make changes.`),
+            new Error(`Bước ${row.code} đã duyệt và bị khóa. Mở lại bước để sửa.`),
             { code: 400 },
         );
     }
     if ((row as any).workState !== 'InProgress') {
         throw Object.assign(
-            new Error(`Discipline ${row.code} is not in process (current status: ${(row as any).workState ?? 'NotStarted'}). Switch status to 'In process' to confirm fields.`),
+            new Error(`Bước ${row.code} chưa ở trạng thái "Đang thực hiện" nên chưa xác nhận được.`),
             { code: 400 },
         );
     }
@@ -812,9 +776,7 @@ export async function confirmDisciplineField(
             if (missingEvidence.length > 0) {
                 const names = missingEvidence.map((t) => t.name || t.id).join(', ');
                 throw Object.assign(
-                    new Error(
-                        `Cannot confirm "${fieldKey}": ${missingEvidence.length} task(s) marked Done are missing completion evidence (${names}). Please upload PDF evidence before confirming.`,
-                    ),
+                    new Error(`Chưa xác nhận được: ${missingEvidence.length} tác vụ đã xong nhưng thiếu bằng chứng (${names}). Tải tệp PDF trước.`),
                     { code: 400 },
                 );
             }
@@ -856,13 +818,13 @@ export async function setDisciplineWorkState(
     // bước là QUYẾT ĐỊNH của người, nên chỉ đi qua `reviewDiscipline`.
     if (state === 'Completed') {
         throw Object.assign(
-            new Error('A step is completed by approving it (reviewDiscipline), not by setting its work state.'),
+            new Error('Một bước hoàn tất khi được duyệt, không phải bằng cách đặt trạng thái.'),
             { code: 400 },
         );
     }
     if (state !== 'NotStarted' && state !== 'InProgress') {
         throw Object.assign(
-            new Error(`Invalid workState "${state}". Allowed values: NotStarted, InProgress.`),
+            new Error(`Trạng thái "${state}" không hợp lệ (chỉ NotStarted hoặc InProgress).`),
             { code: 400 },
         );
     }
@@ -870,20 +832,20 @@ export async function setDisciplineWorkState(
     const row = await SELECT.one.from(DISCIPLINES)
         .columns('ID', 'code', 'reviewStatus', 'workState', 'report_ID')
         .where({ ID: disciplineID });
-    if (!row) throw Object.assign(new Error(`Discipline ${disciplineID} not found.`), { code: 404 });
+    if (!row) throw Object.assign(new Error(`Không tìm thấy bước ${disciplineID}.`), { code: 404 });
     // Chỉ bắt đầu được một bước khi bước ngay trước đã duyệt (D1 luôn được).
     if (state === 'InProgress') {
         const siblings = await SELECT.from(DISCIPLINES).columns('code', 'reviewStatus').where({ report_ID: (row as any).report_ID });
         const blocker = blockingPreviousStep(String(row.code ?? ''), siblings as any[]);
         if (blocker) {
-            throw Object.assign(new Error(`Complete ${blocker} before starting ${row.code}.`), { code: 400 });
+            throw Object.assign(new Error(`Cần duyệt ${blocker} trước khi bắt đầu ${row.code}.`), { code: 400 });
         }
     }
     // Đổi workState sẽ hạ `reviewStatus` về Draft. Với một bước ĐÃ DUYỆT, đó là
     // huỷ duyệt — phải đi qua `reopen` để có lý do và dòng vết, không lặng lẽ ở đây.
     if (normalizeStatus((row as any).reviewStatus) === 'Approved') {
         throw Object.assign(
-            new Error(`${row.code} is approved. Reopen it with a reason before changing its work state.`),
+            new Error(`${row.code} đã duyệt. Hãy mở lại kèm lý do trước khi đổi trạng thái.`),
             { code: 400 },
         );
     }
@@ -971,7 +933,7 @@ export async function recordTaskDoneByEvidence(params: {
         disciplineCode: params.disciplineCode,
         eventType: 'task-done',
         subjectId: params.taskId,
-        reason: task?.note || 'Completion evidence uploaded.',
+        reason: task?.note || 'Đã tải bằng chứng hoàn thành.',
         snapshot: buildTaskDoneSnapshot({
             code: params.disciplineCode,
             taskId: params.taskId,
@@ -991,27 +953,32 @@ export async function recordTaskDoneByEvidence(params: {
 
 export interface CaseStop extends Stop {
     /**
-     * open           chưa ai gỡ — nếu `blocking` thì bước `step` không duyệt được.
-     * resolved       có người gỡ kèm ghi chú (dòng `stop-resolved` trong vết).
-     * step-approved  bước đã được duyệt TRƯỚC khi có cơ chế dừng; quyết định đó
-     *                là của người, nhưng không có ghi chú gỡ riêng.
+     * open      chưa ai gỡ — nếu `blocking` thì bước `step` và D8 không duyệt được,
+     *           kể cả khi lần dừng xuất hiện sau khi bước đó đã duyệt.
+     * resolved  có người đúng vai trò gỡ kèm ghi chú.
      */
-    status: 'open' | 'resolved' | 'step-approved';
+    status: 'open' | 'resolved';
     resolvedBy?: string | null;
     resolvedAt?: string | null;
     resolution?: string | null;
 }
 
-/** Câu hành động của một bước: đề xuất của AI + task người đã nhận. */
-function stepActionTexts(resultJson: unknown, prefix: 'containment' | 'preventive'): string[] {
+const STEP_NODE: Record<ActionStep, string> = { D3: 'containment', D5: 'corrective', D7: 'preventive', D8: 'closure' };
+
+/** Mọi câu hành động của một bước: đề xuất, bản người sửa và việc đã giao. */
+export function stepActionTexts(resultJson: unknown, step: ActionStep): string[] {
     let data: any = null;
     try {
         data = typeof resultJson === 'string' ? JSON.parse(resultJson) : resultJson;
     } catch { /* bỏ qua */ }
-    const node = data?.[prefix] ?? {};
-    const suggested = Array.isArray(node.actions) ? node.actions.map((a: any) => a?.action ?? a?.actionText) : [];
-    const assigned = Array.isArray(node.assignedActions) ? node.assignedActions.map((t: any) => t?.name) : [];
-    return [...suggested, ...assigned].filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
+    const node = data?.[STEP_NODE[step]] ?? {};
+    const lists = step === 'D8'
+        ? [node.openItems, node.notes, node.teamRecognition, node.lessonsWhatWorked, node.lessonsWhatDidNot]
+        : [node.actions, node.assignedActions, node.actionsOverride, data?.actions, data?.actionItems, data?.assignedActions];
+    return lists
+        .flatMap((v) => (Array.isArray(v) ? v : [v]))
+        .map((a: any) => (typeof a === 'string' ? a : a?.action ?? a?.actionText ?? a?.name))
+        .filter((x): x is string => typeof x === 'string' && x.trim().length > 0);
 }
 
 /** Tiền lệ đã tìm cho D4, hoặc null khi chưa tìm — không dừng vì điều chưa biết. */
@@ -1027,7 +994,7 @@ function d4Precedents(precedentsJson: unknown): { count: number; reason: string 
         return {
             count: step.precedents.length,
             reason: typeof step.reason === 'string' ? step.reason : null,
-            basis: `${step.precedents.length} precedent(s) qualified for D4 (${step.candidatesScored ?? '?'} candidates scored)`,
+            basis: `${step.precedents.length} tiền lệ đạt ngưỡng cho D4 (đã chấm ${step.candidatesScored ?? '?'} ứng viên)`,
         };
     }
     return null;
@@ -1044,7 +1011,7 @@ export async function getCaseStops(reportID: string): Promise<CaseStop[]> {
     const report = await SELECT.one.from(REPORTS)
         .columns('ID', 'caseContext', 'precedentsJson', 'rootCauseCategory', 'aiRootCause')
         .where({ ID: reportID });
-    if (!report) throw Object.assign(new Error(`Report ${reportID} not found.`), { code: 404 });
+    if (!report) throw Object.assign(new Error(`Không tìm thấy báo cáo ${reportID}.`), { code: 404 });
 
     let caseContext: any = null;
     try {
@@ -1054,7 +1021,7 @@ export async function getCaseStops(reportID: string): Promise<CaseStop[]> {
     if (!caseContext || typeof caseContext !== 'object') return [];
 
     const [disciplines, resolutions] = await Promise.all([
-        SELECT.from(DISCIPLINES).columns('code', 'reviewStatus', 'reviewedBy', 'resultJson').where({ report_ID: reportID }),
+        SELECT.from(DISCIPLINES).columns('code', 'resultJson').where({ report_ID: reportID }),
         SELECT.from(REVIEW_EVENTS).columns('subjectId', 'reason', 'actor', 'at')
             .where({ reportID, eventType: 'stop-resolved' })
             .orderBy('at desc'),
@@ -1063,25 +1030,22 @@ export async function getCaseStops(reportID: string): Promise<CaseStop[]> {
 
     const stops = evaluateStops({
         caseContext,
-        recordedRootCause: (report as any).rootCauseCategory,
+        recordedRootCause: personRootCause(byCode.get('D4')?.resultJson)?.category ?? (report as any).rootCauseCategory,
         independentRootCause: (report as any).aiRootCause,
         precedents: d4Precedents((report as any).precedentsJson),
         stepActions: {
-            D3: stepActionTexts(byCode.get('D3')?.resultJson, 'containment'),
-            D7: stepActionTexts(byCode.get('D7')?.resultJson, 'preventive'),
+            D3: stepActionTexts(byCode.get('D3')?.resultJson, 'D3'),
+            D5: stepActionTexts(byCode.get('D5')?.resultJson, 'D5'),
+            D7: stepActionTexts(byCode.get('D7')?.resultJson, 'D7'),
+            D8: stepActionTexts(byCode.get('D8')?.resultJson, 'D8'),
         },
     });
 
     return stops.map((stop) => {
-        const resolved = (resolutions as any[]).find((e) => e.subjectId === stop.id);
-        if (resolved) {
-            return { ...stop, status: 'resolved' as const, resolvedBy: resolved.actor, resolvedAt: resolved.at, resolution: resolved.reason };
-        }
-        const step = byCode.get(stop.step);
-        if (normalizeStatus(step?.reviewStatus) === 'Approved') {
-            return { ...stop, status: 'step-approved' as const, resolvedBy: step?.reviewedBy ?? null };
-        }
-        return { ...stop, status: 'open' as const };
+        const resolved = stop.resolvableByNote && (resolutions as any[]).find((e) => e.subjectId === stop.id);
+        return resolved
+            ? { ...stop, status: 'resolved' as const, resolvedBy: resolved.actor, resolvedAt: resolved.at, resolution: resolved.reason }
+            : { ...stop, status: 'open' as const };
     });
 }
 
@@ -1091,18 +1055,26 @@ export async function getCaseStops(reportID: string): Promise<CaseStop[]> {
  * Từ chối khi lần dừng không còn áp dụng (dữ kiện đã được sửa) — gỡ một thứ
  * không tồn tại sẽ để lại dòng vết nói về một vấn đề không có thật.
  */
-export async function resolveStop(reportID: string, stopId: string, note: string, actor: string): Promise<CaseStop[]> {
+export async function resolveStop(
+    reportID: string,
+    stopId: string,
+    note: string,
+    actor: string,
+    roles: readonly string[],
+): Promise<CaseStop[]> {
+    const fail = (code: number, message: string) => Object.assign(new Error(message), { code });
     const reason = String(note ?? '').trim();
-    if (!reason) throw Object.assign(new Error('A note is required to resolve a stop.'), { code: 400 });
-    if (reason.length > 500) throw Object.assign(new Error(`note is ${reason.length} characters; the limit is 500.`), { code: 400 });
+    if (!reason) throw fail(400, 'Cần ghi chú khi gỡ một lần dừng.');
+    if (reason.length > 500) throw fail(400, `Ghi chú dài ${reason.length} ký tự; tối đa 500.`);
 
+    await assertReportOpen(reportID);
     const stops = await getCaseStops(reportID);
     const stop = stops.find((s) => s.id === stopId);
-    if (!stop) {
-        throw Object.assign(new Error(`Stop "${stopId}" does not apply to this case any more.`), { code: 400 });
-    }
-    if (stop.status === 'resolved') {
-        throw Object.assign(new Error(`Stop "${stopId}" was already resolved by ${stop.resolvedBy}.`), { code: 400 });
+    if (!stop) throw fail(400, 'Lần dừng này không còn áp dụng cho hồ sơ.');
+    if (stop.status === 'resolved') throw fail(400, `Lần dừng này đã được ${stop.resolvedBy} gỡ.`);
+    if (!hasRole(roles, stop.requiredRole)) throw fail(403, `Chỉ vai trò ${stop.requiredRole} được gỡ lần dừng này.`);
+    if (!stop.resolvableByNote) {
+        throw fail(409, 'Mâu thuẫn mốc thời gian không gỡ được bằng ghi chú. Hãy xác nhận mốc trên trục thời gian của hồ sơ.');
     }
 
     await recordReviewEvent({
@@ -1156,17 +1128,24 @@ export async function reviewDiscipline(
     toStatus: ReviewStatus,
     note: string | null,
     actor: string,
+    roles: readonly string[],
 ): Promise<ReviewResult> {
     const row = await SELECT.one.from(DISCIPLINES)
         .columns('ID', 'code', 'reviewStatus', 'report_ID', 'formSchemaJson', 'confirmedFieldsJson', 'workState')
         .where({ ID: disciplineID });
-    if (!row) throw Object.assign(new Error(`Discipline ${disciplineID} not found.`), { code: 404 });
+    if (!row) throw Object.assign(new Error(`Không tìm thấy bước ${disciplineID}.`), { code: 404 });
 
     const reportID = String((row as any).report_ID ?? '');
     const code = String(row.code ?? '');
     const fromStatus = normalizeStatus((row as any).reviewStatus);
     const fromWorkState = String((row as any).workState ?? 'NotStarted');
     const at = new Date().toISOString();
+
+    if (!canReview(code, roles)) {
+        throw Object.assign(new Error(`Chỉ vai trò ${reviewerRole(code)} được duyệt, trả lại hoặc mở lại ${code}.`), { code: 403 });
+    }
+    // Sau khi đóng, chỉ thao tác trên D8 (mở lại hồ sơ) mới được phép.
+    if (code !== 'D8') await assertReportOpen(reportID);
 
     // Dữ kiện của chính bước này + của case — dùng cho cả cổng duyệt lẫn bản chụp
     // lưu vào vết. Đọc MỘT lần, trước khi ghi, để bản chụp là đúng thứ người
@@ -1176,7 +1155,7 @@ export async function reviewDiscipline(
         // D6 duyệt task của D5, và bằng chứng của chúng lưu dưới mã D5.
         SELECT.from(TASK_EVIDENCES).columns('taskId').where({ reportID, disciplineCode: code === 'D6' ? 'D5' : code }),
         SELECT.one.from(REPORTS)
-            .columns('notificationId', 'caseContext', 'precedentsJson', 'rootCauseCategory', 'aiRootCause', 'aiModelAnalyze', 'analyzedAt')
+            .columns('incidentId', 'caseContext', 'precedentsJson', 'rootCauseCategory', 'aiRootCause', 'aiModelAnalyze', 'analyzedAt')
             .where({ ID: reportID }),
     ]);
     const evidenceTaskIds = (evidence as any[]).map((e) => String(e.taskId));
@@ -1188,7 +1167,7 @@ export async function reviewDiscipline(
         const order = await SELECT.from(DISCIPLINES).columns('code', 'reviewStatus').where({ report_ID: reportID });
         const blocker = blockingPreviousStep(code, order as any[]);
         if (blocker) {
-            throw Object.assign(new Error(`Complete ${blocker} before approving ${code}.`), { code: 400 });
+            throw Object.assign(new Error(`Cần duyệt ${blocker} trước khi duyệt ${code}.`), { code: 400 });
         }
 
         /**
@@ -1206,26 +1185,21 @@ export async function reviewDiscipline(
                 .where({ report_ID: reportID });
             const gate = evaluateClosureGate(prereqs as any[]);
             if (!gate.canClose) {
-                throw Object.assign(new Error(`Cannot close the case. ${gate.reason}`), { code: 400 });
+                throw Object.assign(new Error(`Chưa đóng được hồ sơ. ${gate.reason}`), { code: 400 });
+            }
+            const conflicts = openTimelineConflicts(report as { caseContext?: string | null } | null);
+            if (conflicts.length) {
+                throw Object.assign(new Error(`Chưa đóng được hồ sơ: trục thời gian còn mâu thuẫn (${conflicts.join(', ')}).`), { code: 400 });
             }
         }
 
-        /**
-         * Task phải xong TỪNG CÁI, do người phụ trách đánh dấu — không suy ra từ
-         * việc bước được duyệt. Luật nằm ở `shared/discipline-completion.ts`, cùng
-         * bản UI dùng để hiện checklist; ở đây là chỗ chặn thật, vì một lời gọi
-         * thẳng vào action không đi qua màn hình nào cả.
-         */
-        /**
-         * AI đã dừng ở bước này (dữ kiện chưa xác minh, vượt thẩm quyền…) và chưa
-         * ai gỡ: không duyệt được. Kiểm ở đây chứ không chỉ khoá nút trên UI.
-         */
+        // Lần dừng còn mở chặn bước của nó; D8 bị chặn bởi mọi lần dừng còn mở.
         const openStops = (await getCaseStops(reportID))
-            .filter((s) => s.step === code && s.blocking && s.status === 'open');
+            .filter((s) => s.blocking && s.status === 'open' && (code === 'D8' || s.step === code));
         if (openStops.length > 0) {
             throw Object.assign(new Error([
-                `Cannot approve ${code}: the AI stopped here and nobody has resolved it yet.`,
-                ...openStops.map((s) => `• ${s.reason} - ${s.questionForHuman}`),
+                `Chưa duyệt được ${code}: còn điểm dừng chưa được gỡ.`,
+                ...openStops.map((s) => `• ${s.reason} ${s.questionForHuman}`),
             ].join('\n')), { code: 400 });
         }
 
@@ -1292,9 +1266,9 @@ export async function reviewDiscipline(
         `Review ${row.code} ${fromStatus} -> ${toStatus} by ${actor} on report ${reportID}`,
     );
 
-    const closure = toStatus === 'Approved' && String(row.code ?? '') === 'D8'
-        ? await closeCase(reportID, at)
-        : undefined;
+    let closure: ReviewResult['closure'];
+    if (code === 'D8' && toStatus === 'Approved') closure = await closeCase(reportID, at);
+    else if (code === 'D8' && fromStatus === 'Approved') await reopenCase(reportID);
 
     return {
         disciplineID,
@@ -1325,18 +1299,19 @@ export async function reviewDiscipline(
 async function closeCase(reportID: string, at: string): Promise<NonNullable<ReviewResult['closure']>> {
     await UPDATE(REPORTS).set({
         status: 'Closed',
-        // `status` là trạng thái pipeline, `sapStatus` là trạng thái phía SAP —
-        // kho tiền lệ lọc theo cột thứ hai (`CLOSED_STATUSES`), nên thiếu nó thì
-        // dòng vừa ghi không bao giờ được chọn làm ứng viên.
-        sapStatus: 'Completed',
+        // `status` là trạng thái pipeline, `recordStatus` là trạng thái hồ sơ sự cố;
+        // kho tiền lệ lọc theo cột thứ hai.
+        recordStatus: 'Completed',
         completionDate: at.slice(0, 10),
+        closedAt: at,
     }).where({ ID: reportID });
+    await setIncidentStatus(reportID, { status: 'Completed', completionDate: at.slice(0, 10), closedAt: at });
 
     try {
         const libraryWrite = await writeClosedCaseToLibrary(reportID);
         if (libraryWrite.skippedReason) {
             cds.log('eightd-repo').warn(
-                `Case ${reportID} đã đóng nhưng không vào kho tiền lệ: ${libraryWrite.skippedReason}`,
+                `Hồ sơ ${reportID} đã đóng nhưng không vào kho tiền lệ: ${libraryWrite.skippedReason}`,
             );
             return { reportClosed: true, libraryWrite, libraryError: libraryWrite.skippedReason };
         }
@@ -1347,6 +1322,96 @@ async function closeCase(reportID: string, at: string): Promise<NonNullable<Revi
         );
         return { reportClosed: true, libraryWrite: null, libraryError: e.message };
     }
+}
+
+/** Mở lại D8: hồ sơ trở về đang xử lý và rời kho tiền lệ. */
+async function reopenCase(reportID: string): Promise<void> {
+    const open = { completionDate: null, closedAt: null };
+    await UPDATE(REPORTS).set({ status: 'Analyzed', recordStatus: 'In Process', ...open }).where({ ID: reportID });
+    await setIncidentStatus(reportID, { status: 'InProcess', ...open });
+    await removeClosedCaseFromLibrary(reportID);
+}
+
+/** The incident the report was opened from follows the report. */
+async function setIncidentStatus(reportID: string, patch: Record<string, string | null>): Promise<void> {
+    const report = await SELECT.one.from(REPORTS).columns('sourceIncidentId').where({ ID: reportID });
+    const ID = (report as { sourceIncidentId?: string | null } | null)?.sourceIncidentId;
+    if (ID) await UPDATE(INCIDENTS).set(patch).where({ ID });
+}
+
+export async function assertReportOpen(reportID: string | null | undefined): Promise<void> {
+    if (!reportID) return;
+    const report = await SELECT.one.from(REPORTS).columns('status').where({ ID: reportID });
+    if ((report as { status?: string } | null)?.status === 'Closed') {
+        throw Object.assign(new Error('Hồ sơ đã đóng. Lãnh đạo cần mở lại D8 trước khi thay đổi.'), { code: 409 });
+    }
+}
+
+/** Fields of the stored case whose sources still disagree. */
+function openTimelineConflicts(report: { caseContext?: string | null } | null): string[] {
+    try {
+        const context = JSON.parse(String(report?.caseContext ?? '')) as { observations?: Parameters<typeof computeTimeline>[0] };
+        return computeTimeline(context.observations).conflicts.map((f) => FIELD_LABEL[f].toLowerCase());
+    } catch {
+        return [];
+    }
+}
+
+/**
+ * The effectiveness of the actions, recorded by a person on D6. No other path
+ * writes `verification.effectiveness`, and D6 cannot be approved without
+ * `effective`.
+ */
+export async function recordEffectiveness(
+    disciplineID: string,
+    result: string,
+    criteria: string,
+    note: string | null,
+    actor: string,
+): Promise<{ disciplineID: string; effectiveness: Record<string, string | null> }> {
+    const fail = (code: number, message: string) => Object.assign(new Error(message), { code });
+    if (result !== 'effective' && result !== 'not-effective') throw fail(400, 'Kết quả phải là "effective" hoặc "not-effective".');
+    const text = String(criteria ?? '').trim();
+    if (!text) throw fail(400, 'Cần ghi tiêu chí đã dùng để đánh giá hiệu quả.');
+    if (text.length > 1000 || String(note ?? '').length > 500) throw fail(400, 'Tiêu chí tối đa 1000 ký tự, ghi chú tối đa 500.');
+
+    const row = await SELECT.one.from(DISCIPLINES)
+        .columns('ID', 'code', 'report_ID', 'resultJson', 'reviewStatus', 'workState')
+        .where({ ID: disciplineID }) as any;
+    if (!row) throw fail(404, `Không tìm thấy bước ${disciplineID}.`);
+    if (row.code !== 'D6') throw fail(400, 'Kết quả xác minh hiệu quả chỉ ghi ở D6.');
+    await assertReportOpen(row.report_ID);
+    if (normalizeStatus(row.reviewStatus) === 'Approved') throw fail(400, 'D6 đã duyệt và bị khóa. Mở lại D6 để ghi lại.');
+    const siblings = await SELECT.from(DISCIPLINES).columns('code', 'reviewStatus').where({ report_ID: row.report_ID });
+    const blocker = blockingPreviousStep('D6', siblings as any[]);
+    if (blocker) throw fail(400, `Cần duyệt ${blocker} trước khi xác minh hiệu quả.`);
+
+    let data: any = {};
+    try {
+        data = JSON.parse(String(row.resultJson ?? '{}')) ?? {};
+    } catch { /* bản nháp hỏng: ghi trên object mới */ }
+    const before = data.verification?.effectiveness?.result ?? null;
+    const effectiveness = {
+        result,
+        criteria: text,
+        note: String(note ?? '').trim() || null,
+        verifiedBy: actor,
+        verifiedAt: new Date().toISOString(),
+    };
+    data.verification = { ...(data.verification ?? {}), effectiveness };
+
+    await UPDATE(DISCIPLINES).set({ resultJson: JSON.stringify(data), workState: 'InProgress' }).where({ ID: disciplineID });
+    await recordReviewEvent({
+        reportID: row.report_ID,
+        disciplineCode: 'D6',
+        eventType: 'effectiveness-recorded',
+        subjectId: 'D6',
+        reason: effectiveness.note ?? text.slice(0, 500),
+        snapshot: { step: 'D6', result, criteria: text.slice(0, 240) },
+        beforeAfter: beforeAfter({ effectiveness: [before, result] }),
+        actor,
+    });
+    return { disciplineID, effectiveness };
 }
 
 /** Vết duyệt của một report, mới nhất trước. Dùng cho panel audit trên UI. */
@@ -1469,14 +1534,14 @@ export async function createTaskEvidence(params: {
     const { reportID, disciplineCode, taskId, fileName, fileSize, mediaType, content, actor } = params;
 
     if (mediaType !== 'application/pdf') {
-        throw Object.assign(new Error('Only PDF files are allowed.'), { code: 400 });
+        throw Object.assign(new Error('Chỉ nhận tệp PDF.'), { code: 400 });
     }
 
     const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
     if (fileSize > MAX_SIZE) {
         const actualMb = (fileSize / (1024 * 1024)).toFixed(2);
         throw Object.assign(
-            new Error(`File size exceeds 10 MB limit (actual: ${actualMb} MB).`),
+            new Error(`Tệp vượt giới hạn 10 MB (thực tế ${actualMb} MB).`),
             { code: 400 },
         );
     }
@@ -1485,19 +1550,19 @@ export async function createTaskEvidence(params: {
         .columns('ID', 'code', 'reviewStatus', 'resultJson', 'workState')
         .where({ report_ID: reportID, code: disciplineCode });
     if (!discipline) {
-        throw Object.assign(new Error(`Discipline ${disciplineCode} not found for report ${reportID}.`), { code: 404 });
+        throw Object.assign(new Error(`Không tìm thấy bước ${disciplineCode} của báo cáo ${reportID}.`), { code: 404 });
     }
 
     const isActionStep = ['D3', 'D5', 'D7'].includes(String(disciplineCode));
     if (normalizeStatus((discipline as any).reviewStatus) === 'Approved' && !isActionStep) {
         throw Object.assign(
-            new Error(`Discipline ${disciplineCode} has been completed and locked. Reopen the step to make changes.`),
+            new Error(`Bước ${disciplineCode} đã duyệt và bị khóa. Mở lại bước để sửa.`),
             { code: 400 },
         );
     }
     if (!isTaskWorkOpen(String(disciplineCode), discipline as any)) {
         throw Object.assign(
-            new Error(`Discipline ${disciplineCode} is not in process. Switch status to 'In process' to upload evidence.`),
+            new Error(`Bước ${disciplineCode} chưa ở trạng thái "Đang thực hiện" nên chưa tải được bằng chứng.`),
             { code: 400 },
         );
     }
@@ -1510,7 +1575,7 @@ export async function createTaskEvidence(params: {
 
     if (!task || !allowedStatuses.includes(taskStatus)) {
         throw Object.assign(
-            new Error(`Evidence can only be uploaded for tasks with status ${allowedStatuses.join(' or ')}.`),
+            new Error(`Chỉ tải được bằng chứng cho tác vụ có trạng thái ${allowedStatuses.join(' hoặc ')}.`),
             { code: 400 },
         );
     }
@@ -1570,7 +1635,7 @@ export async function deleteTaskEvidence(evidenceID: string): Promise<{ deleted:
         .columns('ID', 'reportID', 'disciplineCode', 'taskId', 'fileName')
         .where({ ID: evidenceID });
     if (!row) {
-        throw Object.assign(new Error(`Evidence ${evidenceID} not found.`), { code: 404 });
+        throw Object.assign(new Error(`Không tìm thấy bằng chứng ${evidenceID}.`), { code: 404 });
     }
 
     const discipline = await SELECT.one.from(DISCIPLINES)
@@ -1580,13 +1645,13 @@ export async function deleteTaskEvidence(evidenceID: string): Promise<{ deleted:
         const isActionStep = ['D3', 'D5', 'D7'].includes(String((row as any).disciplineCode));
         if (normalizeStatus((discipline as any).reviewStatus) === 'Approved' && !isActionStep) {
             throw Object.assign(
-                new Error(`Discipline ${(row as any).disciplineCode} has been completed and locked. Reopen the step to make changes.`),
+                new Error(`Bước ${(row as any).disciplineCode} đã duyệt và bị khóa. Mở lại bước để sửa.`),
                 { code: 400 },
             );
         }
         if (!isTaskWorkOpen(String((row as any).disciplineCode), discipline as any)) {
             throw Object.assign(
-                new Error(`Discipline ${(row as any).disciplineCode} is not in process. Switch status to 'In process' to delete evidence.`),
+                new Error(`Bước ${(row as any).disciplineCode} chưa ở trạng thái "Đang thực hiện" nên chưa xóa được bằng chứng.`),
                 { code: 400 },
             );
         }

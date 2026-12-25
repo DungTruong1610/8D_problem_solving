@@ -63,6 +63,9 @@ export interface ActionTask {
     published?: boolean;
     /** Ghi chú thực thi / hoàn thành do người dùng nhập. */
     note?: string;
+    /** Do người đặt; giữ nguyên qua mọi lần đọc và ghi. */
+    priority?: string;
+    successCriteria?: string;
 }
 
 /** Hình dạng một hàng hành động do AI sinh (xem `corrective.actions` trong seed). */
@@ -200,6 +203,8 @@ export function normalizeTasks(value: unknown): ActionTask[] {
             evidenceRequired: item.evidenceRequired !== undefined ? Boolean(item.evidenceRequired) : true,
             published: isPublished,
             note: text(item.note),
+            priority: text(item.priority) || undefined,
+            successCriteria: text(item.successCriteria) || undefined,
             attachments: Array.isArray(item.attachments)
                 ? item.attachments.flatMap((a) => {
                     const att = a as Record<string, unknown>;

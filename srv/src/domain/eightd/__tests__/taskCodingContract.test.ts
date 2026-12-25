@@ -12,7 +12,7 @@
  * người thêm "cho đủ trường" mà không biết vì sao nó không có ở đó. Test này là
  * chỗ người ấy đọc được lý do.
  *
- * ── Vì sao khoá cả câu "động từ mệnh lệnh đứng đầu" ──
+ * ── Vì sao khoá cả câu "mệnh đề đầu nói việc chính" ──
  * `classifyTaskCode` cắt MỆNH ĐỀ ĐẦU rồi mới đối chiếu. Bỏ câu hướng dẫn đó thì
  * bộ luật vẫn chạy, vẫn không báo lỗi, chỉ là gán nhầm ô — đúng loại hỏng mà
  * không màn hình nào hiện ra.
@@ -34,12 +34,12 @@ describe('hợp đồng mã nhiệm vụ trên D3/D5/D7', () => {
     it.each(ACTION_STEPS)('%s dặn model để việc chính lên đầu câu', (code) => {
         // Khoá Ý, không khoá câu chữ: prompt còn được viết lại nhiều lần.
         const prompt = step(code).combinedPrompt ?? '';
-        expect(prompt).toMatch(/PRIMARY work/);
-        expect(prompt).toMatch(/leading clause/);
+        expect(prompt).toMatch(/việc chính/);
+        expect(prompt).toMatch(/Mệnh đề đầu/);
     });
 
     it.each(ACTION_STEPS)('%s cấm model tự đặt mã nhiệm vụ', (code) => {
-        expect(step(code).combinedPrompt ?? '').toMatch(/Never output a task code/);
+        expect(step(code).combinedPrompt ?? '').toMatch(/Không tự xuất mã tác vụ/);
     });
 
     it.each(ACTION_STEPS)('%s không khai taskCode trong schema đầu ra của AI', (code) => {
@@ -58,8 +58,8 @@ describe('vì sao câu dặn đó đáng có', () => {
     // khác nhau, nên nếu ai nới `headClause` ra thì test này đỏ chứ không phải
     // một case thật nào đó lặng lẽ vào sai nhóm.
     it('mệnh đề đầu quyết định mã, không phải nửa sau của câu', () => {
-        const rework = classifyTaskCode('Rework 48 bridged boards and re-test continuity');
-        const retest = classifyTaskCode('Re-test continuity on 48 boards after rework');
-        expect(rework?.taskCode).not.toEqual(retest?.taskCode);
+        const replace = classifyTaskCode('Thay ống bơm rồi kiểm tra áp suất');
+        const check = classifyTaskCode('Kiểm tra áp suất sau khi thay ống bơm');
+        expect(replace?.taskCode).not.toEqual(check?.taskCode);
     });
 });

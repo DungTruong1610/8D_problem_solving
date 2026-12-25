@@ -150,6 +150,13 @@ function logActiveProviders(chatName: string, embeddingName: string | null): voi
 
 
 
+/** The provider that produces chat text ('mock' when no model is configured). */
+export function chatProviderName(): string {
+  ensureLlmProvider();
+  const provider = getLlmProvider();
+  return provider instanceof CompositeLlmProvider ? provider.chatName : provider.name;
+}
+
 /** Đọc `models[activity]` mà KHÔNG rơi về `model` chung. */
 function explicitActivityModel(
   cfg: Record<string, unknown> | string | null | undefined,

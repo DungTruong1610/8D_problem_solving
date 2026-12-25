@@ -22,7 +22,7 @@
 import { readEngineInfo, type RetrievalEngineInfo } from './retrieval-engine';
 
 export interface PrecedentLike {
-    notificationId?: string;
+    incidentId?: string;
     score?: number;
     maxScore?: number;
 }
@@ -41,7 +41,7 @@ export interface NormalizedPrecedents<T = PrecedentLike> {
 }
 
 export const NO_PRECEDENT_REASON =
-    'No closed case cleared the similarity threshold for this defect.';
+    'Không có hồ sơ đã đóng nào đạt ngưỡng tương đồng cho sự cố này.';
 
 export function normalizePrecedents<T = PrecedentLike>(raw: unknown): NormalizedPrecedents<T> {
     const root = (raw && typeof raw === 'object' && !Array.isArray(raw)

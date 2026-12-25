@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0025",
+  "symptomShortText": "Máy miễn dịch I01 mất nguồn do bộ lưu điện quá tải",
+  "description": "Bộ lưu điện kêu quá tải rồi ngắt, máy miễn dịch tắt.",
+  "recordStatus": "Closed",
+  "severity": "High",
+  "foundDate": "2025-10-28",
+  "completionDate": "2025-11-11",
+  "referenceNumber": "PBSC-2025-0025",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-IMM",
+    "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+    "equipmentId": "IMM-I01",
+    "name": "Máy miễn dịch I01",
+    "equipmentClass": "immunoassay-analyzer",
+    "model": "IA-1200 (giả lập)",
+    "location": "Phòng miễn dịch"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": "PWR-UPS-01",
+  "operationalImpact": {
+    "description": "Phải chạy lại mẫu đang phản ứng",
+    "affectedCount": 24,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố IMM-I01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy miễn dịch I01 (IMM-I01)\nKhoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1\nThời điểm phát hiện: 28/10/2025 11:20\nThời điểm gửi báo cáo: 28/10/2025 11:30\nMô tả: Cắm thêm thiết bị cạnh máy thì bộ lưu điện kêu và tắt.",
+      "origin": "manual",
+      "recordedBy": "KTV Miễn dịch 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị IMM-I01",
+      "text": "Nhật ký thiết bị IMM-I01 ngày 28/10/2025\n28/10/2025 11:15 Bộ lưu điện báo tải 112 %\n28/10/2025 11:20 PWR-UPS-01 Bộ lưu điện ngắt do quá tải, máy tắt\n28/10/2025 11:50 Rút thiết bị gia nhiệt khỏi bộ lưu điện, khởi động lại\n28/10/2025 12:35 Máy khởi động xong, nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra tải điện",
+      "text": "Một bể ấm mới được cắm vào ổ của bộ lưu điện.\nKhông có bước kiểm tra công suất khi lắp thêm thiết bị; ổ cắm không ghi chỉ dành cho thiết bị nào.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Đo tải sau dán nhãn: 68 % công suất, giữ ổn định 2 tháng.\nNgười xác minh: Chuyên viên QLCL 1, ngày 11/11/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-10-28T11:20:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-11T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-10-28T11:20:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-11T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-10-28T11:30:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-11T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-10-28T12:35:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-11T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "IMM-I01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-11-11T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Tải của bộ lưu điện",
+      "reading": "112",
+      "lowerLimit": null,
+      "upperLimit": 80,
+      "uom": "%",
+      "result": "Fail",
+      "equipmentId": "IMM-I01"
+    },
+    {
+      "checkItem": "Thời gian duy trì của bộ lưu điện",
+      "reading": "14",
+      "lowerLimit": 10,
+      "upperLimit": null,
+      "uom": "phút",
+      "result": "Pass",
+      "equipmentId": "IMM-I01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Miễn dịch 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Miễn dịch"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Không có bước kiểm tra công suất và phê duyệt khi cắm thêm thiết bị vào bộ lưu điện",
+      "metricValue": "Tải 112 %",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Ắc quy bộ lưu điện yếu",
+      "metricValue": "Duy trì 14 phút ở tải bình thường",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao máy tắt?",
+      "answer": "Bộ lưu điện ngắt do quá tải.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao quá tải?",
+      "answer": "Bể ấm mới được cắm vào bộ lưu điện.",
+      "evidenceCitation": "sources.S3"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao được cắm vào? (nguyên nhân gốc)",
+      "answer": "Không có bước kiểm tra công suất và ổ cắm không có nhãn.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Rút thiết bị thêm, khởi động lại và đánh giá mẫu đang phản ứng",
+      "status": "Completed",
+      "taskProcessor": "KTV Miễn dịch 1",
+      "plannedEndDate": "2025-10-28",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Dán nhãn ổ cắm dành riêng cho máy miễn dịch",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-11-11",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Phòng vật tư kiểm tra công suất trước khi lắp thiết bị mới tại khoa",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-11-11",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-IMM-01",
+      "partnerName": "KTV Miễn dịch 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-ME-01",
+      "partnerName": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "functionTitle": "Quản lý thiết bị y tế",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Tắt sau khi cắm thêm bể ấm",
+    "isNot": "Trước đó tải 70 % không lỗi",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-PWR-01",
+    "description": "Mất nguồn hoặc quá tải bộ lưu điện tại khu xét nghiệm"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Ắc quy còn tốt được xác nhận bằng số đo, khác sự cố nguồn tại khoa Huyết học",
+    "whatDidnt": "Thiết bị mới lắp không báo phòng vật tư"
+  }
+}

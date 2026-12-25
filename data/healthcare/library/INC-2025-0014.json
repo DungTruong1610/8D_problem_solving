@@ -1,0 +1,251 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0014",
+  "symptomShortText": "Nội kiểm điện giải trên máy sinh hóa A02 lệch cao, nước cấp có độ dẫn tăng",
+  "description": "Nội kiểm điện giải lệch cao hai mức. Hệ thống nước chưa khóa nhưng độ dẫn gần ngưỡng.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-06-30",
+  "completionDate": "2025-07-14",
+  "referenceNumber": "PBSC-2025-0014",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A02",
+    "name": "Máy sinh hóa A02",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-800 (giả lập)",
+    "location": "Phòng máy sinh hóa 1"
+  },
+  "incidentType": {
+    "code": "EQ-QC-FAIL",
+    "text": "Nội kiểm không đạt"
+  },
+  "errorCode": "W-CND-05",
+  "operationalImpact": {
+    "description": "Hoãn trả xét nghiệm điện giải",
+    "affectedCount": 37,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A02 (LAB-A02)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 30/06/2025 07:50\nThời điểm gửi báo cáo: 30/06/2025 08:05\nMô tả: Nội kiểm điện giải A02 cao, các máy khác chưa chạy điện giải.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-A02",
+      "text": "Nhật ký thiết bị LAB-A02 ngày 30/06/2025\n30/06/2025 07:35 Độ dẫn điện nước cấp đo tại máy 1.6 µS/cm\n30/06/2025 07:50 Nội kiểm điện giải không đạt, khóa trả kết quả điện giải\n30/06/2025 10:15 Thay màng tiền lọc hệ thống nước và xả đường ống\n30/06/2025 11:10 Nội kiểm điện giải đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì LAB-W01",
+      "text": "Màng tiền lọc bão hòa, chênh áp 1.2 bar.\nKhông ghi chênh áp qua tiền lọc nên không biết thời điểm cần thay.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Ghi chênh áp và độ dẫn 6 tuần: độ dẫn dưới 0.5 µS/cm, nội kiểm điện giải đạt.\nNgười xác minh: Chuyên viên QLCL 1, ngày 14/07/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-06-30T07:50:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-07-14T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-06-30T07:50:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-07-14T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-06-30T08:05:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-07-14T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-06-30T11:10:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-07-14T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-A02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-07-14T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Độ dẫn điện nước cấp",
+      "reading": "1.6",
+      "lowerLimit": null,
+      "upperLimit": 1,
+      "uom": "µS/cm",
+      "result": "Fail",
+      "equipmentId": "LAB-A02"
+    },
+    {
+      "checkItem": "Chênh áp qua tiền lọc hệ thống nước",
+      "reading": "1.2",
+      "lowerLimit": null,
+      "upperLimit": 0.8,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-A02"
+    },
+    {
+      "checkItem": "Hạn dung dịch chuẩn điện giải",
+      "reading": "Còn hạn",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "LAB-A02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Nước cấp không đạt do màng tiền lọc bão hòa",
+      "metricValue": "Độ dẫn 1.6 µS/cm, chênh áp 1.2 bar",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Measurement",
+      "description": "Dung dịch chuẩn điện giải hỏng",
+      "metricValue": "Còn hạn, mở mới vẫn lệch",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao nội kiểm điện giải lệch?",
+      "answer": "Nước cấp chứa ion vượt mức.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao nước không đạt?",
+      "answer": "Màng tiền lọc bão hòa làm cột sau quá tải.",
+      "evidenceCitation": "checks#2"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao màng không được thay? (nguyên nhân gốc)",
+      "answer": "Không theo dõi chênh áp qua tiền lọc.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Khóa trả kết quả điện giải, chuyển mẫu khẩn theo phương án dự phòng của khoa",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-06-30",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Thay màng tiền lọc và xả đường ống cấp",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-07-14",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Ghi chênh áp tiền lọc hằng tuần, thay khi vượt 0.8 bar",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-07-14",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Chỉ xét nghiệm điện giải lệch",
+    "isNot": "Xét nghiệm quang học cùng máy đạt",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-WAT-01",
+    "description": "Nước cấp không đạt độ dẫn điện hoặc gián đoạn cấp nước"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Đo độ dẫn tại đầu vào máy phân biệt được lỗi nước và lỗi máy",
+    "whatDidnt": "Ngưỡng khóa của hệ thống nước cao hơn yêu cầu của máy"
+  }
+}

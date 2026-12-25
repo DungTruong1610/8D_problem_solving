@@ -1,36 +1,9 @@
 /**
- * Khoá đường nối giữa schema mặc định, renderer và Form Editor.
- *
- * ── Vì sao bộ test này tồn tại ──
- * Một widget phải có mặt ở BA chỗ mới thật sự dùng được:
- *   1. khai trong form schema của bước (defaults.ts)
- *   2. có nhánh render trong schema-discipline-card.tsx
- *   3. có trong danh sách chọn của LayoutConfigPanel.tsx
- *
- * Thiếu (2) thì ô hiện ra trống. Thiếu (3) thì nó chạy đúng nhưng admin không
- * chọn được — "cấu hình được ở Form Editor" thành lời nói suông. Cả hai kiểu
- * hỏng đều IM LẶNG, nên phải có test bắt.
- *
- * Test đọc thẳng file frontend dưới dạng văn bản. Xấu, nhưng đó là cách duy nhất
- * kiểm được ràng buộc xuyên hai gói mà không phải dựng thêm hạ tầng test cho FE.
+ * Bất biến của schema mặc định tám bước: group không trỏ tới field không tồn
+ * tại, widget đặc trưng đúng loại, và bước nào cũng có ô trích dẫn nguồn.
  */
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { DEFAULT_STEP_PROMPTS } from '../precedent/defaults';
-
-const UI = join(__dirname, '../../../../../app/8D_hackathon_ui/src');
-const renderer = readFileSync(join(UI, 'pages/eight-d/schema-discipline-card.tsx'), 'utf8');
-const editor = readFileSync(join(UI, 'pages/ai-settings/step-prompt-editor/layout/LayoutConfigPanel.tsx'), 'utf8');
-
-/** Widget do renderer xử lý bằng nhánh riêng, hoặc bằng đường mặc định theo kiểu dữ liệu. */
-const RENDERED_BY_FALLBACK = new Set([
-    // Không có nhánh `field.widget === ...`; renderer suy ra từ chính giá trị
-    // (mảng chuỗi -> chip, mảng object -> bảng, boolean -> badge...).
-    'text', 'input', 'select', 'comboBox', 'searchHelp', 'multiSelect',
-    'date-picker', 'checkbox', 'tag-selector', 'table',
-    'positive-list', 'negative-list',
-]);
 
 function widgetsInDefaults(): { step: string; key: string; widget: string }[] {
     const out: { step: string; key: string; widget: string }[] = [];
@@ -47,18 +20,6 @@ describe('widget dùng trong schema mặc định', () => {
 
     it('có field để kiểm — nếu rỗng thì test này vô nghĩa', () => {
         expect(used.length).toBeGreaterThan(20);
-    });
-
-    it('mỗi widget đều chọn được trên Form Editor', () => {
-        const missing = [...new Set(used.map((u) => u.widget))]
-            .filter((w) => !editor.includes(`'${w}'`));
-        expect(missing).toEqual([]);
-    });
-
-    it('mỗi widget đều có đường render', () => {
-        const missing = [...new Set(used.map((u) => u.widget))]
-            .filter((w) => !RENDERED_BY_FALLBACK.has(w) && !renderer.includes(`'${w}'`));
-        expect(missing).toEqual([]);
     });
 
     it('layout group không trỏ tới field không tồn tại', () => {

@@ -21,11 +21,11 @@ import {
 /** Đúng hình dạng backend trả về, rút gọn. */
 const RESPONSE = {
     union: [
-        { notificationId: '8D-10048811', score: 4, maxScore: 16 },
-        { notificationId: '8D-10048880', score: 4, maxScore: 16 },
+        { incidentId: 'INC-2026-0101', score: 4, maxScore: 16 },
+        { incidentId: 'INC-2026-0102', score: 4, maxScore: 16 },
     ],
     byStep: {
-        D1: { precedents: [{ notificationId: '8D-10048811', score: 4, maxScore: 16 }], reason: null },
+        D1: { precedents: [{ incidentId: 'INC-2026-0101', score: 4, maxScore: 16 }], reason: null },
         D2: { precedents: [], reason: 'nothing cleared the threshold' },
     },
     profileByStep: { D1: 'default', D2: 'default' },

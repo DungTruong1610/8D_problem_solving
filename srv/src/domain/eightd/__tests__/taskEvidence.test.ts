@@ -80,7 +80,7 @@ describe('createTaskEvidence constraints', () => {
             }),
         ).rejects.toMatchObject({
             code: 400,
-            message: 'Only PDF files are allowed.',
+            message: 'Chỉ nhận tệp PDF.',
         });
     });
 
@@ -98,7 +98,7 @@ describe('createTaskEvidence constraints', () => {
             }),
         ).rejects.toMatchObject({
             code: 400,
-            message: expect.stringContaining('exceeds 10 MB limit'),
+            message: expect.stringContaining('vượt giới hạn 10 MB'),
         });
     });
 });

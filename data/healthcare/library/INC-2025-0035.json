@@ -1,0 +1,236 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0035",
+  "symptomShortText": "Tủ lạnh hóa chất sinh hóa báo nhiệt độ cao sau đợt nhập hóa chất",
+  "description": "Sau khi xếp hóa chất mới, một góc tủ vượt 8 °C.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-12-19",
+  "completionDate": "2025-12-30",
+  "referenceNumber": "PBSC-2025-0035",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-RF01",
+    "name": "Tủ lạnh hóa chất sinh hóa RF01",
+    "equipmentClass": "refrigerator",
+    "model": "RF-600 (giả lập)",
+    "location": "Kho hóa chất sinh hóa"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "T-ALM-01",
+  "operationalImpact": {
+    "description": "Sắp xếp lại và đánh giá hóa chất",
+    "affectedCount": 9,
+    "affectedUnit": "hộp"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-RF01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Tủ lạnh hóa chất sinh hóa RF01 (LAB-RF01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 19/12/2025 10:06\nThời điểm gửi báo cáo: 19/12/2025 10:20\nMô tả: Tủ báo nhiệt sau khi nhập nhiều hóa chất.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-RF01",
+      "text": "Nhật ký thiết bị LAB-RF01 ngày 19/12/2025\n19/12/2025 09:00 Cửa tủ mở để xếp hóa chất\n19/12/2025 10:05 T-ALM-01 Nhiệt độ trong tủ vượt ngưỡng trên\n19/12/2025 10:50 Dỡ bớt hộp che khe gió\n19/12/2025 11:40 Nhiệt độ về trong dải",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra cách xếp tủ",
+      "text": "Hộp xếp kín khe gió phía sau.\nTủ không có vạch giới hạn xếp và khoa không quy định dung tích tối đa.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 2"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Sau khi kẻ vạch giới hạn, hai đợt nhập tiếp theo không có cảnh báo.\nNgười xác minh: Chuyên viên QLCL 1, ngày 30/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-12-19T10:05:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-30T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-12-19T10:06:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-30T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-12-19T10:20:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-30T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-12-19T11:40:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-30T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-RF01",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 2",
+      "confirmedAt": "2025-12-30T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Nhiệt độ trong tủ hóa chất",
+      "reading": "9.3",
+      "lowerLimit": 2,
+      "upperLimit": 8,
+      "uom": "°C",
+      "result": "Fail",
+      "equipmentId": "LAB-RF01"
+    },
+    {
+      "checkItem": "Khe gió trong tủ",
+      "reading": "Bị hộp che kín",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Fail",
+      "equipmentId": "LAB-RF01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Environment",
+      "description": "Tủ xếp quá tải che khe gió vì không có giới hạn xếp",
+      "metricValue": "Khe gió bị che",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Hệ thống làm lạnh hỏng",
+      "metricValue": "Đạt nhiệt sau khi dỡ hộp",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao một góc tủ nóng?",
+      "answer": "Khí lạnh không lưu thông.",
+      "evidenceCitation": "checks#2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao bị cản gió? (nguyên nhân gốc)",
+      "answer": "Không có giới hạn xếp hộp khi nhập hàng.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Dỡ bớt hộp sang tủ dự phòng và theo dõi nhiệt độ",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-12-19",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Kẻ vạch giới hạn xếp và chừa khe gió",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 2",
+      "plannedEndDate": "2025-12-30",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Quy định dung tích tối đa trong quy trình hóa chất",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-30",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-02",
+      "partnerName": "Kỹ sư thiết bị 2",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Cảnh báo sau đợt nhập lớn",
+    "isNot": "Trước đợt nhập nhiệt độ ổn định",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-REF-01",
+    "description": "Nhiệt độ bảo quản vượt dải do cửa, dàn ngưng, cách xếp hoặc kênh cảnh báo"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Mốc mở cửa trong nhật ký giúp liên hệ với đợt nhập",
+    "whatDidnt": "Cảnh báo lúc đầu bị cho là do mở cửa"
+  }
+}

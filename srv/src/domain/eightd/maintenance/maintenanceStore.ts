@@ -4,8 +4,8 @@
  * Kế hoạch sống trong `resultJson` của D7 dưới khoá `preventive.maintenancePlan`,
  * ghi qua `saveDisciplineFieldValue` — cùng danh sách trắng, cùng khoá "bước đã
  * duyệt thì khoá", không có đường ghi thứ hai. Lịch sử bảo trì theo loại lỗi vì
- * thế không cần bảng riêng: nó là các đề xuất Approved trên D7 của mọi report
- * cùng mã lỗi + work center, và tự dày lên mỗi lần có người duyệt.
+ * thế không cần bảng riêng: nó là các đề xuất Approved trên D7 của mọi báo cáo
+ * cùng loại sự cố + loại thiết bị, và tự dày lên mỗi lần có người duyệt.
  */
 
 import cds from '@sap/cds';
@@ -36,9 +36,9 @@ const CLOSED_STATUSES = ['Completed', 'Closed'];
 
 interface ReportRow {
     ID: string;
-    notificationId: string;
-    defectCode: string | null;
-    workCenterId: string | null;
+    incidentId: string;
+    incidentTypeCode: string | null;
+    equipmentClass: string | null;
     foundDate: string | null;
     rootCauseCategory: string | null;
 }
@@ -63,29 +63,29 @@ function storedPlanOf(resultJson: string | null): unknown {
 
 async function loadReport(reportID: string): Promise<{ report: ReportRow; d4: DisciplineRow | undefined; d7: DisciplineRow | undefined }> {
     const report = await SELECT.one.from(REPORTS)
-        .columns('ID', 'notificationId', 'defectCode', 'workCenterId', 'foundDate', 'rootCauseCategory')
+        .columns('ID', 'incidentId', 'incidentTypeCode', 'equipmentClass', 'foundDate', 'rootCauseCategory')
         .where({ ID: reportID }) as ReportRow | undefined;
-    if (!report) throw notFound(`Report ${reportID} not found.`);
+    if (!report) throw notFound(`Không tìm thấy báo cáo ${reportID}.`);
     const rows = await SELECT.from(DISCIPLINES)
         .columns('ID', 'code', 'report_ID', 'reviewStatus', 'resultJson')
         .where({ report_ID: reportID, code: { in: ['D4', 'D7'] } }) as DisciplineRow[];
     return { report, d4: rows.find((r) => r.code === 'D4'), d7: rows.find((r) => r.code === 'D7') };
 }
 
-/** Case đã đóng cùng mã lỗi + work center, kèm hành động phòng ngừa của chúng. */
-async function fetchDefectTypeHistory(report: ReportRow): Promise<HistoryCase[]> {
-    if (!report.defectCode || !report.workCenterId) return [];
+/** Hồ sơ đã đóng cùng loại sự cố + loại thiết bị, kèm hành động phòng ngừa. */
+async function fetchSameTypeHistory(report: ReportRow): Promise<HistoryCase[]> {
+    if (!report.incidentTypeCode || !report.equipmentClass) return [];
     const cases = await SELECT.from(HISTORICAL_CASES)
-        .columns('ID', 'notificationId', 'foundDate', 'completionDate', 'rootCauseCategory')
+        .columns('ID', 'incidentId', 'foundDate', 'completionDate', 'rootCauseCategory')
         .where({
-            defectCode: report.defectCode,
-            workCenterId: report.workCenterId,
-            sapStatus: { in: CLOSED_STATUSES },
-            notificationId: { '<>': report.notificationId },
-        }) as { ID: string; notificationId: string; foundDate: string | null; completionDate: string | null; rootCauseCategory: string | null }[];
+            incidentTypeCode: report.incidentTypeCode,
+            equipmentClass: report.equipmentClass,
+            recordStatus: { in: CLOSED_STATUSES },
+            incidentId: { '<>': report.incidentId },
+        }) as { ID: string; incidentId: string; foundDate: string | null; completionDate: string | null; rootCauseCategory: string | null }[];
     const actions = await fetchActions(cases.map((c) => c.ID));
     return cases.map((c) => ({
-        notificationId: c.notificationId,
+        incidentId: c.incidentId,
         foundDate: c.foundDate,
         completionDate: c.completionDate,
         rootCauseCategory: c.rootCauseCategory,
@@ -102,16 +102,16 @@ async function fetchDefectTypeHistory(report: ReportRow): Promise<HistoryCase[]>
 export async function proposeMaintenancePlan(reportID: string): Promise<MaintenancePlan> {
     const { report, d4, d7 } = await loadReport(reportID);
     const plan = buildMaintenancePlan({
-        notificationId: report.notificationId,
-        defectCode: report.defectCode,
-        workCenterId: report.workCenterId,
+        incidentId: report.incidentId,
+        incidentTypeCode: report.incidentTypeCode,
+        equipmentClass: report.equipmentClass,
         foundDate: report.foundDate,
         d4Approved: !!d4 && normalizeStatus(d4.reviewStatus) === 'Approved',
         d4Result: d4?.resultJson ?? null,
         recordedRootCauseCategory: report.rootCauseCategory,
-        history: await fetchDefectTypeHistory(report),
+        history: await fetchSameTypeHistory(report),
     });
-    LOG.info(`Maintenance plan for ${report.notificationId}: ${plan.proposals.length} proposal(s), ${plan.stops.length} stop(s)${plan.refusal ? ' - refused' : ''}`);
+    LOG.info(`Maintenance plan for ${report.incidentId}: ${plan.proposals.length} proposal(s), ${plan.stops.length} stop(s)${plan.refusal ? ' - refused' : ''}`);
     return carryDecisions(storedPlanOf(d7?.resultJson ?? null), plan);
 }
 
@@ -127,9 +127,9 @@ export async function decideMaintenanceProposal(
     actor: string,
 ): Promise<MaintenanceProposal> {
     const { report, d7 } = await loadReport(reportID);
-    if (!d7) throw notFound(`Report ${reportID} has no D7 step.`);
+    if (!d7) throw notFound(`Báo cáo ${reportID} không có bước D7.`);
     const stored = storedPlanOf(d7.resultJson);
-    if (!stored) throw Object.assign(new Error('No saved maintenance plan on D7. Generate and save one first.'), { code: 400 });
+    if (!stored) throw Object.assign(new Error('D7 chưa có kế hoạch bảo trì đã lưu. Hãy tạo và lưu trước.'), { code: 400 });
 
     const { plan, proposal, fromStatus } = applyDecision(stored, proposalId, decision, note, actor);
     await saveDisciplineFieldValue(d7.ID, MAINTENANCE_PLAN_KEY, plan, actor);
@@ -143,7 +143,7 @@ export async function decideMaintenanceProposal(
         reason: proposal.note,
         snapshot: {
             step: 'D7',
-            notificationId: report.notificationId,
+            incidentId: report.incidentId,
             controlType: proposal.controlType,
             task: proposal.task.slice(0, 240),
             interval: proposal.interval,
@@ -156,9 +156,9 @@ export async function decideMaintenanceProposal(
 }
 
 /** Report kèm kế hoạch đã lưu trên D7 — nguồn chung của cả hai cách đọc lịch sử. */
-async function reportsWithPlans(where?: { defectCode: string; workCenterId: string }): Promise<HistoryReport[]> {
+async function reportsWithPlans(where?: { incidentTypeCode: string; equipmentClass: string }): Promise<HistoryReport[]> {
     const query = SELECT.from(REPORTS)
-        .columns('ID', 'notificationId', 'defectCode', 'defectText', 'workCenterId', 'workCenterDesc', 'foundDate');
+        .columns('ID', 'incidentId', 'incidentTypeCode', 'incidentTypeText', 'equipmentClass', 'foundDate');
     const reports = await (where ? query.where(where) : query) as Omit<HistoryReport, 'plan'>[];
     if (!reports.length) return [];
     const d7s = await SELECT.from(DISCIPLINES)
@@ -168,21 +168,21 @@ async function reportsWithPlans(where?: { defectCode: string; workCenterId: stri
     return reports.map((r) => ({ ...r, plan: planBy.get(r.ID) ?? null }));
 }
 
-/** Đề xuất đã DUYỆT của một loại lỗi trên mọi report, mới nhất trước. */
-export async function getMaintenanceHistory(defectCode: string, workCenterId: string): Promise<MaintenanceHistoryEntry[]> {
-    return (await reportsWithPlans({ defectCode, workCenterId }))
-        .flatMap((r) => approvedProposalsOf(r.plan).map((p) => ({ ...p, reportID: r.ID, notificationId: r.notificationId })))
+/** Đề xuất đã DUYỆT của một loại sự cố trên mọi báo cáo, mới nhất trước. */
+export async function getMaintenanceHistory(incidentTypeCode: string, equipmentClass: string): Promise<MaintenanceHistoryEntry[]> {
+    return (await reportsWithPlans({ incidentTypeCode, equipmentClass }))
+        .flatMap((r) => approvedProposalsOf(r.plan).map((p) => ({ ...p, reportID: r.ID, incidentId: r.incidentId })))
         .sort((a, b) => String(b.decidedAt ?? '').localeCompare(String(a.decidedAt ?? '')));
 }
 
 /**
- * Mọi đề xuất đã duyệt, gom theo loại lỗi — tab "Maintenance History" ở Master Data.
+ * Mọi đề xuất đã duyệt, gom theo loại sự cố + loại thiết bị — tab "Maintenance History" ở Master Data.
  * Là một góc nhìn TÍNH RA trên D7 đã duyệt, không phải bảng: duyệt thêm là tự dày lên.
  */
 export async function listMaintenanceHistory(): Promise<MaintenanceHistoryGroup[]> {
     const reports = await reportsWithPlans();
     const closedCases = await SELECT.from(HISTORICAL_CASES)
-        .columns('notificationId', 'defectCode', 'workCenterId', 'foundDate')
-        .where({ sapStatus: { in: CLOSED_STATUSES } }) as HistoryOccurrence[];
+        .columns('incidentId', 'incidentTypeCode', 'equipmentClass', 'foundDate')
+        .where({ recordStatus: { in: CLOSED_STATUSES } }) as HistoryOccurrence[];
     return groupMaintenanceHistory(reports, closedCases);
 }

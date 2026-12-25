@@ -17,7 +17,10 @@
  * Module thuần: không import cds, test được bằng dữ liệu bảng.
  */
 
-export const AUDIT_EVENT_TYPES = ['approve', 'request-change', 'reopen', 'task-done', 'stop-resolved', 'maintenance-decision'] as const;
+export const AUDIT_EVENT_TYPES = [
+    'approve', 'request-change', 'reopen', 'task-done', 'stop-resolved', 'maintenance-decision',
+    'timeline-resolved', 'effectiveness-recorded',
+] as const;
 export type AuditEventType = typeof AUDIT_EVENT_TYPES[number];
 
 /** Trần kích thước của mỗi cột JSON — đủ cho vài chục dữ kiện, không đủ để chép cả report. */
@@ -62,7 +65,7 @@ export function capJson(value: Record<string, unknown> | null, max: number): str
         text = JSON.stringify(copy);
     }
     if (text.length <= max) return text;
-    return JSON.stringify({ truncated: true, note: 'Snapshot exceeded the size limit and was not stored in full.' });
+    return JSON.stringify({ truncated: true, note: 'Bản chụp vượt giới hạn kích thước nên không được lưu đầy đủ.' });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -70,7 +73,7 @@ export function capJson(value: Record<string, unknown> | null, max: number): str
 // ─────────────────────────────────────────────────────────────────────────────
 
 export interface ReportFacts {
-    notificationId?: string | null;
+    incidentId?: string | null;
     caseContext?: unknown;
     precedentsJson?: unknown;
     rootCauseCategory?: string | null;
@@ -79,32 +82,32 @@ export interface ReportFacts {
     analyzedAt?: string | null;
 }
 
-/** Số đo so với spec, ưu tiên các đặc tính ngoài spec. */
-export function measurementsOf(caseContext: unknown): { characteristic: string | null; measured: string | null; spec: string | null; outOfSpec: boolean | null }[] {
+/** Số đo so với giới hạn, mục ngoài giới hạn đứng trước. */
+export function measurementsOf(caseContext: unknown): { checkItem: string | null; reading: string | null; limit: string | null; outOfLimit: boolean | null }[] {
     const ctx = parse(caseContext);
-    const list = Array.isArray(ctx?.inspections) ? ctx.inspections : [];
+    const list = Array.isArray(ctx?.checks) ? ctx.checks : [];
     return [...list]
-        .sort((a: any, b: any) => Number(Boolean(b?.outOfSpec)) - Number(Boolean(a?.outOfSpec)))
+        .sort((a: any, b: any) => Number(Boolean(b?.outOfLimit)) - Number(Boolean(a?.outOfLimit)))
         .slice(0, LIST_MAX)
         .map((i: any) => ({
-            characteristic: clip(i?.characteristic, 80),
-            measured: clip(i?.measuredValue, 40),
-            spec: clip(i?.specValue, 40),
-            outOfSpec: typeof i?.outOfSpec === 'boolean' ? i.outOfSpec : null,
+            checkItem: clip(i?.checkItem, 80),
+            reading: clip(i?.reading, 40),
+            limit: clip(i?.limitText, 40),
+            outOfLimit: typeof i?.outOfLimit === 'boolean' ? i.outOfLimit : null,
         }));
 }
 
 /** Mã tiền lệ mà bước này đã được cho xem, hoặc lý do không có. */
-export function precedentsFor(precedentsJson: unknown, code: string): { ids: { notificationId: string; score: number | null }[]; reason: string | null } {
+export function precedentsFor(precedentsJson: unknown, code: string): { ids: { incidentId: string; score: number | null }[]; reason: string | null } {
     const p = parse(precedentsJson);
     const step = p?.byStep?.[code];
     const list: any[] = Array.isArray(step?.precedents) ? step.precedents
         : Array.isArray(p?.union) ? p.union
             : Array.isArray(p) ? p : [];
     const ids = list
-        .filter((x) => x?.notificationId)
+        .filter((x) => x?.incidentId)
         .slice(0, LIST_MAX)
-        .map((x) => ({ notificationId: String(x.notificationId), score: typeof x.score === 'number' ? x.score : null }));
+        .map((x) => ({ incidentId: String(x.incidentId), score: typeof x.score === 'number' ? x.score : null }));
     return { ids, reason: ids.length === 0 ? clip(step?.reason, 240) : null };
 }
 
@@ -166,7 +169,7 @@ export function buildDecisionSnapshot(input: DecisionSnapshotInput): Record<stri
     const result = parse(input.resultJson);
     const snapshot: Record<string, unknown> = {
         step: code,
-        notificationId: report?.notificationId ?? null,
+        incidentId: report?.incidentId ?? null,
         stepSummary: clip(input.summary, 240),
     };
 

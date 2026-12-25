@@ -1,37 +1,32 @@
 /**
- * Điều phối pipeline 8D.
+ * 8D pipeline.
  *
- *   raw JSON
- *     → validateDataset   (code)  chặn sớm dữ liệu hỏng
- *     → mapCase           (code)  fact đã xác minh, 0% bịa
- *     → enrichContext     (AI)    số liệu suy ra + đánh giá mức độ + lỗ hổng dữ liệu
- *     → diagnoseIndep…    (AI)    ⭐ chẩn đoán MÙ — tự tìm root cause, không thấy đáp án
- *     → generateReport    (AI)    narrative D1-D8 + hai bản tóm tắt
- *     → postProcess       (code)  lưới an toàn cuối cùng
+ *   IncidentPayload
+ *     → validateDataset, mapCase   (code)  recorded facts; times only from the timeline
+ *     → deriveFacts                (code)  arithmetic over those facts
+ *     → diagnoseIndependently      (AI)    blind check, never sees the recorded conclusion
+ *     → findPrecedentsByStep       (code + optional re-rank)
+ *     → one call per discipline    (AI)    each one passes through postProcess
+ *     → summary                    (AI)
  *
- * Lỗi được ném lên tầng service, không nuốt ở đây — tầng trên cần biết để ghi
- * `errorMessage` và đặt status `Failed`. Một pipeline âm thầm trả về báo cáo
- * rỗng còn tệ hơn một pipeline báo lỗi.
+ * A failed model call fails the run. No substitute text is ever produced; the
+ * mock provider is chosen at start-up only and reports itself as `mock`.
  */
 
 import cds from '@sap/cds';
-import { complete, resolveModel } from '../../core/ai/llmClient';
+import { chatProviderName, complete, resolveModel } from '../../core/ai/llmClient';
 import { ANALYZE_FALLBACK_MODEL } from '../../config/ai';
-import { blockingIssues, qualityIssues, validateDataset } from './datasetValidator';
+import { blockingIssues, validateDataset } from './datasetValidator';
 import { mapCase } from './caseMapper';
 import {
     BUDGET,
-    EIGHT_D_SCHEMA,
-    ENRICHMENT_SCHEMA,
     SUMMARIES_SCHEMA,
     buildSingleDisciplineSchema,
     type ContextEnrichment,
 } from './schemas';
 import {
-    ENRICHMENT_SYSTEM_PROMPT,
-    buildEightDPrompt,
-    buildEightDSystemPrompt,
-    buildEnrichmentPrompt,
+    STRUCTURE_SYSTEM_PROMPT,
+    SUMMARIES_SYSTEM_PROMPT,
     buildSingleStepPrompt,
     buildSingleStepSystemPrompt,
     buildSummariesPrompt,
@@ -40,15 +35,14 @@ import {
 import { getDisciplineGuide, getStepPromptRuntimeConfig } from './precedent/configRepository';
 import {
     emptyPerStepPrecedents,
+    findPrecedentsByStep,
     type PerStepPrecedents,
 } from './precedent/findPrecedents';
-import { findPrecedents } from './graph/engine';
 import { STEP_CODES } from './precedent/profileRepository';
 import { planStepWaves } from './stepGraph';
 import { callAndParse, isTruncated } from './jsonExtract';
-import { postProcess } from './postProcess';
+import { guardModelOutput, postProcess } from './postProcess';
 import {
-    buildFlexibleResponseSchema,
     buildRuntimeSources,
     buildStepDataSchema,
     getPath,
@@ -64,9 +58,9 @@ import {
     INDEPENDENT_SYSTEM_PROMPT,
     buildIndependentPrompt,
     compareWithRecorded,
+    insufficientFinding,
     normalizeFinding,
     type IndependentAnalysis,
-    type IndependentFinding,
 } from './independentAnalysis';
 import {
     DISCIPLINE_TITLES,
@@ -95,7 +89,6 @@ export type StepCompleteCallback = (outcome: StepCompleteOutcome) => Promise<voi
 
 const LOG = cds.log('eightd');
 
-const ACTIVITY_PARSE = 'parseData';
 const ACTIVITY_ANALYZE = 'analyzeDefect';
 const ACTIVITY_STRUCTURE = 'analyzeDefectStructuredFields';
 /** Chẩn đoán mù dùng activity riêng để admin chỉnh model/budget độc lập. */
@@ -125,8 +118,8 @@ function missingRequiredData(config: RuntimeStepConfig | undefined, rawValue: an
         if (field.source && field.source !== 'ai_enrichment') continue;
         // Chịu cả hai kiểu khoá model hay trả: lồng theo path và khoá phẳng có dấu chấm.
         const value = getPath(data, field.key) ?? (data as Record<string, unknown>)[field.key];
-        const empty = value === undefined || value === null || value === ''
-            || (Array.isArray(value) && value.length === 0);
+        // An empty list is a legitimate answer: retrying would push the model to invent rows.
+        const empty = value === undefined || value === null || value === '';
         if (field.constraints.required && empty) {
             problems.push(`data.${field.key} is missing or empty`);
             continue;
@@ -146,41 +139,33 @@ function missingRequiredData(config: RuntimeStepConfig | undefined, rawValue: an
     return problems.length ? `${problems.slice(0, 8).join('; ')}.` : undefined;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bước AI 1 — làm giàu ngữ cảnh
-// ─────────────────────────────────────────────────────────────────────────────
+/** Model call whose failure is reported as such: there is no substitute output. */
+async function ask(...args: Parameters<typeof complete>): ReturnType<typeof complete> {
+    try {
+        return await complete(...args);
+    } catch (error) {
+        if (error instanceof PipelineError) throw error;
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new PipelineError(`Không gọi được mô hình AI (${reason}). Không có nội dung thay thế nào được tạo.`, 502);
+    }
+}
 
-async function enrichContext(
-    raw: unknown,
-    context: CaseContext,
-): Promise<{ enrichment: ContextEnrichment; tokens: number }> {
-    let tokens = 0;
-
-    const { value } = await callAndParse<ContextEnrichment>(ACTIVITY_PARSE, async (repairHint) => {
-        const res = await complete(
-            [
-                { role: 'system', content: ENRICHMENT_SYSTEM_PROMPT },
-                {
-                    role: 'user',
-                    content: repairHint
-                        ? `${buildEnrichmentPrompt(raw, context)}\n\n## CORRECTION\n${repairHint}`
-                        : buildEnrichmentPrompt(raw, context),
-                },
-            ],
-            {
-                activity: ACTIVITY_PARSE,
-                temperature: 0,
-                max_tokens: BUDGET.parse.maxTokens,
-                thinkingBudget: BUDGET.parse.thinkingBudget,
-                responseMimeType: 'application/json',
-                responseSchema: ENRICHMENT_SCHEMA as unknown as Record<string, unknown>,
-            },
+/** Arithmetic and comparisons over recorded facts. No model, so nothing to invent. */
+export function deriveFacts(context: CaseContext): ContextEnrichment {
+    const facts: string[] = [];
+    const { timeline } = context;
+    if (timeline.downtimeMinutes !== null) {
+        facts.push(
+            `Thời gian ngừng theo timeline: ${timeline.downtimeMinutes} phút `
+            + `(${timeline.downtimeConfirmed ? 'hai mốc đã được xác nhận' : 'mốc ghi nhận, chưa được xác nhận'}).`,
         );
-        tokens += res.usage?.totalTokens ?? 0;
-        return { content: res.content, finishReason: res.finishReason };
-    });
-
-    return { enrichment: value, tokens };
+    }
+    for (const c of context.checks) {
+        if (!c.outOfLimit) continue;
+        const reading = c.uom && !c.reading.includes(c.uom) ? `${c.reading} ${c.uom}` : c.reading;
+        facts.push(`"${c.checkItem}": ${reading || 'chưa có số đo'}, không đạt${c.limitText ? ` (giới hạn ${c.limitText})` : ''}.`);
+    }
+    return { derivedFacts: facts };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -196,33 +181,28 @@ async function diagnoseIndependently(
 ): Promise<{ analysis: IndependentAnalysis; tokens: number }> {
     let tokens = 0;
 
+    // Nothing on record can support a cause: say so without asking a model.
+    const insufficient = insufficientFinding(context);
+    if (insufficient) {
+        return { analysis: { finding: insufficient, verdict: compareWithRecorded(insufficient, context), leaks: [] }, tokens };
+    }
+
     const evidence = buildBlindEvidence(context);
-
-    // Kiểm tra ngay tại runtime chứ không chỉ trong test: CaseContext sẽ còn
-    // được thêm trường, và một trường mới vô tình mang theo kết luận sẽ âm thầm
-    // biến bài kiểm tra độc lập thành trò hề.
+    // Audited on every run, not only in tests.
     const leaks = auditBlindEvidence(evidence, context);
-    if (leaks.length) LOG.warn(`Bằng chứng mù bị rò đáp án: ${leaks.join(' ')}`);
+    if (leaks.length) LOG.warn(`Bằng chứng mù còn lộ đáp án: ${leaks.join(' ')}`);
 
-    const { value } = await callAndParse<IndependentFinding>(ACTIVITY_DIAGNOSE, async (repairHint) => {
-        const res = await complete(
+    const prompt = buildIndependentPrompt(evidence);
+    const { value } = await callAndParse<unknown>(ACTIVITY_DIAGNOSE, async (repairHint) => {
+        const res = await ask(
             [
                 { role: 'system', content: INDEPENDENT_SYSTEM_PROMPT },
-                {
-                    role: 'user',
-                    content: repairHint
-                        ? `${buildIndependentPrompt(evidence)}\n\n## CORRECTION\n${repairHint}`
-                        : buildIndependentPrompt(evidence),
-                },
+                { role: 'user', content: repairHint ? `${prompt}\n\n## CORRECTION\n${repairHint}` : prompt },
             ],
             {
                 activity: ACTIVITY_DIAGNOSE,
-                // Đặt 0 để chẩn đoán tất định hết mức có thể. Với model Claude,
-                // thinkingBudget 256 dưới ngưỡng 1024 của Anthropic nên llmClient
-                // tự bỏ nó đi — nhờ vậy temperature 0 THẬT SỰ tới được model
-                // thay vì bị CDK xoá (xem effectiveThinkingBudget trong
-                // core/ai/llmClient.ts). Chỉ khi admin cấu hình budget >= 1024
-                // thì thinking bật và temperature bị bỏ đúng luật Anthropic.
+                // Claude ignores a thinking budget below 1024, so temperature 0 reaches
+                // the model (see effectiveThinkingBudget in core/ai/llmClient.ts).
                 temperature: 0,
                 max_tokens: BUDGET.diagnose.maxTokens,
                 thinkingBudget: BUDGET.diagnose.thinkingBudget,
@@ -234,13 +214,12 @@ async function diagnoseIndependently(
         return { content: res.content, finishReason: res.finishReason };
     });
 
-    const finding = normalizeFinding(value);
+    const finding = guardModelOutput(normalizeFinding(value), context);
     const verdict = compareWithRecorded(finding, context);
+    // A check that saw the answer cannot corroborate it.
+    if (leaks.length) verdict.agrees = null;
 
-    LOG.info(
-        `Chẩn đoán độc lập: AI chọn ${verdict.aiCategory}, kỹ sư ghi ${verdict.recordedCategory} ` +
-        `→ ${verdict.agrees ? 'TRÙNG' : 'LỆCH'} (confidence ${Math.round(finding.confidence * 100)}%)`,
-    );
+    LOG.info(`Kiểm tra độc lập: ${verdict.aiCategory ?? 'chưa đủ bằng chứng'} (hồ sơ ghi: ${verdict.recordedCategory ?? 'chưa ghi'})`);
 
     return { analysis: { finding, verdict, leaks }, tokens };
 }
@@ -264,208 +243,11 @@ function toStepRankings(perStep: PerStepPrecedents): Record<string, StepRanking>
                 profileKey: result.profileKey,
                 profileLabel: result.profileLabel,
                 maxScore: result.maxScore,
-                notificationIds: result.precedents.map((p) => p.notificationId),
-                scores: Object.fromEntries(result.precedents.map((p) => [p.notificationId, p.score])),
+                incidentIds: result.precedents.map((p) => p.incidentId),
+                scores: Object.fromEntries(result.precedents.map((p) => [p.incidentId, p.score])),
             } satisfies StepRanking];
         }),
     );
-}
-
-async function generateReport(
-    context: CaseContext,
-    enrichment: ContextEnrichment,
-    independent: IndependentAnalysis,
-    perStep: PerStepPrecedents,
-): Promise<{
-    result: EightDResult;
-    tokens: number;
-    configs: Partial<Record<import('./types').DisciplineCode, RuntimeStepConfig>>;
-    inputs: Partial<Record<import('./types').DisciplineCode, Record<string, unknown>>>;
-    diagnostics: Partial<Record<import('./types').DisciplineCode, unknown[]>>;
-    repairs: string[];
-}> {
-    let tokens = 0;
-
-    // Hướng dẫn từng discipline admin chỉnh trên UI. Bảng rỗng ⇒ dùng hằng số
-    // trong `prompts.ts`, tức là prompt y như cũ.
-    const configurableCodes = ['D1', 'D2', 'D3', 'D4'] as const;
-    const configs = Object.fromEntries(await Promise.all(configurableCodes.map(async (code) => [code, await getStepPromptRuntimeConfig(code)] as const)));
-    const effectiveConfigs = Object.fromEntries(configurableCodes.flatMap((code) => {
-        const config = configs[code];
-        if (!config) return [];
-        try {
-            normalizeStepConfig(code, config);
-            return [[code, config]];
-        } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
-            if (!message.startsWith('Data Schema and Form Editor fields must match.')) throw error;
-            // A prior release persisted the new Form Editor beside the old Data Schema.
-            // Trust the visible form contract until startup migration repairs the row.
-            return [[code, { ...config, inputSchemaJson: '' }]];
-        }
-    })) as typeof configs;
-    const normalizedConfigs = Object.fromEntries(configurableCodes.flatMap((code) => {
-        const config = effectiveConfigs[code];
-        return config ? [[code, normalizeStepConfig(code, config)]] : [];
-    })) as Partial<Record<import('./types').DisciplineCode, RuntimeStepConfig>>;
-    // Nguồn dữ liệu runtime tính THEO TỪNG BƯỚC: `precedents` và `precedentTeams`
-    // của D1 là kết quả profile của D1, không phải danh sách hợp nhất. Dùng chung
-    // một bộ cho cả tám bước sẽ vô hiệu hoá toàn bộ tính năng này ở đúng chỗ nó
-    // được đọc — luật `dataBackedWhenInputPresent` của D1 nhìn vào `precedentTeams`.
-    const stepSources = Object.fromEntries(
-        STEP_CODES.map((code) => [
-            code,
-            buildRuntimeSources(context, enrichment, independent, perStep.byStep[code].precedents),
-        ]),
-    ) as Record<string, Record<string, unknown>>;
-    // Bước cấu hình được nhưng không có trong `STEP_CODES` thì rơi về danh sách
-    // hợp nhất — không bao giờ để một bước không có nguồn nào.
-    const unionSources = buildRuntimeSources(context, enrichment, independent, perStep.union);
-    const resolved = Object.fromEntries(Object.keys(normalizedConfigs).map((code) => [code, { input: stepSources[code] ?? unionSources, diagnostics: [] }]));
-    const stepRankings = toStepRankings(perStep);
-    const configuredConstraints = Object.fromEntries(configurableCodes.flatMap((code) => {
-        const json = effectiveConfigs[code]?.constraintsJson; if (!json) return [];
-        try { return (JSON.parse(json) as { enabled?: boolean }).enabled === false ? [] : [[code, json]]; } catch { return []; }
-    }));
-    const systemPrompt = buildEightDSystemPrompt(
-        await getDisciplineGuide(),
-        configuredConstraints,
-    );
-    const inputSchemas = Object.fromEntries(configurableCodes.flatMap((code) => effectiveConfigs[code]?.inputSchemaJson ? [[code, effectiveConfigs[code]!.inputSchemaJson]] : []));
-    const formSchemas = Object.fromEntries(configurableCodes.flatMap((code) => effectiveConfigs[code]?.formSchemaJson ? [[code, effectiveConfigs[code]!.formSchemaJson]] : []));
-
-    // Prompt dựng ở ba chỗ (lần đầu, lần sửa, lần sửa theo lỗi cấu hình) và cả ba
-    // phải giống hệt nhau. Ba lời gọi rời nhau đã từng lệch tham số một lần.
-    const renderPrompt = () => buildEightDPrompt(
-        context, enrichment, independent, perStep.union, inputSchemas, formSchemas, stepRankings,
-    );
-
-    const responseSchema = buildFlexibleResponseSchema(normalizedConfigs);
-    const { value } = await callAndParse<EightDResult>(ACTIVITY_ANALYZE, async (repairHint) => {
-        const res = await complete(
-            [
-                { role: 'system', content: systemPrompt },
-                {
-                    role: 'user',
-                    content: repairHint
-                        ? `${renderPrompt()}\n\n## CORRECTION\n${repairHint}`
-                        : renderPrompt(),
-                },
-            ],
-            {
-                activity: ACTIVITY_ANALYZE,
-                temperature: 0.2,
-                max_tokens: BUDGET.analyze.maxTokens,
-                thinkingBudget: BUDGET.analyze.thinkingBudget,
-                responseMimeType: 'application/json',
-                responseSchema,
-            },
-        );
-        tokens += res.usage?.totalTokens ?? 0;
-        return { content: res.content, finishReason: res.finishReason };
-    });
-
-    const configuredFieldContracts = Object.entries(normalizedConfigs).flatMap(([code, config]) =>
-        config?.formSchema?.fields.map((field) => ({ code, path: field.key, type: field.type, label: field.label, required: Boolean(field.constraints.required), items: field.items, properties: field.properties })) ?? [],
-    );
-    if (configuredFieldContracts.length) {
-        const structuredSchema = {
-            type: 'object',
-            properties: {
-                fields: {
-                    type: 'array',
-                    items: {
-                        type: 'object',
-                        properties: {
-                            code: { type: 'string', enum: configurableCodes },
-                            path: { type: 'string' },
-                            valueJson: { type: 'string' },
-                        },
-                        required: ['code', 'path', 'valueJson'],
-                    },
-                },
-            },
-            required: ['fields'],
-        };
-        const structured = await callAndParse<{ fields: Array<{ code: string; path: string; valueJson: string }> }>(ACTIVITY_STRUCTURE, async (repairHint) => {
-            const res = await complete([
-                {
-                    role: 'system',
-                    content: 'Convert a grounded 8D narrative into configured form fields. Return one entry for every contract field. valueJson must be a JSON-encoded value of the requested type. Use only the supplied verified context and narrative. When evidence is incomplete, write an explicit recommendation or gap; never invent a person, measurement, date, identifier, or completed action.',
-                },
-                {
-                    role: 'user',
-                    content: JSON.stringify({
-                        contracts: configuredFieldContracts,
-                        // Bước điền form gửi hợp đồng của CẢ D1–D4 trong một lời
-                        // gọi, nên nó phải thấy danh sách hợp nhất: giới hạn ở
-                        // tiền lệ của một bước sẽ làm ba bước còn lại mất nguồn.
-                        verifiedContext: unionSources,
-                        report: value.disciplines.filter((discipline) => configurableCodes.includes(discipline.code as typeof configurableCodes[number])),
-                        correction: repairHint || undefined,
-                    }),
-                },
-            ], {
-                // PHẢI là ACTIVITY_STRUCTURE, không phải ACTIVITY_ANALYZE. Khai
-                // nhầm ở đây thì bước điền form âm thầm chạy model của bước viết
-                // báo cáo, và mọi cấu hình model riêng cho nó không bao giờ có
-                // hiệu lực — đúng lỗi cũ, đo được ~90s cho một thao tác ánh xạ.
-                activity: ACTIVITY_STRUCTURE,
-                temperature: 0,
-                max_tokens: BUDGET.structure.maxTokens,
-                thinkingBudget: BUDGET.structure.thinkingBudget,
-                responseMimeType: 'application/json',
-                responseSchema: structuredSchema,
-            });
-            tokens += res.usage?.totalTokens ?? 0;
-            return { content: res.content, finishReason: res.finishReason };
-        });
-        const allowedPaths = new Map(configuredFieldContracts.map((field) => [`${field.code}:${field.path}`, field]));
-        for (const field of structured.value.fields ?? []) {
-            if (!allowedPaths.has(`${field.code}:${field.path}`)) continue;
-            const discipline = value.disciplines.find((item) => item.code === field.code);
-            if (!discipline) continue;
-            try {
-                setPath(discipline.data ??= {}, field.path, JSON.parse(field.valueJson));
-            } catch {
-                LOG.warn(`Structured AI field ${field.code}.${field.path} returned invalid valueJson.`);
-            }
-        }
-    }
-
-    for (const discipline of value.disciplines ?? []) syncLegacyFields(discipline);
-    const errors = (value.disciplines ?? []).flatMap((discipline) => {
-        const config = normalizedConfigs[discipline.code];
-        return config
-            ? validateFlexibleResult(discipline, config, resolved[discipline.code]?.input ?? {})
-                .filter((item) => item.severity === 'error')
-                .map((item) => ({ code: discipline.code, ...item }))
-            : [];
-    });
-    if (errors.length) {
-        // KHÔNG gọi lại model để "sửa" các lỗi này — lượt gọi đó không sửa được gì.
-        //
-        // Mọi vi phạm ở đây đều đọc từ `discipline.data` (xem `validateFlexibleResult`).
-        // Bản cũ chụp lại `data` đang lỗi, gọi model 32K token bảo nó "return the
-        // complete corrected report", rồi ngay sau đó GHI ĐÈ `data` bằng đúng bản
-        // đã chụp — nên vi phạm còn nguyên theo đúng cấu trúc code, chỉ phần lời
-        // văn là bị viết lại. Bắt buộc phải ghi đè như vậy vì schema của lượt sửa
-        // để `data` mở (né giới hạn serving-state của Gemini), nên kết quả trả về
-        // có thể rỗng và sẽ xoá mất output đã cấu trúc hoá ở bước trước.
-        //
-        // Đo thực tế: lượt gọi này tốn ~85s trong tổng 317s — 27% thời gian cho
-        // một thao tác vô hiệu. `postProcess` phía sau mới là chỗ thật sự chữa
-        // được, và phần còn lại đi thẳng vào `validationJson` cho UI hiển thị.
-        LOG.warn(`Cấu hình còn ${errors.length} vi phạm - chuyển cho postProcess và báo lên UI: ${errors.map((e) => `${e.code}.${e.path}`).join(', ')}`);
-    }
-    return {
-        result: value,
-        tokens,
-        configs: normalizedConfigs,
-        inputs: Object.fromEntries(Object.entries(resolved).map(([code, item]) => [code, item.input])),
-        diagnostics: Object.fromEntries(Object.entries(resolved).map(([code, item]) => [code, item.diagnostics])),
-        repairs: [],
-    };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -568,7 +350,7 @@ async function generateReportProgressive(
                 if ((JSON.parse(stepConstraintJson) as { enabled?: boolean }).enabled !== false) {
                     stepConstraintText = stepConstraintJson;
                 }
-            } catch { }
+            } catch { /* invalid admin JSON is ignored; saving rejects new ones */ }
         }
 
         const systemPrompt = buildSingleStepSystemPrompt(code, stepGuide, stepConstraintText);
@@ -607,7 +389,7 @@ async function generateReportProgressive(
                 schema: Record<string, unknown> | undefined,
                 temperature = 0.2,
                 extraHint?: string,
-            ) => complete(
+            ) => ask(
                 [
                     { role: 'system', content: systemPrompt },
                     {
@@ -678,9 +460,8 @@ async function generateReportProgressive(
                 res = await callWith(
                     useStrict && !strictSchemaRejected ? dataSchema : undefined,
                     0.7,
-                    'Your previous attempt repeated the same phrases until it ran out of budget and was cut off. '
-                    + 'Write each field ONCE, briefly. Do not restate anything you have already written. '
-                    + 'A short complete answer is required; a long one will be rejected.',
+                    'Lượt trước lặp lại cùng một cụm cho tới khi hết ngân sách và bị cắt. '
+                    + 'Viết mỗi ô MỘT lần, ngắn gọn, không nhắc lại điều đã viết.',
                 );
             }
 
@@ -737,12 +518,13 @@ async function generateReportProgressive(
                 code,
                 sequence: STEP_CODES.indexOf(code) + 1,
                 title: DISCIPLINE_TITLES[code],
-                summary: rawStepValue.summary ?? 'Generated discipline.',
+                summary: rawStepValue.summary ?? '',
                 content: rawStepValue.content ?? '',
                 actionItems: Array.isArray(rawStepValue.actionItems) ? rawStepValue.actionItems : [],
                 sources: Array.isArray(rawStepValue.sources) ? rawStepValue.sources : [],
-                confidence: typeof rawStepValue.confidence === 'number' ? rawStepValue.confidence : 0.8,
-                dataBacked: typeof rawStepValue.dataBacked === 'boolean' ? rawStepValue.dataBacked : true,
+                // Nothing claimed means nothing backed.
+                confidence: typeof rawStepValue.confidence === 'number' ? rawStepValue.confidence : 0,
+                dataBacked: typeof rawStepValue.dataBacked === 'boolean' ? rawStepValue.dataBacked : false,
                 data: rawStepValue.data ?? {},
             };
         }
@@ -784,11 +566,8 @@ async function generateReportProgressive(
                     };
 
                     const structured = await callAndParse<{ fields: Array<{ code: string; path: string; valueJson: string }> }>(ACTIVITY_STRUCTURE, async (repairHint) => {
-                        const res = await complete([
-                            {
-                                role: 'system',
-                                content: 'Convert a grounded 8D narrative into configured form fields. Return one entry for every contract field. valueJson must be a JSON-encoded value of the requested type. Use only the supplied verified context and narrative. When evidence is incomplete, write an explicit recommendation or gap; never invent a person, measurement, date, identifier, or completed action.',
-                            },
+                        const res = await ask([
+                            { role: 'system', content: STRUCTURE_SYSTEM_PROMPT },
                             {
                                 role: 'user',
                                 content: JSON.stringify({
@@ -820,14 +599,17 @@ async function generateReportProgressive(
                         }
                     }
                 }
-            } catch { }
+            } catch (error) {
+                if (error instanceof PipelineError) throw error;
+                LOG.warn(`${code}: không điền được ô biểu mẫu (${error instanceof Error ? error.message : error}).`);
+            }
         }
 
         syncLegacyFields(discipline);
 
         // Run postProcess for this discipline
         const singlePost = postProcess(
-            { internalSummary: '', customerSummary: null, disciplines: [discipline] },
+            { internalSummary: '', disciplines: [discipline] },
             context,
             enrichment,
             independent,
@@ -905,12 +687,11 @@ async function generateReportProgressive(
 
     const previousDisciplines = orderedCompleted();
 
-    // Generate plant & customer summaries
     const summariesPrompt = buildSummariesPrompt(context, enrichment, previousDisciplines);
-    const { value: summaries } = await callAndParse<{ internalSummary: string; customerSummary: string | null }>(`summaries/${ACTIVITY_ANALYZE}`, async (repairHint) => {
-        const res = await complete(
+    const { value: summaries } = await callAndParse<{ internalSummary: string }>(`summaries/${ACTIVITY_ANALYZE}`, async (repairHint) => {
+        const res = await ask(
             [
-                { role: 'system', content: 'You write the internal plant summary and outward customer summary for an 8D report.' },
+                { role: 'system', content: SUMMARIES_SYSTEM_PROMPT },
                 {
                     role: 'user',
                     content: repairHint ? `${summariesPrompt}\n\n## CORRECTION\n${repairHint}` : summariesPrompt,
@@ -929,9 +710,12 @@ async function generateReportProgressive(
         return { content: res.content, finishReason: res.finishReason };
     });
 
+    // The summary passes the same guards as the steps.
     const result: EightDResult = {
-        internalSummary: summaries.internalSummary ?? '',
-        customerSummary: context.isCustomerFacing ? summaries.customerSummary : null,
+        internalSummary: postProcess(
+            { internalSummary: summaries.internalSummary ?? '', disciplines: previousDisciplines },
+            context, enrichment, independent, perStep.union, {}, ['D8'],
+        ).result.internalSummary,
         disciplines: previousDisciplines,
     };
 
@@ -945,276 +729,169 @@ async function generateReportProgressive(
     };
 }
 
+/** Comparison history for D2 and the risk register entry for D7, by equipment class. */
 async function enrichFromDatabase(context: CaseContext): Promise<void> {
+    const { equipmentClass, departmentId } = context.asset;
+    if (!cds.db || !equipmentClass) return;
     try {
-        if (!cds.db) return;
-
-        // 1. Fallback truy vấn lịch sử kiểm tra lô (InspectionLots) cho Is / Is-Not
-        if (!context.historicalInspectionLots || context.historicalInspectionLots.length === 0) {
-            const materialId = context.product.materialId?.trim();
-            if (materialId) {
-                const rows = await cds.run(
-                    SELECT.from('cnma.proresolve.InspectionLots')
-                        .where`lower(materialId) = ${materialId.toLowerCase()}`
-                        .orderBy('lotDate desc'),
-                ).catch((err: any) => {
-                    LOG.warn(`[InspectionLots query] Không thể truy vấn bảng: ${err.message}`);
-                    return [];
-                });
-
-                if (Array.isArray(rows) && rows.length > 0) {
-                    context.historicalInspectionLots = rows.map((r: any) => ({
-                        lotId: String(r.lotId ?? ''),
-                        materialId: String(r.materialId ?? ''),
-                        characteristic: String(r.characteristic ?? ''),
-                        equipment: r.equipment ? String(r.equipment) : null,
-                        measuredValue: r.measuredValue ? String(r.measuredValue) : null,
-                        conforming: Boolean(r.conforming),
-                        lotDate: r.lotDate ? String(r.lotDate) : null,
-                        plant: r.plant ? String(r.plant) : null,
-                    }));
-                    LOG.info(`[InspectionLots] Đã tải ${rows.length} lô kiểm tra lịch sử cho vật tư ${materialId}.`);
-                }
-            }
+        const records = await cds.run(
+            SELECT.from('cnma.proresolve.EquipmentCheckRecords').where({ equipmentClass }).orderBy('recordDate desc'),
+        );
+        if (Array.isArray(records) && records.length) {
+            context.historicalChecks = records.map((r: Record<string, unknown>) => ({
+                recordId: String(r.recordId ?? ''),
+                equipmentId: String(r.equipmentId ?? ''),
+                equipmentClass: r.equipmentClass ? String(r.equipmentClass) : null,
+                departmentId: r.departmentId ? String(r.departmentId) : null,
+                checkItem: String(r.checkItem ?? ''),
+                reading: r.reading ? String(r.reading) : null,
+                uom: r.uom ? String(r.uom) : null,
+                // Only an explicit false is non-conforming.
+                conforming: r.conforming !== false && r.conforming !== 0,
+                recordDate: r.recordDate ? String(r.recordDate) : null,
+            }));
         }
 
-        // 2. Fallback truy vấn sổ đăng ký FMEA (FmeaRegister) cho D7
-        if (!context.fmea && (context.product.workCenterId || context.product.materialId)) {
-            const query = SELECT.one.from('cnma.proresolve.FmeaRegister');
-            const wcId = context.product.workCenterId?.trim();
-            const matId = context.product.materialId?.trim();
-            if (wcId && matId) {
-                query.where`workCenterId = ${wcId} or materialId = ${matId}`;
-            } else if (wcId) {
-                query.where`workCenterId = ${wcId}`;
-            } else if (matId) {
-                query.where`materialId = ${matId}`;
-            }
-            const row = await cds.run(query).catch((err: any) => {
-                LOG.warn(`[FmeaRegister query] Không thể truy vấn bảng: ${err.message}`);
-                return null;
-            });
-            if (row) {
-                context.fmea = {
-                    fmeaId: String(row.fmeaId ?? ''),
-                    description: String(row.description ?? ''),
-                    workCenterId: row.workCenterId ? String(row.workCenterId) : null,
-                    materialId: row.materialId ? String(row.materialId) : null,
-                };
-                LOG.info(`[FmeaRegister] Đã gán FMEA ${context.fmea.fmeaId} cho phân xưởng ${context.product.workCenterId}.`);
-            }
+        if (context.risk) return;
+        const risks = await cds.run(SELECT.from('cnma.proresolve.RiskRegister').where({ equipmentClass }));
+        const matching = (Array.isArray(risks) ? risks : [])
+            .filter((r: Record<string, unknown>) => !r.departmentId || r.departmentId === departmentId);
+        // Several entries: choosing one would be a guess.
+        if (matching.length === 1) {
+            context.risk = {
+                riskId: String(matching[0].riskId ?? ''),
+                description: String(matching[0].description ?? ''),
+                equipmentClass,
+            };
+        } else if (matching.length > 1) {
+            context.gaps.push(`Sổ rủi ro có ${matching.length} mục cho loại thiết bị này; người phụ trách cần chọn mục liên quan.`);
         }
-    } catch (e: any) {
-        LOG.warn(`[enrichFromDatabase] Bổ trợ dữ liệu từ DB thất bại: ${e.message}`);
+    } catch (error) {
+        LOG.warn(`Không bổ sung được dữ liệu từ CSDL: ${error instanceof Error ? error.message : error}`);
     }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
+/** Facts, the blind check and the precedents: everything the steps are written from. */
+async function prepare(raw: unknown) {
+    const context = mapCase(raw);
+    // The register entry added below is reference data, not this case's answer,
+    // so it must not be masked out of the blind evidence.
+    const recordedRisk = context.risk;
+    await enrichFromDatabase(context);
+
+    const [{ analysis: independent, tokens }, perStep] = await Promise.all([
+        diagnoseIndependently({ ...context, risk: recordedRisk }),
+        findPrecedentsByStep(context, raw).catch((error: unknown) => {
+            const reason = error instanceof Error ? error.message : String(error);
+            LOG.warn(`Tìm tiền lệ thất bại, viết báo cáo không có tiền lệ: ${reason}`);
+            return emptyPerStepPrecedents(`Không tìm được tiền lệ: ${reason}`);
+        }),
+    ]);
+    return { context, enrichment: deriveFacts(context), independent, perStep, tokens };
+}
+
+/** `provider` is what `Reports.aiProvider` records; 'mock' must be shown as MOCK. */
+export type AnalyzeOutcomeWithProvider = AnalyzeOutcome & { provider: string };
+
+async function run(
+    raw: unknown,
+    started: number,
+    onStepComplete?: StepCompleteCallback,
+    initialCompleted?: Map<string, DisciplineDraft>,
+    targetCodes?: readonly DisciplineCode[],
+): Promise<AnalyzeOutcomeWithProvider> {
+    const { context, enrichment, independent, perStep, tokens } = await prepare(raw);
+    LOG.info(`Sự cố ${context.incidentId}: ${context.sources.length} nguồn, ${context.gaps.length} khoảng trống dữ liệu`);
+
+    const generated = await generateReportProgressive(
+        context, enrichment, independent, perStep, onStepComplete, initialCompleted, targetCodes,
+    );
+
+    const provider = chatProviderName();
+    const analyzeModel = provider === 'mock' ? 'mock' : await resolveModel(ACTIVITY_ANALYZE);
+
+    const runtime = Object.fromEntries(generated.result.disciplines.flatMap((discipline) => {
+        const config = generated.configs[discipline.code];
+        if (!config?.formSchema) return [];
+        const violations = validateFlexibleResult(discipline, config, generated.inputs[discipline.code] ?? {});
+        return [[discipline.code, {
+            resultJson: JSON.stringify(discipline.data ?? {}),
+            formSchemaJson: JSON.stringify(config.formSchema),
+            validationJson: JSON.stringify({ version: 1, violations, inputDiagnostics: generated.diagnostics[discipline.code] ?? [], repairs: generated.repairs }),
+            configVersion: config.configVersion,
+        }]];
+    }));
+
+    return {
+        context,
+        result: generated.result,
+        independent,
+        provider,
+        // Parsing is done by code.
+        models: { parse: 'code', analyze: analyzeModel },
+        precedents: perStep,
+        tokensUsed: tokens + generated.tokens,
+        durationMs: Date.now() - started,
+        repairs: generated.repairs,
+        runtime,
+    };
+}
 
 /**
- * Chạy trọn pipeline trên một payload Golden Dataset.
+ * Runs the whole pipeline on an `IncidentPayload`.
  *
- * @throws {PipelineError} 400 khi payload hỏng, 502 khi model trả về thứ không dùng được
+ * @throws {PipelineError} 400 for an unusable payload, 502 when the model fails or answers garbage
  */
 export async function analyze(
     rawJson: string,
     onStepComplete?: StepCompleteCallback,
-): Promise<AnalyzeOutcome> {
+): Promise<AnalyzeOutcomeWithProvider> {
     const started = Date.now();
 
     let raw: unknown;
     try {
         raw = JSON.parse(rawJson);
-    } catch (e: any) {
-        throw new PipelineError(`Payload không phải JSON hợp lệ: ${e.message}`, 400);
+    } catch (e) {
+        throw new PipelineError(`Dữ liệu không phải JSON hợp lệ: ${e instanceof Error ? e.message : e}`, 400);
     }
 
-    // ── Chặn sớm ──
-    const issues = validateDataset(raw);
-    const blocking = blockingIssues(issues);
+    const blocking = blockingIssues(validateDataset(raw));
     if (blocking.length) {
-        throw new PipelineError(
-            `Dataset vi phạm ${blocking.length} ràng buộc toàn vẹn.`,
-            400,
-            blocking.map((i) => `[${i.constraintId}] ${i.message}`),
-        );
+        throw new PipelineError('Hồ sơ không dùng được để phân tích.', 400, blocking.map((i) => i.message));
     }
-    const warnings = qualityIssues(issues);
-    if (warnings.length) {
-        LOG.info(`Dataset có ${warnings.length} vấn đề chất lượng - chuyển cho model làm ngữ cảnh.`);
-    }
-
-    // ── Facts ──
-    const context = mapCase(raw);
-    for (const w of warnings) context.gaps.push(`${w.constraintId}: ${w.message}`);
-
-    // Bổ trợ dữ liệu từ CDS database (lịch sử kiểm tra lô InspectionLots cho D2 & FmeaRegister cho D7)
-    await enrichFromDatabase(context);
-
-    LOG.info(
-        `Case ${context.notificationId} (${context.origin}) - ` +
-        `${context.fiveWhy.length} bước 5-Why, ${context.gaps.length} lỗ hổng dữ liệu`,
-    );
-
-    // ── AI ──
-    const phase = async <T>(name: string, fn: () => Promise<T>): Promise<T> => {
-        const t = Date.now();
-        try { return await fn(); } finally { LOG.info(`[phase] ${name}: ${Date.now() - t}ms`); }
-    };
-
-    const [
-        { enrichment, tokens: parseTokens },
-        { analysis: independent, tokens: diagnoseTokens },
-        perStep,
-    ] = await Promise.all([
-        phase('parse', () => enrichContext(raw, context)),
-        phase('diagnose', () => diagnoseIndependently(context)),
-        phase('precedents', () => findPrecedents(context, raw)).catch((e: any) => {
-            LOG.warn(`Tìm tiền lệ thất bại, viết báo cáo không có tiền lệ: ${e.message}`);
-            return emptyPerStepPrecedents();
-        }),
-    ]);
-    const precedents = perStep.union;
-
-    const {
-        result,
-        tokens: analyzeTokens,
-        configs: runtimeConfigs,
-        inputs: runtimeInputs,
-        diagnostics: inputDiagnostics,
-        repairs,
-    } = onStepComplete
-        ? await phase('analyze', () => generateReportProgressive(context, enrichment, independent, perStep, onStepComplete))
-        : await phase('analyze', () => generateReport(context, enrichment, independent, perStep));
-
-    const [parseModel, analyzeModel] = await Promise.all([
-        resolveModel(ACTIVITY_PARSE),
-        resolveModel(ACTIVITY_ANALYZE),
-    ]);
-
-    const runtime = Object.fromEntries(result.disciplines.flatMap((discipline) => {
-        const config = runtimeConfigs[discipline.code];
-        if (!config?.formSchema) return [];
-        const violations = validateFlexibleResult(discipline, config, runtimeInputs[discipline.code] ?? {});
-        return [[discipline.code, {
-            resultJson: JSON.stringify(discipline.data ?? {}),
-            formSchemaJson: JSON.stringify(config.formSchema),
-            validationJson: JSON.stringify({ version: 1, violations, inputDiagnostics: inputDiagnostics[discipline.code] ?? [], repairs }),
-            configVersion: config.configVersion,
-        }]];
-    }));
-
-    return {
-        context,
-        result,
-        independent,
-        models: { parse: parseModel, analyze: analyzeModel },
-        precedents: perStep,
-        tokensUsed: parseTokens + diagnoseTokens + analyzeTokens,
-        durationMs: Date.now() - started,
-        repairs,
-        runtime,
-    };
+    return run(raw, started, onStepComplete);
 }
 
-/**
- * Phân tích lại các bước downstream (D5..D8) dựa trên các bước trước đó (D1..D4) đã có và đã sửa.
- */
+/** Regenerates `fromStep` and the steps after it; earlier (edited) steps are inputs. */
 export async function analyzeDownstreamReport(
     raw: unknown,
     existingDisciplines: Array<{ code: string; title?: string; summary?: string; content?: string; actionItems?: string; sources?: string; confidence?: number; dataBacked?: boolean; resultJson?: string }>,
     fromStep: DisciplineCode = 'D5',
     onStepComplete?: StepCompleteCallback,
-): Promise<AnalyzeOutcome> {
-    const started = Date.now();
+): Promise<AnalyzeOutcomeWithProvider> {
     const fromIndex = STEP_CODES.indexOf(fromStep);
     const downstreamCodes: readonly DisciplineCode[] = fromIndex >= 0 ? STEP_CODES.slice(fromIndex) : (['D5', 'D6', 'D7', 'D8'] as const);
-    const priorCodes: readonly DisciplineCode[] = fromIndex >= 0 ? STEP_CODES.slice(0, fromIndex) : (['D1', 'D2', 'D3', 'D4'] as const);
+    const priorCodes: readonly string[] = fromIndex >= 0 ? STEP_CODES.slice(0, fromIndex) : ['D1', 'D2', 'D3', 'D4'];
 
     const initialCompleted = new Map<string, DisciplineDraft>();
     for (const row of existingDisciplines) {
-        if ((priorCodes as readonly string[]).includes(row.code)) {
-            const code = row.code as DisciplineCode;
-            let data = {};
-            try { data = JSON.parse(row.resultJson || '{}'); } catch { }
-            initialCompleted.set(code, {
-                code,
-                sequence: STEP_CODES.indexOf(code) + 1,
-                title: row.title ?? DISCIPLINE_TITLES[code] ?? '',
-                summary: row.summary ?? '',
-                content: row.content ?? '',
-                actionItems: typeof row.actionItems === 'string' ? JSON.parse(row.actionItems || '[]') : (Array.isArray(row.actionItems) ? row.actionItems : []),
-                sources: typeof row.sources === 'string' ? JSON.parse(row.sources || '[]') : (Array.isArray(row.sources) ? row.sources : []),
-                confidence: typeof row.confidence === 'number' ? row.confidence : 0.8,
-                dataBacked: typeof row.dataBacked === 'boolean' ? row.dataBacked : true,
-                data,
-            });
-        }
+        if (!priorCodes.includes(row.code)) continue;
+        const code = row.code as DisciplineCode;
+        let data = {};
+        try { data = JSON.parse(row.resultJson || '{}'); } catch { /* keep the step without structured data */ }
+        initialCompleted.set(code, {
+            code,
+            sequence: STEP_CODES.indexOf(code) + 1,
+            title: row.title ?? DISCIPLINE_TITLES[code] ?? '',
+            summary: row.summary ?? '',
+            content: row.content ?? '',
+            actionItems: typeof row.actionItems === 'string' ? JSON.parse(row.actionItems || '[]') : (Array.isArray(row.actionItems) ? row.actionItems : []),
+            sources: typeof row.sources === 'string' ? JSON.parse(row.sources || '[]') : (Array.isArray(row.sources) ? row.sources : []),
+            confidence: typeof row.confidence === 'number' ? row.confidence : 0,
+            dataBacked: typeof row.dataBacked === 'boolean' ? row.dataBacked : false,
+            data,
+        });
     }
 
-    const context = mapCase(raw);
-
-    // Cùng một bổ trợ như `analyze`. Thiếu dòng này thì mọi lần chạy lại downstream
-    // âm thầm mất lịch sử kiểm tra lô của D2 và liên kết FMEA của D7 — báo cáo chạy
-    // lại nghèo dữ liệu hơn báo cáo chạy lần đầu, mà không có cảnh báo nào.
-    await enrichFromDatabase(context);
-
-    const [
-        { enrichment, tokens: parseTokens },
-        { analysis: independent, tokens: diagnoseTokens },
-        perStep,
-    ] = await Promise.all([
-        enrichContext(raw, context),
-        diagnoseIndependently(context),
-        // `findPrecedents` chọn engine: graph hay chấm điểm. Mặc định là chấm
-        // điểm, nên tới khi có người bật `GraphRetrievalSettings.engine = 'graph'`
-        // thì đây vẫn là đúng lời gọi cũ đi qua thêm một lớp mỏng.
-        findPrecedents(context, raw).catch(() => emptyPerStepPrecedents()),
-    ]);
-
-    const {
-        result,
-        tokens: analyzeTokens,
-        configs: runtimeConfigs,
-        inputs: runtimeInputs,
-        diagnostics: inputDiagnostics,
-        repairs,
-    } = await generateReportProgressive(
-        context,
-        enrichment,
-        independent,
-        perStep,
-        onStepComplete,
-        initialCompleted,
-        downstreamCodes,
-    );
-
-    const [parseModel, analyzeModel] = await Promise.all([
-        resolveModel(ACTIVITY_PARSE),
-        resolveModel(ACTIVITY_ANALYZE),
-    ]);
-
-    const runtime = Object.fromEntries(result.disciplines.flatMap((discipline) => {
-        const config = runtimeConfigs[discipline.code];
-        if (!config?.formSchema) return [];
-        const violations = validateFlexibleResult(discipline, config, runtimeInputs[discipline.code] ?? {});
-        return [[discipline.code, {
-            resultJson: JSON.stringify(discipline.data ?? {}),
-            formSchemaJson: JSON.stringify(config.formSchema),
-            validationJson: JSON.stringify({ version: 1, violations, inputDiagnostics: inputDiagnostics[discipline.code] ?? [], repairs }),
-            configVersion: config.configVersion,
-        }]];
-    }));
-
-    return {
-        context,
-        result,
-        independent,
-        models: { parse: parseModel, analyze: analyzeModel },
-        precedents: perStep,
-        tokensUsed: parseTokens + diagnoseTokens + analyzeTokens,
-        durationMs: Date.now() - started,
-        repairs,
-        runtime,
-    };
+    return run(raw, Date.now(), onStepComplete, initialCompleted, downstreamCodes);
 }

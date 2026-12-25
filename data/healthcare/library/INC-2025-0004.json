@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0004",
+  "symptomShortText": "Kết quả từ máy sinh hóa A03 không chuyển về hệ thống thông tin xét nghiệm",
+  "description": "Máy vẫn phân tích nhưng kết quả dồn lại trên máy, không hiện trên hệ thống thông tin xét nghiệm.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-02-25",
+  "completionDate": "2025-03-07",
+  "referenceNumber": "PBSC-2025-0004",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A03",
+    "name": "Máy sinh hóa A03",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-450 (giả lập)",
+    "location": "Phòng máy sinh hóa 2"
+  },
+  "incidentType": {
+    "code": "IT-INTERFACE",
+    "text": "Gián đoạn kết nối dữ liệu"
+  },
+  "errorCode": "IF-COM-02",
+  "operationalImpact": {
+    "description": "Phải nhập đối chiếu kết quả thủ công",
+    "affectedCount": 41,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A03",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A03 (LAB-A03)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm phát hiện: 25/02/2025 10:20\nThời điểm gửi báo cáo: 25/02/2025 10:28\nMô tả: Khoa nhận phản ánh chưa thấy kết quả trên hệ thống trong khi máy đã chạy xong.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị LAB-A03",
+      "text": "Nhật ký thiết bị LAB-A03 ngày 25/02/2025\n25/02/2025 09:50 Cảnh báo phần mềm trung gian: dung lượng đĩa còn 1 %\n25/02/2025 10:05 IF-COM-02 Mất xác nhận từ phần mềm trung gian, ngừng truyền kết quả\n25/02/2025 11:30 Công nghệ thông tin xóa log cũ trên máy chủ trung gian\n25/02/2025 12:10 Kết nối khôi phục, truyền bù kết quả tồn",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra máy chủ trung gian",
+      "text": "Ổ đĩa đầy do tệp log tích lũy từ khi cài đặt.\nKhông có chính sách xoay vòng log và không có cảnh báo dung lượng gửi tới công nghệ thông tin.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "Sau 2 tháng, dung lượng trống giữ trên 60 %, không mất kết nối do đầy đĩa.\nNgười xác minh: Chuyên viên QLCL 1, ngày 07/03/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-02-25T10:05:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-03-07T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-02-25T10:20:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-03-07T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-02-25T10:28:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-03-07T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-02-25T12:10:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-03-07T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "LAB-A03",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-03-07T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Dung lượng đĩa trống máy chủ trung gian",
+      "reading": "1",
+      "lowerLimit": 20,
+      "upperLimit": null,
+      "uom": "%",
+      "result": "Fail",
+      "equipmentId": "LAB-A03"
+    },
+    {
+      "checkItem": "Cáp mạng và cổng kết nối máy",
+      "reading": "Tín hiệu tốt",
+      "lowerLimit": null,
+      "upperLimit": null,
+      "uom": null,
+      "result": "Pass",
+      "equipmentId": "LAB-A03"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Method",
+      "description": "Máy chủ phần mềm trung gian không có chính sách xoay vòng log và cảnh báo dung lượng",
+      "metricValue": "Đĩa còn 1 %",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Machine",
+      "description": "Cổng kết nối trên máy phân tích hỏng",
+      "metricValue": "Tín hiệu tốt",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao kết quả không chuyển về?",
+      "answer": "Phần mềm trung gian ngừng nhận dữ liệu.",
+      "evidenceCitation": "sources.S2"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao ngừng nhận?",
+      "answer": "Ổ đĩa máy chủ đầy.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 3,
+      "question": "Vì sao ổ đĩa đầy mà không biết trước? (nguyên nhân gốc)",
+      "answer": "Không có xoay vòng log và cảnh báo dung lượng.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Nhập đối chiếu kết quả thủ công với hai người kiểm tra chéo",
+      "status": "Completed",
+      "taskProcessor": "KTV Hóa sinh 1",
+      "plannedEndDate": "2025-02-25",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Cấu hình xoay vòng log 30 ngày trên máy chủ trung gian",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-03-07",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Thêm cảnh báo dung lượng dưới 20 % gửi tới nhóm công nghệ thông tin",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-03-07",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-BIO-01",
+      "partnerName": "KTV Hóa sinh 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-IT-01",
+      "partnerName": "Chuyên viên CNTT 1",
+      "functionTitle": "Chuyên viên công nghệ thông tin",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Mất truyền kết quả của mọi xét nghiệm trên LAB-A03",
+    "isNot": "Máy không dùng phần mềm trung gian này vẫn truyền bình thường",
+    "notes": null
+  },
+  "riskLink": {
+    "riskId": "RSK-IT-01",
+    "description": "Gián đoạn truyền kết quả giữa thiết bị và hệ thống thông tin xét nghiệm"
+  },
+  "lessonsLearned": {
+    "whatWorked": "Truyền bù kết quả từ bộ nhớ máy hoạt động tốt",
+    "whatDidnt": "Cảnh báo đĩa đầy chỉ hiện trên máy chủ, không ai nhìn thấy"
+  }
+}

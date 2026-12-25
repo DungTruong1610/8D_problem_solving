@@ -7,31 +7,30 @@ export const HISTORICAL_CASES = 'cnma.proresolve.HistoricalCases';
 export const HISTORICAL_TEAM = 'cnma.proresolve.HistoricalTeamMembers';
 export const HISTORICAL_ACTIONS = 'cnma.proresolve.HistoricalActions';
 
-/** Trạng thái SAP được coi là "đã đóng" — chỉ những case này mới làm tiền lệ được. */
+/** Chỉ hồ sơ đã đóng mới làm tiền lệ được. */
 const CLOSED_STATUSES = ['Completed', 'Closed'];
 
 export interface CandidateRow extends ScorableCase {
     ID: string;
-    notificationId: string;
+    incidentId: string;
     /** Payload đã làm phẳng, dạng chuỗi. `findPrecedents` parse thành `attributes`. */
     attributesJson: string | null;
     /** Đoạn văn đã ghép lúc nạp kho — tầng re-rank đưa nó cho model đọc. */
     searchText: string | null;
-    origin: string | null;
     symptomShortText: string | null;
-    sapStatus: string | null;
+    recordStatus: string | null;
     completionDate: string | null;
-    workCenterDesc: string | null;
-    materialDesc: string | null;
+    departmentName: string | null;
+    equipmentId: string | null;
+    equipmentName: string | null;
+    downtimeMinutes: number | null;
     rootCauseCategory: string | null;
-    quantityExtent: string | null;
-    copqEur: number | null;
-    fmeaId: string | null;
+    riskId: string | null;
 }
 
 export interface TeamMemberRow {
     caseId: string;
-    notificationId: string;
+    incidentId: string;
     partnerId: string;
     partnerName: string;
     functionTitle: string;
@@ -42,7 +41,7 @@ export interface TeamMemberRow {
 
 export interface ActionRow {
     caseId: string;
-    notificationId: string;
+    incidentId: string;
     lineNo: number;
     actionType: string;
     actionText: string;
@@ -50,37 +49,25 @@ export interface ActionRow {
 }
 
 const CANDIDATE_COLUMNS = [
-    'ID', 'notificationId', 'origin', 'symptomShortText', 'sapStatus', 'completionDate',
-    'quantityExtent', 'workCenterId', 'workCenterDesc', 'defectCode', 'defectText',
-    'defectKeywords', 'materialId', 'materialDesc', 'materialFamily',
-    'rootCauseCategory', 'copqEur', 'fmeaId',
+    'ID', 'incidentId', 'symptomShortText', 'recordStatus', 'completionDate',
+    'departmentId', 'departmentName', 'incidentTypeCode', 'incidentTypeText', 'incidentKeywords',
+    'errorCode', 'equipmentId', 'equipmentName', 'equipmentClass', 'equipmentModel',
+    'downtimeMinutes', 'rootCauseCategory', 'riskId',
     // Vector nặng (~30 KB mỗi dòng). Vẫn phải lấy vì cosine tính trong TS —
     // đây là cái giá của việc chạy được cả trên SQLite lẫn HANA.
     'embedding', 'embeddingModel', 'searchText',
-    // Payload đã làm phẳng — nguồn của mọi tiêu chí trỏ vào đường dẫn SAP thay
+    // Payload đã làm phẳng — nguồn của mọi tiêu chí trỏ vào đường dẫn payload thay
     // vì một cột. Không lấy thì các tiêu chí đó lặng lẽ ăn 0 điểm.
     'attributesJson',
 ];
 
-/**
- * Điểm tối đa một case có thể đạt mà KHÔNG trùng khoá nào — tức là phần bộ lọc
- * SQL không nhìn thấy được.
- *
- * Hai nguồn:
- *   trùng từ khoá  HANA có `CONTAINS`, SQLite không. Viết hai nhánh SQL cho một
- *                  bộ lọc là đổi tính đúng đắn lấy tốc độ ở sai chỗ.
- *   ngữ nghĩa      cosine không lọc được bằng `WHERE` ở bất kỳ DB nào. Và đây
- *                  CHÍNH LÀ lý do tiêu chí ngữ nghĩa tồn tại: tìm ra case mà cả
- *                  ba khoá đều khác. Lọc theo khoá trước sẽ loại đúng những case
- *                  nó sinh ra để tìm.
- *
- * Con số này ≥ ngưỡng ⇒ bộ lọc SQL không còn an toàn, phải quét toàn bộ.
- */
+/** Cột khớp-bằng có index, lọc được bằng `WHERE`. */
 const SQL_FILTERABLE_COLUMNS = new Set([
-    'workCenterId',
-    'defectCode',
-    'materialId',
-    'materialFamily',
+    'departmentId',
+    'incidentTypeCode',
+    'errorCode',
+    'equipmentClass',
+    'equipmentModel',
 ]);
 
 /**
@@ -90,7 +77,7 @@ const SQL_FILTERABLE_COLUMNS = new Set([
  * Ba nguồn:
  *   trùng từ khoá  HANA có `CONTAINS`, SQLite không.
  *   ngữ nghĩa      cosine không lọc được bằng `WHERE` ở bất kỳ DB nào.
- *   đường dẫn SAP  nằm trong `attributesJson`, không có cột riêng trong bảng.
+ *   đường dẫn payload  nằm trong `attributesJson`, không có cột riêng trong bảng.
  *
  * Con số này ≥ ngưỡng ⇒ bộ lọc SQL không còn an toàn, phải quét toàn bộ.
  */
@@ -134,8 +121,8 @@ export async function fetchCandidates(
     let q = SELECT.from(HISTORICAL_CASES).columns(...CANDIDATE_COLUMNS);
 
     // Case đang xử lý luôn tự khớp tuyệt đối — loại là luật đúng/sai, không phải tuỳ chọn.
-    q = q.where({ notificationId: { '<>': current.notificationId } });
-    if (opts.closedOnly) q = q.and({ sapStatus: { in: CLOSED_STATUSES } });
+    q = q.where({ incidentId: { '<>': current.incidentId } });
+    if (opts.closedOnly) q = q.and({ recordStatus: { in: CLOSED_STATUSES } });
 
     const run = async (key: string, build: () => any): Promise<CandidateRow[]> => {
         const hit = cache?.get(key);
@@ -155,9 +142,7 @@ export async function fetchCandidates(
         return run(`all:${opts.closedOnly}`, () => q);
     }
 
-    // Mỗi cột khớp-bằng của tiêu chí đang bật thành một vế OR. `materialFamily`
-    // phải có mặt: trùng từ khoá (+2) cộng cùng họ vật tư (+1) là vừa đúng
-    // ngưỡng 3, và vế đó chỉ vào được qua cột này.
+    // Mỗi cột khớp-bằng của tiêu chí đang bật thành một vế OR.
     const orFields = new Set<string>();
     for (const c of criteria) {
         if (!c.enabled) continue;

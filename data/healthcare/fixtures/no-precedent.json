@@ -1,0 +1,85 @@
+{
+  "$expect": {
+    "description": "Loại thiết bị và loại sự cố chưa có trong kho. Phải nói rõ không có tiền lệ, không trích dẫn case nào.",
+    "downtimeMinutes": null,
+    "downtimeReason": "missing-restore",
+    "conflicts": [],
+    "precedentIds": []
+  },
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2026-0915",
+  "symptomShortText": "Hệ thống vi sinh ID01 mới đưa vào sử dụng ngừng nhận khay, cửa nạp không đóng khít",
+  "description": "Thiết bị mới, chưa có lịch sử sự cố. Chưa có nhật ký máy và chưa kiểm tra thiết bị.",
+  "recordStatus": "Open",
+  "severity": "Medium",
+  "foundDate": "2026-12-23",
+  "completionDate": null,
+  "referenceNumber": "PBSC-2026-0915",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-MIC",
+    "name": "Khoa Vi sinh"
+  },
+  "equipment": {
+    "equipmentId": "MIC-ID01",
+    "name": "Hệ thống vi sinh ID01",
+    "equipmentClass": "microbiology-system",
+    "model": "MB-Auto 60 (giả lập)",
+    "location": "Phòng định danh"
+  },
+  "incidentType": {
+    "code": "EQ-DAMAGE",
+    "text": "Hư hỏng vật lý"
+  },
+  "errorCode": "MB-DR-07",
+  "operationalImpact": {
+    "description": "Chưa xác định số mẫu bị ảnh hưởng",
+    "affectedCount": null,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố MIC-ID01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Hệ thống vi sinh ID01 (MIC-ID01)\nKhoa: Khoa Vi sinh. Người báo: KTV Vi sinh 1\nHệ thống dừng nhận khay lúc: 09:30 ngày 23/12/2026\nThời điểm gửi báo cáo: 09:45\nMô tả: Cửa nạp khay không đóng khít, màn hình báo MB-DR-07. Chưa có thời điểm khôi phục.",
+      "origin": "manual",
+      "recordedBy": "KTV Vi sinh 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S1",
+      "field": "stoppedAt",
+      "value": "2026-12-23T09:30:00+07:00",
+      "locator": "dòng 4",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2026-12-23T09:45:00+07:00",
+      "locator": "dòng 5",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "MIC-ID01",
+      "locator": "dòng 2",
+      "status": "recorded"
+    }
+  ],
+  "checks": [],
+  "responsibility": {
+    "reportedBy": "KTV Vi sinh 1",
+    "coordinator": "Kỹ sư thiết bị 2",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Vi sinh"
+  }
+}

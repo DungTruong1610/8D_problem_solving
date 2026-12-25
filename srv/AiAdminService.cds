@@ -71,7 +71,7 @@ service AiAdminService {
      *
      * Mở đủ CREATE/UPDATE/DELETE: `scoring.ts` không hard-code danh sách tiêu
      * chí, nó chạy theo `matchType` + `sourceField` đọc từ đây. Nên một bước mới
-     * do admin thêm — ví dụ so `batchId` bằng `exact` — chạy được ngay mà không
+     * do admin thêm — ví dụ so `location` bằng `exact` — chạy được ngay mà không
      * cần đụng code.
      *
      * Giới hạn thật nằm ở `matchType`: chỉ `exact`, `keyword` và `cosine` có
@@ -92,43 +92,6 @@ service AiAdminService {
         { grant: 'UPDATE', to: ['admin', 'Admin'] }
     ]
     entity RetrievalSettings as projection on ns.RetrievalSettings;
-
-    /**
-     * Engine truy hồi đang chạy. Đúng một dòng, khoá 'GLOBAL'.
-     *
-     * ── Vì sao entity này phải nằm CẠNH các entity chấm điểm ở trên ──
-     * Khi `engine = 'graph'`, toàn bộ `SimilarityCriteria`, `RetrievalSettings`,
-     * `RetrievalProfiles`, `ProfileCriteria` và `StepRetrievalBindings` KHÔNG còn
-     * tác dụng gì: engine graph không đọc một dòng nào trong số đó, và cũng không
-     * gọi embedding. Admin vẫn sửa được, vẫn thấy "đã lưu", và kết quả không đổi.
-     *
-     * Đó là kiểu sai tệ nhất mà một màn hình cấu hình có thể mắc, nên màn hình
-     * PHẢI đọc entity này và nói ra điều đó. Đặt nó ở đây, ngay giữa những entity
-     * mà nó vô hiệu hoá, để không ai thêm màn hình mới mà quên mất.
-     */
-    @restrict: [
-        { grant: 'READ',   to: ['admin', 'Admin'] },
-        { grant: 'UPDATE', to: ['admin', 'Admin'] }
-    ]
-    entity GraphRetrievalSettings as projection on ns.GraphRetrievalSettings;
-
-    /**
-     * Trọng số graph theo từng bước D. Tám dòng, D1…D8.
-     *
-     * Chỉ có tác dụng khi `GraphRetrievalSettings.engine = 'graph'` — quan hệ
-     * ngược lại chính xác với các entity chấm điểm ở trên. Xoá một dòng ⇒ bước đó
-     * rơi về hằng số trong `graph/stepProfiles.ts`, không phải mất cấu hình.
-     *
-     * Ràng buộc mà UI nên chặn tại chỗ nhập: `wKeywords` phải NHỎ HƠN `minScore`.
-     * Vi phạm thì backend từ chối cả dòng và dùng mặc định (xem
-     * `normalizeStepParams`), vì để lọt nghĩa là một từ khoá chung tự nó đủ điểm
-     * làm tiền lệ — đúng lỗi R3 mà cả đợt này sinh ra để đóng.
-     */
-    @restrict: [
-        { grant: 'READ',   to: ['admin', 'Admin'] },
-        { grant: 'UPDATE', to: ['admin', 'Admin'] }
-    ]
-    entity GraphStepParams as projection on ns.GraphStepParams;
 
     /**
      * Prompt của từng bước D. Để trống `systemPrompt`/`userTemplate` nghĩa là
@@ -178,7 +141,7 @@ service AiAdminService {
     entity StepRetrievalBindings as projection on ns.StepRetrievalBindings;
 
     /**
-     * Mọi field SAP gửi lên, quét từ payload thật trong kho — nguồn của panel
+     * Mọi field của payload, quét từ payload thật trong kho — nguồn của panel
      * trái trên trang Object Schema.
      *
      * Là function chứ không entity: đây là kết quả suy ra từ dữ liệu, không phải
@@ -252,24 +215,4 @@ service AiAdminService {
      */
     @requires: ['admin', 'Admin']
     action resetRetrievalConfig(scope : String) returns String;
-
-    /**
-     * Trọng số graph đang THỰC SỰ chạy, kèm lý do nếu một dòng bị từ chối.
-     *
-     * ── Vì sao màn hình không tự kiểm được ──
-     * `normalizeStepParams` từ chối cả dòng khi `wKeywords >= minScore` hoặc
-     * `wRerank >= minScore`, rồi im lặng dùng mặc định — chỉ còn lại một dòng
-     * WARN trong log server. Admin thấy "đã lưu", thấy con số mình vừa gõ nằm
-     * yên trong ô, và tin rằng hệ thống đang chạy bằng con số đó. Không phải.
-     *
-     * Màn hình chép lại luật kiểm ở phía client thì hai bản sẽ lệch nhau lúc nào
-     * không biết, và triệu chứng đúng bằng triệu chứng đang muốn chữa. Nên câu
-     * trả lời phải đến từ chính hàm đang quyết định.
-     *
-     * Trả JSON: `{ engine, steps: [{ stepCode, accepted, violation, effective }] }`.
-     * `effective` là profile đang chạy — bằng dòng đã lưu khi `accepted`, bằng
-     * hằng số trong `graph/stepProfiles.ts` khi không.
-     */
-    @requires: ['admin', 'Admin']
-    function graphStepDiagnostics() returns String;
 }

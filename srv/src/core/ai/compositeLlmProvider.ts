@@ -23,12 +23,15 @@ import type {
 
 export class CompositeLlmProvider implements LlmProvider {
   public readonly name: string;
+  /** The provider that writes text; reports are labelled with it. */
+  public readonly chatName: string;
 
   constructor(
     private readonly chat: LlmProvider,
     private readonly embeddings: LlmProvider,
   ) {
     this.name = `composite(${chat.name}+${embeddings.name})`;
+    this.chatName = chat.name;
   }
 
   public complete(messages: CanonicalMessage[], config?: AIConfig): Promise<AIResponse> {

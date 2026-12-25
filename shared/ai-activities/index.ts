@@ -55,7 +55,7 @@ export const EIGHTD_ACTIVITIES: AiActivity[] = [
     },
     {
         key: 'analyzeDefect',
-        label: 'Analyse defect',
+        label: 'Analyse incident',
         description:
             'Reason over the parsed data to find the cause. This is the step that needs the strongest model - get it wrong and everything downstream is worthless.',
         budgetKey: 'analyzeDefectThinkingBudget',

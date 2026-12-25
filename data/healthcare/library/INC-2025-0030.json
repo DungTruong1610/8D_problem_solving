@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2025-0030",
+  "symptomShortText": "Máy miễn dịch I02 lỗi trạm rửa do dung dịch đệm pha sai tỷ lệ",
+  "description": "Trạm rửa tạo nhiều bọt, cóng bị loại.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-12-02",
+  "completionDate": "2025-12-15",
+  "referenceNumber": "PBSC-2025-0030",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-IMM",
+    "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+    "equipmentId": "IMM-I02",
+    "name": "Máy miễn dịch I02",
+    "equipmentClass": "immunoassay-analyzer",
+    "model": "IA-1200 (giả lập)",
+    "location": "Phòng miễn dịch"
+  },
+  "incidentType": {
+    "code": "EQ-ERROR",
+    "text": "Báo lỗi lặp lại"
+  },
+  "errorCode": "E-WSH-07",
+  "operationalImpact": {
+    "description": "Chạy lại mẫu miễn dịch",
+    "affectedCount": 13,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố IMM-I02",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy miễn dịch I02 (IMM-I02)\nKhoa: Khoa Miễn dịch. Người báo: KTV Miễn dịch 1\nThời điểm phát hiện: 02/12/2025 10:41\nThời điểm gửi báo cáo: 02/12/2025 10:50\nMô tả: Bình đệm rửa mới nạp, sau đó máy tạo bọt và báo lỗi trạm rửa.",
+      "origin": "manual",
+      "recordedBy": "KTV Miễn dịch 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký thiết bị IMM-I02",
+      "text": "Nhật ký thiết bị IMM-I02 ngày 02/12/2025\n02/12/2025 10:20 Nạp bình dung dịch đệm rửa mới pha\n02/12/2025 10:40 E-WSH-07 Lỗi trạm rửa, dừng nạp mẫu\n02/12/2025 11:30 Xả, thay bằng dung dịch pha đúng tỷ lệ\n02/12/2025 12:05 Kiểm tra trạm rửa và nội kiểm đạt",
+      "origin": "import",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "maintenance-record",
+      "title": "Biên bản kiểm tra dung dịch đệm",
+      "text": "Dung dịch đệm đậm đặc được pha với thể tích nước bằng một nửa yêu cầu.\nNhãn bình không ghi tỷ lệ pha, người pha, thời điểm pha.",
+      "origin": "manual",
+      "recordedBy": "Kỹ sư thiết bị 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "inspection-report",
+      "title": "Biên bản xác minh hiệu quả",
+      "text": "20 lần pha có nhãn tỷ lệ và người kiểm tra, không lỗi trạm rửa.\nNgười xác minh: Chuyên viên QLCL 1, ngày 15/12/2025.",
+      "origin": "manual",
+      "recordedBy": "Chuyên viên QLCL 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2025-12-02T10:40:00+07:00",
+      "locator": "dòng 3",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2025-12-02T10:41:00+07:00",
+      "locator": "dòng 4",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2025-12-02T10:50:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2025-12-02T12:05:00+07:00",
+      "locator": "dòng 5",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-15T15:00:00+07:00"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": "IMM-I02",
+      "locator": "dòng 2",
+      "status": "confirmed",
+      "confirmedBy": "Kỹ sư thiết bị 1",
+      "confirmedAt": "2025-12-15T15:00:00+07:00"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Độ dẫn điện dung dịch đệm rửa đã pha",
+      "reading": "31",
+      "lowerLimit": 13,
+      "upperLimit": 17,
+      "uom": "mS/cm",
+      "result": "Fail",
+      "equipmentId": "IMM-I02"
+    },
+    {
+      "checkItem": "Thể tích dư trong cóng sau rửa",
+      "reading": "29",
+      "lowerLimit": null,
+      "upperLimit": 10,
+      "uom": "µL",
+      "result": "Fail",
+      "equipmentId": "IMM-I02"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Miễn dịch 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Miễn dịch"
+  },
+  "causesIshikawa": [
+    {
+      "category": "Material",
+      "description": "Dung dịch đệm pha không có hướng dẫn tỷ lệ tại chỗ và không có kiểm tra chéo",
+      "metricValue": "Độ dẫn gấp đôi giá trị chuẩn",
+      "isRootCause": true,
+      "source": "S3"
+    },
+    {
+      "category": "Method",
+      "description": "Bỏ rửa trạm hằng tuần",
+      "metricValue": "Sổ bảo trì tuần đầy đủ",
+      "isRootCause": false,
+      "source": "S2"
+    },
+    {
+      "category": "Machine",
+      "description": "Kim hút tắc",
+      "metricValue": "Kim không đóng tinh thể",
+      "isRootCause": false,
+      "source": "S2"
+    }
+  ],
+  "fiveWhyChain": [
+    {
+      "stepNo": 1,
+      "question": "Vì sao trạm rửa lỗi?",
+      "answer": "Dung dịch đệm quá đặc tạo bọt và dư trong cóng.",
+      "evidenceCitation": "checks#1"
+    },
+    {
+      "stepNo": 2,
+      "question": "Vì sao pha sai? (nguyên nhân gốc)",
+      "answer": "Nhãn bình không ghi tỷ lệ và không có người kiểm tra.",
+      "evidenceCitation": "sources.S3"
+    }
+  ],
+  "actions": [
+    {
+      "actionType": "Containment",
+      "actionText": "Xả đường rửa, thay dung dịch đúng tỷ lệ, chạy lại mẫu",
+      "status": "Completed",
+      "taskProcessor": "KTV Miễn dịch 1",
+      "plannedEndDate": "2025-12-02",
+      "timeEffort": 0.5
+    },
+    {
+      "actionType": "Corrective",
+      "actionText": "Dán công thức pha tại nơi pha và nhãn bình ghi tỷ lệ, người pha, giờ pha",
+      "status": "Completed",
+      "taskProcessor": "Kỹ sư thiết bị 1",
+      "plannedEndDate": "2025-12-15",
+      "timeEffort": 1
+    },
+    {
+      "actionType": "Preventive",
+      "actionText": "Đưa dung dịch tự pha vào quy trình hóa chất có kiểm tra chéo",
+      "status": "Completed",
+      "taskProcessor": "Trưởng phòng Vật tư – Thiết bị y tế",
+      "plannedEndDate": "2025-12-15",
+      "timeEffort": 2
+    }
+  ],
+  "teamAssignments": [
+    {
+      "partnerId": "HC-ENG-01",
+      "partnerName": "Kỹ sư thiết bị 1",
+      "functionTitle": "Kỹ sư thiết bị y tế",
+      "partnerRole": "8D Team Leader"
+    },
+    {
+      "partnerId": "HC-IMM-01",
+      "partnerName": "KTV Miễn dịch 1",
+      "functionTitle": "Kỹ thuật viên xét nghiệm",
+      "partnerRole": "8D Team Member"
+    },
+    {
+      "partnerId": "HC-QM-01",
+      "partnerName": "Chuyên viên QLCL 1",
+      "functionTitle": "Chuyên viên quản lý chất lượng",
+      "partnerRole": "8D Team Member"
+    }
+  ],
+  "isIsNot": {
+    "is": "Lỗi sau khi nạp bình đệm mới",
+    "isNot": "I01 dùng bình pha hôm trước không lỗi",
+    "notes": null
+  },
+  "riskLink": null,
+  "lessonsLearned": {
+    "whatWorked": "Đo độ dẫn dung dịch xác nhận pha sai",
+    "whatDidnt": "Khác nguyên nhân tắc kim của I01 dù cùng mã lỗi"
+  }
+}

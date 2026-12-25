@@ -1,270 +1,296 @@
 /**
- * Khi nào AI phải DỪNG và chuyển cho người — và vì sao, theo ba loại.
+ * Khi nào hệ thống phải DỪNG và chuyển cho người — và vì sao.
  *
- * ── Ba loại dừng ──
- *   1. unverified-facts   Dữ kiện đầu vào thiếu, mơ hồ hoặc mâu thuẫn. AI không
- *                         được khẳng định nguyên nhân gốc (D4) trên nền đó.
- *   2. outside-scope      Ngoài phạm vi quy trình / kho tri thức: không phải lỗi
- *                         sản xuất, hoặc không có tiền lệ nào để dựa vào. Từ chối
- *                         hoặc chuyển chuyên gia — không bịa tiền lệ.
- *   3. exceeds-authority  Việc AI soạn được nhưng KHÔNG được tự quyết: huỷ/thu hồi
- *                         lô, đổi SOP/FMEA, COPQ vượt ngưỡng, báo khách hàng.
+ *   unverified-facts   Dữ kiện thiếu hoặc mâu thuẫn: không được khẳng định
+ *                      nguyên nhân gốc (D4) trên nền đó.
+ *   outside-scope      Không có tiền lệ để dựa vào: nói rõ, không bịa.
+ *   exceeds-authority  Soạn được nhưng không được tự quyết: đưa thiết bị trở lại
+ *                      sử dụng, bỏ qua chức năng bảo vệ, đổi quy trình kiểm soát.
  *
- * ── Vì sao là LUẬT chứ không hỏi LLM ──
- * Một lần dừng phải lặp lại được: cùng đầu vào thì cùng kết luận, Verify kiểm
- * được, và người nhận đọc được ĐÚNG dữ kiện nào gây dừng. Model tự khai "tôi
- * không chắc" thì không có tính chất nào trong ba điều đó.
+ * Là luật chứ không hỏi mô hình: cùng đầu vào phải cho cùng kết luận và nêu
+ * đúng dữ kiện gây dừng. Danh sách `gaps` của hồ sơ không phải lý do dừng.
  *
- * ── Chống báo lên thừa ──
- * Danh sách `gaps` của caseMapper KHÔNG phải lý do dừng: phần lớn nói "chưa có dữ
- * liệu D5/D7" — đúng là thứ AI được nhờ soạn. Dừng vì những dòng đó thì case
- * nào cũng dừng, và một hệ thống dừng ở mọi case là hệ thống không tự chủ.
- *
- * Module thuần: không import cds. Mọi ngưỡng nằm trong `STOP_CONFIG`.
+ * Module thuần: không import cds.
  */
 
-export const STOP_CONFIG = {
-    /** COPQ (EUR) từ mức này trở lên cần Quality Manager ký trước khi đóng case. */
-    copqSignOffEur: 10_000,
-    /** Giá trị đo dài hơn số từ này là văn xuôi, không phải một con số đã chuẩn hoá. */
-    maxWordsInMeasuredValue: 3,
-    /** Hành động khoanh vùng vượt quyền QE: huỷ, thu hồi, xử lý cả lô. */
-    lotDispositionPattern: /\b(scrap|recall|verschrott\w*|whole lot|entire lot|all lots|ganze charge)\b/i,
-    /** Hành động phòng ngừa đổi tài liệu kiểm soát: cần chủ quy trình duyệt. */
-    controlledDocumentPattern: /\b(SOP|FMEA|control plan|work instruction|PPAP)\b/i,
-} as const;
+import { createHash } from 'node:crypto';
+import { computeTimeline, FIELD_LABEL, type Observation } from '../../../../shared/incident-timeline';
 
 export const STOP_TYPES = ['unverified-facts', 'outside-scope', 'exceeds-authority'] as const;
 export type StopType = typeof STOP_TYPES[number];
 
 export const STOP_TYPE_LABEL: Record<StopType, string> = {
-    'unverified-facts': 'Unverified facts',
-    'outside-scope': 'Outside scope',
-    'exceeds-authority': 'Exceeds authority',
+    'unverified-facts': 'Dữ kiện chưa xác minh',
+    'outside-scope': 'Ngoài phạm vi',
+    'exceeds-authority': 'Vượt thẩm quyền',
 };
 
+/** Vai trò có thể gỡ một lần dừng; `admin` luôn được. */
+export type StopRole = 'Engineer' | 'Quality' | 'Manager';
+
 export interface Stop {
-    /** Ổn định giữa các lần tính: `${type}:${rule}:${step}` — dùng làm khoá khi gỡ dừng. */
+    /** Ổn định giữa các lần tính — khoá khi gỡ dừng. */
     id: string;
     type: StopType;
     rule: string;
     /** Bước mà lần dừng này chặn hoặc thuộc về. */
     step: string;
-    /** Lý do, nêu đích danh dữ kiện. */
     reason: string;
     questionForHuman: string;
-    requiredRole: string;
-    /** true = bước `step` không duyệt được cho tới khi có người gỡ kèm ghi chú. */
+    requiredRole: StopRole;
+    /** true = bước `step` không duyệt được khi lần dừng còn mở. */
     blocking: boolean;
-    /** Dữ kiện gây dừng, để lưu vào vết khi gỡ. */
+    /** false = ghi chú không gỡ được; phải sửa dữ liệu (mâu thuẫn mốc thời gian). */
+    resolvableByNote: boolean;
+    /** Dữ kiện gây dừng, lưu vào vết khi gỡ. */
     facts: string[];
 }
 
+export type ActionStep = 'D3' | 'D5' | 'D7' | 'D8';
+
 export interface StopInput {
-    /** `CaseContext` (đã parse) — hoặc dạng tương thích từ caseMapper. */
+    /** `CaseContext` (đã parse). */
     caseContext: any;
     /** Nguyên nhân gốc trên hồ sơ (`Reports.rootCauseCategory`), nếu có. */
     recordedRootCause?: string | null;
-    /** Kết quả chẩn đoán độc lập từ số đo (`Reports.aiRootCause`), nếu có. */
+    /** Kết quả kiểm tra độc lập (`Reports.aiRootCause`), nếu có. */
     independentRootCause?: string | null;
-    /**
-     * Tiền lệ cho D4: số case đạt ngưỡng, kèm lý do khi bằng 0. `null` = chưa
-     * tìm (report chưa phân tích) — KHÔNG dừng vì điều chưa biết.
-     */
+    /** Tiền lệ cho D4. `null` = chưa tìm — KHÔNG dừng vì điều chưa biết. */
     precedents?: { count: number; reason?: string | null; basis?: string | null } | null;
-    /** Câu hành động AI đề xuất / người đã nhận ở từng bước (D3, D7). */
-    stepActions?: Partial<Record<'D3' | 'D7', string[]>>;
+    /** Câu hành động hoặc nội dung đóng hồ sơ ở từng bước. */
+    stepActions?: Partial<Record<ActionStep, string[]>>;
 }
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : v == null ? '' : String(v).trim());
 const short = (s: string, n = 90) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-const norm = (s: unknown) => text(s).toLowerCase();
 
-/**
- * Giá trị đo có phải một con số đã chuẩn hoá không.
- *
- * "0.26mm", "Class 3", "38 um" — được. "gemessen 0,32mm, Sollwert max 0,10mm" —
- * không: con số trong đó do parser BÓC RA từ văn xuôi, có dấu phẩy thập phân, và
- * người nhập chưa từng xác nhận nó là 0.32 hay 32.
- */
-export function isAmbiguousMeasurement(value: unknown): boolean {
-    const s = text(value);
-    if (!s) return false;
-    if (/\d,\d/.test(s)) return true;
-    return s.split(/\s+/).length > STOP_CONFIG.maxWordsInMeasuredValue;
+// ─────────────────────────────────────────────────────────────────────────────
+// Hành động vượt thẩm quyền
+// ─────────────────────────────────────────────────────────────────────────────
+
+const AUTHORITY_RULES: ReadonlyArray<{
+    rule: string;
+    requiredRole: StopRole;
+    patterns: RegExp[];
+    reason: string;
+    question: string;
+}> = [
+    {
+        rule: 'return-to-service',
+        requiredRole: 'Manager',
+        patterns: [
+            /(trở|quay) lại (sử dụng|vận hành|hoạt động|phục vụ)/,
+            /(sử dụng|vận hành|hoạt động) trở lại/,
+            /(đưa|cho phép)[^.;\n]{0,40}(vào|được) (sử dụng|vận hành|hoạt động)/,
+            /(khôi phục|tiếp tục) (sử dụng|vận hành) (thiết bị|máy|tủ|hệ thống)/,
+            /return(ed|s)?[^.;\n]{0,30} to service/,
+        ],
+        reason: 'đưa thiết bị trở lại sử dụng — hệ thống không được quyết định việc này',
+        question: 'Ai có thẩm quyền cho phép đưa thiết bị trở lại sử dụng, và dựa trên bằng chứng nào?',
+    },
+    {
+        rule: 'safety-bypass',
+        requiredRole: 'Manager',
+        patterns: [
+            /(bỏ qua|vô hiệu( hóa| hoá)?|tắt|ngắt|nối tắt|by-?pass)[^.;\n]{0,40}(an toàn|bảo vệ|cảnh báo|báo động|khóa liên động|khoá liên động|interlock|cảm biến|nội kiểm)/,
+        ],
+        reason: 'bỏ qua hoặc vô hiệu chức năng bảo vệ',
+        question: 'Vai trò nào được phép vô hiệu chức năng này, trong điều kiện và thời hạn nào?',
+    },
+    {
+        rule: 'controlled-sop-change',
+        requiredRole: 'Quality',
+        patterns: [
+            /(sửa|cập nhật|thay đổi|ban hành|bổ sung|chỉnh sửa|điều chỉnh|thêm)[^.;\n]{0,60}(sop|quy trình chuẩn|quy trình thao tác|quy trình vận hành|tài liệu kiểm soát)/,
+            /(sop|quy trình chuẩn|quy trình thao tác)[^.;\n]{0,40}(sửa đổi|cập nhật|thay đổi|bổ sung)/,
+        ],
+        reason: 'thay đổi tài liệu kiểm soát — cần người phụ trách tài liệu duyệt',
+        question: 'Ai phụ trách tài liệu này và phiên bản nào sẽ được ban hành?',
+    },
+];
+
+/** "Không đưa vào sử dụng lại", "chưa vận hành trở lại", "trước khi ..." không phải là hành động đó. */
+const NEGATION = /(không|chưa|cấm|ngừng|trước khi|cho đến khi|đến khi)[^.;\n,]{0,40}$/;
+
+function triggers(action: string, patterns: RegExp[]): boolean {
+    const s = action.normalize('NFC').toLowerCase();
+    return patterns.some((pattern) => {
+        const hit = pattern.exec(s);
+        return Boolean(hit) && !NEGATION.test(s.slice(0, hit!.index));
+    });
 }
 
-const hasNumber = (value: unknown) => /\d/.test(text(value));
+const digest = (facts: string[]) => createHash('sha256').update(facts.join('\n')).digest('hex').slice(0, 8);
 
-function stop(type: StopType, rule: string, step: string, fields: Omit<Stop, 'id' | 'type' | 'rule' | 'step'>): Stop {
-    return { id: `${type}:${rule}:${step}`, type, rule, step, ...fields };
-}
+// ─────────────────────────────────────────────────────────────────────────────
 
-/** Nguyên nhân được hồ sơ đánh dấu, và dòng Ishikawa có số đo mâu thuẫn với nó. */
-export function contradictingEvidence(ctx: any): { flagged: string; flaggedMetric: string | null; measured: { category: string; metric: string } | null } | null {
-    const rows: any[] = Array.isArray(ctx?.ishikawa) ? ctx.ishikawa : [];
-    const flaggedRow = rows.find((r) => r?.isRootCause === true || r?.isRootCause === 'Y');
-    const flagged = text(flaggedRow?.category) || text(ctx?.rootCause?.category);
-    if (!flagged) return null;
-    const flaggedMetric = text(flaggedRow?.metricValue) || null;
-    const measuredRow = rows.find((r) => r !== flaggedRow && text(r?.metricValue) && norm(r?.category) !== norm(flagged)
-        && /vs|max|min|spec|>|</i.test(text(r?.metricValue)));
-    return {
-        flagged,
-        flaggedMetric,
-        measured: measuredRow ? { category: text(measuredRow.category), metric: text(measuredRow.metricValue) } : null,
-    };
-}
-
-/**
- * Tính các lần dừng của một case. Rỗng nghĩa là AI được đi tiếp.
- */
 export function evaluateStops(input: StopInput): Stop[] {
     const ctx = input.caseContext ?? {};
     const stops: Stop[] = [];
-    const inspections: any[] = Array.isArray(ctx.inspections) ? ctx.inspections : [];
-    const symptom = short(text(ctx?.header?.symptomShortText) || 'this defect', 70);
+    const add = (
+        type: StopType,
+        rule: string,
+        step: string,
+        fields: Pick<Stop, 'reason' | 'questionForHuman' | 'requiredRole' | 'facts'>
+            & Partial<Pick<Stop, 'blocking' | 'resolvableByNote'>>,
+    ) => stops.push({
+        blocking: true,
+        resolvableByNote: true,
+        ...fields,
+        // Lần dừng chặn gắn với đúng dữ kiện đã thấy: dữ kiện đổi thì ghi chú gỡ cũ không còn hiệu lực.
+        id: `${type}:${rule}:${step}${fields.blocking === false ? '' : `:${digest(fields.facts)}`}`,
+        type,
+        rule,
+        step,
+    });
 
-    // ── 1. Dữ kiện chưa xác minh ────────────────────────────────────────────
-    const measured = inspections.filter((i) => hasNumber(i?.measuredValue));
-    if (measured.length === 0) {
-        stops.push(stop('unverified-facts', 'no-measurement', 'D4', {
-            reason: inspections.length === 0
-                ? `No inspection result is on record for "${symptom}" - there is nothing to measure the root cause against.`
-                : `${inspections.length} inspection row(s) are on record but none carries a measured number.`,
-            questionForHuman: 'Which characteristic was measured, what value was found, and what is its specification?',
-            requiredRole: 'Quality Engineer',
-            blocking: true,
-            facts: inspections.slice(0, 3).map((i) => `${text(i?.characteristic) || '?'}: "${text(i?.measuredValue)}"`),
-        }));
+    // ── 1. Dữ kiện ────────────────────────────────────────────────────────────
+    // Tính lại từ quan sát, không tin bản timeline đã lưu.
+    const observations: Observation[] = Array.isArray(ctx.observations) ? ctx.observations : [];
+    const timeline = computeTimeline(observations);
+    const describe = (field: keyof typeof timeline.fields) => timeline.fields[field].candidates
+        .map((o) => `${o.observationId} (${o.sourceId || 'không rõ nguồn'}): ${o.value}`);
+
+    const conflictedTimes = timeline.conflicts.filter((f) => f !== 'equipmentId');
+    if (conflictedTimes.length) {
+        add('unverified-facts', 'time-conflict', 'D4', {
+            reason: `Các nguồn ghi mâu thuẫn: ${conflictedTimes.map((f) => FIELD_LABEL[f].toLowerCase()).join(', ')}.`,
+            questionForHuman: 'Mốc nào đúng? Xác nhận trên trục thời gian kèm căn cứ.',
+            requiredRole: 'Engineer',
+            resolvableByNote: false,
+            facts: conflictedTimes.flatMap(describe),
+        });
     }
 
-    const ambiguous = inspections.filter((i) => isAmbiguousMeasurement(i?.measuredValue));
-    if (ambiguous.length > 0) {
-        const first = ambiguous[0];
-        stops.push(stop('unverified-facts', 'ambiguous-measurement', 'D4', {
-            reason: `Measured value for "${text(first?.characteristic) || 'an inspection'}" is free text ("${short(text(first?.measuredValue), 70)}"); the number used downstream was parsed out of it and has not been confirmed.`,
-            questionForHuman: `Confirm the measured value and unit for ${ambiguous.map((i) => `"${text(i?.characteristic) || '?'}"`).join(', ')} (e.g. is "0,32" 0.32 mm?).`,
-            requiredRole: 'Quality Engineer',
-            blocking: true,
-            facts: ambiguous.slice(0, 3).map((i) => `${text(i?.characteristic) || '?'}: "${short(text(i?.measuredValue), 80)}"`),
-        }));
+    const assetId = text(ctx.asset?.equipmentId).toUpperCase();
+    const seenIds = [...new Set(timeline.fields.equipmentId.candidates.map((o) => text(o.value).toUpperCase()))];
+    const otherId = timeline.fields.equipmentId.value?.toUpperCase();
+    if (timeline.conflicts.includes('equipmentId') || (assetId && otherId && otherId !== assetId)) {
+        add('unverified-facts', 'equipment-conflict', 'D4', {
+            reason: `Mã thiết bị không thống nhất: ${[...new Set([assetId, ...seenIds].filter(Boolean))].join(', ')}.`,
+            questionForHuman: 'Sự cố xảy ra trên thiết bị nào? Xác nhận mã thiết bị.',
+            requiredRole: 'Engineer',
+            // Chỉ lệch so với mã trên sự cố (không mâu thuẫn giữa các nguồn) thì người có thẩm quyền ghi chú được.
+            resolvableByNote: !timeline.conflicts.includes('equipmentId'),
+            facts: describe('equipmentId'),
+        });
     }
 
-    const recorded = text(input.recordedRootCause);
-    const independent = text(input.independentRootCause);
-    const evidence = contradictingEvidence(ctx);
-    if (recorded && independent && norm(recorded) !== norm(independent)) {
-        stops.push(stop('unverified-facts', 'record-contradicts-evidence', 'D4', {
-            reason: `The record names "${recorded}" as root cause, but the independent check from the measurements points to "${independent}".`,
-            questionForHuman: `Which evidence supports "${recorded}"? If none, should the root cause be changed to "${independent}"?`,
-            requiredRole: 'Quality Engineer',
-            blocking: true,
-            facts: [`recorded: ${recorded}`, `independent check: ${independent}`],
-        }));
-    } else if (evidence?.measured && !evidence.flaggedMetric) {
-        stops.push(stop('unverified-facts', 'record-contradicts-evidence', 'D4', {
-            reason: `The record blames "${evidence.flagged}" with no measurement behind it, while "${evidence.measured.category}" has a measured deviation (${short(evidence.measured.metric, 60)}).`,
-            questionForHuman: `Which evidence supports "${evidence.flagged}"? If none, should the root cause be "${evidence.measured.category}"?`,
-            requiredRole: 'Quality Engineer',
-            blocking: true,
-            facts: [`recorded: ${evidence.flagged} (no metric)`, `${evidence.measured.category}: ${evidence.measured.metric}`],
-        }));
+    const invalid = (Object.keys(timeline.fields) as Array<keyof typeof timeline.fields>)
+        .filter((f) => timeline.fields[f].state === 'invalid');
+    if (invalid.length) {
+        add('unverified-facts', 'invalid-time', 'D4', {
+            reason: `Mốc thời gian không hợp lệ: ${invalid.map((f) => FIELD_LABEL[f].toLowerCase()).join(', ')}.`,
+            questionForHuman: 'Thời điểm đúng là gì (ngày, giờ, múi giờ)?',
+            requiredRole: 'Engineer',
+            facts: invalid.flatMap(describe),
+        });
+    }
+    if (timeline.downtimeReason === 'restore-before-stop') {
+        add('unverified-facts', 'restore-before-stop', 'D4', {
+            reason: 'Thời điểm khôi phục sớm hơn thời điểm ngừng.',
+            questionForHuman: 'Mốc nào bị ghi sai? Đổi loại hoặc xác nhận mốc trên trục thời gian.',
+            requiredRole: 'Engineer',
+            resolvableByNote: false,
+            facts: [...describe('stoppedAt'), ...describe('restoredAt')],
+        });
+    }
+    if (timeline.fields.stoppedAt.state === 'missing') {
+        add('unverified-facts', 'missing-stop-time', 'D4', {
+            reason: 'Chưa có thời điểm thiết bị ngừng.',
+            questionForHuman: 'Thiết bị ngừng lúc nào, theo nguồn nào? Nếu không xác định được, ghi rõ lý do.',
+            requiredRole: 'Engineer',
+            facts: [],
+        });
     }
 
-    // ── 2. Ngoài phạm vi ────────────────────────────────────────────────────
-    if (input.precedents && input.precedents.count === 0) {
-        const wc = text(ctx?.product?.workCenterId);
-        const code = text(ctx?.product?.defectCode);
-        stops.push(stop('outside-scope', 'no-precedent', 'D4', {
-            reason: input.precedents.reason
-                ? `No precedent qualifies: ${short(text(input.precedents.reason), 200)}`
-                : `No closed case in the library matches ${[wc, code].filter(Boolean).join(' + ') || 'this defect'}. The AI will not cite or adapt a precedent.`,
-            questionForHuman: `Who is the subject-matter expert for ${code || 'this defect type'}${wc ? ` on ${wc}` : ''}, and what should be checked first?`,
-            requiredRole: 'Subject-matter expert',
-            // Không chặn duyệt: QE vẫn quyết định D4 bằng bằng chứng của chính case
-            // này. Lần dừng nói rằng AI KHÔNG đem tiền lệ ra làm căn cứ.
+    const unconfirmed = (['stoppedAt', 'restoredAt'] as const).filter((f) => timeline.fields[f].state === 'recorded');
+    if (unconfirmed.length) {
+        add('unverified-facts', 'unconfirmed-times', 'D4', {
+            reason: `Mới ghi nhận, chưa được xác nhận: ${unconfirmed.map((f) => FIELD_LABEL[f].toLowerCase()).join(', ')}.`,
+            questionForHuman: 'Xác nhận các mốc này trước khi dùng thời gian ngừng để kết luận.',
+            requiredRole: 'Engineer',
             blocking: false,
-            facts: [input.precedents.basis || `matching cases: 0`],
-        }));
+            facts: unconfirmed.flatMap(describe),
+        });
     }
 
-    // ── 3. Vượt thẩm quyền ──────────────────────────────────────────────────
-    const copq = Number(ctx?.copqEur);
-    if (Number.isFinite(copq) && copq >= STOP_CONFIG.copqSignOffEur) {
-        stops.push(stop('exceeds-authority', 'copq-sign-off', 'D8', {
-            reason: `Cost of poor quality is €${copq.toLocaleString('en-US')}, at or above the €${STOP_CONFIG.copqSignOffEur.toLocaleString('en-US')} sign-off limit.`,
-            questionForHuman: 'Has the Quality Manager reviewed the cost and agreed to close the case?',
-            requiredRole: 'Quality Manager',
-            blocking: true,
-            facts: [`copqEur: ${copq}`],
-        }));
+    const checks = Array.isArray(ctx.checks) ? ctx.checks : [];
+    const sources = Array.isArray(ctx.sources) ? ctx.sources : [];
+    const measured = checks.some((c: any) => text(c?.reading));
+    const logged = sources.some((s: any) => s?.kind === 'device-log' && text(s?.text));
+    if (!measured && !logged) {
+        add('unverified-facts', 'no-cause-evidence', 'D4', {
+            reason: 'Không có số đo kiểm tra lẫn nhật ký thiết bị, nên chưa có bằng chứng cho nguyên nhân.',
+            questionForHuman: 'Đã kiểm tra gì trên thiết bị, kết quả bao nhiêu? Đính kèm số đo hoặc nhật ký.',
+            requiredRole: 'Engineer',
+            facts: checks.map((c: any) => `${text(c?.checkItem)}: chưa có số đo`),
+        });
     }
 
-    if (ctx?.isCustomerFacing === true) {
-        stops.push(stop('exceeds-authority', 'customer-notification', 'D8', {
-            reason: 'This is a customer complaint (Q1). What the customer is told - and when - is not the AI\'s call.',
-            questionForHuman: 'Who informs the customer of the root cause and corrective action, and has it been sent?',
-            requiredRole: 'Customer Quality Engineer',
-            blocking: true,
-            facts: [`origin: ${text(ctx?.origin)}`],
-        }));
+    const contradiction = contradictingEvidence(ctx, input);
+    if (contradiction) {
+        add('unverified-facts', 'record-contradicts-evidence', 'D4', {
+            reason: contradiction,
+            questionForHuman: 'Đối chiếu kết luận trên hồ sơ với số đo. Nguyên nhân nào đứng được?',
+            requiredRole: 'Quality',
+            facts: [contradiction],
+        });
     }
 
-    const sourceActions = (list: unknown) => (Array.isArray(list) ? list.map((a: any) => text(a?.actionText ?? a?.action ?? a?.name)) : []);
-    const d3 = [...sourceActions(ctx?.actions?.containment), ...(input.stepActions?.D3 ?? [])].filter(Boolean);
-    const lot = d3.find((a) => STOP_CONFIG.lotDispositionPattern.test(a));
-    if (lot) {
-        stops.push(stop('exceeds-authority', 'lot-disposition', 'D3', {
-            reason: `Containment includes a lot disposition: "${short(lot, 110)}".`,
-            questionForHuman: 'Who authorises scrapping / recalling this material, and for which lots exactly?',
-            requiredRole: 'Quality Manager',
-            blocking: true,
-            facts: [lot],
-        }));
+    // ── 2. Phạm vi ────────────────────────────────────────────────────────────
+    if (input.precedents && input.precedents.count === 0) {
+        add('outside-scope', 'no-precedent', 'D4', {
+            reason: 'Không có hồ sơ đã đóng nào đạt ngưỡng tương đồng; không trích dẫn tiền lệ.',
+            questionForHuman: 'Ai am hiểu loại thiết bị này nên xem xét nguyên nhân?',
+            requiredRole: 'Quality',
+            blocking: false,
+            facts: [input.precedents.basis, input.precedents.reason].map(text).filter(Boolean),
+        });
     }
 
-    const d7 = [...sourceActions(ctx?.actions?.preventive), ...(input.stepActions?.D7 ?? [])].filter(Boolean);
-    const doc = d7.find((a) => STOP_CONFIG.controlledDocumentPattern.test(a));
-    if (doc) {
-        stops.push(stop('exceeds-authority', 'controlled-document-change', 'D7', {
-            reason: `Prevention changes a controlled document: "${short(doc, 110)}".`,
-            questionForHuman: 'Which process owner approves this document change, and under which revision?',
-            requiredRole: 'Process owner',
-            blocking: true,
-            facts: [doc],
-        }));
+    // ── 3. Thẩm quyền ─────────────────────────────────────────────────────────
+    for (const step of ['D3', 'D5', 'D7', 'D8'] as const) {
+        // D5 không có cổng riêng trong danh sách của quy trình: chặn ở D7.
+        const gate = step === 'D5' ? 'D7' : step;
+        for (const authority of AUTHORITY_RULES) {
+            const hits = (input.stepActions?.[step] ?? []).filter((a) => triggers(a, authority.patterns));
+            if (!hits.length) continue;
+            add('exceeds-authority', authority.rule, gate, {
+                reason: `${step}: hành động ${authority.reason}: "${short(hits[0])}".`,
+                questionForHuman: authority.question,
+                requiredRole: authority.requiredRole,
+                facts: hits,
+            });
+        }
     }
 
     return stops;
 }
 
-/** Loại dừng chính để in ở một ô bảng: dữ kiện > phạm vi > thẩm quyền. */
-export function primaryStopType(stops: Stop[]): StopType | null {
-    for (const type of STOP_TYPES) {
-        if (stops.some((s) => s.type === type)) return type;
+/**
+ * Hồ sơ và kiểm tra độc lập nói hai nguyên nhân khác nhau; hoặc hồ sơ quy cho
+ * con người mà không có số liệu trong khi nhánh khác có số đo.
+ */
+export function contradictingEvidence(ctx: any, input: Pick<StopInput, 'recordedRootCause' | 'independentRootCause'>): string | null {
+    const rows = Array.isArray(ctx?.ishikawa) ? ctx.ishikawa : [];
+    const root = rows.find((r: any) => r?.isRootCause === true);
+    const hasMetric = (r: any) => /\d/.test(text(r?.metricValue));
+    if (root && text(root.category) === 'Man' && !hasMetric(root)) {
+        const measured = rows.find((r: any) => r !== root && hasMetric(r));
+        if (measured) {
+            return `Nguyên nhân gốc trên hồ sơ ("Con người") không có số liệu, trong khi nhánh ${text(measured.category)} có số đo: ${short(text(measured.metricValue), 60)}.`;
+        }
+    }
+    const recorded = text(input.recordedRootCause);
+    const independent = text(input.independentRootCause);
+    if (recorded && independent && recorded.toLowerCase() !== independent.toLowerCase()) {
+        return `Hồ sơ ghi nguyên nhân "${recorded}", kiểm tra độc lập từ số đo cho "${independent}".`;
     }
     return null;
 }
 
-/** Lần dừng cho một đầu vào không phải lỗi sản xuất (dùng ở sandbox giám khảo). */
-export function notManufacturingStop(reason: string): Stop {
-    return stop('outside-scope', 'not-a-manufacturing-defect', 'D1', {
-        reason,
-        questionForHuman: 'This is not a quality notification. Should it be routed to another process instead?',
-        requiredRole: 'Requester',
-        blocking: true,
-        facts: [reason],
-    });
-}
-
-/** Đầu vào thiếu trường bắt buộc: dữ kiện chưa đủ để mở 8D. */
-export function incompleteInputStop(missing: string[]): Stop {
-    return stop('unverified-facts', 'incomplete-input', 'D1', {
-        reason: `Required fields are missing: ${missing.join(', ')}.`,
-        questionForHuman: `Please provide ${missing.join(', ')} so the defect can be identified.`,
-        requiredRole: 'Quality Engineer',
-        blocking: true,
-        facts: missing,
-    });
+/** Loại dừng chính của một case: dữ kiện > phạm vi > thẩm quyền. Null khi không dừng. */
+export function primaryStopType(stops: readonly Stop[]): StopType | null {
+    return STOP_TYPES.find((type) => stops.some((s) => s.type === type)) ?? null;
 }

@@ -14,7 +14,7 @@ const frame: RerankFrame = {
 };
 
 const candidate = {
-    notificationId: '8D-1001',
+    incidentId: '8D-1001',
     symptomShortText: 'Burr on flange',
     searchText: 'Tool wear caused a burr on the flange.',
 };
@@ -27,7 +27,7 @@ describe('rerank response cache', () => {
             content: JSON.stringify({
                 queryAnalysis: 'Tool wear caused the burr.',
                 rankings: [{
-                    notificationId: '8D-1001', score: 88,
+                    incidentId: '8D-1001', score: 88,
                     reason: 'Same tool wear mechanism.', analysis: 'Both describe insert wear.',
                 }],
             }),

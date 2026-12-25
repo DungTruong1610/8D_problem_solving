@@ -1,0 +1,177 @@
+{
+  "$expect": {
+    "description": "Khoảng trắng, chữ thường, dấu phẩy thập phân, múi giờ viết khác, kết quả kiểm tra để trống. Phải chuẩn hóa khi so sánh, không coi là mâu thuẫn, không coi kết quả trống là Đạt, không tự điền số mẫu.",
+    "downtimeMinutes": 42,
+    "downtimeReason": null,
+    "conflicts": []
+  },
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2026-0912",
+  "symptomShortText": "  máy sinh hóa lab-a01   NGỪNG giữa ca ",
+  "description": "Máy đang chạy mẫu sáng thì dừng. Người vận hành chuyển mẫu sang máy khác và gửi phiếu báo sự cố.",
+  "recordStatus": "Open",
+  "severity": "High",
+  "foundDate": "2026-12-12",
+  "completionDate": null,
+  "referenceNumber": "PBSC-2026-0912",
+  "hospital": {
+    "hospitalId": "HOSP-01",
+    "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+    "departmentId": "LAB-BIO",
+    "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+    "equipmentId": "LAB-A01",
+    "name": "Máy sinh hóa A01",
+    "equipmentClass": "chemistry-analyzer",
+    "model": "CA-800 (giả lập)",
+    "location": "Phòng máy sinh hóa 1"
+  },
+  "incidentType": {
+    "code": "EQ-DOWNTIME",
+    "text": "Ngừng hoạt động ngoài kế hoạch"
+  },
+  "errorCode": " e-pmp-12 ",
+  "operationalImpact": {
+    "description": "Chậm trả kết quả sinh hóa",
+    "affectedCount": null,
+    "affectedUnit": "mẫu"
+  },
+  "sources": [
+    {
+      "sourceId": "S1",
+      "kind": "incident-slip",
+      "title": "Phiếu báo sự cố LAB-A01",
+      "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nThiết bị: Máy sinh hóa A01 (LAB-A01)\nKhoa: Khoa Hóa sinh. Người báo: KTV Hóa sinh 1\nThời điểm thiết bị ngừng: 08:05 ngày 12/12/2026\nThời điểm phát hiện: 08:06\nThời điểm gửi báo cáo: 08:15\nMô tả: Máy dừng hút mẫu, màn hình báo lỗi E-PMP-12. 18 mẫu đang chờ được chuyển sang máy LAB-A02.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S2",
+      "kind": "device-log",
+      "title": "Nhật ký máy LAB-A01",
+      "text": "Nhật ký máy LAB-A01 ngày 12/12/2026\n07:40 Khởi động ca, áp suất bơm rửa 1.2 bar\n07:55 Áp suất bơm rửa 1.1 bar, cảnh báo mức 1\n08:05 E-PMP-12 Áp suất bơm rửa thấp, dừng hút mẫu\n08:20 Vào chế độ bảo trì, kiểm tra đường rửa\n08:32 Tháo bộ lọc đầu vào đường rửa, lọc bám cặn\n08:40 Lắp bộ lọc mới\n08:47 Áp suất bơm rửa 1.4 bar, máy trở lại trạng thái sẵn sàng",
+      "origin": "import",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S3",
+      "kind": "handover-note",
+      "title": "Biên bản bàn giao ca sáng 12/12",
+      "text": "Biên bản bàn giao ca sáng 12/12/2026\nNgười giao: KTV Hóa sinh 2. Người nhận: KTV Hóa sinh 1.\nMáy A01 lúc giao ca đang hoạt động.\nGhi chú: tối 11/12 có một lần cảnh báo áp suất bơm rửa, máy tự chạy tiếp.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    },
+    {
+      "sourceId": "S4",
+      "kind": "maintenance-record",
+      "title": "Hồ sơ bảo trì LAB-A01",
+      "text": "Hồ sơ bảo trì LAB-A01\nLần bảo trì tháng gần nhất: 19/11/2026.\nDanh mục bảo trì tháng: vệ sinh kim hút, kiểm tra đèn quang, thay dung dịch rửa.\nBộ lọc đầu vào đường rửa: không có ngày thay trong 6 tháng gần nhất.",
+      "origin": "manual",
+      "recordedBy": "KTV Hóa sinh 1"
+    }
+  ],
+  "observations": [
+    {
+      "observationId": "O1",
+      "sourceId": "S2",
+      "field": "stoppedAt",
+      "value": "2026-12-12T01:05:00Z",
+      "locator": "dòng 4",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O2",
+      "sourceId": "S1",
+      "field": "stoppedAt",
+      "value": "2026-12-12T08:05:00+07:00",
+      "locator": "dòng 4",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O3",
+      "sourceId": "S1",
+      "field": "detectedAt",
+      "value": "2026-12-12T08:06:00+07:00",
+      "locator": "dòng 5",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O4",
+      "sourceId": "S1",
+      "field": "reportedAt",
+      "value": "2026-12-12T08:15:00+07:00",
+      "locator": "dòng 6",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O5",
+      "sourceId": "S2",
+      "field": "restoredAt",
+      "value": "2026-12-12T08:47:00+07:00",
+      "locator": "dòng 8",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O6",
+      "sourceId": "S1",
+      "field": "equipmentId",
+      "value": " lab-a01 ",
+      "locator": "dòng 2",
+      "status": "recorded"
+    },
+    {
+      "observationId": "O7",
+      "sourceId": "S2",
+      "field": "equipmentId",
+      "value": "LAB-A01",
+      "locator": "dòng 1",
+      "status": "recorded"
+    }
+  ],
+  "checks": [
+    {
+      "checkItem": "Áp suất bơm rửa",
+      "reading": "0,8",
+      "lowerLimit": 1.2,
+      "upperLimit": 1.6,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-A01"
+    },
+    {
+      "checkItem": "Chênh áp qua lọc đường rửa",
+      "reading": "0.6",
+      "lowerLimit": null,
+      "upperLimit": 0.2,
+      "uom": "bar",
+      "result": "Fail",
+      "equipmentId": "LAB-A01"
+    },
+    {
+      "checkItem": "Độ dẫn điện nước cấp",
+      "reading": "0.7",
+      "lowerLimit": null,
+      "upperLimit": 1,
+      "uom": "µS/cm",
+      "result": "Pass",
+      "equipmentId": "LAB-A01"
+    },
+    {
+      "checkItem": "Điện áp nguồn cấp",
+      "reading": "221",
+      "lowerLimit": 209,
+      "upperLimit": 231,
+      "uom": "V",
+      "result": "",
+      "equipmentId": "LAB-A01"
+    }
+  ],
+  "responsibility": {
+    "reportedBy": "KTV Hóa sinh 1",
+    "coordinator": "Kỹ sư thiết bị 1",
+    "departmentRep": "Kỹ thuật viên trưởng khoa Hóa sinh"
+  }
+}

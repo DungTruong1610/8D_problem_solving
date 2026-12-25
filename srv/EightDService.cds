@@ -26,7 +26,7 @@ service EightDService {
      */
     @restrict: [
         { grant: 'READ',   to: 'authenticated-user' },
-        { grant: 'DELETE', to: ['admin', 'Admin'] }
+        { grant: 'DELETE', to: 'admin' }
     ]
     entity Reports as projection on ns.Reports;
 
@@ -34,29 +34,47 @@ service EightDService {
     entity Disciplines as projection on ns.Disciplines;
 
     /**
-     * Lỗi chất lượng đã ghi nhận (QMEL).
-     *
-     * Mở đủ CRUD, khác hẳn `Reports`: một lỗi LÀ một bản ghi người dùng nhập, có
-     * thể sửa khi phát hiện gõ sai vật tư hay work center. Còn `Reports` là kết
-     * quả của một lượt chạy AI, ghi tay vào đó chỉ tạo ra bản ghi không có
-     * `sourcePayload` và không chạy lại được.
-     *
-     * `defectId` do server cấp từ dải `DEFECT` — xem phần annotate ở cuối file.
-     * Con `characteristics` ghi kèm bằng deep insert qua chính entity này.
+     * Hospital incidents. Full CRUD: an incident is a record people type in.
+     * Server handlers own `incidentId`, the derived times, `downtimeMinutes`
+     * and observation confirmation — client values for those are ignored.
      */
     @restrict: [
-        { grant: ['READ'], to: ['admin', 'Admin', 'Auditor', 'User', 'authenticated-user'] },
-        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: ['admin', 'Admin', 'User'] }
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['CREATE', 'UPDATE'], to: ['Reporter', 'Engineer', 'Quality', 'admin'] },
+        { grant: ['DELETE'], to: 'admin' }
     ]
-    entity Defects as projection on ns.Defects;
+    entity Incidents as projection on ns.Incidents;
+
+    @readonly entity IncidentSources as projection on ns.IncidentSources;
+    @readonly entity IncidentObservations as projection on ns.IncidentObservations;
+    @readonly entity IncidentChecks as projection on ns.IncidentChecks;
 
     @restrict: [
-        { grant: ['READ', 'CREATE', 'UPDATE', 'DELETE'], to: ['admin', 'Admin', 'User', 'authenticated-user'] }
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: 'admin' }
     ]
-    entity InspectionLots as projection on ns.InspectionLots;
+    entity Hospitals as projection on ns.Hospitals;
+
+    @restrict: [
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: 'admin' }
+    ]
+    entity Departments as projection on ns.Departments;
+
+    @restrict: [
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: ['Engineer', 'admin'] }
+    ]
+    entity MedicalEquipment as projection on ns.MedicalEquipment;
+
+    @restrict: [
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: ['Engineer', 'admin'] }
+    ]
+    entity EquipmentCheckRecords as projection on ns.EquipmentCheckRecords;
 
     @readonly
-    entity FmeaRegister as projection on ns.FmeaRegister;
+    entity RiskRegister as projection on ns.RiskRegister;
 
     /**
      * Bằng chứng hoàn thành task (PDF evidence).
@@ -65,8 +83,8 @@ service EightDService {
      * đổi file đã nộp thì xoá rồi nộp lại để vết rõ ràng).
      */
     @restrict: [
-        { grant: ['READ'], to: ['admin', 'Admin', 'Auditor', 'User', 'authenticated-user'] },
-        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: ['admin', 'Admin', 'User'] }
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['CREATE', 'UPDATE', 'DELETE'], to: ['Engineer', 'Quality', 'admin'] }
     ]
     entity TaskEvidences as projection on ns.TaskEvidences;
 
@@ -85,41 +103,19 @@ service EightDService {
      * @param payload  JSON Golden Dataset, nguyên văn
      * @param title    Nhãn tuỳ chọn cho lần chạy; bỏ trống thì lấy symptom_short_text
      */
+    @(requires: ['Engineer', 'Quality', 'admin'])
     action analyzeFromJson(payload : LargeString, title : String) returns String;
 
     /**
-     * Mở một báo cáo 8D TỪ một lỗi đã ghi nhận — đường đi bình thường trong SAP,
-     * và là đường app này thiếu cho tới Phase 2.
+     * Open an 8D investigation from a recorded incident. The server builds the
+     * payload, so the client cannot analyse something other than what is stored.
+     * One incident has at most one investigation.
      *
-     * ── Vì sao là action chứ không phải "gọi analyzeFromJson với payload dựng ở
-     * trình duyệt" ──
-     * Ba luật phải đúng cùng lúc, và cả ba đều là luật của dữ liệu:
-     *
-     *   1. Một lỗi có TỐI ĐA một 8D (SAP: *"only possible to create one Problem
-     *      Solution Process per Defect"*). Kiểm ở client thì hai tab mở song song
-     *      vẫn lọt.
-     *   2. `Reports.notificationId` phải kế thừa `Defects.defectId`, không phải
-     *      một số mới. Một case, một số.
-     *   3. Lỗi chuyển sang `In Process` khi 8D mở. Để client làm hai lệnh riêng
-     *      thì lệnh thứ hai có thể không bao giờ chạy.
-     *
-     * Dựng payload ở server cũng đóng luôn đường sửa dữ liệu trên đường đi: client
-     * chỉ gửi ID, nên không có cách nào phân tích một case khác với case đã ghi.
-     *
-     * ── Hai tham số cam kết ──
-     * `dueDate` và `coordinator` là thứ CON NGƯỜI hứa lúc mở case, không phải thứ
-     * suy ra được từ bản ghi lỗi. Quyết định Q12 cấm hệ thống tự bịa hạn cho case
-     * nội bộ; nó không cấm một điều phối viên tự đặt hạn cho mình. Để trống thì
-     * rơi về giá trị suy từ payload (SLA thật của case Q1, coordinator của lỗi) —
-     * xem `commitments` trong `eightDRepository.createReport`.
-     *
-     * @param defectID    ID (UUID) của dòng trong `Defects`.
-     * @param title       Nhãn tuỳ chọn cho lần chạy.
-     * @param dueDate     Hạn hoàn tất cam kết, ISO `YYYY-MM-DD`. Tuỳ chọn.
-     * @param coordinator Người điều phối case. Tuỳ chọn.
-     * @returns           ID của report vừa tạo.
+     * @param incidentKey  UUID of the `Incidents` row.
+     * @param dueDate      Committed completion date, `YYYY-MM-DD`. Optional.
      */
-    action startEightD(defectID : String, title : String, dueDate : String, coordinator : String) returns String;
+    @(requires: ['Engineer', 'Quality', 'admin'])
+    action startEightD(incidentKey : String, title : String, dueDate : String, coordinator : String) returns String;
 
     /**
      * Sửa hạn cam kết và người điều phối của một case ĐANG chạy.
@@ -145,6 +141,7 @@ service EightDService {
      */
     action setCaseCommitments(reportID : String, dueDate : String, coordinator : String) returns String;
 
+    @(requires: ['Engineer', 'Quality', 'admin'])
     action reanalyze(reportID : String) returns String;
 
     /**
@@ -153,10 +150,11 @@ service EightDService {
      * @param reportID ID của report.
      * @param fromStep Mã bước bắt đầu chạy lại (mặc định là 'D5').
      */
+    @(requires: ['Engineer', 'Quality', 'admin'])
     action reanalyzeDownstream(reportID : String, fromStep : String) returns String;
 
     /**
-     * Lấy trước số kế tiếp sẽ được cấp cho một đối tượng ('DEFECT', 'INSPLOT').
+     * Lấy trước số kế tiếp sẽ được cấp cho một đối tượng ('INCIDENT', 'CHECKREC').
      * Dùng để hiển thị mã tự động trên form trước khi lưu.
      */
     function peekNextNumber(object : String) returns String;
@@ -183,7 +181,8 @@ service EightDService {
      * `before UPDATE` tính lại `defectKeywords` khi `defectText` đổi.
      */
     @restrict: [
-        { grant: ['READ', 'UPDATE', 'DELETE'], to: ['admin', 'Admin', 'User', 'authenticated-user'] }
+        { grant: ['READ'], to: 'authenticated-user' },
+        { grant: ['UPDATE', 'DELETE'], to: ['Quality', 'admin'] }
     ]
     entity HistoricalCases as projection on ns.HistoricalCases;
 
@@ -334,14 +333,14 @@ service EightDService {
     action decideMaintenanceProposal(reportID : String, proposalId : String, decision : String, note : String) returns String;
 
     /** Lịch sử bảo trì của một loại lỗi: các đề xuất Approved trên mọi report, mới nhất trước. */
-    function getMaintenanceHistory(defectCode : String, workCenterId : String) returns String;
+    function getMaintenanceHistory(incidentTypeCode : String, equipmentClass : String) returns String;
 
     /**
      * Toàn bộ lịch sử bảo trì đã duyệt, gom theo loại lỗi (mã lỗi + work center) —
      * nguồn của tab "Maintenance History" ở Master Data. Chỉ đọc.
      *
-     * @returns JSON { groups: [{ defectCode, defectText, workCenterId, workCenterDesc,
-     *          occurrenceCount, latestGapDays | null, proposals[] }] }, nhóm mới duyệt nhất trước.
+     * @returns JSON { groups: [{ incidentTypeCode, incidentTypeText, equipmentClass,
+     *          occurrenceCount, latestGapDays | null, proposals[] }] }, newest approval first.
      */
     function listMaintenanceHistory() returns String;
 
@@ -349,8 +348,69 @@ service EightDService {
      * Danh sách toàn bộ bằng chứng hoàn thành của một report (không kèm content).
      * Phục vụ hiển thị trên tab Evidence của panel lưu trữ.
      */
-    @(requires: ['admin', 'Admin', 'Auditor', 'User', 'authenticated-user'])
     function listTaskEvidence(reportID : String) returns String;
+
+    // ── Evidence timeline ────────────────────────────────────────────────────
+
+    /**
+     * Timeline of one investigation: derived times, downtime, conflicts, missing
+     * facts, the sources and every observation with its history. JSON.
+     */
+    function getCaseTimeline(reportID : String) returns String;
+
+    /**
+     * A person settles a disagreement between sources. Nothing is deleted: the
+     * other observations become `rejected`, or are re-labelled to another field
+     * (e.g. an 08:15 "stop" time that was really the report time). `note` is
+     * required. Writes an audit event, recomputes downtime, and returns D2…D8
+     * to Draft because their basis changed.
+     *
+     * @param relabelJson  JSON `[{ "observationId": "O1", "field": "reportedAt" }]`, may be empty.
+     * @returns            The new timeline, same shape as `getCaseTimeline`.
+     */
+    @(requires: ['Engineer', 'Quality', 'admin'])
+    action resolveTimelineConflict(reportID : String, field : String, observationId : String,
+                                   relabelJson : LargeString, note : String) returns String;
+
+    /**
+     * D6: did the completed actions actually work? Separate from task status.
+     * The verifier is `req.user`. D6 cannot be approved until `result` is 'effective'.
+     *
+     * @param result 'effective' | 'not-effective'
+     */
+    @(requires: ['Engineer', 'Quality', 'Manager', 'admin'])
+    action recordEffectiveness(disciplineID : String, result : String, criteria : String, note : String) returns String;
+
+    // ── Dashboard ────────────────────────────────────────────────────────────
+
+    /**
+     * KPIs computed from the database for incidents found in [fromDate, toDate]
+     * (ISO dates, either may be empty). JSON, see `dashboard.ts`.
+     */
+    function getDashboard(fromDate : String, toDate : String) returns String;
+
+    // ── VNPT AI services (keys stay on the server) ───────────────────────────
+
+    /** Per service: { id, name, mode: 'live'|'mock'|'unavailable', detail }. JSON. */
+    function getIntegrationStatus() returns String;
+
+    /**
+     * OCR an incident slip / inspection record and propose form fields.
+     * `content` is base64. Returns JSON { mode, provider, text, fields[], message }.
+     * A failed live call is an error, never a mock result.
+     */
+    @(requires: ['Reporter', 'Engineer', 'Quality', 'admin'])
+    action extractDocument(fileName : String, mediaType : String, content : LargeString) returns String;
+
+    /** Speech to text for a spoken incident report. JSON { mode, provider, transcript, message }. */
+    @(requires: ['Reporter', 'Engineer', 'Quality', 'admin'])
+    action transcribeAudio(mediaType : String, content : LargeString) returns String;
+
+    /** Look up the hospital's procedure documents. JSON { mode, answer, citations[] }. */
+    action askSop(question : String) returns String;
+
+    /** { id, roles[] } of the signed-in user, for the UI. JSON. */
+    function getCurrentUser() returns String;
 
     /**
      * Nạp case vào kho tiền lệ.
@@ -361,11 +421,11 @@ service EightDService {
      *
      * @param payload Mảng JSON các case, hoặc một case đơn lẻ.
      */
-    @(requires: ['admin', 'Admin'])
+    @(requires: 'admin')
     action seedCaseLibrary(payload : LargeString) returns String;
 
     /** Xoá sạch kho. Dùng khi muốn nạp lại từ đầu. */
-    @(requires: ['admin', 'Admin'])
+    @(requires: 'admin')
     action clearCaseLibrary() returns String;
 
     /**
@@ -379,32 +439,16 @@ service EightDService {
      * @param force true = nhúng lại tất cả. Dùng khi đổi công thức ghép searchText
      *              hoặc đổi model nhúng — vector cũ khi đó không còn so được.
      */
-    @(requires: ['admin', 'Admin'])
+    @(requires: 'admin')
     action embedCaseLibrary(force : Boolean) returns String;
 }
 
-// ── Dải số: bắt buộc trong bản ghi, không bắt buộc trong yêu cầu ─────────────
-//
-// `lotId` vẫn là `@mandatory` ở tầng db — một dòng không mang số nghiệp vụ là
-// dòng hỏng. Nhưng kể từ Phase 1.7 thì SERVER cấp số đó, trong chính transaction
-// của lệnh insert (xem `srv/src/domain/numberRange.ts`), nên client gửi lên
-// KHÔNG có số là đúng chứ không phải thiếu.
-//
-// Kiểm tra đầu vào tự sinh của CAP chạy trước mọi handler của ứng dụng — kể cả
-// khi đăng ký bằng `srv.prepend` — nên nếu để `@mandatory` ở tầng service thì
-// yêu cầu bị chặn trước khi tới chỗ cấp số, và ô "Assigned on save" không bao giờ
-// lưu được. Hạ cờ ở ĐÚNG tầng phát sinh vấn đề, giữ nguyên ràng buộc ở tầng dưới:
-// `@assert.unique` vẫn còn, và handler cấp số luôn điền một giá trị trước khi bản
-// ghi đi tiếp.
-//
-// `HistoricalCases.notificationId` từng nằm ở đây vì cùng lý do. Không cần nữa:
-// Phase 5 đóng hẳn CREATE trên entity đó, nên không còn yêu cầu OData nào tới
-// được phép kiểm này — số vẫn do `seedLibrary` cấp, ở tầng domain.
-annotate EightDService.InspectionLots with {
-    lotId @mandatory: null;
+// `incidentId` is mandatory in the database but issued by the server, so it is
+// not required in the request (CAP validates input before any handler runs).
+annotate EightDService.Incidents with {
+    incidentId @mandatory: null;
 }
 
-// `Defects.defectId` cùng chuyện: bắt buộc trong bản ghi, do server cấp lúc lưu.
-annotate EightDService.Defects with {
-    defectId @mandatory: null;
+annotate EightDService.EquipmentCheckRecords with {
+    recordId @mandatory: null;
 }

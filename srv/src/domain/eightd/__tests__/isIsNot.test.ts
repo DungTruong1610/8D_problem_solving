@@ -1,58 +1,34 @@
 ﻿import { computeIsIsNot } from '../isIsNot';
-import type { HistoricalInspectionLot } from '../types';
+import type { HistoricalCheck } from '../types';
+
+const ITEM = 'Áp suất kim hút';
+const records = (rows: Array<[string, boolean]>): HistoricalCheck[] =>
+    rows.map(([equipmentId, conforming], i) => ({ recordId: `R-${i + 1}`, equipmentId, checkItem: ITEM, conforming }));
 
 describe('computeIsIsNot', () => {
-    const sampleLots: HistoricalInspectionLot[] = [
-        { lotId: 'LOT-01', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F1', conforming: false },
-        { lotId: 'LOT-02', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F1', conforming: false },
-        { lotId: 'LOT-03', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F1', conforming: false },
-        { lotId: 'LOT-04', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F2', conforming: true },
-        { lotId: 'LOT-05', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F2', conforming: true },
-        { lotId: 'LOT-06', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F2', conforming: true },
-    ];
+    const contrast = records([
+        ['XN-SH-01', false], ['XN-SH-01', false], ['XN-SH-01', false],
+        ['XN-SH-02', true], ['XN-SH-02', true], ['XN-SH-02', true],
+    ]);
 
-    it('tính toán chính xác IS và IS NOT khi có độ tương phản rõ rệt (>= 25%)', () => {
-        const res = computeIsIsNot(sampleLots, 'Flange burr height');
-        expect(res.applicable).toBe(true);
-        expect(res.is?.[0]).toContain('WC-MILL-07-F1');
-        expect(res.is?.[0]).toContain('100% non-conforming');
-        expect(res.isNot?.[0]).toContain('WC-MILL-07-F2');
-        expect(res.isNot?.[0]).toContain('0% non-conforming');
-        expect(res.isIsNotBasis).toContain('Flange burr height');
-        expect(res.lotIds).toEqual(['LOT-01', 'LOT-02', 'LOT-03', 'LOT-04', 'LOT-05', 'LOT-06']);
+    it('nêu IS và IS NOT khi độ tương phản đủ lớn (>= 25%)', () => {
+        const result = computeIsIsNot(contrast, ITEM);
+        expect(result.applicable).toBe(true);
+        expect(result.is?.[0]).toContain('XN-SH-01 (100%');
+        expect(result.isNot?.[0]).toContain('XN-SH-02 (0%');
+        expect(result.isIsNotBasis).toContain('chưa phải kết luận về nguyên nhân');
+        expect(result.recordIds).toEqual(['R-1', 'R-2', 'R-3', 'R-4', 'R-5', 'R-6']);
     });
 
-    it('trả về applicable=false khi không có đặc tính đo lường', () => {
-        const res = computeIsIsNot(sampleLots, '');
-        expect(res.applicable).toBe(false);
-        expect(res.reason).toContain('Not applicable - this defect has no measurable characteristic.');
-    });
-
-    it('trả về applicable=false khi không có dữ liệu lô lịch sử', () => {
-        const res = computeIsIsNot([], 'Flange burr height');
-        expect(res.applicable).toBe(false);
-        expect(res.reason).toContain('Cannot compare - there is no measurement history for this part.');
-    });
-
-    it('trả về applicable=false khi chỉ có 1 nhóm thiết bị', () => {
-        const singleGroupLots: HistoricalInspectionLot[] = [
-            { lotId: 'LOT-01', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F1', conforming: false },
-            { lotId: 'LOT-02', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'WC-MILL-07-F1', conforming: true },
-        ];
-        const res = computeIsIsNot(singleGroupLots, 'Flange burr height');
-        expect(res.applicable).toBe(false);
-        expect(res.reason).toContain('insufficient inspection lots across different equipment groups');
-    });
-
-    it('trả về applicable=false khi độ tương phản giữa các nhóm quá thấp (< 25%)', () => {
-        const lowContrastLots: HistoricalInspectionLot[] = [
-            { lotId: 'LOT-01', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'EQ-1', conforming: false },
-            { lotId: 'LOT-02', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'EQ-1', conforming: true },
-            { lotId: 'LOT-03', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'EQ-2', conforming: false },
-            { lotId: 'LOT-04', materialId: 'MAT-10247', characteristic: 'Flange burr height', equipment: 'EQ-2', conforming: true },
-        ];
-        const res = computeIsIsNot(lowContrastLots, 'Flange burr height');
-        expect(res.applicable).toBe(false);
-        expect(res.reason).toContain('No significant contrast across equipment groups');
+    it.each([
+        ['không có mục kiểm tra', contrast, '', 'chưa có mục kiểm tra đo được'],
+        ['không có lịch sử', [], ITEM, 'chưa có lịch sử kiểm tra'],
+        ['không có lịch sử cho mục này', contrast, 'Nhiệt độ', 'cho mục "Nhiệt độ"'],
+        ['chỉ một thiết bị', records([['XN-SH-01', false], ['XN-SH-01', true]]), ITEM, 'ít nhất hai thiết bị'],
+        ['tương phản thấp', records([['A', false], ['A', true], ['B', false], ['B', true]]), ITEM, 'Không có khác biệt đáng kể'],
+    ])('không áp dụng: %s', (_label, rows, item, reason) => {
+        const result = computeIsIsNot(rows, item);
+        expect(result.applicable).toBe(false);
+        expect(result.reason).toContain(reason);
     });
 });

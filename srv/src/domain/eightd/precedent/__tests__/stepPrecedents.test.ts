@@ -15,26 +15,28 @@
 import { mergeStepPrecedents, type Precedent, type PrecedentResult } from '../findPrecedents';
 import { STEP_CODES, type StepCode } from '../profileRepository';
 
-function precedent(notificationId: string, score: number): Precedent {
+function precedent(incidentId: string, score: number): Precedent {
     return {
-        notificationId,
+        incidentId,
         score,
         maxScore: 16,
         breakdown: [],
         explanation: `${score}/16`,
         symptomShortText: null,
-        sapStatus: 'Closed',
+        recordStatus: 'Closed',
         completionDate: null,
-        quantityExtent: null,
-        workCenterId: null,
-        workCenterDesc: null,
-        defectCode: null,
-        defectText: null,
-        materialId: null,
-        materialDesc: null,
+        departmentId: null,
+        departmentName: null,
+        incidentTypeCode: null,
+        incidentTypeText: null,
+        equipmentId: null,
+        equipmentName: null,
+        errorCode: null,
+        equipmentClass: null,
+        equipmentModel: null,
+        downtimeMinutes: null,
+        riskId: null,
         rootCauseCategory: null,
-        copqEur: null,
-        fmeaId: null,
         team: [],
         actions: [],
     };
@@ -70,7 +72,7 @@ describe('mergeStepPrecedents', () => {
         }));
 
         expect(union).toHaveLength(1);
-        expect(union[0].notificationId).toBe('8D-100');
+        expect(union[0].incidentId).toBe('8D-100');
     });
 
     it('giữ điểm CAO NHẤT trong các bước đã chấm case đó', () => {
@@ -89,7 +91,7 @@ describe('mergeStepPrecedents', () => {
             D4: result([precedent('8D-TOP', 11)]),
         }));
 
-        expect(union.map((p) => p.notificationId)).toEqual(['8D-TOP', '8D-MID', '8D-LOW']);
+        expect(union.map((p) => p.incidentId)).toEqual(['8D-TOP', '8D-MID', '8D-LOW']);
     });
 
     it('tất định khi điểm bằng nhau — chốt bằng mã case', () => {
@@ -103,8 +105,8 @@ describe('mergeStepPrecedents', () => {
 
         // Hai thứ tự đầu vào khác nhau phải cho ra cùng một cách đánh số, nếu
         // không thì chạy lại cùng một case sẽ đổi nghĩa của `precedents#1`.
-        expect(forward.map((p) => p.notificationId)).toEqual(['8D-A', '8D-B']);
-        expect(reverse.map((p) => p.notificationId)).toEqual(['8D-A', '8D-B']);
+        expect(forward.map((p) => p.incidentId)).toEqual(['8D-A', '8D-B']);
+        expect(reverse.map((p) => p.incidentId)).toEqual(['8D-A', '8D-B']);
     });
 
     it('gom được case mà chỉ MỘT bước tìm ra', () => {
@@ -115,7 +117,7 @@ describe('mergeStepPrecedents', () => {
             D4: result([precedent('8D-SHARED', 6), precedent('8D-SEMANTIC-ONLY', 4)]),
         }));
 
-        expect(union.map((p) => p.notificationId)).toEqual(['8D-SHARED', '8D-SEMANTIC-ONLY']);
+        expect(union.map((p) => p.incidentId)).toEqual(['8D-SHARED', '8D-SEMANTIC-ONLY']);
     });
 
     it('không bước nào tìm ra gì ⇒ danh sách rỗng, không ném', () => {

@@ -30,11 +30,12 @@
 
 import cds from '@sap/cds';
 import { analyze, analyzeDownstreamReport } from '../domain/eightd/eightDAnalyzer';
-import { mapCase } from '../domain/eightd/caseMapper';
+import { extractDeepCase, mapCase } from '../domain/eightd/caseMapper';
 import { blockingIssues, validateDataset } from '../domain/eightd/datasetValidator';
 import { getGlobalModelConfig } from '../core/ai/globalModelConfig';
 import {
     confirmDisciplineField,
+    assertReportOpen,
     createReport,
     findTaskInResultJson,
     getClosureGate,
@@ -67,8 +68,9 @@ import {
     statusForDecision,
     REVIEW_DECISIONS,
 } from '../domain/eightd/review';
-import { DISCIPLINE_CODES, STEP_CODES, PipelineError, type CaseContext, type DisciplineCode } from '../domain/eightd/types';
-import { findPrecedents as findPrecedentsWithEngine } from '../domain/eightd/graph/engine';
+import { DISCIPLINE_CODES, STEP_CODES, PipelineError, type CaseContext, type DisciplineCode, type IncidentPayload } from '../domain/eightd/types';
+import { findPrecedentsByStep } from '../domain/eightd/precedent/findPrecedents';
+import { hasPersonInput } from '../domain/eightd/personInput';
 import {
     decideMaintenanceProposal,
     getMaintenanceHistory,
@@ -76,38 +78,26 @@ import {
     proposeMaintenancePlan,
 } from '../domain/eightd/maintenance/maintenanceStore';
 import { clearLibrary, embedLibrary, seedLibrary } from '../domain/eightd/precedent/librarySeeder';
-import { tokenizeDefectText } from '../domain/eightd/precedent/scoring';
+import { tokenizeText } from '../domain/eightd/precedent/scoring';
 import { allocateNumber, numericPart, raiseNumberRange, peekNextNumber } from '../domain/numberRange';
-import { buildDefectPayload } from '../domain/defectPayload';
+import {
+    allocateIncidentId,
+    asRecorded,
+    claimIncident,
+    findIncident,
+    incidentRowFromPayload,
+    INCIDENTS,
+    isIncidentIdUsed,
+    loadIncidentPayload,
+} from '../domain/healthcare/incidents';
+import { actorOf, registerHealthcareHandlers, replyError, rolesOf } from './healthcareHandlers';
 
 const LOG = cds.log('eightd-service');
 
-/** Gộp thông báo lỗi cùng phần chi tiết thành một dòng người đọc hiểu được. */
+/** Câu người dùng đọc được. Phản hồi thô của nhà cung cấp chỉ nằm trong log. */
 function describe(e: any): string {
     const base = e?.message ?? String(e);
-    if (e instanceof PipelineError && Array.isArray(e.details)) {
-        return `${base} ${e.details.join(' ')}`;
-    }
-    if (e?.response?.data) {
-        return `${base} - Details: ${JSON.stringify(e.response.data)}`;
-    }
-    if (e?.cause) {
-        return `${base} - Cause: ${e.cause.message ?? e.cause}`;
-    }
-    return base;
-}
-
-/**
- * Payload có phải dạng PHẲNG một case không — dạng mà form ghi nhận lỗi gửi lên.
- *
- * Dùng để quyết định có được cấp số cho nó hay không. Hai dạng export cũ đều gom
- * nhiều bảng lại và khoá chúng theo `notification_id`; ở đó số không phải một
- * trường mà là một khoá ngoại rải khắp payload, nên nó nằm ngoài phạm vi.
- */
-function isFlatCasePayload(raw: any): boolean {
-    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
-    if (raw.nested_case_view || raw.data?.notifications || raw.notifications) return false;
-    return true;
+    return e instanceof PipelineError && Array.isArray(e.details) ? `${base} ${e.details.join(' ')}` : base;
 }
 
 /**
@@ -171,7 +161,7 @@ function runInBackground(reportID: string, payload: string): void {
             });
 
             await dbQueue;
-            await cds.tx(() => saveResult(reportID, outcome));
+            await cds.tx(() => saveResult(reportID, outcome, outcome.provider));
 
             LOG.info(
                 `Report ${reportID} xong trong ${(outcome.durationMs / 1000).toFixed(1)}s, ` +
@@ -182,7 +172,7 @@ function runInBackground(reportID: string, payload: string): void {
             LOG.error(`Report ${reportID} thất bại:`);
             LOG.error(e?.response?.data ?? e);
             try {
-                await cds.tx(() => markFailed(reportID, describe(e)));
+                await cds.tx(() => markFailed(reportID, `Phân tích thất bại: ${describe(e)}`));
             } catch (writeErr: any) {
                 // Ghi lỗi mà cũng hỏng thì bản ghi kẹt ở `Analyzing`. Lần khởi
                 // động sau `sweepStuckAnalyzing` sẽ dọn.
@@ -225,7 +215,7 @@ function runDownstreamInBackground(
             );
 
             await dbQueue;
-            await cds.tx(() => saveDownstreamResult(reportID, outcome, downstreamCodes));
+            await cds.tx(() => saveDownstreamResult(reportID, outcome, downstreamCodes, outcome.provider));
             LOG.info(
                 `Report ${reportID} downstream (từ ${fromStep}) xong trong ${(outcome.durationMs / 1000).toFixed(1)}s, ` +
                 `${outcome.tokensUsed} token` +
@@ -234,7 +224,7 @@ function runDownstreamInBackground(
         } catch (e: any) {
             LOG.error(`Report ${reportID} reanalyzeDownstream thất bại:`, e);
             try {
-                await cds.tx(() => markFailed(reportID, describe(e)));
+                await cds.tx(() => markFailed(reportID, `Phân tích lại thất bại: ${describe(e)}`));
             } catch (writeErr: any) {
                 LOG.error(`Không ghi được trạng thái Failed cho ${reportID}:`, writeErr?.message);
             }
@@ -247,174 +237,110 @@ export function registerEightDHandlers(srv: any): void {
     // ── analyzeFromJson ──────────────────────────────────────────────────────
     srv.on('analyzeFromJson', async (req: any) => {
         const { payload, title } = req.data ?? {};
-
         if (typeof payload !== 'string' || !payload.trim()) {
-            return req.error(400, 'payload is required and must be a JSON string.');
+            return req.error(400, 'Thiếu payload (chuỗi JSON của hồ sơ sự cố).');
         }
 
-        // Validate và map TRƯỚC khi tạo bản ghi: payload rác thì đừng để lại một
-        // hàng Failed rỗng không nói lên điều gì.
-        let context;
-        let effectivePayload = payload;
+        // Kiểm và map TRƯỚC khi ghi: payload rác không để lại bản ghi nào. Số cấp
+        // ra nằm trong transaction của request nên cũng được hoàn lại.
+        const tx: any = cds.tx(req);
+        let context: CaseContext;
+        let incident: IncidentPayload;
+        let stored: Record<string, any> | null = null;
         try {
             const raw = JSON.parse(payload);
-
-            // Cấp số cho case nhập tay. Form không còn tự bịa `8D-` + 8 chữ số
-            // ngẫu nhiên nữa: dải số đó chính là dải của kho case thật, nên một
-            // lần trùng là hai case khác nhau mang cùng một mã trong sổ.
-            //
-            // Chỉ động vào dạng payload PHẲNG — đúng dạng form của mình gửi. Các
-            // dạng export cũ (`data.notifications`, `nested_case_view`) khoá các
-            // bảng con theo `notification_id`; dán một số mới vào đó sẽ phải sửa
-            // mọi dòng con cho khớp, và những payload ấy vốn luôn mang số của
-            // SAP. Không có số ở đó là chuyện của validator, không phải của
-            // dải số.
-            if (isFlatCasePayload(raw) && !String(raw.notificationId ?? raw.notification_id ?? '').trim()) {
-                try {
-                    raw.notificationId = await allocateNumber(cds.tx(req) as any, 'DEFECT', async (code) => {
-                        const hit = await (cds.tx(req) as any).run(
-                            SELECT.one.from('cnma.proresolve.Reports').columns('ID').where({ notificationId: code }),
-                        );
-                        return !!hit;
-                    });
-                    effectivePayload = JSON.stringify(raw);
-                } catch (e: any) {
-                    return req.error(500, `Could not assign a notification number: ${describe(e)}`);
-                }
+            const parsed = extractDeepCase(raw);
+            const blocking = blockingIssues(validateDataset(
+                parsed ? { ...parsed, incidentId: parsed.incidentId || '(mới)' } : raw,
+            ));
+            if (blocking.length || !parsed) {
+                return req.error(400, `Hồ sơ không dùng được: ${blocking.map((i) => `[${i.constraintId}] ${i.message}`).join(' ')}`);
             }
 
-            // Chỉ chặn khi payload KHÔNG PHẢI một case. Vấn đề chất lượng —
-            // thiếu nhánh Ishikawa, 5-Why cụt, action chưa phân loại — được đưa
-            // vào ngữ cảnh cho model chứ không từ chối phân tích. Từ chối những
-            // case đó là từ chối đúng những case cần giúp nhất.
-            const blocking = blockingIssues(validateDataset(raw));
-            if (blocking.length) {
-                return req.error(
-                    400,
-                    `Payload cannot be used: ` +
-                    blocking.map((i) => `[${i.constraintId}] ${i.message}`).join(' '),
-                );
-            }
-
-            context = mapCase(raw);
+            stored = await claimIncident(tx, String(parsed.incidentId ?? '').trim());
+            incident = {
+                ...parsed,
+                // Server cấp số; payload chỉ trỏ được tới một sự cố đã có.
+                incidentId: stored?.incidentId ?? await allocateIncidentId(tx),
+                recordStatus: 'In Process',
+                completionDate: null,
+                observations: asRecorded(parsed.observations),
+            };
+            context = mapCase(incident);
         } catch (e: any) {
-            const code = e instanceof PipelineError ? e.code : 400;
-            return req.error(code, describe(e));
+            if (e instanceof SyntaxError) return req.error(400, 'payload không phải JSON hợp lệ.');
+            if (e instanceof PipelineError) return req.error(e.code, describe(e));
+            return replyError(req, e);
         }
 
-        const reportID = await createReport(effectivePayload, context, title);
+        if (stored) {
+            await tx.run(UPDATE(INCIDENTS).set({ status: 'InProcess' }).where({ ID: stored.ID }));
+        } else {
+            await tx.run(INSERT.into(INCIDENTS).entries(incidentRowFromPayload(incident)));
+        }
+
+        const payloadJson = JSON.stringify(incident);
+        const reportID = await createReport(payloadJson, context, title, incident.incidentId);
 
         // Nạp cấu hình model vào cache trong transaction ngắn của request, để
         // job nền không phải chạm DB giữa chừng.
         await getGlobalModelConfig();
+        runInBackground(reportID, payloadJson);
 
-        runInBackground(reportID, effectivePayload);
-
-        LOG.info(`Report ${reportID} (case ${context.notificationId}) đã xếp lịch phân tích`);
+        LOG.info(`Report ${reportID} (sự cố ${context.incidentId}) đã xếp lịch phân tích`);
         return reportID;
     });
 
     // ── startEightD ──────────────────────────────────────────────────────────
     //
-    // Mở 8D TỪ một lỗi đã ghi nhận. Khác `analyzeFromJson` ở chỗ payload không do
-    // trình duyệt gửi lên mà được dựng lại ở đây từ bảng `Defects` — xem
-    // `buildDefectPayload` để biết vì sao chỗ dựng payload phải nằm ở server.
-    //
-    // Ba việc dưới đây phải xảy ra CÙNG NHAU, và đó là lý do nó là một action chứ
-    // không phải vài lời gọi OData nối tiếp từ trình duyệt:
-    //   1. Chỉ được một 8D cho mỗi lỗi (SAP: "only possible to create one Problem
-    //      Solution Process per Defect"). Kiểm ở client thì hai tab mở song song
-    //      lọt cả hai.
-    //   2. `Reports.notificationId` phải thừa hưởng `Defects.defectId` — cùng một
-    //      con số, không phải hai.
-    //   3. Lỗi lật sang `In Process` ngay khi 8D mở ra.
+    // Mở 8D TỪ một sự cố đã ghi nhận: payload được dựng lại ở server từ bảng
+    // `Incidents`, trình duyệt không gửi được thứ khác với thứ đã lưu. Một sự cố
+    // chỉ có một 8D, và sự cố chuyển sang đang xử lý trong cùng transaction.
     srv.on('startEightD', async (req: any) => {
-        const defectID = String(req.data?.defectID ?? '').trim();
-        const title = req.data?.title;
-        if (!defectID) return req.error(400, 'defectID is required.');
+        const key = String(req.data?.incidentKey ?? '').trim();
+        if (!key) return req.error(400, 'Thiếu incidentKey.');
 
-        // Hạn cam kết: từ chối ngay thay vì lặng lẽ bỏ qua. `isoDateOrNull` trả
-        // null cho cả "không gửi" lẫn "gửi chuỗi rác", nên phân biệt hai trường
-        // hợp đó ở đây — người gõ nhầm ngày phải biết là ngày của mình bị bỏ.
+        // Ngày gõ sai phải được báo, không lặng lẽ bỏ qua.
         const rawDueDate = String(req.data?.dueDate ?? '').trim();
         const dueDate = isoDateOrNull(rawDueDate);
         if (rawDueDate && !dueDate) {
-            return req.error(400, `dueDate '${rawDueDate}' is not a valid ISO date (YYYY-MM-DD).`);
+            return req.error(400, `Hạn hoàn tất "${rawDueDate}" không đúng dạng YYYY-MM-DD.`);
         }
-        const coordinator = String(req.data?.coordinator ?? '').trim() || null;
 
         const tx: any = cds.tx(req);
-
-        // Nhận cả UUID kỹ thuật lẫn số lỗi: danh sách ở UI hiển thị số, còn
-        // bảng OData trả về ID. Bắt người gọi phải biết dùng cái nào là mời một
-        // lớp ánh xạ vô ích vào giữa.
-        const defect = await tx.run(
-            SELECT.one.from('cnma.proresolve.Defects').where(
-                defectID.includes('-') && defectID.length === 36
-                    ? { ID: defectID }
-                    : { defectId: defectID },
-            ),
-        );
-        if (!defect) return req.error(404, `Defect ${defectID} not found.`);
-
-        if (defect.status === 'Completed') {
-            return req.error(409, `Defect ${defect.defectId} is already completed.`);
-        }
-
-        // Chốt luật một-8D-mỗi-lỗi ở tầng dữ liệu. `@assert.unique` trên
-        // `sourceDefectId` là lưới cuối; kiểm ở đây chỉ để trả về câu 409 đọc
-        // được thay vì một lỗi ràng buộc của database.
+        const row = await findIncident(tx, key);
+        if (!row) return req.error(404, `Không tìm thấy sự cố ${key}.`);
+        if (row.status === 'Completed') return req.error(409, `Sự cố ${row.incidentId} đã hoàn tất.`);
+        // `@assert.unique` trên `sourceIncidentId` là lưới cuối; kiểm ở đây để trả câu đọc được.
         const existing = await tx.run(
-            SELECT.one.from('cnma.proresolve.Reports')
-                .columns('ID')
-                .where({ sourceDefectId: defect.defectId }),
+            SELECT.one.from('cnma.proresolve.Reports').columns('ID').where({ sourceIncidentId: row.incidentId }),
         );
-        if (existing) {
-            return req.error(409, `Defect ${defect.defectId} already has an 8D report.`);
-        }
-
-        const characteristics = await tx.run(
-            SELECT.from('cnma.proresolve.DefectCharacteristics')
-                .where({ defect_ID: defect.ID })
-                .orderBy('lineNo'),
-        );
+        if (existing) return req.error(409, `Sự cố ${row.incidentId} đã có hồ sơ 8D.`);
 
         let context: CaseContext;
         let payload: string;
         try {
-            const raw = buildDefectPayload(defect, characteristics ?? []);
+            const raw = await loadIncidentPayload(tx, row);
             payload = JSON.stringify(raw);
-
             const blocking = blockingIssues(validateDataset(raw));
             if (blocking.length) {
-                return req.error(
-                    400,
-                    `Defect ${defect.defectId} cannot start an 8D: ` +
-                    blocking.map((i) => `[${i.constraintId}] ${i.message}`).join(' '),
-                );
+                return req.error(400, `Chưa mở được 8D cho sự cố ${row.incidentId}: ${blocking.map((i) => i.message).join(' ')}`);
             }
-
             context = mapCase(raw);
         } catch (e: any) {
-            return req.error(e instanceof PipelineError ? e.code : 400, describe(e));
+            return e instanceof PipelineError ? req.error(e.code, describe(e)) : replyError(req, e);
         }
 
-        const reportID = await createReport(payload, context, title, defect.defectId, {
-            slaResponseDue: dueDate,
-            coordinator,
+        const reportID = await createReport(payload, context, req.data?.title, row.incidentId, {
+            dueDate,
+            coordinator: String(req.data?.coordinator ?? '').trim() || null,
         });
-
-        // Lỗi đã có người xử lý — lật trạng thái trong CÙNG transaction với lệnh
-        // tạo báo cáo, để không bao giờ tồn tại một 8D treo trên một lỗi vẫn còn
-        // `Open`.
-        await tx.run(
-            UPDATE('cnma.proresolve.Defects').set({ status: 'In Process' }).where({ ID: defect.ID }),
-        );
+        await tx.run(UPDATE(INCIDENTS).set({ status: 'InProcess' }).where({ ID: row.ID }));
 
         await getGlobalModelConfig();
         runInBackground(reportID, payload);
 
-        LOG.info(`Report ${reportID} mở từ lỗi ${defect.defectId}, đã xếp lịch phân tích`);
+        LOG.info(`Report ${reportID} mở từ sự cố ${row.incidentId}, đã xếp lịch phân tích`);
         return reportID;
     });
 
@@ -424,38 +350,40 @@ export function registerEightDHandlers(srv: any): void {
     // khai báo action trong `EightDService.cds`.
     srv.on('setCaseCommitments', async (req: any) => {
         const reportID = String(req.data?.reportID ?? '').trim();
-        if (!reportID) return req.error(400, 'reportID is required.');
+        if (!reportID) return req.error(400, 'Thiếu reportID.');
 
         const rawDueDate = String(req.data?.dueDate ?? '').trim();
         const dueDate = isoDateOrNull(rawDueDate);
         if (rawDueDate && !dueDate) {
-            return req.error(400, `dueDate '${rawDueDate}' is not a valid ISO date (YYYY-MM-DD).`);
+            return req.error(400, `Hạn hoàn tất "${rawDueDate}" không đúng dạng YYYY-MM-DD.`);
         }
 
         const ok = await setCaseCommitments(reportID, {
-            slaResponseDue: dueDate,
+            dueDate,
             coordinator: String(req.data?.coordinator ?? '').trim() || null,
         });
-        if (!ok) return req.error(404, `Report ${reportID} not found.`);
-
+        if (!ok) return req.error(404, `Không tìm thấy báo cáo ${reportID}.`);
         return reportID;
     });
 
+    /** The report a rerun may start from, or the reason it may not. */
+    async function rerunSource(req: any) {
+        const reportID = String(req.data?.reportID ?? '').trim();
+        if (!reportID) return void req.error(400, 'Thiếu reportID.');
+        const row = await getReportForRerun(reportID);
+        if (!row) return void req.error(404, `Không tìm thấy báo cáo ${reportID}.`);
+        if (!row.sourcePayload) return void req.error(422, 'Báo cáo không còn dữ liệu gốc để chạy lại.');
+        if (row.status === 'Analyzing') return void req.error(409, 'Báo cáo đang được phân tích.');
+        // Chạy lại hồ sơ đã đóng sẽ xoá các bước đã duyệt trong khi hồ sơ vẫn ở kho.
+        if (row.status === 'Closed') return void req.error(409, 'Hồ sơ đã đóng. Lãnh đạo cần mở lại D8 trước khi phân tích lại.');
+        return { reportID, row };
+    }
+
     // ── reanalyze ────────────────────────────────────────────────────────────
     srv.on('reanalyze', async (req: any) => {
-        const reportID = req.data?.reportID;
-        if (typeof reportID !== 'string' || !reportID.trim()) {
-            return req.error(400, 'reportID is required.');
-        }
-
-        const row = await getReportForRerun(reportID);
-        if (!row) return req.error(404, `Report ${reportID} not found.`);
-        if (!row.sourcePayload) {
-            return req.error(422, `Report ${reportID} has no sourcePayload to re-run.`);
-        }
-        if (row.status === 'Analyzing') {
-            return req.error(409, `Report ${reportID} is already running.`);
-        }
+        const source = await rerunSource(req);
+        if (!source) return;
+        const { reportID, row } = source;
 
         await markAnalyzing(reportID);
         await getGlobalModelConfig();
@@ -463,145 +391,101 @@ export function registerEightDHandlers(srv: any): void {
         // `saveResult` xoá disciplines cũ rồi mới ghi bộ mới. Không merge: trộn
         // hai lần chạy khác model cho ra báo cáo không nhất quán mà chẳng ai truy
         // được phần nào từ đâu.
-        runInBackground(reportID, row.sourcePayload);
+        runInBackground(reportID, row.sourcePayload!);
 
-        LOG.info(`Report ${reportID} (case ${row.notificationId}) đã xếp lịch chạy lại`);
+        LOG.info(`Report ${reportID} (sự cố ${row.incidentId}) đã xếp lịch chạy lại`);
         return reportID;
     });
 
     // ── reanalyzeDownstream ───────────────────────────────────────────────────
     srv.on('reanalyzeDownstream', async (req: any) => {
-        const { reportID, fromStep = 'D5' } = req.data ?? {};
-        if (typeof reportID !== 'string' || !reportID.trim()) {
-            return req.error(400, 'reportID is required.');
-        }
+        const source = await rerunSource(req);
+        if (!source) return;
+        const { reportID, row } = source;
+        const { fromStep = 'D5' } = req.data;
 
-        const row = await getReportForRerun(reportID);
-        if (!row) return req.error(404, `Report ${reportID} not found.`);
-        if (!row.sourcePayload) {
-            return req.error(422, `Report ${reportID} has no sourcePayload to re-run.`);
-        }
         const db = await cds.connect.to('db');
         const existingDisciplines = await db.run(
             SELECT.from('cnma.proresolve.Disciplines').where({ report_ID: reportID }),
         );
 
         const fromCode = (DISCIPLINE_CODES.includes(fromStep as DisciplineCode) ? fromStep : 'D5') as DisciplineCode;
-        const fromIndex = STEP_CODES.indexOf(fromCode);
-        const downstreamCodes = STEP_CODES.slice(fromIndex);
+        const downstreamCodes = STEP_CODES.slice(STEP_CODES.indexOf(fromCode));
 
         // Xoá các bước downstream cũ khỏi DB để UI lập tức chuyển sang trạng thái sinh (Generating...)
         for (const code of downstreamCodes) {
+            // D4 mang đánh dấu của người thì giữ dòng; lượt chạy mới ghi đè mà vẫn giữ đánh dấu.
+            if (code === 'D4' && hasPersonInput(existingDisciplines.find((d: any) => d.code === 'D4')?.resultJson)) continue;
             await db.run(DELETE.from('cnma.proresolve.Disciplines').where({ report_ID: reportID, code }));
         }
 
         await markAnalyzing(reportID);
         await getGlobalModelConfig();
 
-        runDownstreamInBackground(reportID, row.sourcePayload, existingDisciplines, fromStep);
+        runDownstreamInBackground(reportID, row.sourcePayload!, existingDisciplines, fromStep);
 
-        LOG.info(`Report ${reportID} (case ${row.notificationId}) đã xếp lịch phân tích lại các bước từ ${fromStep}`);
+        LOG.info(`Report ${reportID} (sự cố ${row.incidentId}) đã xếp lịch phân tích lại từ ${fromStep}`);
         return reportID;
     });
 
     // ── findPrecedents ───────────────────────────────────────────────────────
     srv.on('findPrecedents', async (req: any) => {
-        const reportID = req.data?.reportID;
-        if (typeof reportID !== 'string' || !reportID.trim()) {
-            return req.error(400, 'reportID is required.');
-        }
+        const reportID = String(req.data?.reportID ?? '').trim();
+        if (!reportID) return req.error(400, 'Thiếu reportID.');
 
         const db = await cds.connect.to('db');
         const row = await db.run(
             SELECT.one.from('cnma.proresolve.Reports')
-                .columns('ID', 'notificationId', 'caseContext', 'sourcePayload')
+                .columns('ID', 'caseContext', 'sourcePayload')
                 .where({ ID: reportID }),
         );
-        if (!row) return req.error(404, `Report ${reportID} not found.`);
+        if (!row) return req.error(404, `Không tìm thấy báo cáo ${reportID}.`);
 
         // `caseContext` được ghi lúc tạo bản ghi, nên có sẵn kể cả khi pipeline AI
-        // chưa chạy xong. Rơi về `sourcePayload` phòng bản ghi cũ chưa có cột này.
+        // chưa chạy xong.
         let context: CaseContext;
-        try {
-            context = row.caseContext
-                ? (JSON.parse(row.caseContext) as CaseContext)
-                : mapCase(JSON.parse(row.sourcePayload));
-        } catch (e: any) {
-            return req.error(422, `Report ${reportID} could not rebuild its case context: ${e.message}`);
-        }
-
-        // Bước D nào chạy profile nào là do `StepRetrievalBindings` quyết, nên
-        // action này trả về CẢ TÁM kết quả chứ không một. Trả đúng một bộ nghĩa
-        // là chọn hộ người gọi một trong tám, và lựa chọn đó sẽ sai với bảy bước.
-        //
-        // `sourcePayload` đi kèm để tiêu chí trỏ vào đường dẫn payload SAP có dữ
-        // liệu mà so — thiếu nó thì chúng lặng lẽ ăn 0 điểm.
         let raw: unknown;
         try {
             raw = row.sourcePayload ? JSON.parse(row.sourcePayload) : undefined;
+            context = row.caseContext ? (JSON.parse(row.caseContext) as CaseContext) : mapCase(raw);
         } catch {
-            // Payload hỏng chỉ làm mất nhóm tiêu chí theo đường dẫn, không đáng
-            // để hỏng cả lời gọi — các tiêu chí theo cột vẫn chấm được.
-            raw = undefined;
+            return req.error(422, 'Không dựng lại được dữ liệu hồ sơ của báo cáo này.');
         }
 
-        // CÙNG bộ chọn engine mà lượt phân tích dùng (graph khi bật và sẵn sàng,
-        // không thì chấm điểm) — kết quả mang nhãn `engine` nói đúng cái đã chạy.
-        return JSON.stringify(await findPrecedentsWithEngine(context, raw));
+        // Bước D nào chạy profile nào là do `StepRetrievalBindings` quyết, nên
+        // action này trả về cả tám kết quả. Cùng hàm với lượt phân tích.
+        return JSON.stringify(await findPrecedentsByStep(context, raw));
     });
 
     // ── seedCaseLibrary ──────────────────────────────────────────────────────
     srv.on('seedCaseLibrary', async (req: any) => {
         const payload = req.data?.payload;
         if (typeof payload !== 'string' || !payload.trim()) {
-            return req.error(400, 'payload is required and must be a JSON string.');
+            return req.error(400, 'Thiếu payload (chuỗi JSON).');
         }
-
         let parsed: unknown;
         try {
             parsed = JSON.parse(payload);
-        } catch (e: any) {
-            return req.error(400, `payload is not valid JSON: ${e.message}`);
+        } catch {
+            return req.error(400, 'payload không phải JSON hợp lệ.');
         }
-
-        // Nhận cả một case đơn lẻ lẫn cả mẻ — người gọi không phải bọc mảng chỉ
-        // để nạp một file.
+        // Nhận cả một case đơn lẻ lẫn cả mẻ.
         const cases = Array.isArray(parsed) ? parsed : [parsed];
-        if (!cases.length) return req.error(400, 'payload is empty - no cases to seed.');
-
+        if (!cases.length) return req.error(400, 'payload rỗng: không có hồ sơ nào để nạp.');
         return JSON.stringify(await seedLibrary(cases));
     });
 
     // ── peekNextNumber ───────────────────────────────────────────────────────
-    //
-    // Lấy trước số kế tiếp sẽ được cấp cho DEFECT hoặc INSPLOT để hiển thị trên form.
     srv.on('peekNextNumber', async (req: any) => {
         const object = String(req.data?.object ?? '').trim().toUpperCase();
         const tx: any = cds.tx(req);
-
-        if (object === 'DEFECT') {
-            return await peekNextNumber(tx, 'DEFECT', async (code) => {
-                const hit1 = await tx.run(
-                    SELECT.one.from('cnma.proresolve.Reports').columns('ID').where({ notificationId: code }),
-                );
-                if (hit1) return true;
-                const hit2 = await tx.run(
-                    SELECT.one.from('cnma.proresolve.Defects').columns('ID').where({ defectId: code }),
-                );
-                return !!hit2;
-            });
+        if (object === 'INCIDENT') return peekNextNumber(tx, object, (code) => isIncidentIdUsed(tx, code));
+        if (object === 'CHECKREC') {
+            return peekNextNumber(tx, object, async (code) => !!(await tx.run(
+                SELECT.one.from('cnma.proresolve.EquipmentCheckRecords').columns('ID').where({ recordId: code }),
+            )));
         }
-
-        if (object === 'INSPLOT') {
-            return await peekNextNumber(tx, 'INSPLOT', async (code) => {
-                const hit = await tx.run(
-                    SELECT.one.from('cnma.proresolve.InspectionLots').columns('ID').where({ lotId: code }),
-                );
-                return !!hit;
-            });
-        }
-
-        return await peekNextNumber(tx, object);
+        return req.error(400, 'object phải là INCIDENT hoặc CHECKREC.');
     });
 
     // ── reviewDiscipline ─────────────────────────────────────────────────────
@@ -610,12 +494,12 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('reviewDiscipline', async (req: any) => {
         const disciplineID = req.data?.disciplineID;
         if (typeof disciplineID !== 'string' || !disciplineID.trim()) {
-            return req.error(400, 'disciplineID is required.');
+            return req.error(400, 'Thiếu disciplineID.');
         }
 
         const decision = String(req.data?.decision ?? '').trim();
         if (!isReviewDecision(decision)) {
-            return req.error(400, `decision must be one of ${REVIEW_DECISIONS.join(', ')}.`);
+            return req.error(400, `decision phải là một trong: ${REVIEW_DECISIONS.join(', ')}.`);
         }
 
         const note = String(req.data?.note ?? '').trim() || null;
@@ -623,76 +507,70 @@ export function registerEightDHandlers(srv: any): void {
         // gì — chặn ở đây chứ không chỉ nhắc trên UI, vì UI là thứ thay thế được.
         if (decisionRequiresReason(decision) && !note) {
             return req.error(400, decision === 'reopen'
-                ? 'A reason is required to reopen an approved step.'
-                : 'A reason is required when requesting changes.');
+                ? 'Cần ghi lý do khi mở lại một bước đã duyệt.'
+                : 'Cần ghi lý do khi yêu cầu sửa.');
         }
         if (note && note.length > 500) {
-            return req.error(400, `note is ${note.length} characters; the limit is 500.`);
+            return req.error(400, `Ghi chú dài ${note.length} ký tự; tối đa 500.`);
         }
 
-        // Danh tính lấy từ ngữ cảnh xác thực, không từ payload.
-        const actor = String(req.user?.id ?? 'anonymous');
-
+        // Danh tính và vai trò lấy từ ngữ cảnh xác thực, không từ payload.
         try {
             const result = await reviewDiscipline(
                 disciplineID,
                 statusForDecision(decision),
                 note,
-                actor,
+                actorOf(req),
+                rolesOf(req),
             );
             return JSON.stringify(result);
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
     srv.on('getReviewTrail', async (req: any) => {
         const reportID = String(req.data?.reportID ?? '').trim();
-        if (!reportID) return req.error(400, 'reportID is required.');
+        if (!reportID) return req.error(400, 'Thiếu reportID.');
         try {
-            const [trail, gate] = await Promise.all([
-                getReviewTrail(reportID),
-                getClosureGate(reportID),
-            ]);
+            const [trail, gate] = await Promise.all([getReviewTrail(reportID), getClosureGate(reportID)]);
             return JSON.stringify({ gate, trail });
         } catch (e: any) {
-            return req.error(500, describe(e));
+            return replyError(req, e);
         }
     });
 
     // ── Các lần AI dừng ──────────────────────────────────────────────────────
     srv.on('getCaseStops', async (req: any) => {
         const reportID = String(req.data?.reportID ?? '').trim();
-        if (!reportID) return req.error(400, 'reportID is required.');
+        if (!reportID) return req.error(400, 'Thiếu reportID.');
         try {
             return JSON.stringify({ stops: await getCaseStops(reportID) });
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
     srv.on('resolveStop', async (req: any) => {
         const reportID = String(req.data?.reportID ?? '').trim();
         const stopId = String(req.data?.stopId ?? '').trim();
-        if (!reportID || !stopId) return req.error(400, 'reportID and stopId are required.');
-        // Danh tính từ ngữ cảnh xác thực, không từ payload.
-        const actor = String(req.user?.id ?? 'anonymous');
+        if (!reportID || !stopId) return req.error(400, 'Thiếu reportID hoặc stopId.');
         try {
-            const stops = await resolveStop(reportID, stopId, String(req.data?.note ?? ''), actor);
+            const stops = await resolveStop(reportID, stopId, String(req.data?.note ?? ''), actorOf(req), rolesOf(req));
             return JSON.stringify({ stops });
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
     // ── Đề xuất bảo trì phòng ngừa (D7) — luật ở domain/eightd/maintenance ──
     srv.on('proposeMaintenancePlan', async (req: any) => {
         const reportID = String(req.data?.reportID ?? '').trim();
-        if (!reportID) return req.error(400, 'reportID is required.');
+        if (!reportID) return req.error(400, 'Thiếu reportID.');
         try {
             return JSON.stringify(await proposeMaintenancePlan(reportID));
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
@@ -700,26 +578,24 @@ export function registerEightDHandlers(srv: any): void {
         const reportID = String(req.data?.reportID ?? '').trim();
         const proposalId = String(req.data?.proposalId ?? '').trim();
         const decision = String(req.data?.decision ?? '').trim();
-        if (!reportID || !proposalId) return req.error(400, 'reportID and proposalId are required.');
-        if (decision !== 'approve' && decision !== 'reject') return req.error(400, "decision must be 'approve' or 'reject'.");
-        // Danh tính từ ngữ cảnh xác thực, không từ payload.
-        const actor = String(req.user?.id ?? 'anonymous');
+        if (!reportID || !proposalId) return req.error(400, 'Thiếu reportID hoặc proposalId.');
+        if (decision !== 'approve' && decision !== 'reject') return req.error(400, "decision phải là 'approve' hoặc 'reject'.");
         try {
-            const proposal = await decideMaintenanceProposal(reportID, proposalId, decision, String(req.data?.note ?? ''), actor);
+            const proposal = await decideMaintenanceProposal(reportID, proposalId, decision, String(req.data?.note ?? ''), actorOf(req));
             return JSON.stringify({ proposal });
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
     srv.on('getMaintenanceHistory', async (req: any) => {
-        const defectCode = String(req.data?.defectCode ?? '').trim();
-        const workCenterId = String(req.data?.workCenterId ?? '').trim();
-        if (!defectCode || !workCenterId) return req.error(400, 'defectCode and workCenterId are required.');
+        const incidentTypeCode = String(req.data?.incidentTypeCode ?? '').trim();
+        const equipmentClass = String(req.data?.equipmentClass ?? '').trim();
+        if (!incidentTypeCode || !equipmentClass) return req.error(400, 'Thiếu incidentTypeCode hoặc equipmentClass.');
         try {
-            return JSON.stringify({ history: await getMaintenanceHistory(defectCode, workCenterId) });
+            return JSON.stringify({ history: await getMaintenanceHistory(incidentTypeCode, equipmentClass) });
         } catch (e: any) {
-            return req.error(500, describe(e));
+            return replyError(req, e);
         }
     });
 
@@ -727,7 +603,7 @@ export function registerEightDHandlers(srv: any): void {
         try {
             return JSON.stringify({ groups: await listMaintenanceHistory() });
         } catch (e: any) {
-            return req.error(500, describe(e));
+            return replyError(req, e);
         }
     });
 
@@ -738,16 +614,16 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('saveTeamRoster', async (req: any) => {
         const disciplineID = req.data?.disciplineID;
         if (typeof disciplineID !== 'string' || !disciplineID.trim()) {
-            return req.error(400, 'disciplineID is required.');
+            return req.error(400, 'Thiếu disciplineID.');
         }
 
         let parsed: unknown;
         try {
             parsed = JSON.parse(String(req.data?.roster ?? ''));
-        } catch (e: any) {
-            return req.error(400, `roster is not valid JSON: ${e.message}`);
+        } catch {
+            return req.error(400, 'roster không phải JSON hợp lệ.');
         }
-        if (!Array.isArray(parsed)) return req.error(400, 'roster must be an array.');
+        if (!Array.isArray(parsed)) return req.error(400, 'roster phải là một mảng.');
 
         // Vai trò để hở tự do thì bảng sẽ dần có mỗi dòng một cách viết, và
         // không truy vấn được "ai là trưởng nhóm" nữa.
@@ -756,7 +632,7 @@ export function registerEightDHandlers(srv: any): void {
         const seen = new Set<string>();
         for (const [index, item] of parsed.entries()) {
             if (!item || typeof item !== 'object' || Array.isArray(item)) {
-                return req.error(400, `roster[${index}] is not an object.`);
+                return req.error(400, `roster[${index}] không phải đối tượng.`);
             }
             const row = item as Record<string, unknown>;
             const partnerId = String(row.partnerId ?? '').trim();
@@ -764,15 +640,14 @@ export function registerEightDHandlers(srv: any): void {
             // để lưu — bỏ qua thay vì báo lỗi bắt người dùng đi dọn.
             if (!partnerId) continue;
             if (seen.has(partnerId)) {
-                return req.error(400, `Partner ${partnerId} appears twice in the team.`);
+                return req.error(400, `Thành viên ${partnerId} xuất hiện hai lần trong nhóm.`);
             }
             seen.add(partnerId);
 
             const partnerRole = String(row.partnerRole ?? '').trim();
             if (!ALLOWED_ROLES.has(partnerRole)) {
                 return req.error(400,
-                    `roster[${index}].partnerRole "${partnerRole}" is not a valid role. `
-                    + `Choose one of: ${[...ALLOWED_ROLES].join(', ')}.`);
+                    `Vai trò "${partnerRole}" không hợp lệ. Chọn một trong: ${[...ALLOWED_ROLES].join(', ')}.`);
             }
 
             roster.push({
@@ -784,12 +659,12 @@ export function registerEightDHandlers(srv: any): void {
         }
 
         const leaders = roster.filter((row) => row.partnerRole === '8D Team Leader').length;
-        if (leaders > 1) return req.error(400, `An 8D team has exactly one leader; found ${leaders}.`);
+        if (leaders > 1) return req.error(400, `Nhóm 8D chỉ có một trưởng nhóm; đang có ${leaders}.`);
 
         try {
             await saveAssignedTeam(disciplineID, roster);
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
         return JSON.stringify({ saved: roster.length });
     });
@@ -802,16 +677,16 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('saveDisciplineField', async (req: any) => {
         const disciplineID = req.data?.disciplineID;
         if (typeof disciplineID !== 'string' || !disciplineID.trim()) {
-            return req.error(400, 'disciplineID is required.');
+            return req.error(400, 'Thiếu disciplineID.');
         }
         const fieldKey = String(req.data?.fieldKey ?? '').trim();
-        if (!fieldKey) return req.error(400, 'fieldKey is required.');
+        if (!fieldKey) return req.error(400, 'Thiếu fieldKey.');
 
         let value: unknown;
         try {
             value = JSON.parse(String(req.data?.valueJson ?? 'null'));
-        } catch (e: any) {
-            return req.error(400, `valueJson is not valid JSON: ${e.message}`);
+        } catch {
+            return req.error(400, 'valueJson không phải JSON hợp lệ.');
         }
 
         // Chuoi rong = "xoa phan sua cua toi", khong phai mot gia tri. Luu chuoi
@@ -821,7 +696,7 @@ export function registerEightDHandlers(srv: any): void {
         try {
             await saveDisciplineFieldValue(disciplineID, fieldKey, value, String(req.user?.id ?? 'anonymous'));
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
         return JSON.stringify({ saved: fieldKey });
     });
@@ -830,17 +705,17 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('confirmDisciplineField', async (req: any) => {
         const disciplineID = req.data?.disciplineID;
         if (typeof disciplineID !== 'string' || !disciplineID.trim()) {
-            return req.error(400, 'disciplineID is required.');
+            return req.error(400, 'Thiếu disciplineID.');
         }
         const fieldKey = String(req.data?.fieldKey ?? '').trim();
-        if (!fieldKey) return req.error(400, 'fieldKey is required.');
+        if (!fieldKey) return req.error(400, 'Thiếu fieldKey.');
         const confirmed = req.data?.confirmed === true;
 
         try {
             const result = await confirmDisciplineField(disciplineID, fieldKey, confirmed);
             return JSON.stringify(result);
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
@@ -848,243 +723,82 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('setDisciplineWorkState', async (req: any) => {
         const disciplineID = req.data?.disciplineID;
         if (typeof disciplineID !== 'string' || !disciplineID.trim()) {
-            return req.error(400, 'disciplineID is required.');
+            return req.error(400, 'Thiếu disciplineID.');
         }
         const workState = String(req.data?.workState ?? '').trim();
-        if (!workState) return req.error(400, 'workState is required.');
+        if (!workState) return req.error(400, 'Thiếu workState.');
 
         try {
             const result = await setDisciplineWorkState(disciplineID, workState);
             return JSON.stringify(result);
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
     // ── Dải số ───────────────────────────────────────────────────────────────
     //
-    // Cấp số ở đây, trong `before CREATE`, nghĩa là cấp TRONG transaction của
-    // lệnh insert: insert hỏng thì bộ đếm cuộn lại theo, và một form mở rồi bỏ dở
-    // không đốt số nào — vì tới đây thì người dùng đã bấm Lưu.
-    //
-    // Cấp phát chỉ xảy ra khi client KHÔNG gửi mã. Gửi thì giữ nguyên, và kéo bộ
-    // đếm lên cho khỏi tụt lại: SAP hỗ trợ cả hai kiểu, và dữ liệu nhập từ ngoài
-    // luôn mang số của chính nó.
-    async function assignBusinessKey(
-        req: any,
-        opts: {
-            field: string;
-            object: string;
-            entity: string;
-            label: string;
-            payloadField?: string;
-            /**
-             * Chỗ khác cũng tiêu số của cùng dải này. `DEFECT` được `Defects` và
-             * `Reports` dùng chung, nên chỉ dò trùng trong một bảng là bỏ sót
-             * đúng nửa còn lại của dải.
-             */
-            alsoCheck?: Array<{ entity: string; field: string }>;
-        },
-    ): Promise<void> {
+    // Cấp số trong `before CREATE`, tức trong transaction của lệnh insert: insert
+    // hỏng thì bộ đếm cuộn lại theo. Client gửi mã thì giữ nguyên và kéo bộ đếm
+    // lên cho khỏi tụt lại. (`Incidents` khác: số của sự cố luôn do server cấp.)
+    srv.before('CREATE', 'EquipmentCheckRecords', async (req: any) => {
         const tx: any = cds.tx(req);
-        const given = String(req.data?.[opts.field] ?? '').trim();
-
+        const given = String(req.data?.recordId ?? '').trim();
         if (given) {
-            req.data[opts.field] = given;
             const n = numericPart(given);
-            if (n != null) await raiseNumberRange(tx, opts.object, n);
-            syncPayloadField(req, opts, given);
+            if (n != null) await raiseNumberRange(tx, 'CHECKREC', n);
             return;
         }
-
-        const places = [{ entity: opts.entity, field: opts.field }, ...(opts.alsoCheck ?? [])];
-        try {
-            const code = await allocateNumber(tx, opts.object, async (candidate) => {
-                for (const place of places) {
-                    const hit = await tx.run(
-                        SELECT.one.from(place.entity).columns('ID').where({ [place.field]: candidate }),
-                    );
-                    if (hit) return true;
-                }
-                return false;
-            });
-            req.data[opts.field] = code;
-            syncPayloadField(req, opts, code);
-        } catch (e: any) {
-            return req.error(500, `Could not assign a ${opts.label}: ${describe(e)}`);
-        }
-    }
-
-    /**
-     * Vá lại số vào bên trong `sourcePayload`.
-     *
-     * `sourcePayload` là bản JSON gốc của case, và pipeline phân tích đọc số từ
-     * TRONG đó chứ không từ cột. Nếu để cột mang số vừa cấp còn payload mang chuỗi
-     * rỗng, cùng một bản ghi sẽ tự mâu thuẫn — và mâu thuẫn đó chỉ lộ ra ở lần
-     * chạy phân tích sau, xa chỗ gây lỗi.
-     *
-     * JSON hỏng thì bỏ qua: chỗ này không phải cổng kiểm tra payload, và một lỗi
-     * cú pháp ở đây không nên chặn việc cấp số.
-     */
-    function syncPayloadField(req: any, opts: { payloadField?: string }, code: string): void {
-        if (!opts.payloadField) return;
-        const raw = req.data?.sourcePayload;
-        if (typeof raw !== 'string' || !raw.trim()) return;
-        try {
-            const parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== 'object') return;
-            if (parsed[opts.payloadField] === code) return;
-            parsed[opts.payloadField] = code;
-            req.data.sourcePayload = JSON.stringify(parsed);
-        } catch {
-            /* payload không phải JSON hợp lệ — để nguyên, chỗ khác sẽ báo. */
-        }
-    }
-
-    // `prepend` chứ không phải `before` thẳng: `lotId` có `@mandatory`, và kiểm
-    // tra đầu vào tự sinh của CAP chạy ở đầu pha `before`. Đăng ký thường thì form
-    // gửi ô trống sẽ bị chặn TRƯỚC khi tới đây và không bao giờ được cấp số.
-    // `prepend` đẩy handler này lên trước cả handler tự sinh, nên tới lúc kiểm tra
-    // thì số đã có. `@mandatory` vẫn giữ nguyên tác dụng — nó vẫn bắt được trường
-    // hợp cấp số không ra gì.
-    //
-    // `HistoricalCases` từng có một handler y hệt. Bỏ đi ở Phase 5 vì entity đó
-    // không còn mở CREATE: số của case nhập kho do `seedLibrary` cấp, ở tầng
-    // domain, cùng chỗ tính `defectKeywords` và `searchText`.
-    srv.prepend(() => {
-        srv.before('CREATE', 'InspectionLots', (req: any) => assignBusinessKey(req, {
-            field: 'lotId',
-            object: 'INSPLOT',
-            entity: 'cnma.proresolve.InspectionLots',
-            label: 'inspection lot number',
-        }));
-
-        // Lỗi dùng CHUNG dải số `DEFECT` với `Reports.notificationId`. Cố ý: bên
-        // SAP thông báo lỗi CHÍNH LÀ vật mà 8D mở ra từ đó, nên hai bảng mang
-        // cùng một con số chứ không phải hai con số phải đối chiếu với nhau.
-        srv.before('CREATE', 'Defects', (req: any) => assignBusinessKey(req, {
-            field: 'defectId',
-            object: 'DEFECT',
-            entity: 'cnma.proresolve.Defects',
-            label: 'defect number',
-            alsoCheck: [{ entity: 'cnma.proresolve.Reports', field: 'notificationId' }],
-        }));
+        req.data.recordId = await allocateNumber(tx, 'CHECKREC', async (code) => !!(await tx.run(
+            SELECT.one.from('cnma.proresolve.EquipmentCheckRecords').columns('ID').where({ recordId: code }),
+        )));
     });
 
     /**
-     * Chuẩn hoá trạng thái Defect:
-     * Một defect chưa được start 8D (không có Reports gắn với nó) và chưa Completed
-     * thì trạng thái bắt buộc phải là 'Open' (không thể là 'In Process').
-     */
-    srv.after('READ', 'Defects', async (data: any) => {
-        if (!data) return;
-        const rows = Array.isArray(data) ? data : [data];
-        if (rows.length === 0) return;
-
-        const candidateRows = rows.filter((r) => r && r.defectId && r.status !== 'Completed' && r.status !== 'Open');
-        if (candidateRows.length === 0) return;
-
-        try {
-            const activeReports = await cds.run(
-                SELECT.from('cnma.proresolve.Reports')
-                    .columns('sourceDefectId')
-                    .where({ sourceDefectId: { '!=': null } })
-            );
-            const startedDefectIds = new Set(
-                (activeReports ?? []).map((r: any) => String(r.sourceDefectId ?? '').trim()).filter(Boolean)
-            );
-
-            const toFixIds: string[] = [];
-            for (const r of candidateRows) {
-                if (!startedDefectIds.has(String(r.defectId).trim())) {
-                    r.status = 'Open';
-                    if (r.ID) toFixIds.push(r.ID);
-                }
-            }
-
-            if (toFixIds.length > 0) {
-                cds.run(
-                    UPDATE('cnma.proresolve.Defects')
-                        .set({ status: 'Open' })
-                        .where({ ID: { in: toFixIds } })
-                ).catch((err: any) => {
-                    LOG.warn('Không thể tự động đồng bộ status Open cho Defects:', err?.message);
-                });
-            }
-        } catch (err: any) {
-            LOG.warn('Lỗi kiểm tra trạng thái Defect trong after READ:', err?.message);
-        }
-    });
-
-    cds.on('served', async () => {
-        try {
-            const activeReports = await cds.run(
-                SELECT.from('cnma.proresolve.Reports')
-                    .columns('sourceDefectId')
-                    .where({ sourceDefectId: { '!=': null } })
-            );
-            const startedDefectIds = (activeReports ?? [])
-                .map((r: any) => String(r.sourceDefectId ?? '').trim())
-                .filter(Boolean);
-
-            const q = UPDATE('cnma.proresolve.Defects')
-                .set({ status: 'Open' })
-                .where({ status: { in: ['In Process', 'InProcess'] } });
-
-            if (startedDefectIds.length > 0) {
-                await cds.run(q.and('defectId not in', startedDefectIds));
-            } else {
-                await cds.run(q);
-            }
-            LOG.info('Defect status self-healing complete: unstarted defects set to Open.');
-        } catch (err: any) {
-            LOG.warn('Defect status self-healing skipped:', err?.message);
-        }
-    });
-
-    /**
-     * Sửa `defectText` trên một dòng kho thì phải tính lại từ khoá.
-     *
-     * `defectKeywords` là bản tách sẵn của `defectText`, và chấm điểm so CỘT ĐÓ
-     * chứ không so văn bản gốc. Sửa mô tả mà để nguyên cột từ khoá nghĩa là màn
-     * hình hiện một đằng, máy chấm điểm một nẻo — và không có gì báo, vì cả hai
-     * giá trị đều hợp lệ.
+     * `incidentKeywords` là bản tách sẵn của `incidentTypeText`, và chấm điểm so
+     * CỘT ĐÓ: sửa chữ mà để nguyên cột thì màn hình một đằng, máy một nẻo.
      */
     srv.before('UPDATE', 'HistoricalCases', (req: any) => {
-        if (!('defectText' in (req.data ?? {}))) return;
-        req.data.defectKeywords = tokenizeDefectText(String(req.data.defectText ?? ''));
+        if (!('incidentTypeText' in (req.data ?? {}))) return;
+        req.data.incidentKeywords = tokenizeText(String(req.data.incidentTypeText ?? ''));
     });
 
     // ── TaskEvidences ────────────────────────────────────────────────────────
     srv.before('CREATE', 'TaskEvidences', async (req: any) => {
         const { reportID, disciplineCode, taskId, fileName, fileSize, mediaType } = req.data ?? {};
         if (!reportID || !disciplineCode || !taskId) {
-            return req.error(400, 'reportID, disciplineCode, and taskId are required.');
+            return req.error(400, 'Thiếu reportID, disciplineCode hoặc taskId.');
         }
         if (mediaType !== 'application/pdf') {
-            return req.error(400, 'Only PDF files are allowed.');
+            return req.error(400, 'Chỉ nhận tệp PDF.');
         }
         const MAX_SIZE = 10 * 1024 * 1024; // 10 MB
         const size = Number(fileSize) || 0;
         if (size > MAX_SIZE) {
             const actualMb = (size / (1024 * 1024)).toFixed(2);
-            return req.error(400, `File size exceeds 10 MB limit (actual: ${actualMb} MB).`);
+            return req.error(400, `Tệp vượt giới hạn 10 MB (thực tế ${actualMb} MB).`);
+        }
+
+        try {
+            await assertReportOpen(reportID);
+        } catch (e) {
+            return replyError(req, e);
         }
 
         const discipline = await SELECT.one.from('cnma.proresolve.Disciplines')
             .columns('ID', 'code', 'reviewStatus', 'resultJson', 'workState')
             .where({ report_ID: reportID, code: disciplineCode });
         if (!discipline) {
-            return req.error(404, `Discipline ${disciplineCode} not found for report ${reportID}.`);
+            return req.error(404, `Không tìm thấy bước ${disciplineCode} của báo cáo ${reportID}.`);
         }
 
         const isActionStep = ['D3', 'D5', 'D7'].includes(String(disciplineCode));
         if (discipline.reviewStatus === 'Approved' && !isActionStep) {
-            return req.error(400, `Discipline ${disciplineCode} has been completed and locked.`);
+            return req.error(400, `Bước ${disciplineCode} đã duyệt và bị khóa.`);
         }
 
         if (!isTaskWorkOpen(String(disciplineCode), discipline)) {
-            return req.error(400, `Discipline ${disciplineCode} is not in process. Switch status to 'In process' to upload evidence.`);
+            return req.error(400, `Bước ${disciplineCode} chưa ở trạng thái "Đang thực hiện" nên chưa tải được bằng chứng.`);
         }
 
         const task = findTaskInResultJson(discipline.resultJson, taskId);
@@ -1094,7 +808,7 @@ export function registerEightDHandlers(srv: any): void {
             : ['done', 'verified'];
 
         if (!task || !allowedStatuses.includes(taskStatus)) {
-            return req.error(400, `Evidence can only be uploaded for tasks with status ${allowedStatuses.join(' or ')}.`);
+            return req.error(400, `Chỉ tải được bằng chứng cho tác vụ có trạng thái ${allowedStatuses.join(' hoặc ')}.`);
         }
 
         req.data.uploadedBy = req.user?.id || 'anonymous';
@@ -1122,7 +836,7 @@ export function registerEightDHandlers(srv: any): void {
         // Only allow media streaming (content upload), block direct metadata mutations
         const keys = Object.keys(req.data ?? {}).filter((k) => k !== 'ID' && k !== 'content' && k !== 'mediaType');
         if (keys.length > 0) {
-            return req.error(400, 'Direct modification of evidence metadata is not permitted. Delete and re-upload instead.');
+            return req.error(400, 'Không sửa được thông tin bằng chứng. Hãy xóa rồi tải lại.');
         }
     });
 
@@ -1133,6 +847,11 @@ export function registerEightDHandlers(srv: any): void {
             .columns('ID', 'reportID', 'disciplineCode')
             .where({ ID: id });
         if (row) {
+            try {
+                await assertReportOpen(row.reportID);
+            } catch (e) {
+                return replyError(req, e);
+            }
             // Thiếu `.where` thì câu này lấy một discipline BẤT KỲ, và cổng khoá
             // bên dưới phán theo bước của report khác.
             const discipline = await SELECT.one.from('cnma.proresolve.Disciplines')
@@ -1141,10 +860,10 @@ export function registerEightDHandlers(srv: any): void {
             if (discipline) {
                 const isActionStep = ['D3', 'D5', 'D7'].includes(String(row.disciplineCode));
                 if (discipline.reviewStatus === 'Approved' && !isActionStep) {
-                    return req.error(400, `Discipline ${row.disciplineCode} has been completed and locked.`);
+                    return req.error(400, `Bước ${row.disciplineCode} đã duyệt và bị khóa.`);
                 }
                 if (!isTaskWorkOpen(String(row.disciplineCode), discipline)) {
-                    return req.error(400, `Discipline ${row.disciplineCode} is not in process. Switch status to 'In process' to delete evidence.`);
+                    return req.error(400, `Bước ${row.disciplineCode} chưa ở trạng thái "Đang thực hiện" nên chưa xóa được bằng chứng.`);
                 }
             }
         }
@@ -1153,12 +872,12 @@ export function registerEightDHandlers(srv: any): void {
     // ── listTaskEvidence ─────────────────────────────────────────────────────
     srv.on('listTaskEvidence', async (req: any) => {
         const reportID = String(req.data?.reportID ?? '').trim();
-        if (!reportID) return req.error(400, 'reportID is required.');
+        if (!reportID) return req.error(400, 'Thiếu reportID.');
         try {
             const rows = await listTaskEvidence(reportID);
             return JSON.stringify(rows);
         } catch (e: any) {
-            return req.error(e?.code === 404 ? 404 : e?.code === 400 ? 400 : 500, describe(e));
+            return replyError(req, e);
         }
     });
 
@@ -1169,6 +888,7 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('embedCaseLibrary', async (req: any) =>
         JSON.stringify(await embedLibrary(req.data?.force === true)));
 
+    registerHealthcareHandlers(srv);
     LOG.info('Đã gắn handler EightDService');
 }
 

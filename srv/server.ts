@@ -14,18 +14,14 @@ import { registerIdentityHandlers } from './src/services/identityService';
 import { registerEightDHandlers, sweepOnStartup } from './src/services/eightDService';
 import { seedRetrievalConfig } from './src/domain/eightd/precedent/configRepository';
 import { seedRetrievalProfiles } from './src/domain/eightd/precedent/profileRepository';
-import { seedGraphStepParams } from './src/domain/eightd/graph/settings';
 import { ensureReviewEventColumns } from './src/domain/eightd/auditSchema';
 import {
     embedLibraryInBackground,
     seedLibraryFromBundle,
 } from './src/domain/eightd/precedent/librarySeeder';
 import { backfillClosedCasesToLibrary } from './src/domain/eightd/precedent/closedCaseWriteBack';
-import {
-    seedValueHelps,
-    verifyDefectCatalogueCoverage,
-    verifyTaskCatalogueCoverage,
-} from './src/domain/eightd/valueHelpSeeder';
+import { seedValueHelps, verifyTaskCatalogueCoverage } from './src/domain/eightd/valueHelpSeeder';
+import { allowedOrigins } from './src/config/cors';
 
 dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
@@ -44,8 +40,9 @@ cds.on('bootstrap', (app: express.Application) => {
     initEmbeddings();
 
     // ===== CORS =====
+    // Only listed front ends may call with credentials (see src/config/cors.ts).
     app.use(cors({
-        origin: (origin, callback) => callback(null, true),
+        origin: allowedOrigins(),
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
@@ -72,7 +69,7 @@ cds.on('bootstrap', (app: express.Application) => {
         res.json({
             status: 'ok',
             timestamp: new Date().toISOString(),
-            service: process.env.SERVICE_NAME || '8D_Hackathon-srv',
+            service: process.env.SERVICE_NAME || '8D_Healthcare-srv',
         });
     });
 
@@ -84,42 +81,6 @@ cds.on('bootstrap', (app: express.Application) => {
             res.status(503).json({ status: 'not ready', error: error.message });
         }
     });
-
-    // ===== SPRINT 1 VERIFY HARNESS REST ENDPOINTS =====
-    // Parser JSON CHỈ gắn cho route cần nó. Trước đây `app.use(express.json())`
-    // chạy trên MỌI request, kể cả OData — và lỗi parse của nó không có ai bắt:
-    // một body JSON hỏng gửi vào bất kỳ endpoint nào là "Uncaught SyntaxError"
-    // và cả tiến trình backend chết. Giờ body hỏng ở đây là 400, còn OData tự
-    // parse và tự báo lỗi theo cách của CAP.
-    const verifyJson = express.json({ limit: '10mb' });
-    const rejectBadJson: express.ErrorRequestHandler = (err, req, res, next) => {
-        if (err?.type === 'entity.parse.failed') {
-            res.status(400).json({ error: `Request body is not valid JSON: ${err.message}` });
-            return;
-        }
-        next(err);
-    };
-
-    app.get('/api/verify/sprint1', async (req, res) => {
-        try {
-            const { runVerifyHarness } = await import('../scripts/verify-sprint1-harness');
-            const report = await runVerifyHarness();
-            res.json(report);
-        } catch (error: any) {
-            res.status(500).json({ error: error.message });
-        }
-    });
-
-    app.post('/api/verify/judge-input', verifyJson, async (req: express.Request, res: express.Response) => {
-        try {
-            const { evaluateJudgeInput } = await import('../scripts/verify-sprint1-harness');
-            const db = await cds.connect.to('db');
-            const result = await evaluateJudgeInput(req.body, db);
-            res.json(result);
-        } catch (error: any) {
-            res.status(500).json({ error: error.message });
-        }
-    }, rejectBadJson);
 
     logger.info('Custom bootstrap initialized');
 });
@@ -153,14 +114,12 @@ cds.on('serving', (srv) => {
                 ShadowUsers: 'cnma.identity.ShadowUsers',
                 ShadowGroups: 'cnma.identity.ShadowGroups',
                 SampleEntity: 'cnma.proresolve.SampleEntity',
-                // Ba F4 MATERIAL, WORK_CENTER và PARTNER trỏ vào hai bảng này.
-                // Thiếu chúng ở đây thì `handleReferenceSource` từ chối bảng và
-                // trả về mảng rỗng — ô chọn vẫn hiện, chỉ là không có gì để chọn.
-                HistoricalCases: 'cnma.proresolve.HistoricalCases',
+                // Bảng nguồn của các F4 'reference' trong `valueHelpSeeder`. Thiếu
+                // tên ở đây thì `handleReferenceSource` trả mảng rỗng.
+                MedicalEquipment: 'cnma.proresolve.MedicalEquipment',
+                Departments: 'cnma.proresolve.Departments',
+                Hospitals: 'cnma.proresolve.Hospitals',
                 HistoricalTeamMembers: 'cnma.proresolve.HistoricalTeamMembers',
-                // F4 lô kiểm tra (Đường A). Cùng lý do: không có tên ở đây thì
-                // `handleReferenceSource` từ chối bảng và trả mảng rỗng.
-                InspectionLots: 'cnma.proresolve.InspectionLots',
             },
         });
         srv.on('getValueHelp', (req: any) => valueHelp.getValueHelp(req));
@@ -228,7 +187,7 @@ async function startupTasks(): Promise<void> {
         logger.error('Không dọn được report kẹt lúc boot:', e?.message ?? e);
     }
 
-    // F4 (Value Help) cho form ghi nhận lỗi và Master Data Catalogues.
+    // F4 (Value Help) cho form ghi nhận sự cố.
     try {
         await seedValueHelps();
     } catch (e: any) {
@@ -280,10 +239,6 @@ async function startupTasks(): Promise<void> {
         // trọng số toàn cục đang có trong DB, nên bảng đó phải tồn tại trước. Đảo thứ
         // tự thì trên một DB mới, profile mặc định sinh ra rỗng.
         await seedRetrievalProfiles();
-        // Trọng số của engine graph, seed đúng bằng con số đang chạy trong code.
-        // Không đổi hành vi — chỉ đưa những con số đó lên chỗ sửa được mà không
-        // phải deploy lại, đúng như `GraphStepParams` được thiết kế để làm.
-        await seedGraphStepParams();
     } catch (e: any) {
         logger.error('Khởi tạo dữ liệu lúc boot thất bại:', e?.message ?? e);
     }
@@ -309,21 +264,8 @@ async function startupTasks(): Promise<void> {
         logger.error('Không ghi bù được case đã đóng vào kho:', e?.message ?? e);
     }
 
-    // Định nghĩa F4 cho form ghi nhận lỗi, rồi kiểm tra catalogue phủ đủ kho case.
-    //
-    // PHẢI chạy sau `seedLibraryFromBundle()`: phép kiểm tra độ phủ đọc
-    // `HistoricalCases`, nên kho phải có dữ liệu trước, không thì nó báo "phủ đủ 0
-    // mã" — đúng về kỹ thuật và vô dụng về thực tế.
-    try {
-        await seedValueHelps();
-        await verifyDefectCatalogueCoverage();
-        // Cùng lý do thứ tự: phép kiểm này đọc `HistoricalActions`, con của
-        // `HistoricalCases`, nên kho phải nạp xong trước.
-        await verifyTaskCatalogueCoverage();
-    } catch (e: any) {
-        // Thiếu F4 làm form phải gõ tay, nhưng không được làm app chết.
-        logger.error('Không seed được định nghĩa F4:', e?.message ?? e);
-    }
+    // Đọc `HistoricalActions`, nên chạy sau khi kho đã nạp.
+    await verifyTaskCatalogueCoverage();
 
     // Vector cho tiêu chí ngữ nghĩa. Chạy ngầm — cần AI Core sống và mất vài
     // giây, không đáng để chặn khởi động.
