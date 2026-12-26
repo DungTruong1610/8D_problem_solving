@@ -35,6 +35,7 @@ SHOTS = os.path.join(HERE, '..', 'screenshots', 'after')
 SHOT_CONFLICT = ('demo-b-conflict.png', (248, 232, 1358, 712))
 SHOT_GATE = ('15-demo-c-stops-1366x768.png', (258, 208, 1045, 678))
 SHOT_SIMILAR = ('09-8d-similar-1366x768.png', (258, 176, 1045, 646))
+SHOT_READER = ('19-vnpt-smartreader-live.png', (528, 401, 2311, 1400))
 SHOT_LIVE = ('17-live-model-referee.png', (0, 0, 1094, 496))
 
 NAVY, TEAL = RGBColor(0x0B, 0x2E, 0x59), RGBColor(0x0F, 0x76, 0x6E)
@@ -395,6 +396,7 @@ def docx_part(doc, lang):
     head(doc, c['s53'], 2)
     dtable(doc, c['scope'], [2.6, 11.4, 3.8])
     two_figures(doc, [(cropped(SHOT_GATE), c['fig_gate']), (cropped(SHOT_SIMILAR), c['fig_similar'])])
+    figure(doc, cropped(SHOT_READER), c['fig_reader'], 13.0)
 
     head(doc, c['s6'])
     head(doc, c['s61'], 2)
@@ -574,6 +576,10 @@ def build_pptx(lang):
     s = new_slide(prs, c['sl_flow'])
     picture(s, png('flow', lang), 0.45, 1.7, w=12.4)
     text(s, 0.45, 6.0, 12.4, 0.5, c['flow_note'], size=13)
+
+    s = new_slide(prs, c['sl_reader'])
+    picture(s, cropped(SHOT_READER), 1.9, 1.15, h=5.3)
+    text(s, 0.45, 6.55, 12.4, 0.4, c['fig_reader'], size=12)
 
     s = new_slide(prs, c['sl_conflict'])
     picture(s, cropped(SHOT_CONFLICT), 0.45, 1.15, w=12.4)

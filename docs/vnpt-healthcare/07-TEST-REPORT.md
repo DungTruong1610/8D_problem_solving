@@ -5,7 +5,7 @@
 | Kiểm tra | Kết quả | Tệp |
 |---|---|---|
 | Typecheck | 0 lỗi | `evidence/typecheck.txt` |
-| Unit/integration (Jest) | 890 pass, 50 suite, 0 fail | `evidence/unit-tests.txt` |
+| Unit/integration (Jest) | 893 pass, 51 suite, 0 fail | `evidence/unit-tests.txt` |
 | E2E qua API (DB mới) | 127 pass, 0 fail | `evidence/e2e.txt` |
 | Dữ liệu | PASS | `evidence/dataset-check.txt` |
 | Build backend, build UI | Đạt | `evidence/build-*.txt` |
@@ -15,7 +15,7 @@
 
 ## So với bản gốc
 
-`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 890. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
+`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 893. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
 
 ## E2E phủ gì
 
@@ -29,7 +29,7 @@ Khởi động lại backend giữ nguyên dữ liệu; 5 khổ màn hình; nh�
 
 ## Chưa kiểm
 
-- Dịch vụ VNPT. Mô hình thật mới đo trên dữ liệu giả lập (17).
+- VNPT SmartVoice (dịch vụ trả 423). SmartReader và mô hình thật mới đo trên dữ liệu giả lập (05, 17).
 - `npm run lint`: không chạy được vì `eslint` không nằm trong gói cài đặt.
 - Tải đồng thời, hiệu năng, phục hồi sau mất điện giữa giao dịch.
 - Kiểm thử xâm nhập với xác thực thật.

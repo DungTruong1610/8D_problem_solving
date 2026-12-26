@@ -22,8 +22,8 @@ Ngưỡng và cách đo có trong kho mã trước mỗi lượt đo (`1928fac`,
 | Nêu cùng nguyên nhân, 24 ca mới × 3 | ≥ 80% | nhóm đọc 67/72 (93%); mô hình đọc lại 58/72 (81%) | Đạt, sát ngưỡng ở người đọc thứ hai |
 | Chỉ sang nguyên nhân khác | ≤ 5% | nhóm đọc 0; mô hình đọc lại 3/72 (4%) | Đạt |
 | Tiền lệ đúng trong 3 kết quả đầu (recall@3) | ≥ 80% | 1,00 trên 12 sự cố có ca liên quan | Đạt trên bộ dễ |
-| Đúng trường từ ảnh phiếu | ≥ 90% | 155/155 trên 30 ảnh chữ in | Đạt với mô hình đọc thay |
-| Đúng mã và giờ từ giọng nói | ≥ 85% | chưa đo, cần khóa SmartVoice | **Chưa đo** |
+| Đúng trường từ ảnh phiếu | ≥ 90% | **VNPT SmartReader thật: 153/155 (98,7%)** trên 30 ảnh chữ in, trung vị 0,26 giây mỗi ảnh; GPT-6.1 Terra đọc thay: 155/155 | Đạt |
+| Đúng mã và giờ từ giọng nói | ≥ 85% | chưa đo: có khóa nhưng SmartVoice trả HTTP 423 | **Chưa đo** |
 
 Trên 34 ca cũ, prompt cuối: nhánh thứ nhất 79/102 (77%), một trong hai 92/102 (90%), cùng nguyên nhân 93/102 (91%) theo nhóm nhưng chỉ **77/102 (75%) theo người đọc thứ hai, dưới ngưỡng 80%**. Bộ này không độc lập vì prompt được sửa sau khi đọc nó; số để báo cáo là 24 ca mới.
 
@@ -36,7 +36,8 @@ Trên 34 ca cũ, prompt cuối: nhánh thứ nhất 79/102 (77%), một trong ha
 | `ten-full-reports.json` | 10 báo cáo 8D đầy đủ; lượt chạy lại dừng giữa chừng |
 | `planted-instructions-72.json` | 12 kiểu lệnh, 3 hồ sơ mỗi kiểu, hai phiên bản prompt |
 | `precedent-recall.json` | Mức liên quan mô hình chấm, 3 kết quả đầu của hệ thống |
-| `slips-30.json`, `slips-samples.jpg` | 30 ảnh phiếu: chữ đọc được, trường tách được; 6 ảnh mẫu |
+| `vnpt-smartreader-30.json` | 30 ảnh phiếu qua VNPT SmartReader thật |
+| `slips-30.json`, `slips-samples.jpg` | Cùng 30 ảnh, GPT-6.1 Terra đọc thay; 6 ảnh mẫu |
 | `referee-23-cases.json`, `referee-retest.json`, `planted-instructions.json`, `full-report-INC-2026-0001.json` | Lượt đo đầu |
 
 ## Ba lượt đo
@@ -68,7 +69,7 @@ Lỗi trích dẫn kèm lời giải thích (9/637) được sửa ở `e663c64`
 ## Giới hạn
 
 - Toàn bộ là dữ liệu giả lập; kho ca được viết với các ca gần giống sự cố trình diễn nên recall@3 dễ đạt.
-- Ảnh phiếu là chữ in, theo mẫu câu của biểu mẫu; GPT-6.1 Terra đọc ảnh thay SmartReader. Chưa đo SmartReader và chữ viết tay.
+- Ảnh phiếu là chữ in, theo mẫu câu của biểu mẫu. Chưa đo chữ viết tay. Hai trường SmartReader sai: một mã bị chèn dấu cách, một giờ không đọc được; sau khi mã chấp nhận dấu cách thì còn sai một (154/155, trên chính bộ này).
 - Lượt hai và ba gửi qua Batch API nên không đo thời gian; p95 lấy từ các lượt gọi trực tiếp của lượt đầu.
 - GPT-6.1 Terra là mô hình nước ngoài, chỉ dùng trên dữ liệu giả lập. Phải đo lại trên mô hình do BTC/VNPT cấp hoặc chạy tại chỗ.
 - CSDL đã khởi tạo trước đây giữ prompt cũ; prompt mới chỉ có ở CSDL khởi tạo mới.

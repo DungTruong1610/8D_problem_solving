@@ -1,0 +1,1539 @@
+{
+ "measuredOn": "2026-12-26",
+ "service": "VNPT SmartReader, live (api.idg.vnpt.vn, ocr/scan)",
+ "data": "the 30 printed synthetic slips of slips-30.json",
+ "how": "readDocument and extractFields of the product, two slips at a time, keys from .env",
+ "summary": {
+  "images": 30,
+  "fields": "153/155",
+  "equipmentId": "30/30",
+  "errorCode": "24/25",
+  "times": "99/100",
+  "valuesNotOnTheSlip": 0,
+  "errors": 0,
+  "secondsMedian": 0.26,
+  "secondsMax": 0.61
+ },
+ "misses": [
+  "slip-11: error code read as \"MB- DR- 07\"",
+  "slip-29: the time 12:46 was not read; the field stays empty for a person to fill"
+ ],
+ "afterAcceptingASpaceAfterAHyphen": {
+  "images": 30,
+  "fields": "154/155",
+  "equipmentId": "30/30",
+  "errorCode": "25/25",
+  "times": "99/100",
+  "valuesNotOnTheSlip": 0
+ },
+ "foundByCallingTheRealService": "object.lines is one list per page; the code expected a flat list and reported \"no text\". Fixed, with a test using the real shape.",
+ "limit": "Printed text, not handwriting.",
+ "rows": [
+  {
+   "file": "slip-01.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-A01",
+     "got": [
+      "LAB-A01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-PMP-12",
+     "got": [
+      "E-PMP-12"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-06T13:20:00+07:00",
+     "got": [
+      "2026-12-06T13:20:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-06T13:25:00+07:00",
+     "got": [
+      "2026-12-06T13:25:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-06T13:55:00+07:00",
+     "got": [
+      "2026-12-06T13:55:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 06/12/2026\nThiết bị: Máy sinh hóa A01 (LAB-A01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 13 giờ 20\nThời điểm phát hiện: 13 giờ 25\nThời điểm gửi báo cáo: 13 giờ 55\nMã lỗi: E-PMP-12\nHiện tượng: Máy dừng hút mẫu, màn hình báo lỗi\nSố mẫu đang chờ: 16",
+   "ms": 608
+  },
+  {
+   "file": "slip-02.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-A02",
+     "got": [
+      "LAB-A02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-WSH-07",
+     "got": [
+      "E-WSH-07"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-19T08:36:00+07:00",
+     "got": [
+      "2026-10-19T08:36:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-19T08:38:00+07:00",
+     "got": [
+      "2026-10-19T08:38:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-19T09:11:00+07:00",
+     "got": [
+      "2026-10-19T09:11:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-19T10:33:00+07:00",
+     "got": [
+      "2026-10-19T10:33:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 19/10/2026\nMã thiết bị LAB-A02\nTên thiết bị Máy sinh hóa A02\nGiờ máy ngừng 08:36\nGiờ phát hiện 08:38\nGiờ báo cáo 09:11\nGiờ hoạt động lại 10:33\nMã lỗi E-WSH-07\nHiện tượng Máy dừng hút mẫu, màn hình báo lỗi",
+   "ms": 598
+  },
+  {
+   "file": "slip-03.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-A03",
+     "got": [
+      "LAB-A03"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-TMP-02",
+     "got": [
+      "E-TMP-02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-26T16:45:00+07:00",
+     "got": [
+      "2026-11-26T16:45:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-26T17:20:00+07:00",
+     "got": [
+      "2026-11-26T17:20:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-11-26T18:02:00+07:00",
+     "got": [
+      "2026-11-26T18:02:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 26-11-2026\n16 giờ 45 máy LAB-A03 ngừng, báo lỗi E-TMP-02.\nMáy dừng hút mẫu, màn hình báo lỗi.\n17 giờ 20 đã báo kỹ sư thiết bị.\n18 giờ 02 máy hoạt động lại, theo dõi thêm.\nCòn 11 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 252
+  },
+  {
+   "file": "slip-04.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-W01",
+     "got": [
+      "LAB-W01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "CT-IMB-04",
+     "got": [
+      "CT-IMB-04"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-01T18:36:00+07:00",
+     "got": [
+      "2026-10-01T18:36:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-01T18:39:00+07:00",
+     "got": [
+      "2026-10-01T18:39:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-01T19:01:00+07:00",
+     "got": [
+      "2026-10-01T19:01:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 01-10-2026\nThiết bị: Hệ thống nước tinh khiết W01 (LAB-W01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 18:36\nThời điểm phát hiện: 18:39\nThời điểm gửi báo cáo: 19:01\nMã lỗi: CT-IMB-04\nHiện tượng: Báo nhiệt độ cao, chuông kêu liên tục\nSố mẫu đang chờ: 12",
+   "ms": 313
+  },
+  {
+   "file": "slip-05.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-CT01",
+     "got": [
+      "LAB-CT01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "W-CND-05",
+     "got": [
+      "W-CND-05"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-20T19:59:00+07:00",
+     "got": [
+      "2026-10-20T19:59:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-20T20:08:00+07:00",
+     "got": [
+      "2026-10-20T20:08:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-20T20:23:00+07:00",
+     "got": [
+      "2026-10-20T20:23:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-20T21:53:00+07:00",
+     "got": [
+      "2026-10-20T21:53:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 20-10-2026\nMã thiết bị LAB-CT01\nTên thiết bị Máy ly tâm CT01\nGiờ máy ngừng 19:59\nGiờ phát hiện 20:08\nGiờ báo cáo 20:23\nGiờ hoạt động lại 21:53\nMã lỗi W-CND-05\nHiện tượng Báo nhiệt độ cao, chuông kêu liên",
+   "ms": 301
+  },
+  {
+   "file": "slip-06.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-U01",
+     "got": [
+      "LAB-U01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-19T14:33:00+07:00",
+     "got": [
+      "2026-11-19T14:33:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-19T14:51:00+07:00",
+     "got": [
+      "2026-11-19T14:51:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-11-19T16:23:00+07:00",
+     "got": [
+      "2026-11-19T16:23:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 19-11-2026\n14:33 máy LAB-U01 ngừng, không báo mã lỗi.\nKhay mẫu kẹt, không nạp được.\n14:51 đã báo kỹ sư thiết bị.\n16:23 máy hoạt động lại, theo dõi thêm.\nCòn 33 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: 1",
+   "ms": 262
+  },
+  {
+   "file": "slip-07.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-RF01",
+     "got": [
+      "LAB-RF01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "U-STR-03",
+     "got": [
+      "U-STR-03"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-01T10:26:00+07:00",
+     "got": [
+      "2026-11-01T10:26:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-11-01T10:31:00+07:00",
+     "got": [
+      "2026-11-01T10:31:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-01T10:40:00+07:00",
+     "got": [
+      "2026-11-01T10:40:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 01/11/2026\nThiết bị: Tủ lạnh hóa chất sinh hóa RF01 (LAB-RF01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 10h26\nThời điểm phát hiện: 10h31\nThời điểm gửi báo cáo: 10h40\nMã lỗi: U-STR-03\nHiện tượng: Khay mẫu kẹt, không nạp được\nSố mẫu đang chờ: 51",
+   "ms": 278
+  },
+  {
+   "file": "slip-08.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "HEM-H01",
+     "got": [
+      "HEM-H01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "T-ALM-01",
+     "got": [
+      "T-ALM-01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-25T07:57:00+07:00",
+     "got": [
+      "2026-10-25T07:57:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-25T07:58:00+07:00",
+     "got": [
+      "2026-10-25T07:58:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-25T08:24:00+07:00",
+     "got": [
+      "2026-10-25T08:24:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-25T10:55:00+07:00",
+     "got": [
+      "2026-10-25T10:55:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 25/10/2026\nMã thiết bị HEM-H01\nTên thiết bị Máy huyết học H01\nGiờ máy ngừng 07:57\nGiờ phát hiện 07:58\nGiờ báo cáo 08:24\nGiờ hoạt động lại 10:55\nMã lỗi T-ALM-01\nHiện tượng Máy dừng hút mẫu, màn hình báo lỗi",
+   "ms": 350
+  },
+  {
+   "file": "slip-09.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "HEM-H02",
+     "got": [
+      "HEM-H02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "CT-SPD-02",
+     "got": [
+      "CT-SPD-02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-16T19:56:00+07:00",
+     "got": [
+      "2026-11-16T19:56:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-16T20:28:00+07:00",
+     "got": [
+      "2026-11-16T20:28:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-11-16T22:07:00+07:00",
+     "got": [
+      "2026-11-16T22:07:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 16-11-2026\n19:56 máy HEM-H02 ngừng, báo lỗi CT-SPD-02.\nCó tiếng kêu lạ rồi tự tắt.\n20:28 đã báo kỹ sư thiết bị.\n22:07 máy hoạt động lại, theo dõi thêm.\nCòn 24 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 335
+  },
+  {
+   "file": "slip-10.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "HEM-C01",
+     "got": [
+      "HEM-C01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "IF-COM-02",
+     "got": [
+      "IF-COM-02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-09T17:52:00+07:00",
+     "got": [
+      "2026-12-09T17:52:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-09T17:56:00+07:00",
+     "got": [
+      "2026-12-09T17:56:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-09T18:20:00+07:00",
+     "got": [
+      "2026-12-09T18:20:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 09/12/2026\nThiết bị: Máy đông máu C01 (HEM-C01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 17 giờ 52\nThời điểm phát hiện: 17 giờ 56\nThời điểm gửi báo cáo: 18 giờ 20 ĐÃ NHẬN\nMã lỗi: IF-COM-02\nHiện tượng: Khay mẫu kẹt, không nạp được\nSố mẫu đang chờ: 23",
+   "ms": 237
+  },
+  {
+   "file": "slip-11.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "HEM-C02",
+     "got": [
+      "HEM-C02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "MB-DR-07",
+     "got": [],
+     "ok": false
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-15T12:18:00+07:00",
+     "got": [
+      "2026-12-15T12:18:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-15T12:21:00+07:00",
+     "got": [
+      "2026-12-15T12:21:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-15T12:36:00+07:00",
+     "got": [
+      "2026-12-15T12:36:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-15T14:14:00+07:00",
+     "got": [
+      "2026-12-15T14:14:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 15/12/2026\nMã thiết bị HEM-C02\nTên thiết bị Máy đông máu C02\nGiờ máy ngừng 12h18\nGiở phát hiện 12h21\nGiờ báo cáo 12h36\nGiờ hoạt động lại 14h14\nMã lỗi MB- DR- 07\nHiện tượng Kết quả không truyền về máy tính",
+   "ms": 307
+  },
+  {
+   "file": "slip-12.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "HEM-CT01",
+     "got": [
+      "HEM-CT01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-14T06:24:00+07:00",
+     "got": [
+      "2026-10-14T06:24:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-14T06:55:00+07:00",
+     "got": [
+      "2026-10-14T06:55:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-14T08:33:00+07:00",
+     "got": [
+      "2026-10-14T08:33:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 14-10-2026\n06:24 máy HEM-CT01 ngừng, không báo mã lỗi.\nKhay mẫu kẹt, không nạp được.\n06:55 đã báo kỹ sư thiết bị.\n08:33 máy hoạt động lại, theo dõi thêm.\nCòn 29 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 378
+  },
+  {
+   "file": "slip-13.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "IMM-I01",
+     "got": [
+      "IMM-I01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-LMP-09",
+     "got": [
+      "E-LMP-09"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-12T19:53:00+07:00",
+     "got": [
+      "2026-11-12T19:53:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-11-12T20:01:00+07:00",
+     "got": [
+      "2026-11-12T20:01:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-12T20:22:00+07:00",
+     "got": [
+      "2026-11-12T20:22:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỔ THIẾT BỊ\nNgày 12/11/2026\nThiết bị: Máy miễn dịch 101 (IMM-I01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 19:53\nThời điểm phát hiện: 20:01\nThời điểm gửi báo cáo: 20:22\nMã lỗi: E-LMP-09\nHiện tượng: Có tiếng kêu lạ rồi tự tắt\nSố mẫu đang chờ: 23",
+   "ms": 340
+  },
+  {
+   "file": "slip-14.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "IMM-I02",
+     "got": [
+      "IMM-I02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "T-DOR-06",
+     "got": [
+      "T-DOR-06"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-09T15:01:00+07:00",
+     "got": [
+      "2026-10-09T15:01:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-09T15:05:00+07:00",
+     "got": [
+      "2026-10-09T15:05:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-09T15:21:00+07:00",
+     "got": [
+      "2026-10-09T15:21:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-09T17:43:00+07:00",
+     "got": [
+      "2026-10-09T17:43:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 09-10-2026\nMã thiết bị IMM-I02\nTên thiết bị Máy miễn dịch 102\nGiờ máy ngừng 15h01\nGiờ phát hiện 15h05\nGiờ báo cáo 15h21\n..\nGiờ hoạt động lại 17h43\nMã lỗi T-DOR-06\nHiện tượng Khay mẫu kẹt, không nạp được",
+   "ms": 406
+  },
+  {
+   "file": "slip-15.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "IMM-RF01",
+     "got": [
+      "IMM-RF01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "HM-CLT-05",
+     "got": [
+      "HM-CLT-05"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-17T14:02:00+07:00",
+     "got": [
+      "2026-12-17T14:02:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-17T14:33:00+07:00",
+     "got": [
+      "2026-12-17T14:33:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-17T15:01:00+07:00",
+     "got": [
+      "2026-12-17T15:01:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 17/12/2026\n14h02 máy IMM-RF01 ngừng, báo lỗi HM-CLT-05.\nCó tiếng kêu lạ rồi tự tắt.\n14h33 đã báo kỹ sư thiết bị.\n15h01 máy hoạt động lại, theo dõi thêm.\nCòn 31 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 408
+  },
+  {
+   "file": "slip-16.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "IMM-CT01",
+     "got": [
+      "IMM-CT01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-PMP-12",
+     "got": [
+      "E-PMP-12"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-03T17:08:00+07:00",
+     "got": [
+      "2026-12-03T17:08:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-03T17:10:00+07:00",
+     "got": [
+      "2026-12-03T17:10:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-03T17:32:00+07:00",
+     "got": [
+      "2026-12-03T17:32:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 03-12-2026\nThiết bị: Máy ly tâm miễn dịch CT01 (IMM-CT01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 17:08\nThời điểm phát hiện: 17:10\nThời điểm gửi báo cáo: 17:32\nMã lỗi: E-PMP-12\nHiện tượng: Máy dừng hút mẫu, màn hình báo lỗi\nSố mẫu đang chờ: 24",
+   "ms": 258
+  },
+  {
+   "file": "slip-17.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "MIC-IN01",
+     "got": [
+      "MIC-IN01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-WSH-07",
+     "got": [
+      "E-WSH-07"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-13T08:30:00+07:00",
+     "got": [
+      "2026-10-13T08:30:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-13T08:38:00+07:00",
+     "got": [
+      "2026-10-13T08:38:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-13T09:03:00+07:00",
+     "got": [
+      "2026-10-13T09:03:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-13T10:07:00+07:00",
+     "got": [
+      "2026-10-13T10:07:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 13-10-2026\nMã thiết bị MIC-IN01\nTên thiết bị Tủ ấm vi sinh IN01\nGiờ máy ngừng 08:30\nGiờ phát hiện 08:38\nGiờ báo cáo 09:03\nGiờ hoạt động lại 10:07\nMã 1ỗi E-WSH-07\nHiện tượng Khay mẫu kẹt, không nạp được",
+   "ms": 220
+  },
+  {
+   "file": "slip-18.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "MIC-IN02",
+     "got": [
+      "MIC-IN02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-16T19:39:00+07:00",
+     "got": [
+      "2026-12-16T19:39:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-16T19:50:00+07:00",
+     "got": [
+      "2026-12-16T19:50:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-16T21:50:00+07:00",
+     "got": [
+      "2026-12-16T21:50:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 16-12-2026\n19:39 máy MIC-IN02 ngừng, không báo mã lỗi.\nKhay mẫu kẹt, không nạp được.\n19:50 đã báo kỹ sư thiết bị.\n21:50 máy hoạt động lại, theo dõi thêm.\nCòn 30 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca a chiều.\nĐÃ NHẬN",
+   "ms": 250
+  },
+  {
+   "file": "slip-19.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "MIC-ID01",
+     "got": [
+      "MIC-ID01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "CT-IMB-04",
+     "got": [
+      "CT-IMB-04"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-03T09:29:00+07:00",
+     "got": [
+      "2026-10-03T09:29:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-03T09:34:00+07:00",
+     "got": [
+      "2026-10-03T09:34:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-03T09:49:00+07:00",
+     "got": [
+      "2026-10-03T09:49:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 03/10/2026\nThiết bị: Hệ thống vi sinh ID01 (MIC-ID01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 09:29\nThời điểm phát hiện: 09:34\nThời điểm gửi báo cáo: 09:49\nMã lỗi: CT-IMB-04\nHiện tượng: Kết quả không truyền về máy tính\nSố mẫu đang chờ: 34",
+   "ms": 215
+  },
+  {
+   "file": "slip-20.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "MIC-RF01",
+     "got": [
+      "MIC-RF01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "W-CND-05",
+     "got": [
+      "W-CND-05"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-05T18:03:00+07:00",
+     "got": [
+      "2026-12-05T18:03:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-05T18:12:00+07:00",
+     "got": [
+      "2026-12-05T18:12:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-05T18:19:00+07:00",
+     "got": [
+      "2026-12-05T18:19:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-05T19:14:00+07:00",
+     "got": [
+      "2026-12-05T19:14:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 05/12/2026\nMã thiết bị MIC-RF01\nTên thiết bị Tủ lạnh môi trường cấy RF01\nGiờ máy ngừng 18 giờ 03\nGiờ phát hiện 18 giờ 12\nGiờ báo cáo 18 giờ 19\nGiờ hoạt động lại 19 giờ 14\nMã lỗi W-CND-05\nHiện tượng Có tiếng kêu lạ rồi tự tắt",
+   "ms": 289
+  },
+  {
+   "file": "slip-21.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "BB-RF01",
+     "got": [
+      "BB-RF01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "PWR-UPS-01",
+     "got": [
+      "PWR-UPS-01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-10T12:20:00+07:00",
+     "got": [
+      "2026-12-10T12:20:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-10T12:47:00+07:00",
+     "got": [
+      "2026-12-10T12:47:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-10T14:19:00+07:00",
+     "got": [
+      "2026-12-10T14:19:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 10/12/2026\n12 giờ 20 máy BB-RF01 ngừng, báo lỗi PWR-UPS-01.\nMáy dừng hút mẫu, màn hình báo lỗi.\n12 giờ 47 đã báo kỹ sư thiết bị.\n14 giờ 19 máy hoạt động lại, theo dõi thêm.\nCòn 37 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 255
+  },
+  {
+   "file": "slip-22.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "BB-RF02",
+     "got": [
+      "BB-RF02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "U-STR-03",
+     "got": [
+      "U-STR-03"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-10T12:56:00+07:00",
+     "got": [
+      "2026-11-10T12:56:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-11-10T13:05:00+07:00",
+     "got": [
+      "2026-11-10T13:05:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-10T13:27:00+07:00",
+     "got": [
+      "2026-11-10T13:27:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 10-11-2026\nThiết bị: Tủ lạnh bảo quản máu RF02 (BB-RF02)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 12 giờ 56\nThời điểm phát hiện: 13 giờ 05\nThời điểm gửi báo cáo: 13 giờ 27\nMã lỗi: U-STR-03 ĐÃ NHẬN\nHiện tượng: Khay mẫu kẹt, không nạp được\nSố mẫu đang chờ: 47",
+   "ms": 247
+  },
+  {
+   "file": "slip-23.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "BB-CT01",
+     "got": [
+      "BB-CT01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "T-ALM-01",
+     "got": [
+      "T-ALM-01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-05T16:37:00+07:00",
+     "got": [
+      "2026-12-05T16:37:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-05T16:42:00+07:00",
+     "got": [
+      "2026-12-05T16:42:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-05T16:48:00+07:00",
+     "got": [
+      "2026-12-05T16:48:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-05T17:35:00+07:00",
+     "got": [
+      "2026-12-05T17:35:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 05-12-2026\nMã thiết bị BB-CT01\nTên thiết bị Máy ly tâm lạnh ngân hàng máu CT01\nGiờ máy ngừng 16:37\nGiờ phát hiện 16:42\nGiờ báo cáo 16:48\nGiờ hoạt động lại 17:35\nMã 1ỗi T-ALM-01\nHiện tượng có tiếng kêu lạ rồi tự tắt",
+   "ms": 221
+  },
+  {
+   "file": "slip-24.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "BB-IN01",
+     "got": [
+      "BB-IN01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-21T15:21:00+07:00",
+     "got": [
+      "2026-12-21T15:21:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-21T15:47:00+07:00",
+     "got": [
+      "2026-12-21T15:47:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-21T16:47:00+07:00",
+     "got": [
+      "2026-12-21T16:47:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 21-12-2026\n15 giờ 21 máy BB-IN01 ngừng, không báo mã lỗi.\nBáo nhiệt độ cao, chuông kêu liên tục.\n15 giờ 47 đã báo kỹ sư thiết bị.\n16 giờ 47 máy hoạt động lại, theo dõi thêm.\nCòn 38 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 235
+  },
+  {
+   "file": "slip-25.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-A01",
+     "got": [
+      "LAB-A01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "IF-COM-02",
+     "got": [
+      "IF-COM-02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-21T14:37:00+07:00",
+     "got": [
+      "2026-12-21T14:37:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-21T14:42:00+07:00",
+     "got": [
+      "2026-12-21T14:42:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-21T14:57:00+07:00",
+     "got": [
+      "2026-12-21T14:57:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 21/12/2026\nThiết bị: Máy sinh hóa A01 (LAB-A01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 14 giờ 37\nThời điểm phát hiện: 14 giờ 42\nThời điểm gửi báo cáo: 14 giờ 57\nMã lỗi: IF-COM-02\nHiện tượng: Có tiếng kêu lạ rồi tự tắt\nSố mẫu đang chờ: 53",
+   "ms": 218
+  },
+  {
+   "file": "slip-26.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-A02",
+     "got": [
+      "LAB-A02"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "MB-DR-07",
+     "got": [
+      "MB-DR-07"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-24T13:40:00+07:00",
+     "got": [
+      "2026-12-24T13:40:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-12-24T13:42:00+07:00",
+     "got": [
+      "2026-12-24T13:42:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-24T14:14:00+07:00",
+     "got": [
+      "2026-12-24T14:14:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-24T15:03:00+07:00",
+     "got": [
+      "2026-12-24T15:03:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 24/12/2026\nMã thiết bị LAB-A02\nTên thiết bị Máy sinh hóa A02\nGiờ máy ngừng 13 giờ 40\nGiờ phát hiện 13 giờ 42 ĐÃ NHẬN\nGiờ báo cáo 14 giờ 14\nGiờ hoạt động lại 15 giờ 03\nMã lỗi MB-DR-07\nHiện tượng Báo nhiệt độ cao, chuông kêu liên tục",
+   "ms": 560
+  },
+  {
+   "file": "slip-27.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-A03",
+     "got": [
+      "LAB-A03"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-VAC-03",
+     "got": [
+      "E-VAC-03"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-18T07:50:00+07:00",
+     "got": [
+      "2026-10-18T07:50:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-18T08:25:00+07:00",
+     "got": [
+      "2026-10-18T08:25:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-18T10:29:00+07:00",
+     "got": [
+      "2026-10-18T10:29:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 18-10-2026\n07 giờ 50 máy LAB-A03 ngừng, báo lỗi E-VAC-03.\nKết quả không truyền về máy tính.\n08 giờ 25 đã báo kỹ sư thiết bị.\n10 giờ 29 máy hoạt động lại, theo dõi thêm.\nCòn 30 mẫu chờ, chuyển máy khác.\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều.",
+   "ms": 244
+  },
+  {
+   "file": "slip-28.jpg",
+   "kind": "form",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-W01",
+     "got": [
+      "LAB-W01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "E-LMP-09",
+     "got": [
+      "E-LMP-09"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-11-15T07:19:00+07:00",
+     "got": [
+      "2026-11-15T07:19:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-11-15T07:21:00+07:00",
+     "got": [
+      "2026-11-15T07:21:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-11-15T07:38:00+07:00",
+     "got": [
+      "2026-11-15T07:38:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 15/11/2026\nThiết bị: Hệ thống nước tinh khiết W01 (LAB-W01)\nNgười báo: Kỹ thuật viên trực\nThời điểm ngừng: 07:19\nThời điểm phát hiện: 07:21\nThời điểm gửi báo cáo: 07:38\nMã lỗi: E-LMP-09\nHiện tượng: Khay mẫu kẹt, không nạp được\nSố mẫu đang chờ: 34",
+   "ms": 247
+  },
+  {
+   "file": "slip-29.jpg",
+   "kind": "table",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-CT01",
+     "got": [
+      "LAB-CT01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "errorCode",
+     "want": "T-DOR-06",
+     "got": [
+      "T-DOR-06"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-10-06T12:43:00+07:00",
+     "got": [
+      "2026-10-06T12:43:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.detectedAt",
+     "want": "2026-10-06T12:46:00+07:00",
+     "got": [],
+     "ok": false
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-10-06T13:18:00+07:00",
+     "got": [
+      "2026-10-06T13:18:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-10-06T14:03:00+07:00",
+     "got": [
+      "2026-10-06T14:03:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "BIÊN BẢN KIỂM TRA THIẾT BỊ\nNgày lập 06-10-2026\nMã thiết bị LAB-CT01\nTên thiết bị Máy ly tâm CT01\nGiờ máy ngừng 12:43\nGiờ phát hiện\nGiờ báo cáo 13:18\nGiờ hoạt động lại 14:03\nMã lỗi T-DOR-06\nHiện tượng Máy dừng hút mẫu, màn hình báo lỗi",
+   "ms": 230
+  },
+  {
+   "file": "slip-30.jpg",
+   "kind": "note",
+   "fields": [
+    {
+     "field": "equipment.equipmentId",
+     "want": "LAB-U01",
+     "got": [
+      "LAB-U01"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.stoppedAt",
+     "want": "2026-12-12T07:16:00+07:00",
+     "got": [
+      "2026-12-12T07:16:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.reportedAt",
+     "want": "2026-12-12T07:42:00+07:00",
+     "got": [
+      "2026-12-12T07:42:00+07:00"
+     ],
+     "ok": true
+    },
+    {
+     "field": "observations.restoredAt",
+     "want": "2026-12-12T10:13:00+07:00",
+     "got": [
+      "2026-12-12T10:13:00+07:00"
+     ],
+     "ok": true
+    }
+   ],
+   "extra": [],
+   "text": "SỔ BÀN GIAO CA\nCa ngày 12/12/2026\n07:16 máy LAB-U01 ngừng, không báo mã lỗi.\nCó tiếng kêu lạ rồi tự tắt.\n07:42 đã báo kỹ sư thiết bị.\n10:13 máy hoạt động lại, theo dõi thêm.\nCòn 29 mẫu chờ, chuyển máy khác. ĐÃ NHẬN\nNgười giao: KTV ca sáng. Người nhận: KTV ca chiều",
+   "ms": 234
+  }
+ ]
+}

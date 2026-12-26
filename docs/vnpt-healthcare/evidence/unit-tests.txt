@@ -1,76 +1,74 @@
-$ node node_modules/jest/bin/jest.js --ci --silent --forceExit --maxWorkers=4 --shard=<1..3>/3   (three parts at the same time)
-# node v22.20.0, 2026-12-26 13:38, code at commit e663c64
+$ node node_modules/jest/bin/jest.js --ci --silent --forceExit --maxWorkers=3 --shard=<1..3>/3   (three parts at the same time)
+# node v22.20.0, 2026-12-26 14:34, code at commit 0e5d915
 == part 1
-PASS srv/src/domain/eightd/precedent/__tests__/reranker.test.ts
 PASS srv/src/integrations/vnpt/__tests__/vnpt.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/reranker.test.ts (6.134 s)
+PASS srv/src/domain/eightd/precedent/__tests__/reranker-cache.test.ts
+PASS srv/src/domain/eval/__tests__/judge.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/scoring.test.ts (6.971 s)
 PASS srv/src/domain/eightd/__tests__/incidentCatalogue.test.ts
 PASS srv/src/domain/eightd/__tests__/schemaBounded.test.ts
+PASS srv/src/core/ai/__tests__/openAiCompatibleProvider.test.ts
+PASS srv/src/domain/eightd/__tests__/review.test.ts
+PASS srv/src/domain/__tests__/incidentPayload.test.ts
 PASS srv/src/domain/eightd/__tests__/taskCatalogue.test.ts
 PASS srv/src/domain/eightd/__tests__/evidencePath.test.ts
 PASS srv/src/domain/eightd/__tests__/precedentShape.test.ts
-PASS srv/src/domain/eightd/__tests__/review.test.ts
-PASS srv/src/domain/__tests__/incidentPayload.test.ts
 PASS srv/src/domain/eightd/__tests__/retrievalEngine.test.ts
-PASS srv/src/domain/eightd/__tests__/progressiveAnalyzer.test.ts
-PASS srv/src/domain/eval/__tests__/judge.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/scoring.test.ts
 PASS srv/src/domain/eightd/__tests__/actionTask.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/reranker-cache.test.ts
-PASS srv/src/core/ai/__tests__/openAiCompatibleProvider.test.ts
 PASS srv/src/domain/eightd/__tests__/fieldConfirm.test.ts
+PASS srv/src/domain/eightd/__tests__/progressiveAnalyzer.test.ts
 
 Test Suites: 17 passed, 17 total
-Tests:       207 passed, 207 total
+Tests:       208 passed, 208 total
 Snapshots:   0 total
-Time:        8.766 s, estimated 23 s
+Time:        12.479 s
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
 == part 2
 PASS srv/src/domain/eightd/__tests__/blindEvidence.test.ts
+PASS srv/src/domain/eightd/__tests__/taskEvidence.test.ts (5.232 s)
+PASS srv/src/domain/eightd/__tests__/worklistFields.test.ts
 PASS srv/src/domain/eightd/precedent/__tests__/profileRepository.test.ts
-PASS srv/src/domain/eightd/__tests__/taskEvidence.test.ts
+PASS srv/src/domain/healthcare/__tests__/extractFields.test.ts
+PASS srv/src/core/ai/__tests__/llmClient.test.ts (7.298 s)
 PASS srv/src/domain/eightd/__tests__/stepStatus.test.ts
 PASS srv/src/domain/eightd/__tests__/isIsNot.test.ts
 PASS srv/src/domain/eightd/precedent/__tests__/semanticScoring.test.ts
-PASS srv/src/domain/eightd/__tests__/disciplineGuide.test.ts
-PASS srv/src/domain/eightd/__tests__/worklistFields.test.ts
 PASS srv/src/domain/eightd/__tests__/stepDataSchema.test.ts
-PASS srv/src/core/ai/__tests__/llmClient.test.ts
+PASS srv/src/domain/eightd/__tests__/disciplineGuide.test.ts
 PASS srv/src/domain/eval/__tests__/compliance.test.ts
 PASS srv/src/domain/eightd/__tests__/datasetValidator.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/sourceFields.test.ts
-PASS srv/src/domain/eightd/__tests__/caseMapper.test.ts
 PASS srv/src/domain/eightd/__tests__/formSchemaWidgets.test.ts
-PASS srv/src/domain/eightd/__tests__/taskCodingContract.test.ts
 PASS srv/src/domain/eightd/__tests__/clientWrite.test.ts
+PASS srv/src/domain/eightd/__tests__/caseMapper.test.ts
+PASS srv/src/domain/eightd/__tests__/taskCodingContract.test.ts
 
 Test Suites: 17 passed, 17 total
-Tests:       358 passed, 358 total
+Tests:       336 passed, 336 total
 Snapshots:   0 total
-Time:        7.752 s, estimated 9 s
+Time:        12.545 s, estimated 13 s
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
 == part 3
+PASS srv/src/domain/eightd/precedent/__tests__/stepPrecedents.test.ts (5.114 s)
 PASS srv/src/domain/__tests__/numberRange.test.ts
-PASS srv/src/domain/eval/__tests__/evalScoring.test.ts
-PASS srv/src/domain/eightd/__tests__/closedCaseWriteBack.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/stepPrecedents.test.ts
+PASS srv/src/domain/eightd/__tests__/pipeline.test.ts (6.707 s)
+PASS srv/src/domain/eightd/__tests__/closedCaseWriteBack.test.ts (6.361 s)
+PASS srv/src/domain/eightd/__tests__/stepGraph.test.ts
+PASS srv/src/domain/eightd/__tests__/postProcess.test.ts
 PASS srv/src/domain/eightd/__tests__/stops.test.ts
 PASS srv/src/domain/eightd/__tests__/incidentTimeline.test.ts
-PASS srv/src/domain/eightd/__tests__/stepGraph.test.ts
-PASS srv/src/domain/eightd/__tests__/dirtyData.test.ts
-PASS srv/src/domain/eightd/__tests__/postProcess.test.ts
-PASS srv/src/domain/eightd/__tests__/auditTrail.test.ts
-PASS srv/src/domain/eightd/__tests__/pipeline.test.ts
 PASS srv/src/domain/eightd/__tests__/runtimeConfig.test.ts
-PASS srv/src/domain/eightd/__tests__/jsonExtract.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/sourceFields.test.ts
 PASS srv/src/domain/eightd/__tests__/maintenance.test.ts
-PASS srv/src/domain/eightd/__tests__/sourceVocabulary.test.ts
+PASS srv/src/domain/eval/__tests__/evalScoring.test.ts
+PASS srv/src/domain/eightd/__tests__/dirtyData.test.ts
+PASS srv/src/domain/eightd/__tests__/jsonExtract.test.ts
 PASS srv/src/domain/eightd/__tests__/disciplineCompletion.test.ts
+PASS srv/src/domain/eightd/__tests__/auditTrail.test.ts
+PASS srv/src/domain/eightd/__tests__/sourceVocabulary.test.ts
 
-Test Suites: 16 passed, 16 total
-Tests:       325 passed, 325 total
+Test Suites: 17 passed, 17 total
+Tests:       349 passed, 349 total
 Snapshots:   0 total
-Time:        7.16 s, estimated 39 s
+Time:        12.232 s, estimated 18 s
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
-
-== all parts: 50 suites passed, 890 tests passed, 0 failed
-# exit 0

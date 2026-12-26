@@ -4,7 +4,7 @@ Trước khi diễn: tạo lại DB, khởi động, rồi `npm run seed:demo` (
 
 Tài khoản (mật khẩu `demo`): `reporter`, `engineer`, `quality`, `manager`.
 
-Nói ngay từ đầu: dữ liệu giả lập; AI và VNPT đang ở chế độ **MOCK** (nhãn hiện trên màn hình).
+Nói ngay từ đầu: dữ liệu giả lập; AI và VNPT mặc định ở chế độ **MOCK** (nhãn hiện trên màn hình). Có khóa VNPT trong `.env` thì đọc phiếu hiện **LIVE**; access token SmartReader hết hạn sau khoảng một ngày, nên lấy lại và thử một phiếu ngay trước khi diễn. Đừng diễn phần giọng nói ở chế độ live khi SmartVoice còn trả 423.
 
 ## A — Một sự cố từ đầu đến đóng hồ sơ (5 phút)
 
@@ -31,13 +31,13 @@ Nói ngay từ đầu: dữ liệu giả lập; AI và VNPT đang ở chế đ�
 
 ## Nếu có thời gian
 
-`reporter` → ghi sự cố mới bằng tệp PDF (OCR mock): xem trước, người dùng xác nhận rồi mới lưu.
+`reporter` → ghi sự cố mới bằng ảnh phiếu chữ in (SmartReader thật nếu có khóa, nếu không là mock): xem trước, người dùng xác nhận rồi mới lưu.
 
 ## Câu hỏi khó, trả lời thẳng
 
 | Câu hỏi | Trả lời |
 |---|---|
-| VNPT chạy thật chưa? | Chưa. Có mã cho SmartReader, SmartVoice; chưa có khóa. SmartBot chưa tích hợp. |
+| VNPT chạy thật chưa? | SmartReader rồi: 153/155 trường đúng trên 30 phiếu giả lập chữ in. SmartVoice có khóa nhưng dịch vụ trả lỗi 423. SmartBot chưa tích hợp. |
 | AI chính xác bao nhiêu? | Trên 24 ca giả lập mới, GPT-6.1 Terra nêu cùng nguyên nhân với hồ sơ ở 93% câu trả lời theo nhóm đọc, 81% theo mô hình đọc lại. Đáp án do phía nhóm viết; chưa đo trên hồ sơ thật và mô hình trong nước (17). |
 | Bệnh viện nào dùng? | Chưa có. |
 | Dữ liệu có rời bệnh viện? | Với mô hình đám mây thì có. Phương án tại chỗ có mã, chưa kiểm thử. |
