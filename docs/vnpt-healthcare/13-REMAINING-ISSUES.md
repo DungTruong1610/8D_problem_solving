@@ -12,17 +12,16 @@
 
 - VNPT SmartVoice: mọi lượt gọi trả 423 (vượt mức xử lý cho phép), chưa rõ nguyên nhân. SmartReader đã gọi thật với chữ in, chưa thử chữ viết tay. SmartBot: chưa tích hợp.
 - Chất lượng AI trên hồ sơ thật và với mô hình trong nước; embedding. Đo trên dữ liệu giả lập đạt 13/14 ngưỡng (`17-LIVE-AI-EVALUATION.md`), nhưng đáp án do phía nhóm viết. Giọng nói chưa đo.
-- Đăng nhập Google với Client ID thật (đã chạy trọn luồng trên Chrome bằng khóa ký thử).
+- Đăng nhập Google tới bước cuối với một Gmail thật: Client ID thật đã được Google chấp nhận và cửa sổ đăng nhập mở đúng, nhưng chỉ chủ tài khoản mới đăng nhập được.
 - Khóa thật của từng nhà cung cấp trong danh sách: luồng gọi mới thử với dịch vụ giả; chỉ OpenAI đã từng chạy thật.
 - PostgreSQL, SAP BTP, triển khai bất kỳ.
-- Cài từ bản clone sạch.
 - Chuyên gia thiết bị y tế/xét nghiệm đánh giá quy trình và dữ liệu giả lập.
 
 ## Giới hạn đã biết
 
 - Bộ lọc đầu ra AI và luật vượt thẩm quyền dựa trên mẫu câu tiếng Việt; diễn đạt khác có thể lọt.
 - AI đôi khi dừng ở bộ phận hỏng: 5–11 trong 72 câu trên 24 ca mới, tùy người đọc.
-- AI Referee ít nêu bằng chứng trái chiều (26/174 câu ở lượt đo ba). Đã sửa: prompt bắt xét đủ sáu nhánh và cân từng dữ kiện trái chiều, mã kiểm và hỏi lại một lần nếu thiếu. **Chưa đo lại với mô hình thật**; ngưỡng ghi sẵn trong `scripts/eval-referee.ts`.
+- AI Referee ít nêu bằng chứng trái chiều (26/174 câu ở lượt đo ba). Đã sửa: prompt bắt xét đủ sáu nhánh và cân từng dữ kiện trái chiều, mã kiểm và hỏi lại một lần nếu thiếu. Một ca thật ngày 26/12 (INC-2026-0001, GPT-6.1 Terra) đã nêu một bằng chứng trái chiều và loại trừ một nhánh; **chưa đo lại trên cả bộ**, ngưỡng ghi sẵn trong `scripts/eval-referee.ts`.
 - Tiền lệ: đã sửa để chỉ gợi ý ca cùng hỏng hóc. Trên 14 sự cố đã chấm: 17/20 gợi ý đúng (trước là 19/38), recall@3 0,93 (trước là 1,00), im lặng đúng ở cả hai sự cố không có ca liên quan. Luật được chọn trên chính bộ này nên cần bộ mới để đo độc lập.
 - 10 báo cáo đầy đủ được đo ở `b58036f`; bản cuối `e663c64` mới chạy lại 41/80 bước vì khóa chạm trần chi tiêu.
 - Không có quên mật khẩu qua email: quản trị đặt lại ở trang Người dùng. Không xác minh email khi đăng ký bằng mật khẩu.

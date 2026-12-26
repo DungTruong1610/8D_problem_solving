@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/cnma/:path*",
+      "destination": "https://uit4lovpe-8d-healthcare.onrender.com/api/cnma/:path*"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

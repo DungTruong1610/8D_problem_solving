@@ -1,10 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
+  "framework": null,
+  "installCommand": "npm install --prefix app/8D_hackathon_ui",
+  "buildCommand": "npm run build --prefix app/8D_hackathon_ui",
+  "outputDirectory": "app/8D_hackathon_ui/dist",
   "rewrites": [
-    {
-      "source": "/((?!api/).*)",
-      "destination": "/index.html"
-    }
+    { "source": "/api/cnma/:path*", "destination": "https://uit4lovpe-8d-healthcare.onrender.com/api/cnma/:path*" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
