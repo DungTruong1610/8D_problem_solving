@@ -52,7 +52,7 @@ export default function IncidentDetailPage() {
                 actions={
                     report.data ? (
                         <Button asChild><Link to={`/8d/${report.data.ID}`}>Mở hồ sơ 8D</Link></Button>
-                    ) : (
+                    ) : incident.status === 'Completed' ? undefined : (
                         <Button
                             type="button"
                             disabled={!can('investigate') || report.isLoading || report.isError}
@@ -65,7 +65,8 @@ export default function IncidentDetailPage() {
                 }
             />
             <div className="space-y-4">
-                {report.data === null && !can('investigate') && <Notice>Sự cố chưa được điều tra. {deniedReason('investigate')}</Notice>}
+                {report.data === null && incident.status === 'Completed' && <Notice>Sự cố đã hoàn tất và không có hồ sơ 8D.</Notice>}
+                {report.data === null && incident.status !== 'Completed' && !can('investigate') && <Notice>Sự cố chưa được điều tra. {deniedReason('investigate')}</Notice>}
                 {report.isError && <ErrorState error={report.error} retry={() => void report.refetch()} />}
                 <Section title="Thông tin sự cố">
                     <Facts
