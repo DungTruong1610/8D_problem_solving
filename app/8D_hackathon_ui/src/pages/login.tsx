@@ -10,7 +10,7 @@ import type { AuthConfig } from '@/lib/types';
 const TRIAL: Record<string, { role: string; does: string }> = {
     reporter: { role: 'Reporter', does: 'Ghi nhận sự cố, tải phiếu, ghi âm.' },
     engineer: { role: 'Engineer', does: 'Điều tra 8D, xử lý dòng thời gian, thiết bị.' },
-    quality: { role: 'Quality', does: 'Duyệt D1–D7, mở lại bước, kho tri thức.' },
+    quality: { role: 'Quality', does: 'Duyệt D1–D7, mở lại bước, kho hồ sơ đã đóng.' },
     manager: { role: 'Manager', does: 'Duyệt đóng hồ sơ D8.' },
     admin: { role: 'Admin', does: 'Toàn quyền trên máy chủ thử nghiệm.' },
 };

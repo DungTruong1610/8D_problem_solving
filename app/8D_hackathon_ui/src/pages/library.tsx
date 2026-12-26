@@ -100,7 +100,7 @@ export default function LibraryPage() {
                 <Section flush={Boolean(query.data)}>
                     {query.isLoading ? <Loading /> : query.isError ? <ErrorState error={query.error} retry={() => void query.refetch()} /> : (
                         <DataTable
-                            caption="Hồ sơ trong kho tri thức"
+                            caption="Hồ sơ đã đóng"
                             rows={rows}
                             rowKey={(r) => r.ID}
                             empty={<Empty title={query.data?.length ? 'Không có hồ sơ khớp tìm kiếm' : 'Kho chưa có hồ sơ'} />}

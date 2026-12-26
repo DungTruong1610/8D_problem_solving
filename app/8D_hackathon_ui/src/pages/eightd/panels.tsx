@@ -349,7 +349,7 @@ export function StopList({ reportID, stops }: { reportID: string; stops: CaseSto
                     {s.facts?.length > 0 && <ul className="list-disc pl-5 text-muted-foreground">{s.facts.map((f, i) => <li key={i} className="break-words">{f}</li>)}</ul>}
                     {s.resolution && <p>Cách xử lý: {s.resolution} ({s.resolvedBy}, {fmtDateTime(s.resolvedAt)})</p>}
                     {s.status === 'open' && (
-                        <Button type="button" size="sm" variant="outline" className="mt-2" disabled={!can('resolveStop')} title={can('resolveStop') ? undefined : deniedReason('resolveStop')} onClick={() => setResolving(s)}>
+                        <Button type="button" size="sm" variant="outline" className="mt-2" disabled={resolve.isPending || !can('resolveStop')} title={can('resolveStop') ? undefined : deniedReason('resolveStop')} onClick={() => setResolving(s)}>
                             Ghi cách xử lý
                         </Button>
                     )}

@@ -138,7 +138,8 @@ export function useWrite<TInput>(reportID: string, run: (input: TInput) => Promi
         mutationFn: run,
         onSuccess: () => {
             if (success) toast.success(success);
-            void client.invalidateQueries({ queryKey: reportKey(reportID) });
+            // Pending until the new data is here: a second write from the old screen would undo the first.
+            return client.invalidateQueries({ queryKey: reportKey(reportID) });
         },
         onError: (e) => toast.error(errorMessage(e), { duration: 10_000 }),
     });

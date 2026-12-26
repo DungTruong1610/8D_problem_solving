@@ -83,8 +83,8 @@ export function MaintenancePlan({ reportID, discipline, editable }: { reportID: 
                         actions={editable && p.status === 'Proposed' && (
                             can('review') ? (
                                 <div className="mt-2 flex gap-2">
-                                    <Button type="button" size="sm" onClick={() => { setNote(''); setPending({ id: p.id, decision: 'approve' }); }}>Duyệt</Button>
-                                    <Button type="button" size="sm" variant="outline" onClick={() => { setNote(''); setPending({ id: p.id, decision: 'reject' }); }}>Từ chối</Button>
+                                    <Button type="button" size="sm" disabled={decide.isPending} onClick={() => { setNote(''); setPending({ id: p.id, decision: 'approve' }); }}>Duyệt</Button>
+                                    <Button type="button" size="sm" variant="outline" disabled={decide.isPending} onClick={() => { setNote(''); setPending({ id: p.id, decision: 'reject' }); }}>Từ chối</Button>
                                 </div>
                             ) : <p className="mt-1 text-muted-foreground">{deniedReason('review')}</p>
                         )}

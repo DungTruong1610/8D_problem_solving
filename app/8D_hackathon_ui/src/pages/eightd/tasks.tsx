@@ -104,7 +104,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                 icon={ListChecks}
                 title={`Công việc đã giao (${tasks.length})`}
                 actions={mayPlan && editable && (
-                    <Button type="button" size="sm" variant="outline" onClick={() => setEditing({ ...taskFromAction({ action: '' }, `${Date.now()}`), origin: 'User added' })}>
+                    <Button type="button" size="sm" variant="outline" disabled={save.isPending} onClick={() => setEditing({ ...taskFromAction({ action: '' }, `${Date.now()}`), origin: 'User added' })}>
                         <Plus className="h-4 w-4" aria-hidden /> Thêm công việc
                     </Button>
                 )}
@@ -121,9 +121,9 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                                 <p className="min-w-0 flex-1 basis-52 font-semibold break-words">{task.name}</p>
                                 <span className="flex flex-wrap items-center gap-1">
                                     <Pill tone={TONE[status]}>{label(TASK_STATUS, status)}</Pill>
-                                    {editable && <Button type="button" size="sm" variant="outline" onClick={() => setEditing(task)}>Cập nhật</Button>}
+                                    {editable && <Button type="button" size="sm" variant="outline" disabled={save.isPending} onClick={() => setEditing(task)}>Cập nhật</Button>}
                                     {mayPlan && editable && (
-                                        <Button type="button" size="icon" variant="ghost" aria-label={`Xóa công việc ${task.name}`} onClick={() => write(tasks.filter((t) => t.id !== task.id))}>
+                                        <Button type="button" size="icon" variant="ghost" disabled={save.isPending} aria-label={`Xóa công việc ${task.name}`} onClick={() => write(tasks.filter((t) => t.id !== task.id))}>
                                             <Trash2 className="h-4 w-4" aria-hidden />
                                         </Button>
                                     )}
@@ -146,7 +146,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                                             <Download className="h-3.5 w-3.5" aria-hidden /> <span className="truncate">{f.fileName}</span>
                                         </Button>
                                         {mayAttach && (
-                                            <Button type="button" size="icon" variant="ghost" aria-label={`Xóa tệp ${f.fileName}`} onClick={() => remove.mutate(f.ID)}>
+                                            <Button type="button" size="icon" variant="ghost" disabled={remove.isPending} aria-label={`Xóa tệp ${f.fileName}`} onClick={() => remove.mutate(f.ID)}>
                                                 <Trash2 className="h-3.5 w-3.5" aria-hidden />
                                             </Button>
                                         )}
@@ -155,7 +155,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                                 {mayAttach && (
                                     <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-dashed border-border px-2 py-1.5 focus-within:outline-2">
                                         <Upload className="h-3.5 w-3.5" aria-hidden /> Tải bằng chứng PDF
-                                        <input type="file" accept="application/pdf,.pdf" className="sr-only" onChange={pick(task.id)} />
+                                        <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={upload.isPending} onChange={pick(task.id)} />
                                     </label>
                                 )}
                                 {!files.length && (task.evidenceRequired ?? true) && <span className="text-warning">Chưa có bằng chứng</span>}

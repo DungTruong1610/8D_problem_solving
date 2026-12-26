@@ -107,7 +107,7 @@ function ReviewBar({ report, discipline, all, stops, evidence }: {
                 open={ask === 'approve-close'}
                 onClose={() => setAsk(null)}
                 title="Đóng hồ sơ 8D?"
-                description="Hồ sơ đã đóng được đưa vào Kho tri thức."
+                description="Hồ sơ đã đóng được đưa vào Kho hồ sơ đã đóng."
                 footer={
                     <>
                         <Button type="button" variant="outline" onClick={() => setAsk(null)}>Hủy</Button>

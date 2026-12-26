@@ -15,7 +15,7 @@ const FLOW = [
     'Mở tab Dòng thời gian, đối chiếu các nguồn, xử lý mâu thuẫn kèm căn cứ.',
     'Làm lần lượt D1–D8. Mỗi bước: Bắt đầu làm, kiểm tra bản nháp AI, chỉnh sửa, rồi người có thẩm quyền duyệt.',
     'D6: hoàn thành công việc chưa đủ; phải ghi kết luận hiệu quả riêng.',
-    'D8: lãnh đạo duyệt đóng hồ sơ; hồ sơ vào Kho tri thức.',
+    'D8: lãnh đạo duyệt đóng hồ sơ; hồ sơ vào Kho hồ sơ đã đóng.',
 ];
 
 const ACCOUNT = [
