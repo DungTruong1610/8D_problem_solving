@@ -118,3 +118,5 @@ Sửa: quy tắc xếp nhánh hỏi "quy định còn thiếu quản cái gì". 
 
 - 34 ca cũ: không độc lập, vì quy tắc được sửa sau khi đọc các ca này.
 - **24 ca mới** (`scripts/holdout-cases.py`), mỗi nhánh 4 ca, đáp án chốt trong cùng commit này, chưa mô hình nào từng thấy. Đây là con số để báo cáo. Giới hạn: vẫn do phía nhóm viết, có AI hỗ trợ.
+
+**Cách tính recall@3, chốt trước khi chấm:** 14 sự cố giả lập đã nạp sẵn (10 đang mở, 4 đã xong). Với mỗi sự cố, GPT-6.1 Terra chấm 36 ca cũ theo mức 0/1/2, ba lần với thứ tự xáo khác nhau, không thấy điểm hay thứ hạng của hệ thống. "Đúng" là mức 2 ở ít nhất 2 trên 3 lần. recall@3 của một sự cố = số ca đúng nằm trong 3 kết quả đầu chia cho min(3, số ca đúng); lấy trung bình trên các sự cố có ca đúng. Sự cố không có ca đúng thì xem hệ thống có im lặng hay không. Xếp hạng dùng tiêu chí mặc định, tắt so khớp ngữ nghĩa vì chưa có mô hình nhúng.
