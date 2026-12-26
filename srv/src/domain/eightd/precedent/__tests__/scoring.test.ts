@@ -10,7 +10,7 @@ import path from 'node:path';
 import {
     explainScore,
     normalizeId,
-    scoreCase,
+    isSameFailure, scoreCase,
     sharedKeywordCount,
     tokenizeText,
     type Criterion,
@@ -120,6 +120,72 @@ describe('shipped seed data', () => {
 
     it('demo C (new equipment, no history) has none, so nothing is invented', () => {
         expect(ranked(scorable('demo/demo-c.json'))[0]).toBeLessThan(MIN);
+    });
+});
+
+// Relevance was graded on 26/12/2026 without seeing the scores (evidence/live-ai/precedent-recall.json).
+// The rule below was chosen on this same set, so it guards against regressions; it is not an independent measurement.
+describe('suggestions on the 14 graded incidents', () => {
+    const [head, ...lines] = fs.readFileSync(path.resolve(DATA, '../../db/data/cnma.proresolve-Incidents.csv'), 'utf8')
+        .trim().split(/\r?\n/).map((l) => l.split(';'));
+    const incidents = lines.map((l) => Object.fromEntries(head.map((h, i) => [h, l[i]])) as unknown as ScorableCase);
+    const graded: { incidentId: string; relevantCases: string[] }[] = JSON.parse(fs.readFileSync(
+        path.resolve(DATA, '../../docs/vnpt-healthcare/evidence/live-ai/precedent-recall.json'), 'utf8')).rows;
+    const shown = (open: ScorableCase) => library
+        .map((c) => ({ id: c.incidentId, result: scoreCase(open, c, CRITERIA) }))
+        .filter(({ result }) => result.score >= MIN && isSameFailure(open, result))
+        .sort((a, b) => b.result.score - a.result.score)
+        .slice(0, 3)
+        .map((x) => x.id);
+    const rows = graded.map((g) => ({ ...g, top: shown(incidents.find((i) => i.incidentId === g.incidentId)!) }));
+
+    it('stays silent for the two incidents without a relevant case', () => {
+        expect(rows.filter((r) => !r.relevantCases.length).map((r) => [r.incidentId, r.top]))
+            .toEqual([['INC-2026-0003', []], ['INC-2026-0012', []]]);
+    });
+
+    it('at least 85% of what it shows is relevant, and recall@3 stays above 80%', () => {
+        const good = (r: (typeof rows)[number]) => r.top.filter((id) => r.relevantCases.includes(id)).length;
+        const withCase = rows.filter((r) => r.relevantCases.length);
+        const precision = rows.reduce((n, r) => n + good(r), 0) / rows.reduce((n, r) => n + r.top.length, 0);
+        const recall = withCase.reduce((n, r) => n + good(r) / Math.min(3, r.relevantCases.length), 0) / withCase.length;
+        expect(precision).toBeGreaterThanOrEqual(0.85);
+        expect(recall).toBeGreaterThanOrEqual(0.8);
+    });
+});
+
+describe('what counts as the same failure', () => {
+    const blood = { equipmentClass: 'coagulation-analyzer', equipmentName: 'Máy đông máu C01', equipmentId: 'COA-C01' };
+
+    it('words of the equipment name are not a symptom', () => {
+        const open = candidate({ ...blood, symptomShortText: 'Máy đông máu C01 quá nhiệt' });
+        const other = candidate({ ...blood, symptomShortText: 'Máy đông máu C01 kẹt kim hút' });
+        expect(scoreCase(open, other, CRITERIA).breakdown.find((b) => b.criterionKey === 'symptom')?.points).toBe(0);
+    });
+
+    it('the same machine without the same code or symptom is not one', () => {
+        const machine = { ...blood, equipmentModel: 'X', incidentTypeCode: 'T', departmentId: 'D' };
+        const open = candidate({ ...machine, symptomShortText: 'quá nhiệt cuối ca' });
+        const result = scoreCase(open, candidate(machine), CRITERIA);
+        expect(result.score).toBeGreaterThanOrEqual(MIN);
+        expect(isSameFailure(open, result)).toBe(false);
+    });
+
+    it('a shared symptom is enough when no code was reported', () => {
+        const open = candidate({ ...blood, symptomShortText: 'nóng cháy cuối ca' });
+        expect(isSameFailure(open, scoreCase(open, candidate({ ...blood, symptomShortText: 'nóng cháy' }), CRITERIA))).toBe(true);
+    });
+
+    it('the same code on another kind of equipment is not one', () => {
+        const open = candidate({ equipmentClass: 'incubator', errorCode: 'E-TEMP-HI' });
+        const other = candidate({ equipmentClass: 'refrigerator', errorCode: 'E-TEMP-HI' });
+        expect(isSameFailure(open, scoreCase(open, other, CRITERIA))).toBe(false);
+    });
+
+    it('a profile without those criteria keeps its own threshold only', () => {
+        const only = CRITERIA.filter((c) => c.criterionKey === 'department');
+        const open = candidate({ departmentId: 'LAB' });
+        expect(isSameFailure(open, scoreCase(open, candidate({ departmentId: 'LAB' }), only))).toBe(true);
     });
 });
 

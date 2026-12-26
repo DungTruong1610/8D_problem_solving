@@ -27,7 +27,7 @@ import {
 } from './profileRepository';
 import {
     explainScore,
-    scoreCase,
+    isSameFailure, scoreCase,
     tokenizeText,
     type CriterionHit,
     type ScorableCase,
@@ -139,6 +139,9 @@ export function toScorable(context: CaseContext, raw?: unknown): ScorableCase {
         errorCode: asset.errorCode || null,
         equipmentClass: asset.equipmentClass || null,
         equipmentModel: asset.equipmentModel || null,
+        equipmentName: asset.equipmentName || null,
+        equipmentId: asset.equipmentId || null,
+        departmentName: asset.departmentName || null,
         symptomShortText: header.symptomShortText || null,
         attributes: raw === undefined ? null : flattenPayload(withoutInvestigation(raw)),
     };
@@ -286,7 +289,7 @@ async function scoreWithProfile(
     }
 
     const scored = ranked
-        .filter((x) => x.result.score >= settings.minScore)
+        .filter((x) => x.result.score >= settings.minScore && isSameFailure(current, x.result))
         .sort(byRank)
         .slice(0, settings.topN);
 
@@ -298,7 +301,7 @@ async function scoreWithProfile(
             reason:
                 `Không có hồ sơ đã đóng nào đạt ngưỡng ${settings.minScore}/${maxScore} `
                 + `(đã xét ${candidates.length} ứng viên, cấu hình "${profile.label}"). `
-                + 'Không hiển thị tiền lệ yếu.',
+                + 'Tiền lệ phải cùng loại thiết bị và cùng mã lỗi hoặc triệu chứng.',
         };
     }
 

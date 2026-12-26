@@ -35,7 +35,7 @@ const STOPWORDS = new Set(
     ('máy thiết bị lỗi báo sự cố khi và của là thì mà như do bởi vì nên tại ở trong ngoài trên dưới '
         + 'với cho đến từ về theo giữa sau trước đang đã sẽ vẫn còn chưa không có được bị phải cần '
         + 'một các những này đó kia ra vào lên xuống lại rồi cũng hoặc hay rất quá hơn nhưng gì nào '
-        + 'việc làm lần ngày giờ phút khoa phòng mẫu '
+        + 'việc làm lần ngày giờ phút khoa phòng mẫu kết quả '
         + 'the and for with from into after before during this that has have was were are not')
         .normalize('NFC')
         .split(' '),
@@ -149,6 +149,10 @@ export interface ScorableCase {
     errorCode?: string | null;
     equipmentClass?: string | null;
     equipmentModel?: string | null;
+    /** Name, id and department are only read to take their words out of the symptom. */
+    equipmentName?: string | null;
+    equipmentId?: string | null;
+    departmentName?: string | null;
     symptomShortText?: string | null;
 
     /** Vector 1536 chiều — chuỗi JSON từ DB, hoặc mảng số trong test. */
@@ -255,7 +259,14 @@ function keywordsOf(c: ScorableCase, field: string): string {
         if (c.incidentKeywords != null && c.incidentKeywords !== '') return c.incidentKeywords;
         return tokenizeText(c.incidentTypeText);
     }
-    return tokenizeText(valuesOf(c, field).join(' '));
+    const words = tokenizeText(valuesOf(c, field).join(' '));
+    if (field !== 'symptomShortText') return words;
+    // "Máy đông máu C01 quá nhiệt" names the machine first. Those words are already scored
+    // by other criteria, and would make every incident of one machine look alike.
+    const named = new Set(
+        tokenizeText([c.equipmentName, c.equipmentId, c.departmentName, c.incidentTypeText].join(' ')).split(' '),
+    );
+    return words.split(' ').filter((word) => !named.has(word)).join(' ');
 }
 
 /**
@@ -433,4 +444,19 @@ export function explainScore(result: ScoreResult): string {
         .map((b) => `${b.label} ${b.matchedOn}`);
     if (!hits.length) return `${total} - không tiêu chí nào khớp`;
     return `${total} - ${hits.join(', ')}`;
+}
+
+/** Criteria that describe how the equipment failed, as opposed to which equipment it is. */
+const FAILURE_CRITERIA = ['errorCode', 'symptom', 'semantic', 'rerank'];
+
+/**
+ * A precedent is the same kind of equipment failing the same way. Without this test the
+ * same machine with an unrelated fault reaches the threshold on class, model and
+ * department alone. A profile without these criteria is not affected.
+ */
+export function isSameFailure(current: ScorableCase, result: ScoreResult): boolean {
+    const rows = result.breakdown.filter((b) => FAILURE_CRITERIA.includes(b.criterionKey));
+    if (rows.length && !rows.some((b) => b.points > 0)) return false;
+    const kind = result.breakdown.find((b) => b.criterionKey === 'equipmentClass');
+    return !kind || kind.points > 0 || !normalizeId(current.equipmentClass);
 }
