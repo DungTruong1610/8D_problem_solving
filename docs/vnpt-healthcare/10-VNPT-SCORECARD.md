@@ -16,6 +16,20 @@
 
 Ước lượng 60–70: **chưa chắc qua ngưỡng 70**. Vòng 1 chấm trên proposal; điểm thật tùy cách proposal trình bày.
 
+### Sau khi viết lại proposal (26/12, `proposal/build_submission.py`)
+
+| Tiêu chí (tối đa) | Tự chấm | Còn thiếu |
+|---|---:|---|
+| Phù hợp đề bài (20) | 16 | Chưa phỏng vấn người dùng |
+| Giá trị, tiềm năng (15) | 11 | Chưa có số đo tác động |
+| Đổi mới (15) | 11 | So sánh dựa trên trang công khai; chưa có giá |
+| Phương pháp AI (25) | 18 | Chưa đo với mô hình thật |
+| Thiết kế, kiến trúc (15) | 12 | Triển khai mới là kế hoạch |
+| Khả thi, rủi ro (10) | 7 | `@cnma`, khóa VNPT |
+| **Tổng (100)** | **75** | |
+
+Khoảng hợp lý 70–80, vẫn do chính người viết chấm. Đạt 70 chưa chắc vào Top 20 nếu nhiều đội vượt ngưỡng. Kế hoạch vòng 2 ở `15-ROUND2-PLAN.md`.
+
 ## Vòng 2
 
 | Tiêu chí (tối đa) | Trước | Sau | Bằng chứng | Điểm yếu | Cách nâng |
