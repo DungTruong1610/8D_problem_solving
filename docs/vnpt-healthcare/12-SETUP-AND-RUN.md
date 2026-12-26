@@ -74,6 +74,7 @@ Giao diện đặt trên **Vercel**. Máy chủ đặt ở nơi chạy liên t�
 1. **Máy chủ:** mở https://render.com/deploy?repo=https://github.com/DungTruong1610/8D_problem_solving/tree/claude/8d-healthcare-vnpt, đăng nhập, điền `ADMIN_EMAILS`, `ADMIN_PASSWORD`, `GOOGLE_CLIENT_ID`, `OPENAI_API_KEY`. Đợi `https://uit4lovpe-8d-healthcare.onrender.com/health` trả `ok`. Render cấp tên khác thì sửa địa chỉ trong `vercel.json` và `app/8D_hackathon_ui/vercel.json`.
 2. **Giao diện:** nối kho Git với một dự án Vercel (Root Directory để trống), hoặc chép `dist` cùng `vercel.json` sang một thư mục riêng rồi chạy `vercel deploy --prod` ở đó. Đừng chạy lệnh này ở thư mục gốc: nó sẽ tải cả `.env` lên.
 3. **Google:** thêm địa chỉ Vercel vào **Authorized JavaScript origins**.
+4. **VNPT:** trong Render, mở dịch vụ → **Environment** → **Add variable** → **Import from .env**, dán sáu dòng `VNPT_SMART…` của `.env`, rồi **Save and deploy**. Access token SmartReader chỉ sống khoảng một ngày: hết hạn thì lấy token mới và sửa `VNPT_SMARTREADER_ACCESS_TOKEN` ở đó.
 
 Gói Render miễn phí ngủ sau 15 phút không ai dùng, lần mở sau mất khoảng một phút, và **dữ liệu trở về ban đầu** (tài khoản, hồ sơ, khóa đã gắn). Muốn giữ dữ liệu thì dùng gói có Render Disk. Trên địa chỉ công khai, hãy đặt `ADMIN_PASSWORD` khó đoán hoặc để trống và chỉ đăng nhập quản trị bằng Google: ai vào được tài khoản này sẽ tiêu khóa AI trả phí.
 

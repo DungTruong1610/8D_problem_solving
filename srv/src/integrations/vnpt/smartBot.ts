@@ -1,7 +1,7 @@
 /**
  * Looking up hospital procedures. VNPT publishes no SmartBot API document, so
- * there is no live call: mock mode searches the local procedure files by
- * keyword and quotes them, and live mode says the service is unavailable.
+ * there is no live call: whatever the mode, short of off, the local procedure
+ * files are searched by keyword and quoted, and the answer is labelled mock.
  */
 
 import { readdirSync, readFileSync } from 'fs';
@@ -36,8 +36,8 @@ export function askSop(
     question: string,
     options: { env?: Record<string, string | undefined>; dir?: string } = {},
 ): SopAnswer {
-    if (vnptMode(options.env) !== 'mock') {
-        return { mode: 'unavailable', answer: 'Trợ lý quy trình (VNPT SmartBot) chưa được tích hợp. Hãy mở tài liệu quy trình.', citations: [] };
+    if (vnptMode(options.env) === 'off') {
+        return { mode: 'unavailable', answer: 'Tra cứu quy trình đã tắt bằng VNPT_MODE. Hãy mở tài liệu quy trình.', citations: [] };
     }
     const asked = tokenizeText(question);
     const citations = loadSections(options.dir)

@@ -71,13 +71,13 @@ export function integrationStatus(env: Env, ai: Pick<AiAccess, 'source' | 'name'
         const mode = serviceMode(id, env);
         return { id, name, mode, detail: detail[mode] };
     };
-    const botMode = vnptMode(env) === 'mock' ? 'mock' : 'unavailable';
+    const botMode = vnptMode(env) === 'off' ? 'unavailable' : 'mock';
     const services: ServiceStatus[] = [
         vnpt('smartreader', 'VNPT SmartReader'),
         vnpt('smartvoice', 'VNPT SmartVoice'),
         {
             id: 'smartbot', name: 'VNPT SmartBot', mode: botMode,
-            detail: botMode === 'mock' ? 'MOCK: tìm theo từ khóa trong tài liệu quy trình.' : 'Chưa tích hợp: VNPT chưa công bố tài liệu API.',
+            detail: botMode === 'mock' ? 'MOCK: tìm theo từ khóa trong tài liệu quy trình. Chưa có tài liệu API SmartBot để gọi thật.' : detail.unavailable,
         },
         {
             id: 'llm', name: 'Mô hình ngôn ngữ', mode: ai.name === 'mock' ? 'mock' : 'live',

@@ -56,7 +56,21 @@ services:
       - key: OPENAI_API_KEY
         sync: false
 
-      # ── VNPT: mock cho tới khi điền đủ khóa (mục 4 của .env.example) rồi đổi thành live ──
+      # ── VNPT, chỉ tài khoản quản trị gọi thật (người khác luôn thấy MOCK) ──
+      # Render chỉ hỏi các khóa `sync: false` lúc tạo dịch vụ. Dịch vụ đã có thì dán ở
+      # Environment → Add variable → Import from .env. Thiếu khóa: UNAVAILABLE, người dùng nhập tay.
       - key: VNPT_MODE
-        value: mock
+        value: live
+      - key: VNPT_SMARTREADER_TOKEN_ID
+        sync: false
+      - key: VNPT_SMARTREADER_TOKEN_KEY
+        sync: false
+      - key: VNPT_SMARTREADER_ACCESS_TOKEN
+        sync: false
+      - key: VNPT_SMARTVOICE_TOKEN_ID
+        sync: false
+      - key: VNPT_SMARTVOICE_TOKEN_KEY
+        sync: false
+      - key: VNPT_SMARTVOICE_ACCESS_TOKEN
+        sync: false
       # Không có dịch vụ embedding: tiêu chí "mô tả gần nghĩa" cho 0 điểm, các tiêu chí khác vẫn chấm.

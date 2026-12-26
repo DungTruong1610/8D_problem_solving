@@ -5,6 +5,7 @@
  */
 
 import { MAX_FILE_BYTES, serviceMode, vnptMode, vnptRequest } from '../client';
+import { askSop } from '../smartBot';
 import { readDocument } from '../smartReader';
 
 const KEYS = {
@@ -39,6 +40,21 @@ describe('chế độ dịch vụ', () => {
         const result = await readDocument('a.pdf', 'application/pdf', PDF, { env: { VNPT_MODE: 'live' } });
         expect(result).toEqual(expect.objectContaining({ mode: 'unavailable', text: '' }));
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+});
+
+describe('tra cứu quy trình (SmartBot chưa có đường gọi thật)', () => {
+    it.each(['mock', 'live'])('VNPT_MODE=%s: vẫn tìm trong tài liệu quy trình, luôn ghi nhãn mock', (mode) => {
+        const result = askSop('xử lý khi máy sinh hóa báo lỗi bơm', { env: { ...KEYS, VNPT_MODE: mode } });
+        expect(result.mode).toBe('mock');
+        expect(result.answer).toMatch(/^MOCK/);
+        expect(result.citations.length).toBeGreaterThan(0);
+        expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('VNPT_MODE=off thì tắt', () => {
+        expect(askSop('xử lý khi máy sinh hóa báo lỗi bơm', { env: { VNPT_MODE: 'off' } }))
+            .toEqual(expect.objectContaining({ mode: 'unavailable', citations: [] }));
     });
 });
 
