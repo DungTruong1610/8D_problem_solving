@@ -44,7 +44,7 @@ Sáu nhánh 6M hiện trên màn hình: Con người & tổ chức · Thiết b�
 1. Hai nguồn ghi giờ khác nhau: hệ thống hiện cả hai, **không tự chọn**, để trống thời gian ngừng và chặn duyệt D4.
 2. Thời gian ngừng do mã tính từ các mốc có nguồn, không do AI viết ra.
 3. Đọc phiếu giấy bằng **VNPT SmartReader**, người xác nhận từng trường.
-4. Đăng nhập theo vai trò. Bản cũ không có trang đăng nhập.
+4. Mỗi người một tài khoản (email hoặc Google), hoặc dùng thử theo vai trò. Người dùng tự gắn khóa API của DeepSeek, OpenAI, Gemini, Claude, FPT và nhà cung cấp khác. Bản cũ không có trang đăng nhập.
 
 ## 3. Database đổi thế nào
 
@@ -102,7 +102,7 @@ Dữ liệu mẫu, giả lập toàn bộ: 1 bệnh viện, 7 khoa/phòng, 24 th
 
 Tiêu chí tìm ca tương tự, từ "máy, mã lỗi, vật tư" sang: trùng mã lỗi 4 · triệu chứng chung từ khóa 3 · cùng loại thiết bị 2 · cùng model 2 · cùng loại sự cố 2 · cùng khoa 1 · gần nghĩa 5. Tổng 19, ngưỡng 6.
 
-Kiểm thử của bản mới: 893 test đơn vị và 127 bước đầu-cuối đều đạt.
+Kiểm thử của bản mới: 1.024 test đơn vị và 162 bước đầu-cuối đều đạt.
 
 ## 5. Con số được dùng
 
@@ -212,7 +212,7 @@ Lấy từ nhánh `claude/8d-healthcare-vnpt` của https://github.com/DungTruon
 | Sự cố tương tự; không có tiền lệ | `09-8d-similar-1366x768.png`, `14-demo-c-similar-1366x768.png` |
 | Điểm dừng; nhật ký; tổng quan | `15-demo-c-stops-1366x768.png`, `16-8d-audit-1366x768.png`, `01-dashboard-1920x1080.png` |
 
-Chạy thử để quay: làm theo `12-SETUP-AND-RUN.md`, mở http://localhost:5554, mật khẩu `demo`, tài khoản `reporter`, `engineer`, `quality`, `manager`. Tạo lại cơ sở dữ liệu trước mỗi lần quay. Không đưa bản này lên địa chỉ công khai, vì đăng nhập chỉ là tài khoản demo.
+Chạy thử để quay: làm theo `12-SETUP-AND-RUN.md`, mở http://localhost:5554, chọn vai trò ở cột **Dùng thử** (luôn là MOCK). Cảnh cần nhãn LIVE thì đăng nhập bằng email quản trị trong `.env`. Đừng để lộ email, khóa API hay tệp `.env` trên màn hình khi quay. Tạo lại cơ sở dữ liệu trước mỗi lần quay (việc này xóa cả tài khoản đã đăng ký).
 
 ## 11. Bàn giao lại
 

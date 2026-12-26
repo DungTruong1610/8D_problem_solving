@@ -12,7 +12,7 @@
 
 ## Chế độ
 
-`VNPT_MODE=mock` (mặc định) | `live` | `off`. Giao diện hiện MOCK, LIVE hoặc UNAVAILABLE theo `getIntegrationStatus`.
+`VNPT_MODE=mock` (mặc định) | `live` | `off`. Giao diện hiện MOCK, LIVE hoặc UNAVAILABLE theo `getIntegrationStatus`. Khóa VNPT là của quản trị: chỉ tài khoản trong `ADMIN_EMAILS` gọi `live`, mọi tài khoản khác luôn thấy MOCK.
 
 Ở `live`, lỗi VNPT được báo là lỗi. **Không** rơi về kết quả giả. Thiếu khóa → UNAVAILABLE, người dùng nhập tay.
 

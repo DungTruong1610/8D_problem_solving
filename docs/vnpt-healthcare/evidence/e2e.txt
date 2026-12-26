@@ -1,5 +1,5 @@
 $ node scripts/e2e-run.mjs
-# node v22.20.0, 2026-12-26 14:35, code at commit 0e5d915
+# node v22.20.0, 2026-12-26 19:02, code at commit 1d4b972
 
 === security
 PASS  security: anonymous request is 401
@@ -143,3 +143,4 @@ PASS  dashboard: downtime is the sum of known values only
 PASS  dashboard: every KPI has a definition
 
 127 passed, 0 failed
+exit 0

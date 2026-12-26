@@ -41,7 +41,7 @@ npm run dev
 npm run seed:demo
 ```
 
-Mở http://localhost:5554, đăng nhập `engineer` / `demo` (còn `reporter`, `quality`, `manager`, `admin`). Đây là xác thực demo, không dùng để triển khai. Hướng dẫn đầy đủ: [12](docs/vnpt-healthcare/12-SETUP-AND-RUN.md). Kịch bản demo: [09](docs/vnpt-healthcare/09-DEMO-SCRIPT.md).
+Mở http://localhost:5554 và chọn một vai trò dùng thử (AI giả lập), hoặc đăng ký tài khoản rồi gắn khóa API của DeepSeek, OpenAI, Gemini, Claude… để chạy AI thật. Tài khoản quản trị khai trong `.env`. Hướng dẫn đầy đủ: [12](docs/vnpt-healthcare/12-SETUP-AND-RUN.md). Kịch bản demo: [09](docs/vnpt-healthcare/09-DEMO-SCRIPT.md).
 
 ## Kiểm tra
 
@@ -49,7 +49,7 @@ Mở http://localhost:5554, đăng nhập `engineer` / `demo` (còn `reporter`, 
 
 ## Giới hạn
 
-VNPT SmartReader đã gọi thật, SmartVoice chưa chạy được; chất lượng AI mới đo trên dữ liệu giả lập với một mô hình nước ngoài ([17](docs/vnpt-healthcare/17-LIVE-AI-EVALUATION.md)); xác thực demo; SQLite một kết nối; sáu gói `@cnma/*` cần văn bản cho phép. Đầy đủ: [13](docs/vnpt-healthcare/13-REMAINING-ISSUES.md).
+VNPT SmartReader đã gọi thật, SmartVoice chưa chạy được; chất lượng AI mới đo trên dữ liệu giả lập với một mô hình nước ngoài ([17](docs/vnpt-healthcare/17-LIVE-AI-EVALUATION.md)); đăng nhập Google chưa thử với Client ID thật; SQLite một kết nối; sáu gói `@cnma/*` cần văn bản cho phép. Đầy đủ: [13](docs/vnpt-healthcare/13-REMAINING-ISSUES.md).
 
 ## Nguồn gốc
 

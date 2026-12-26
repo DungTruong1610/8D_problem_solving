@@ -1,74 +1,75 @@
-$ node node_modules/jest/bin/jest.js --ci --silent --forceExit --maxWorkers=3 --shard=<1..3>/3   (three parts at the same time)
-# node v22.20.0, 2026-12-26 14:34, code at commit 0e5d915
+$ node node_modules/jest/bin/jest.js --ci --silent --forceExit --maxWorkers=2 --shard=<1..2>/2   (two parts at the same time, MOCK_LLM=true)
+# node v22.20.0, 2026-12-26 19:02, code at commit 1d4b972
 == part 1
-PASS srv/src/integrations/vnpt/__tests__/vnpt.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/reranker.test.ts (6.134 s)
-PASS srv/src/domain/eightd/precedent/__tests__/reranker-cache.test.ts
+PASS srv/src/services/__tests__/aiAdminService.test.ts
+PASS srv/src/core/ai/__tests__/http.test.ts
+PASS srv/src/core/ai/__tests__/llmClient.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/scoring.test.ts
+PASS srv/src/domain/eightd/__tests__/clientWrite.test.ts
+PASS srv/src/domain/eightd/__tests__/worklistFields.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/reranker.test.ts
+PASS srv/src/core/ai/__tests__/providerRegistry.test.ts
 PASS srv/src/domain/eval/__tests__/judge.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/scoring.test.ts (6.971 s)
-PASS srv/src/domain/eightd/__tests__/incidentCatalogue.test.ts
-PASS srv/src/domain/eightd/__tests__/schemaBounded.test.ts
 PASS srv/src/core/ai/__tests__/openAiCompatibleProvider.test.ts
-PASS srv/src/domain/eightd/__tests__/review.test.ts
+PASS srv/src/domain/eightd/__tests__/caseMapper.test.ts
+PASS srv/src/integrations/vnpt/__tests__/vnpt.test.ts
+PASS srv/src/domain/eightd/__tests__/incidentCatalogue.test.ts
+PASS srv/src/domain/eightd/__tests__/actionTask.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/reranker-cache.test.ts
+PASS srv/src/domain/eightd/__tests__/schemaBounded.test.ts
+PASS srv/src/domain/eightd/__tests__/datasetValidator.test.ts
+PASS srv/src/domain/eightd/__tests__/formSchemaWidgets.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/semanticScoring.test.ts
+PASS srv/src/domain/eightd/__tests__/stepStatus.test.ts
 PASS srv/src/domain/__tests__/incidentPayload.test.ts
 PASS srv/src/domain/eightd/__tests__/taskCatalogue.test.ts
 PASS srv/src/domain/eightd/__tests__/evidencePath.test.ts
-PASS srv/src/domain/eightd/__tests__/precedentShape.test.ts
-PASS srv/src/domain/eightd/__tests__/retrievalEngine.test.ts
-PASS srv/src/domain/eightd/__tests__/actionTask.test.ts
+PASS srv/src/domain/eightd/__tests__/review.test.ts
 PASS srv/src/domain/eightd/__tests__/fieldConfirm.test.ts
+PASS srv/src/domain/eightd/__tests__/retrievalEngine.test.ts
 PASS srv/src/domain/eightd/__tests__/progressiveAnalyzer.test.ts
+PASS srv/src/domain/eightd/__tests__/precedentShape.test.ts
+PASS srv/src/domain/accounts/__tests__/accountStore.test.ts (16.105 s)
 
-Test Suites: 17 passed, 17 total
-Tests:       208 passed, 208 total
+Test Suites: 29 passed, 29 total
+Tests:       484 passed, 484 total
 Snapshots:   0 total
-Time:        12.479 s
+Time:        18.499 s, estimated 65 s
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+exit 0
 == part 2
-PASS srv/src/domain/eightd/__tests__/blindEvidence.test.ts
-PASS srv/src/domain/eightd/__tests__/taskEvidence.test.ts (5.232 s)
-PASS srv/src/domain/eightd/__tests__/worklistFields.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/stepPrecedents.test.ts
+PASS srv/src/domain/eightd/__tests__/closedCaseWriteBack.test.ts
+PASS srv/src/domain/accounts/__tests__/crypto.test.ts
 PASS srv/src/domain/eightd/precedent/__tests__/profileRepository.test.ts
-PASS srv/src/domain/healthcare/__tests__/extractFields.test.ts
-PASS srv/src/core/ai/__tests__/llmClient.test.ts (7.298 s)
-PASS srv/src/domain/eightd/__tests__/stepStatus.test.ts
-PASS srv/src/domain/eightd/__tests__/isIsNot.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/semanticScoring.test.ts
-PASS srv/src/domain/eightd/__tests__/stepDataSchema.test.ts
-PASS srv/src/domain/eightd/__tests__/disciplineGuide.test.ts
-PASS srv/src/domain/eval/__tests__/compliance.test.ts
-PASS srv/src/domain/eightd/__tests__/datasetValidator.test.ts
-PASS srv/src/domain/eightd/__tests__/formSchemaWidgets.test.ts
-PASS srv/src/domain/eightd/__tests__/clientWrite.test.ts
-PASS srv/src/domain/eightd/__tests__/caseMapper.test.ts
-PASS srv/src/domain/eightd/__tests__/taskCodingContract.test.ts
-
-Test Suites: 17 passed, 17 total
-Tests:       336 passed, 336 total
-Snapshots:   0 total
-Time:        12.545 s, estimated 13 s
-Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
-== part 3
-PASS srv/src/domain/eightd/precedent/__tests__/stepPrecedents.test.ts (5.114 s)
+PASS srv/src/core/ai/__tests__/access.test.ts
+PASS srv/src/domain/eightd/__tests__/pipeline.test.ts
 PASS srv/src/domain/__tests__/numberRange.test.ts
-PASS srv/src/domain/eightd/__tests__/pipeline.test.ts (6.707 s)
-PASS srv/src/domain/eightd/__tests__/closedCaseWriteBack.test.ts (6.361 s)
-PASS srv/src/domain/eightd/__tests__/stepGraph.test.ts
+PASS srv/src/domain/eightd/precedent/__tests__/sourceFields.test.ts
+PASS srv/src/domain/eightd/__tests__/taskEvidence.test.ts
+PASS srv/src/domain/eightd/__tests__/jsonExtract.test.ts
 PASS srv/src/domain/eightd/__tests__/postProcess.test.ts
+PASS srv/src/domain/eightd/__tests__/blindEvidence.test.ts
 PASS srv/src/domain/eightd/__tests__/stops.test.ts
+PASS srv/src/domain/eightd/__tests__/stepGraph.test.ts
 PASS srv/src/domain/eightd/__tests__/incidentTimeline.test.ts
 PASS srv/src/domain/eightd/__tests__/runtimeConfig.test.ts
-PASS srv/src/domain/eightd/precedent/__tests__/sourceFields.test.ts
 PASS srv/src/domain/eightd/__tests__/maintenance.test.ts
 PASS srv/src/domain/eval/__tests__/evalScoring.test.ts
 PASS srv/src/domain/eightd/__tests__/dirtyData.test.ts
-PASS srv/src/domain/eightd/__tests__/jsonExtract.test.ts
 PASS srv/src/domain/eightd/__tests__/disciplineCompletion.test.ts
 PASS srv/src/domain/eightd/__tests__/auditTrail.test.ts
+PASS srv/src/domain/eightd/__tests__/disciplineGuide.test.ts
+PASS srv/src/domain/eightd/__tests__/isIsNot.test.ts
 PASS srv/src/domain/eightd/__tests__/sourceVocabulary.test.ts
+PASS srv/src/domain/eightd/__tests__/stepDataSchema.test.ts
+PASS srv/src/domain/healthcare/__tests__/extractFields.test.ts
+PASS srv/src/domain/eval/__tests__/compliance.test.ts
+PASS srv/src/domain/eightd/__tests__/taskCodingContract.test.ts
 
-Test Suites: 17 passed, 17 total
-Tests:       349 passed, 349 total
+Test Suites: 28 passed, 28 total
+Tests:       540 passed, 540 total
 Snapshots:   0 total
-Time:        12.232 s, estimated 18 s
+Time:        13.968 s, estimated 48 s
 Force exiting Jest: Have you considered using `--detectOpenHandles` to detect async operations that kept running after all tests finished?
+exit 0

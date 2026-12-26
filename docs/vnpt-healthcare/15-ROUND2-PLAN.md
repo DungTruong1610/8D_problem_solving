@@ -34,7 +34,7 @@ Lập ngày 26/12/2026. Nguồn thể lệ: https://vnptai.io/sovereign-intellig
 | # | Việc | Ai | Ước lượng | Xong khi |
 |---|---|---|---|---|
 | 1 | Thư viện đóng `@cnma`: **đã quyết 26/12**, giữ lại vì chủ dự án đã có văn bản cho phép của Conarum. Không thay | Chủ dự án | — | Văn bản sẵn để trình khi BTC hỏi |
-| 2 | Gói triển khai: Docker, PostgreSQL, bỏ đăng nhập `mocked`/mật khẩu `demo` | Agent | 1 ngày | Cài từ bản clone sạch bằng một lệnh |
+| 2 | Gói triển khai: Docker, PostgreSQL (đăng nhập thật đã xong 26/12) | Agent | 1 ngày | Cài từ bản clone sạch bằng một lệnh |
 | 3 | Bộ đánh giá: 40 ca, script tính chỉ số ở mục 4.6 của proposal. Đã có `scripts/eval-referee.ts`, 24 ca mới và ba lượt đo (17) | Agent viết script; **người khác viết đáp án** | 0,5 ngày + công người | Chạy một lệnh ra bảng số |
 | 4 | Script thử nhanh SmartReader, SmartVoice, mô hình ngôn ngữ; xin BTC tài liệu SmartBot | Agent | 2 giờ | Dán khóa là biết API nào chạy |
 | 5 | Phỏng vấn 3–5 người theo `16-INTERVIEW-GUIDE.md`; xin một thư quan tâm | Chủ dự án | Theo lịch người được hỏi | Có ghi chép, không ghi tên bệnh nhân |
@@ -50,7 +50,7 @@ Lập ngày 26/12/2026. Nguồn thể lệ: https://vnptai.io/sovereign-intellig
 ## Rủi ro lớn nhất
 
 - BTC không cấp mô hình ngôn ngữ: phần D1–D8 vẫn là mô phỏng và điểm AI thấp. Hỏi BTC ngay khi được xác nhận.
-- Đưa bản demo lên mạng khi còn mật khẩu `demo`: không làm (R-03 trong `13-REMAINING-ISSUES.md`).
+- Đưa bản demo lên mạng: làm đủ các điều kiện ở R-03 trong `13-REMAINING-ISSUES.md` trước.
 - Không có người dùng thật: nhóm thị trường khó vượt 12/25.
 
 ## Chung kết (nếu vào Top 05)

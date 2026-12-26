@@ -20,7 +20,7 @@ Không đo phần AI soạn 8D và không đo tác động ở bệnh viện.
 1. Nói: "Đây là thử sản phẩm, không phải kiểm tra anh/chị. Giấy tờ là giả lập." Không nói trước rằng giấy tờ có chỗ lệch nhau.
 2. Tập phần mềm tối đa 3 phút với một phiếu bất kỳ khác hai ca này. Không tính giờ.
 3. **Lượt giấy:** đưa ba giấy tờ và phiếu báo cáo, bấm giờ, dừng khi nộp phiếu.
-4. **Lượt phần mềm:** đưa ba giấy tờ, bấm giờ. Đăng nhập sẵn `reporter` → **Ghi nhận sự cố** → chọn từng ảnh, kiểm tra trường, **Đưa vào biểu mẫu** → chọn mức độ và ngày phát hiện → **Lưu sự cố** thì dừng giờ.
+4. **Lượt phần mềm:** đưa ba giấy tờ, bấm giờ. Đăng nhập sẵn bằng **email quản trị** (chỉ tài khoản này gọi SmartReader thật; tài khoản dùng thử luôn là MOCK) → **Ghi nhận sự cố** → chọn từng ảnh, kiểm tra trường, **Đưa vào biểu mẫu** → chọn mức độ và ngày phát hiện → **Lưu sự cố** thì dừng giờ.
 5. Không gợi ý trong lúc bấm giờ. Phải giúp thì ghi vào phiếu.
 
 ## Chấm điểm (10 điểm)

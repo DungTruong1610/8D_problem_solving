@@ -1,0 +1,40 @@
+$ node node_modules/tsx/dist/cli.mjs scripts/e2e-accounts.mjs
+# node v22.20.0, 2026-12-26 19:02, code at commit 1d4b972
+PASS  sign-in page can be prepared without signing in
+PASS  the trial offers four roles, not the administrator
+PASS  data needs a sign-in, and the browser gets no password prompt
+PASS  trial administrator is refused
+PASS  wrong trial password is refused
+PASS  made-up token is refused
+PASS  own-account functions are closed to strangers
+PASS  trial account runs on the mock
+PASS  trial investigation finishes, marked mock
+PASS  a trial account cannot attach a key
+PASS  weak password is explained
+PASS  registered account: two roles, mock, no address in the audit name
+PASS  the owner address cannot be registered
+PASS  without a key the investigation stays on the mock
+PASS  nobody has touched the paid key so far
+PASS  models are listed from the provider
+PASS  key is saved, switched on and never sent back
+PASS  account now runs on its own key
+PASS  investigation runs on the own key and records the provider
+PASS  two "busy" answers were waited for, not failed
+PASS  only the own key was used
+PASS  a mock account cannot replace a real draft
+PASS  a user sees VNPT as MOCK and the model as LIVE
+PASS  the owner needs the password from .env
+PASS  owner runs on the server key
+PASS  owner investigation uses the paid key
+PASS  owner sees the real VNPT connection
+PASS  owner sees the accounts
+PASS  a normal account does not
+PASS  granted role works at once
+PASS  switching the key off goes back to the mock
+PASS  a signed-out token is dead
+PASS  a locked account is out at once
+PASS  guessing passwords is stopped
+PASS  no password, key or token in the server log
+
+35 passed, 0 failed
+exit 0

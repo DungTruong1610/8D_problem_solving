@@ -1,0 +1,152 @@
+# browser walkthrough of accounts and AI keys (Playwright + Chrome), 2026-12-26 19:06
+# production build (gen/srv, NODE_ENV=production) on a copy of the working database, with two fake AI services
+## user, 1366x768, code at commit cd5313d
+PASS a stranger is sent to the login page
+PASS login: nothing sticks out
+PASS Google button drawn
+PASS empty form explained
+   wrong password text: Email hoặc mật khẩu không đúng.
+PASS trial-home: nothing sticks out
+PASS trial is marked MOCK
+PASS trial-account: nothing sticks out
+PASS trial account has no key form
+PASS trial cannot open the users page
+PASS register form opens
+PASS register: nothing sticks out
+   short password text: [ 'Mật khẩu cần ít nhất 8 ký tự.', 'Ít nhất 8 ký tự.' ]
+PASS two different passwords refused
+PASS new account is signed in
+PASS account-new: nothing sticks out
+PASS new account runs MOCK
+PASS key-form: nothing sticks out
+   providers: DeepSeek, OpenAI (GPT), Google Gemini, Anthropic (Claude), FPT AI Marketplace, OpenRouter, Groq, Mistral, xAI (Grok), Alibaba Qwen, Moonshot (Kimi), Together AI, Fireworks AI, Cerebras, Khác (tương thích OpenAI)
+PASS key-wrong: nothing sticks out
+   wrong key text: Khác (tương thích OpenAI) từ chối khóa API: khóa sai, đã bị thu hồi hoặc không có quyền dùng mô hình này. (Incorrect API key provided)
+PASS account-key: nothing sticks out
+PASS key saved and used
+PASS key never shown again
+PASS reload keeps the session
+PASS incidents: nothing sticks out
+PASS signed out
+PASS token is dead after sign-out
+PASS sign in again, e-mail in capitals
+   log before clean
+PASS password-wrong: nothing sticks out
+PASS wrong current password keeps the session
+PASS password changed
+PASS incident-10: nothing sticks out
+   incident buttons: Thử lại
+   log 400 http://127.0.0.1:5575/api/cnma/AUTH_SRV/changePassword
+   console Failed to load resource: the server responded with a status of 400 (Bad Request)
+   404 http://127.0.0.1:5575/api/cnma/EIGHTD_SRV/Incidents(INC-2026-0010)?$expand=sources,observations,checks
+   console Failed to load resource: the server responded with a status of 404 (Not Found)
+failed 0
+## own key, 8D, user management, 1366x768, code at commit cd5313d
+PASS key attached
+PASS incident-completed: nothing sticks out
+PASS a completed incident offers no investigation
+PASS start-8d: nothing sticks out
+PASS 8D page opens
+PASS 8d-running: nothing sticks out
+PASS the draft came from the user’s own provider
+PASS 8d-done: nothing sticks out
+   tabs: Tổng quan | Dòng thời gian | D1–D8 | Bằng chứng | AI Referee | Sự cố tương tự | Điểm dừng (3) | Nhật ký
+PASS 8d-referee: nothing sticks out
+   referee: Bằng chứng trái chiều
+PASS users: nothing sticks out
+PASS users-roles: nothing sticks out
+PASS role granted
+PASS the user sees the new role without signing in again
+   sidebar role: Người báo sự cố, Kỹ sư thiết bị, Quản lý chất lượng || Người báo sự cố, Kỹ sư thiết bị, Quản lý chất lượng
+PASS users-password: nothing sticks out
+PASS reset password signs the user out
+PASS after-reset: nothing sticks out
+PASS the new password works
+PASS account locked
+PASS a locked account is out at once
+   locked text: Tài khoản đã bị khóa. Hãy liên hệ quản trị hệ thống.
+   trial re-run: 404 {"error":{"code":"404","message":"Invalid resource path \"EightDService.rerunReport\""}}
+   log 401 http://127.0.0.1:5575/api/cnma/EIGHTD_SRV/Departments?$orderby=name&$top=200
+   console Failed to load resource: the server responded with a status of 401 (Unauthorized)
+   401 http://127.0.0.1:5575/api/cnma/EIGHTD_SRV/MedicalEquipment?$orderby=equipmentId&$top=1000
+   401 http://127.0.0.1:5575/api/cnma/EIGHTD_SRV/Incidents?$top=15&$skip=0&$count=true&$orderby=foundDate%20desc%2CincidentId%20desc
+   401 http://127.0.0.1:5575/api/cnma/EIGHTD_SRV/Reports?$select=ID%2CsourceIncidentId%2CdueDate%2Ccoordinator%2CteamLeader%2Cstatus&$top=1000
+   401 http://127.0.0.1:5575/api/cnma/EIGHTD_SRV/HistoricalCases?$orderby=completionDate%20desc&$expand=actions&$top=1000
+   400 http://127.0.0.1:5575/api/cnma/AUTH_SRV/login
+   console Failed to load resource: the server responded with a status of 400 (Bad Request)
+failed 0
+## owner, 390x844, code at commit 1d4b972
+PASS login-390: nothing sticks out
+PASS register-390: nothing sticks out
+PASS 390: owner signed in
+PASS owner-home-390: nothing sticks out
+PASS 390: account opens
+PASS owner-account-390: nothing sticks out
+PASS 390: users opens
+PASS owner-users-390: nothing sticks out
+PASS 390: ai-config opens
+PASS owner-ai-config-390: nothing sticks out
+PASS 390: guide opens
+PASS owner-guide-390: nothing sticks out
+PASS 390: 8d opens
+PASS owner-8d-390: nothing sticks out
+PASS 390: library opens
+PASS owner-library-390: nothing sticks out
+PASS 390: equipment opens
+PASS owner-equipment-390: nothing sticks out
+PASS 390: incidents/new opens
+PASS owner-incidents-new-390: nothing sticks out
+PASS 390: owner uses the server key
+PASS key-form-390: nothing sticks out
+390 log clean
+failed 0
+## owner, 768x1024, code at commit 1d4b972
+PASS login-768: nothing sticks out
+PASS register-768: nothing sticks out
+PASS 768: owner signed in
+PASS owner-home-768: nothing sticks out
+PASS 768: account opens
+PASS owner-account-768: nothing sticks out
+PASS 768: users opens
+PASS owner-users-768: nothing sticks out
+PASS 768: ai-config opens
+PASS owner-ai-config-768: nothing sticks out
+PASS 768: guide opens
+PASS owner-guide-768: nothing sticks out
+PASS 768: 8d opens
+PASS owner-8d-768: nothing sticks out
+PASS 768: library opens
+PASS owner-library-768: nothing sticks out
+PASS 768: equipment opens
+PASS owner-equipment-768: nothing sticks out
+PASS 768: incidents/new opens
+PASS owner-incidents-new-768: nothing sticks out
+PASS 768: owner uses the server key
+PASS key-form-768: nothing sticks out
+768 log clean
+failed 0
+## owner, 1920x1080, code at commit 1d4b972
+PASS login-1920: nothing sticks out
+PASS register-1920: nothing sticks out
+PASS 1920: owner signed in
+PASS owner-home-1920: nothing sticks out
+PASS 1920: account opens
+PASS owner-account-1920: nothing sticks out
+PASS 1920: users opens
+PASS owner-users-1920: nothing sticks out
+PASS 1920: ai-config opens
+PASS owner-ai-config-1920: nothing sticks out
+PASS 1920: guide opens
+PASS owner-guide-1920: nothing sticks out
+PASS 1920: 8d opens
+PASS owner-8d-1920: nothing sticks out
+PASS 1920: library opens
+PASS owner-library-1920: nothing sticks out
+PASS 1920: equipment opens
+PASS owner-equipment-1920: nothing sticks out
+PASS 1920: incidents/new opens
+PASS owner-incidents-new-1920: nothing sticks out
+PASS 1920: owner uses the server key
+PASS key-form-1920: nothing sticks out
+1920 log clean
+failed 0

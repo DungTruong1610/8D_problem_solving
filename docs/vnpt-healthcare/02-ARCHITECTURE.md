@@ -5,10 +5,10 @@
 ```mermaid
 flowchart LR
   U[Người dùng theo vai trò] --> UI[React 19 + Vite<br/>app/8D_hackathon_ui]
-  UI -- OData / action, Basic auth --> CAP[SAP CAP 8, Node + TypeScript<br/>EightDService]
+  UI -- OData / action, mã phiên --> CAP[SAP CAP 8, Node + TypeScript<br/>EightDService]
   CAP --> DB[(SQLite<br/>db.healthcare.sqlite)]
   CAP --> CODE[Luật bằng mã: timeline, điểm dừng,<br/>cổng duyệt, chặn ghi]
-  CAP --> AI[LLM: mock / DeepSeek / Gemini / tương thích OpenAI]
+  CAP --> AI[LLM: mock / khóa của người dùng / khóa máy chủ<br/>DeepSeek, OpenAI, Gemini, Claude, FPT, tương thích OpenAI]
   CAP --> VNPT[Bộ nối VNPT<br/>SmartReader, SmartVoice; SmartBot giả lập]
 ```
 
@@ -44,9 +44,24 @@ Khóa AI và VNPT chỉ nằm ở máy chủ. Trình duyệt chỉ nói chuyện
 | Engineer | Thêm: mở 8D, sửa nội dung, giao việc, nộp bằng chứng, xác nhận mốc thời gian mâu thuẫn |
 | Quality | Thêm: duyệt D1–D7, ghi hiệu quả hành động |
 | Manager | Duyệt và mở lại D8, gỡ điểm dừng cần cấp quản lý |
-| admin | Tài khoản kiểm thử có mọi vai trò; xóa dữ liệu |
+| admin | Quản trị hệ thống: mọi vai trò, cấu hình AI, người dùng, xóa dữ liệu |
 
-Xác thực hiện là `mocked` của CAP với mật khẩu `demo`. Đây là cấu hình demo, **không dùng để triển khai** (xem 13).
+## Tài khoản và AI
+
+`srv/auth.ts` xác định người gọi ở mọi yêu cầu, rồi CAP kiểm vai trò như trước.
+
+| Ai | Vào bằng | AI | VNPT |
+|---|---|---|---|
+| Dùng thử | Chọn vai trò ở trang đăng nhập, không cần đăng ký | Luôn MOCK | MOCK |
+| Tài khoản đã đăng ký | Email và mật khẩu, hoặc Google | MOCK, cho tới khi tự gắn khóa API | MOCK |
+| Quản trị (email trong `ADMIN_EMAILS`) | Google, hoặc `ADMIN_PASSWORD` | Khóa trả phí trong `.env`, hoặc khóa riêng nếu gắn | Theo `VNPT_MODE` |
+
+- Người mới có vai trò Người báo sự cố và Kỹ sư thiết bị. Quyền duyệt do quản trị cấp ở trang **Người dùng**.
+- Khóa API gọi thử một câu ngắn trước khi lưu, mã hóa AES-256-GCM bằng `APP_ENCRYPTION_KEY`, không bao giờ gửi lại trình duyệt; giao diện chỉ thấy bốn ký tự cuối.
+- Mật khẩu băm bằng scrypt; mã phiên chỉ lưu dạng băm, sống 12 giờ; đăng xuất, đổi mật khẩu hoặc khóa tài khoản hủy phiên ngay. Đăng nhập và đăng ký có giới hạn số lần thử.
+- Địa chỉ dịch vụ AI người dùng tự nhập phải là https và không trỏ vào mạng nội bộ, trừ khi quản trị bật `ALLOW_PRIVATE_AI_URLS`.
+- Nhật ký 8D ghi `Tên hiển thị #mã`, không ghi email.
+- Mã: `srv/src/domain/accounts/`, `srv/src/core/ai/access.ts` (chọn AI theo người gọi), `providerRegistry.ts` (danh sách nhà cung cấp).
 
 ## Tái sử dụng, thay đổi, mới
 

@@ -21,15 +21,22 @@ npm run seed:demo
 
 Mở http://localhost:5554
 
-## Tài khoản demo (mật khẩu `demo`)
+CSDL có từ trước khi có tài khoản: không cần tạo lại, máy chủ tự thêm ba bảng tài khoản khi khởi động.
 
-| Tài khoản | Vai trò |
+## Tài khoản
+
+- **Dùng thử:** chọn một trong bốn vai trò ở trang đăng nhập. Không cần mật khẩu, luôn là MOCK. Tắt bằng `DEMO_ACCOUNTS=false`.
+- **Tài khoản riêng:** tab **Đăng ký**. Vẫn là MOCK cho tới khi gắn khóa API ở trang **Tài khoản & khóa API**.
+- **Quản trị:** đặt trong `.env` rồi khởi động lại máy chủ.
+
+| Biến | Ý nghĩa |
 |---|---|
-| `reporter` | Ghi sự cố |
-| `engineer` | Điều tra |
-| `quality` | Duyệt D1–D7 |
-| `manager` | Đóng và mở lại hồ sơ |
-| `admin` | Mọi quyền (chỉ để kiểm thử) |
+| `ADMIN_EMAILS` | Email quản trị, phân tách bằng dấu phẩy |
+| `ADMIN_PASSWORD` | Mật khẩu quản trị, ít nhất 12 ký tự. Để trống nếu chỉ dùng Google |
+| `APP_ENCRYPTION_KEY` | Ít nhất 32 ký tự. Thiếu thì không ai gắn được khóa API. Đổi thì mọi người phải gắn lại |
+| `GOOGLE_CLIENT_ID` | Bật nút Google. Trống thì nút không hiện |
+
+Tạo Google Client ID: vào https://console.cloud.google.com/apis/credentials → **Create credentials** → **OAuth client ID** → **Web application** → thêm `http://localhost:5554` và `http://localhost` (và địa chỉ thật của giao diện nếu đã triển khai) vào **Authorized JavaScript origins**. Không cần client secret.
 
 ## Cài mới từ git
 
@@ -44,14 +51,16 @@ Copy-Item .env.example .env
 
 ## Chế độ AI
 
-Không có khóa nào thì chạy mock. Trong `.env`: `MOCK_LLM=true` ép mock; `DEEPSEEK_API_KEY`, `GEMINI_API_KEY` hoặc `LOCAL_LLM_URL` chọn mô hình; VNPT xem 05.
+Khóa trong `.env` chỉ dành cho tài khoản quản trị: `DEEPSEEK_API_KEY`, `GEMINI_API_KEY`, `LOCAL_LLM_URL`, hoặc `<TÊN>_API_KEY` và `<TÊN>_MODEL` của nhà cung cấp khác (`OPENAI`, `ANTHROPIC`, `FPT`, `GROQ`…). Có nhiều khóa thì chọn bằng `AI_PROVIDER`. `MOCK_LLM=true` ép mọi người dùng mock. VNPT xem 05.
+
+Người dùng khác gắn khóa của họ ở trang **Tài khoản & khóa API**: 14 nhà cung cấp có sẵn, thêm mục "Khác" cho mọi dịch vụ tương thích OpenAI.
 
 ## Kiểm tra
 
 ```powershell
 npm run typecheck
 npm test
-npm run test:e2e           # DB tạm riêng, cổng 4029
+npm run test:e2e           # DB tạm riêng, cổng 4029 và 4031
 npx tsx data/healthcare/validate.mjs
 npm run build
 npm run build --prefix app/8D_hackathon_ui

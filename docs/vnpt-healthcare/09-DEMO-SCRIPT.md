@@ -2,7 +2,7 @@
 
 Trước khi diễn: tạo lại DB, khởi động, rồi `npm run seed:demo` (xem 12). Mỗi lần diễn nên bắt đầu từ DB mới.
 
-Tài khoản (mật khẩu `demo`): `reporter`, `engineer`, `quality`, `manager`.
+Người diễn chọn vai trò ở cột **Dùng thử** của trang đăng nhập: Người báo sự cố (`reporter`), Kỹ sư thiết bị (`engineer`), Quản lý chất lượng (`quality`), Lãnh đạo phê duyệt (`manager`). Bốn vai trò này luôn là MOCK. Muốn hiện **LIVE** thì đăng nhập bằng email quản trị trong `.env`.
 
 Nói ngay từ đầu: dữ liệu giả lập; AI và VNPT mặc định ở chế độ **MOCK** (nhãn hiện trên màn hình). Có khóa VNPT trong `.env` thì đọc phiếu hiện **LIVE**; access token SmartReader hết hạn sau khoảng một ngày, nên lấy lại và thử một phiếu ngay trước khi diễn. Đừng diễn phần giọng nói ở chế độ live khi SmartVoice còn trả 423.
 

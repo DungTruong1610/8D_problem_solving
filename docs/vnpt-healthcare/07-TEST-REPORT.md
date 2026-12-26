@@ -5,8 +5,10 @@
 | Kiểm tra | Kết quả | Tệp |
 |---|---|---|
 | Typecheck | 0 lỗi | `evidence/typecheck.txt` |
-| Unit/integration (Jest) | 893 pass, 51 suite, 0 fail | `evidence/unit-tests.txt` |
+| Unit/integration (Jest) | 1.024 pass, 57 suite, 0 fail | `evidence/unit-tests.txt` |
 | E2E qua API (DB mới) | 127 pass, 0 fail | `evidence/e2e.txt` |
+| E2E tài khoản và AI (hai dịch vụ AI giả, CSDL cũ chưa có bảng tài khoản) | 35 pass, 0 fail | `evidence/e2e-accounts.txt` |
+| Tài khoản trên Chrome, bản build production, bản sao CSDL thật | Đạt ở bốn khổ màn hình; tìm và sửa bốn lỗi giao diện | `evidence/browser-accounts.txt` |
 | Dữ liệu | PASS | `evidence/dataset-check.txt` |
 | Build backend, build UI | Đạt | `evidence/build-*.txt` |
 | Mô hình thật (GPT-6.1 Terra) | Đo riêng: 13/14 chỉ số đạt ngưỡng, giọng nói chưa đo | `17-LIVE-AI-EVALUATION.md` |
@@ -15,7 +17,7 @@
 
 ## So với bản gốc
 
-`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 893. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
+`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 1.024. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
 
 ## E2E phủ gì
 
@@ -32,7 +34,8 @@ Khởi động lại backend giữ nguyên dữ liệu; 5 khổ màn hình; nh�
 - VNPT SmartVoice (dịch vụ trả 423). SmartReader và mô hình thật mới đo trên dữ liệu giả lập (05, 17).
 - `npm run lint`: không chạy được vì `eslint` không nằm trong gói cài đặt.
 - Tải đồng thời, hiệu năng, phục hồi sau mất điện giữa giao dịch.
-- Kiểm thử xâm nhập với xác thực thật.
+- Kiểm thử xâm nhập. Đăng nhập Google mới có unit test với khóa RSA tự tạo và nút Google hiện đúng; chưa đăng nhập bằng Client ID thật.
+- AI Referee sau khi sửa prompt và cơ chế chờ khi quá tải: chưa chạy với mô hình thật (17).
 - Trợ năng bằng công cụ; trình duyệt ngoài Chrome.
 - Cài từ bản clone sạch; PostgreSQL; triển khai.
 - Test trình duyệt là kịch bản ngoài repo, không chạy trong CI.

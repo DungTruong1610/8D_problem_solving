@@ -61,9 +61,9 @@ Lỗi trích dẫn kèm lời giải thích (9/637) được sửa ở `e663c64`
 
 ## Điểm yếu còn lại
 
-- **Ít bằng chứng trái chiều:** chỉ 26/174 câu trả lời của lượt ba nêu được; không câu nào loại trừ hẳn một nhánh. Prompt có yêu cầu nhưng chưa đủ mạnh. Chưa sửa vì không còn hạn mức để đo lại.
+- **Ít bằng chứng trái chiều:** chỉ 26/174 câu trả lời của lượt ba nêu được; không câu nào loại trừ hẳn một nhánh. Đã sửa ngày 26/12 (prompt bắt cân từng dữ kiện, mã kiểm câu trả lời), **chưa đo lại** vì khóa chạm trần chi tiêu. Ngưỡng cho lượt đo sau đã ghi trước trong `scripts/eval-referee.ts`: ≥ 90% câu nêu dữ kiện trái chiều hoặc nói rõ đã đối chiếu gì, ≥ 60% nêu được ở ca có dữ kiện trái chiều, nhánh 6M vẫn ≥ 70%. Vì prompt đã đổi, các số của AI Referee ở trên là của **bản cũ**.
 - **Người đọc thứ hai chặt hơn:** đồng ý với nhóm 82% trong 197 cặp, kappa 0,47 (trung bình). Đó cũng là mô hình đã viết câu trả lời, nên không thay được chuyên gia.
-- **Gợi ý thừa:** `INC-2026-0012` không có ca liên quan nhưng hệ thống vẫn hiện 3 ca (10, 8, 8 trên 19 điểm; ngưỡng 6). `INC-2026-0003` thì im lặng đúng.
+- **Gợi ý thừa (đã sửa):** luật mới chỉ nhận ca cùng hỏng hóc. Trên cùng 14 sự cố: 17/20 gợi ý đúng thay vì 19/38, recall@3 0,93 thay vì 1,00, im lặng ở cả `INC-2026-0003` và `INC-2026-0012`. Luật chọn trên chính bộ này nên đây không phải phép đo độc lập.
 - **Ba lần hỏi không phải ba ca:** 72 câu chỉ đến từ 24 ca. Tính theo ca, 22/24 ca trùng nhánh cả ba lần, khoảng tin cậy 95% từ 74% đến 98% (Wilson).
 
 ## Giới hạn
