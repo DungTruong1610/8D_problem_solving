@@ -27,8 +27,22 @@ export interface LocalLlmOptions {
   model?: string;
 }
 
+/** OpenAI's GPT-5 and later (and o-series) reject `max_tokens` and any temperature but the default. */
+const FIXED_SAMPLING = /^(gpt-[5-9]|o\d)/i;
+
+function samplingParams(model: string, config?: AIConfig): Record<string, unknown> {
+  if (FIXED_SAMPLING.test(model)) {
+    return config?.max_tokens ? { max_completion_tokens: config.max_tokens } : {};
+  }
+  return {
+    temperature: config?.temperature ?? 0.2,
+    ...(config?.max_tokens ? { max_tokens: config.max_tokens } : {}),
+  };
+}
+
 export class OpenAICompatibleLlmProvider implements LlmProvider {
-  public readonly name = 'local-openai-compatible';
+  /** Reports record this name, so a remote endpoint must not read as local. */
+  public readonly name: string;
   private baseUrl: string;
   private apiKey: string;
   private defaultModel: string;
@@ -42,6 +56,9 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
       process.env.OPENAI_BASE_URL ||
       'http://localhost:11434/v1'
     ).replace(/\/+$/, '');
+    this.name = /\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(this.baseUrl)
+      ? 'local-openai-compatible'
+      : 'openai-compatible';
 
     this.apiKey = options.apiKey || process.env.LOCAL_LLM_KEY || process.env.OPENAI_API_KEY || 'ollama';
     this.defaultModel = options.model || process.env.LOCAL_LLM_MODEL || 'qwen2.5:3b';
@@ -50,6 +67,8 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     if (this.defaultModel.startsWith('ag/') && !process.env.LOCAL_LLM_EMBEDDING_MODEL) {
       this.embeddingsSupported = false;
     }
+    // Switched off means no case text leaves for /embeddings either.
+    if ((process.env.EMBEDDINGS_DISABLED || '').toLowerCase() === 'true') this.embeddingsSupported = false;
 
     this.http = axios.create({
       baseURL: this.baseUrl,
@@ -116,12 +135,8 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     const payload: Record<string, any> = {
       model,
       messages: openAiMessages,
-      temperature: config?.temperature ?? 0.2,
+      ...samplingParams(model, config),
     };
-
-    if (config?.max_tokens) {
-      payload.max_tokens = config.max_tokens;
-    }
 
     if (config?.responseMimeType === 'application/json' || config?.responseSchema) {
       payload.response_format = { type: 'json_object' };
@@ -193,7 +208,7 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     const payload: Record<string, any> = {
       model,
       messages: openAiMessages,
-      temperature: config?.temperature ?? 0.2,
+      ...samplingParams(model, config),
       tools: tools.map((t) => ({
         type: 'function',
         function: {
@@ -203,10 +218,6 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
         },
       })),
     };
-
-    if (config?.max_tokens) {
-      payload.max_tokens = config.max_tokens;
-    }
 
     try {
       const resp = await this.http.post('/chat/completions', payload, {
