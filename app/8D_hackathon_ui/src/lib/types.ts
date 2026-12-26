@@ -166,3 +166,47 @@ export interface TaskEvidence {
     uploadedBy: string;
     uploadedAt: string;
 }
+
+// ── Accounts and API keys (AuthService) ─────────────────────────────────────
+
+export interface AiProvider {
+    id: string;
+    label: string;
+    /** The user enters the address. */
+    custom: boolean;
+    /** Suggested model; empty when it has to be chosen from the list. */
+    model: string;
+    keyPage: string;
+    note?: string;
+}
+
+export interface AuthConfig {
+    /** Null = Google sign-in is not set up on this server. */
+    googleClientId: string | null;
+    trialRoles: string[];
+    providers: AiProvider[];
+}
+
+export interface ApiKey {
+    id: string;
+    provider: string;
+    providerLabel: string;
+    model: string;
+    baseUrl: string | null;
+    last4: string;
+    active: boolean;
+    createdAt: string;
+}
+
+export interface AccountRow {
+    id: string;
+    email: string;
+    displayName: string;
+    roles: string[];
+    active: boolean;
+    owner: boolean;
+    google: boolean;
+    keys: number;
+    createdAt: string;
+    lastLoginAt: string | null;
+}

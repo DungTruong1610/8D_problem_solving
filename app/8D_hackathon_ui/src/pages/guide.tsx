@@ -13,14 +13,21 @@ const FLOW = [
     'D8: lãnh đạo duyệt đóng hồ sơ; hồ sơ vào Kho tri thức.',
 ];
 
+const ACCOUNT = [
+    'Dùng thử: không cần đăng ký, chạy MOCK. Bản nháp sinh bằng luật, không gọi mô hình AI.',
+    'Tài khoản riêng: đăng ký bằng email, hoặc bằng Google khi máy chủ đã bật. Vẫn chạy MOCK cho tới khi bạn gắn khóa.',
+    'Gắn khóa API ở trang Tài khoản: DeepSeek, OpenAI, Gemini, Claude, FPT và dịch vụ tương thích OpenAI. Từ đó phân tích gọi AI thật, chi phí do bạn trả cho nhà cung cấp.',
+    'Quản trị hệ thống dùng khóa trả phí của máy chủ, cấp vai trò và khóa tài khoản ở trang Người dùng.',
+];
+
 const DEMOS = [
     {
         title: 'Kịch bản A: trường hợp bình thường',
         steps: [
-            'Đăng nhập Kỹ sư thiết bị, mở sự cố INC-2026-0001 đã nạp sẵn và bấm Bắt đầu điều tra 8D. Mẫu demo-a trong Nhập JSON trùng mã sự cố này: dùng để xem trước, khi nhập hệ thống sẽ đề nghị mở hồ sơ hiện có.',
+            'Ở trang đăng nhập, chọn dùng thử Kỹ sư thiết bị. Mở sự cố INC-2026-0001 đã nạp sẵn và bấm Bắt đầu điều tra 8D. Mẫu demo-a trong Nhập JSON trùng mã sự cố này: dùng để xem trước, khi nhập hệ thống sẽ đề nghị mở hồ sơ hiện có.',
             'Kiểm tra: ngừng 08:05, khôi phục 08:47, thời gian ngừng 42 phút.',
             'Sau khi phân tích xong, xem Dòng thời gian, AI Referee và Sự cố tương tự.',
-            'Đăng nhập Quản lý chất lượng để duyệt D1–D7; đăng nhập Lãnh đạo phê duyệt để đóng D8.',
+            'Đăng xuất, vào lại bằng Quản lý chất lượng để duyệt D1–D7, rồi bằng Lãnh đạo phê duyệt để đóng D8.',
         ],
     },
     {
@@ -65,6 +72,9 @@ export default function GuidePage() {
                 </Notice>
                 <Section title="Quy trình">
                     <ol className="list-decimal space-y-1 pl-5 text-sm">{FLOW.map((f) => <li key={f}>{f}</li>)}</ol>
+                </Section>
+                <Section title="Tài khoản và AI">
+                    <ul className="list-disc space-y-1 pl-5 text-sm">{ACCOUNT.map((a) => <li key={a}>{a}</li>)}</ul>
                 </Section>
                 <div className="grid gap-4 xl:grid-cols-3">
                     {DEMOS.map((d) => (

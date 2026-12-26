@@ -2,17 +2,17 @@
  * Chọn provider AI cho tiến trình, dựa hoàn toàn vào biến môi trường.
  *
  * ── Thứ tự ưu tiên ──
- * Chat:        DeepSeek  →  Gemini  →  LLM local (Ollama/OpenAI-compatible)  →  AI Core
+ * Chat:        DeepSeek  →  Gemini  →  LLM local (Ollama/OpenAI-compatible)
+ *              →  nhà cung cấp khác trong providerRegistry (OPENAI_API_KEY, ANTHROPIC_API_KEY…)  →  AI Core
+ *              `AI_PROVIDER=<id>` chọn thẳng một nhà cung cấp, bỏ qua thứ tự này.
  * Embedding:   EMBEDDING_* / Jina  →  Gemini  →  (không có)
  *
  * Đặt DeepSeek lên đầu vì đó là cấu hình của bản deploy hackathon: `DEEPSEEK_API_KEY`
  * xuất hiện là mọi lượt chat đi DeepSeek. Không có key thì rơi về Gemini như cũ,
  * rồi tới LLM local — dev nào đang chạy Ollama không bị ảnh hưởng.
  *
- * AI Core không nằm trong danh sách này: nó là provider MẶC ĐỊNH của CDK khi
- * không có provider nào được cắm (`setLlmProvider` không được gọi). Chỉ khi cần
- * ghép AI Core với một nhà cung cấp embedding bên ngoài thì mới dựng
- * `OrchestrationProvider` tường minh.
+ * Đây là khoá trả phí của MÁY CHỦ: chỉ tài khoản chủ sở hữu, việc lúc khởi động và
+ * script được dùng (xem `access.ts`). Khoá của người dùng đi qua `providerRegistry`.
  */
 
 import { OrchestrationProvider } from '@cnma/sap-aicore-integrate/llm';
@@ -22,6 +22,7 @@ import { OpenAiEmbeddingLlmProvider } from './openAiEmbeddingProvider';
 import { GeminiLlmProvider } from './geminiProvider';
 import { OpenAICompatibleLlmProvider } from './openAiCompatibleProvider';
 import { createMockProvider } from './mockProvider';
+import { createProvider, providerPreset, PROVIDERS } from './providerRegistry';
 
 export interface ProviderChoice {
   provider: LlmProvider | null;
@@ -29,6 +30,10 @@ export interface ProviderChoice {
   label: string;
   /** Chi tiết: endpoint, model… */
   detail: string;
+  /** Id trong providerRegistry, khi provider được dựng từ đó. */
+  id?: string;
+  /** Model duy nhất của provider, khi nó chỉ có một. */
+  model?: string;
 }
 
 /** Có credential AI Core trong môi trường? (không kiểm tra kết nối) */
@@ -51,8 +56,11 @@ function firstNonEmpty(...values: Array<string | undefined>): string | undefined
  * `LOCAL_LLM_URL` của Ollama chỉ thắng khi hai cái trên vắng mặt.
  */
 export function resolveChatProvider(): ProviderChoice {
+  const chosen = (process.env.AI_PROVIDER || '').trim().toLowerCase();
+  if (chosen && chosen !== 'deepseek' && chosen !== 'gemini') return providerFromEnv(chosen);
+
   const deepseekKey = process.env.DEEPSEEK_API_KEY;
-  if (deepseekKey && deepseekKey.trim().length > 0) {
+  if (deepseekKey && deepseekKey.trim().length > 0 && chosen !== 'gemini') {
     const provider = new DeepSeekLlmProvider();
     return {
       provider,
@@ -83,7 +91,30 @@ export function resolveChatProvider(): ProviderChoice {
     };
   }
 
-  return { provider: null, label: hasAiCoreCredentials() ? 'SAP AI Core' : 'none', detail: '' };
+  const other = PROVIDERS.find((p) => p.baseUrl && process.env[`${p.id.toUpperCase()}_API_KEY`]?.trim());
+  if (other) return providerFromEnv(other.id);
+
+  if (hasAiCoreCredentials()) return { provider: new OrchestrationProvider(), label: 'SAP AI Core', detail: '' };
+  return { provider: null, label: 'none', detail: '' };
+}
+
+/** `GROQ_API_KEY` + `GROQ_MODEL`, và tương tự cho mọi id trong providerRegistry. */
+function providerFromEnv(id: string): ProviderChoice {
+  const preset = providerPreset(id);
+  const prefix = id.toUpperCase();
+  const apiKey = process.env[`${prefix}_API_KEY`]?.trim();
+  if (!preset?.baseUrl || !apiKey) {
+    throw new Error(`AI_PROVIDER=${id}: không có nhà cung cấp này hoặc thiếu ${prefix}_API_KEY trong .env.`);
+  }
+  const model = process.env[`${prefix}_MODEL`]?.trim() || preset.model;
+  if (!model) throw new Error(`Thiếu ${prefix}_MODEL trong .env: tên mô hình của ${preset.label}.`);
+  return {
+    provider: createProvider({ provider: id, apiKey, model }),
+    id,
+    label: preset.label,
+    detail: `model "${model}"`,
+    model,
+  };
 }
 
 /**
@@ -127,11 +158,6 @@ export function resolveEmbeddingProvider(): ProviderChoice {
 /** Có nguồn vector nào không — dùng để cảnh báo sớm thay vì ghi vector rỗng. */
 export function hasEmbeddingBackend(): boolean {
   return resolveEmbeddingProvider().provider !== null;
-}
-
-/** Provider AI Core tường minh — chỉ cần khi ghép với embedding bên ngoài. */
-export function createAiCoreProvider(): LlmProvider {
-  return new OrchestrationProvider();
 }
 
 /** Chat stand-in when nothing is configured. Labelled `mock`; never a fallback for a failing provider. */

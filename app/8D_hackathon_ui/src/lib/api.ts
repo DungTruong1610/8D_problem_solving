@@ -4,6 +4,7 @@ import { readSession } from './session';
 /** Relative paths only: the app may be served under a sub-path (BTP approuter). */
 export const EIGHTD = 'api/cnma/EIGHTD_SRV';
 export const AI = 'api/cnma/AI_SRV';
+export const AUTH = 'api/cnma/AUTH_SRV';
 export const UNAUTHORIZED_EVENT = 'hc:unauthorized';
 
 export const http = axios.create({
@@ -11,11 +12,17 @@ export const http = axios.create({
     headers: { 'Content-Type': 'application/json' },
 });
 
-http.interceptors.request.use((config) => {
+const credentials = () => {
     const session = readSession();
-    if (session && !config.headers.Authorization) config.headers.Authorization = `Basic ${session.token}`;
+    return session ? `${session.scheme} ${session.token}` : undefined;
+};
+
+// Synchronous, so a request carries the session of the moment it was made: signing out
+// clears the session right after asking the server to end it.
+http.interceptors.request.use((config) => {
+    config.headers.Authorization ??= credentials();
     return config;
-});
+}, undefined, { synchronous: true });
 
 interface RetriableConfig extends AxiosRequestConfig {
     _csrfRetried?: boolean;
@@ -25,7 +32,8 @@ http.interceptors.response.use(undefined, async (error: AxiosError) => {
     const config = error.config as (typeof error.config & RetriableConfig) | undefined;
     const status = error.response?.status;
 
-    if (status === 401 && readSession()) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    // A late answer to an earlier session must not end the one that replaced it.
+    if (status === 401 && readSession() && config?.headers.Authorization === credentials()) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
 
     // Behind the BTP approuter every write needs a CSRF token; it answers 403 + "Required".
     const wantsToken = String(error.response?.headers?.['x-csrf-token'] ?? '').toLowerCase() === 'required';
@@ -46,7 +54,7 @@ export function errorMessage(error: unknown): string {
     const server = [body?.error?.message, ...(body?.error?.details ?? []).map((d) => d.message)].filter(Boolean).join(' ');
     const status = error.response.status;
     if (status === 403) return `Máy chủ từ chối: bạn không có quyền thực hiện thao tác này (403). ${server}`.trim();
-    if (status === 401) return 'Sai tài khoản hoặc mật khẩu, hoặc phiên đăng nhập đã hết hiệu lực.';
+    if (status === 401) return 'Phiên đăng nhập đã hết hiệu lực. Hãy đăng nhập lại.';
     return server || `Máy chủ trả lỗi ${status}.`;
 }
 

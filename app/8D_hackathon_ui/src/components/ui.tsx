@@ -48,6 +48,13 @@ export function ModeBadge({ mode }: { mode: ServiceMode | undefined }) {
     return <Pill tone={tone}>{mode.toUpperCase()}</Pill>;
 }
 
+/** Which AI the signed-in account runs on. */
+export function AiPill({ ai }: { ai: { mode: string; label: string } }) {
+    if (ai.mode === 'mock') return <Pill tone="warning">AI: MOCK</Pill>;
+    if (ai.mode === 'error') return <Pill tone="danger">AI: lỗi khóa</Pill>;
+    return <Pill tone="success">AI: {ai.label}</Pill>;
+}
+
 export function PageHeader({ title, description, actions, back }: {
     title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: { to: string; label: string };
 }) {

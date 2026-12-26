@@ -65,6 +65,7 @@ export interface ReportRow {
     incidentId: string;
     status: string;
     sourcePayload: string;
+    aiProvider?: string | null;
 }
 
 /**
@@ -392,7 +393,7 @@ export async function markFailed(reportID: string, message: string): Promise<voi
 /** Bản ghi tối thiểu cần cho `reanalyze`. `null` khi không tìm thấy. */
 export async function getReportForRerun(reportID: string): Promise<ReportRow | null> {
     const row = await SELECT.one.from(REPORTS)
-        .columns('ID', 'incidentId', 'status', 'sourcePayload')
+        .columns('ID', 'incidentId', 'status', 'sourcePayload', 'aiProvider')
         .where({ ID: reportID });
     return (row as ReportRow) ?? null;
 }

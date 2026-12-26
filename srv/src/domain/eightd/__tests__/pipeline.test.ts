@@ -4,6 +4,7 @@
  */
 
 import { setLlmProvider } from '@cnma/sap-aicore-integrate/llm';
+import { LlmHttpError } from '../../../core/ai/http';
 import type { LlmProvider } from '@cnma/sap-aicore-integrate/types';
 import { createMockProvider } from '../../../core/ai/mockProvider';
 import { analyze } from '../eightDAnalyzer';
@@ -181,6 +182,41 @@ describe('model trả lời sai', () => {
         const onStep = jest.fn();
         await expect(run(openIncident(), onStep)).rejects.toMatchObject({ code: 502, message: expect.stringContaining(failure.message) });
         expect(onStep).not.toHaveBeenCalled();
+    });
+
+    it('dịch vụ quá tải: mỗi câu hỏi chỉ gửi một lần, không gửi lại ngay', async () => {
+        const asked: string[] = [];
+        setLlmProvider({
+            name: 'busy',
+            complete: async (messages: Messages) => {
+                asked.push(messages.map((m) => m.content).join('\n'));
+                throw new LlmHttpError('Dịch vụ đang quá tải', 'overloaded', 429);
+            },
+        } as unknown as LlmProvider);
+        await expect(run(openIncident())).rejects.toMatchObject({ code: 502, message: expect.stringContaining('quá tải') });
+        expect(asked.length).toBeGreaterThan(0);
+        expect(new Set(asked).size).toBe(asked.length);
+        expect(asked.some((text) => text.includes('CORRECTION'))).toBe(false);
+    });
+
+    it('một bước bị quá tải: không gửi lại bước đó bằng khung khác', async () => {
+        const mock = createMockProvider();
+        let stepCalls = 0;
+        setLlmProvider({
+            ...mock,
+            name: 'busy-steps',
+            complete: async (messages: Messages, config: Config) => {
+                if (!config.responseSchema?.properties?.dataBacked && !JSON.stringify(config.responseSchema ?? {}).includes('dataBacked')) {
+                    return (mock.complete as unknown as (m: Messages, c: Config) => Promise<Answer>)(messages, config);
+                }
+                stepCalls++;
+                throw new LlmHttpError('Dịch vụ đang quá tải', 'overloaded', 429);
+            },
+        } as unknown as LlmProvider);
+        await expect(run(openIncident())).rejects.toMatchObject({ code: 502 });
+        // D1, D2 and D3 may start together; none of them is asked twice.
+        expect(stepCalls).toBeGreaterThan(0);
+        expect(stepCalls).toBeLessThanOrEqual(3);
     });
 
     it('trả về không phải JSON: lỗi 502, không thay bằng nội dung mock', async () => {

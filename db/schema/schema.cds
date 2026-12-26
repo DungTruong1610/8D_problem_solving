@@ -15,6 +15,9 @@ using { cnma.valuehelp.ValueHelpList }   from '@cnma/cap-valuehelp/db/valuehelp'
 // ── Cấu hình AI dùng chung ───────────────────────────────────────────────────
 using from './ai-settings';
 
+// ── Tài khoản, phiên đăng nhập, khóa API người dùng gắn ──────────────────────
+using from './accounts';
+
 // ── Hospital master data and incidents — the source of an 8D investigation ───
 using from './incidents';
 

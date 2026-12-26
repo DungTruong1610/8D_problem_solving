@@ -128,15 +128,18 @@ export async function callAndParse<T>(
     call: (repairHint?: string) => Promise<{ content: string; finishReason?: string; limits?: CallLimits }>,
     validate?: (value: T) => string | undefined,
 ): Promise<{ value: T; raw: string }> {
-    const attempt = async (repairHint?: string) => {
-        const res = await call(repairHint);
+    const read = (res: Awaited<ReturnType<typeof call>>) => {
         assertNotTruncated(res.finishReason, step, res.limits);
         return { value: extractJson<T>(res.content, step), raw: res.content };
     };
+    const attempt = async (repairHint?: string) => read(await call(repairHint));
 
+    // Ngoài `try`: lời gọi hỏng (quá tải, hết hạn mức, sai khoá) thì câu hỏi không
+    // sai, hỏi lại chỉ tốn thêm một lượt. Chờ và thử lại là việc của core/ai/http.ts.
+    const answer = await call();
     let first: { value: T; raw: string };
     try {
-        first = await attempt();
+        first = read(answer);
     } catch (e: any) {
         // Cụt token thì gọi lại vô ích — ném luôn.
         if (e instanceof PipelineError && e.code === 502 && /hết token/.test(e.message)) throw e;

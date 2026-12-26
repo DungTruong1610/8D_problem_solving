@@ -10,6 +10,8 @@
         "library": "Knowledge base",
         "equipment": "Equipment & maintenance",
         "workflow": "AI Configuration",
+        "account": "Account & API keys",
+        "users": "Users",
         "guide": "Guide",
         "logOut": "Log Out"
     }

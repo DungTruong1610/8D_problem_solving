@@ -80,8 +80,8 @@ export async function probeAiCore(): Promise<void> {
   }
 
   LOG.info(
-    '[AI Startup] Đang chạy ở chế độ Mock LLM độc lập (Free / Zero-Cost). '
-      + 'Để dùng AI thật, thêm DEEPSEEK_API_KEY (khuyến nghị) hoặc GEMINI_API_KEY vào .env',
+    '[AI] .env chưa có khóa AI nào: tài khoản quản trị cũng chạy MOCK. '
+      + 'Thêm DEEPSEEK_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY hoặc khóa khác trong .env.example.',
   );
 }
 
@@ -115,5 +115,5 @@ async function probeAiCoreCredentials(): Promise<void> {
 
 /** Chạy mọi probe mà không chặn khởi động. */
 export function runAiStartupProbes(): void {
-  void probeAiCore();
+  probeAiCore().catch((error: any) => LOG.error(`[AI] ${error?.message ?? error}`));
 }

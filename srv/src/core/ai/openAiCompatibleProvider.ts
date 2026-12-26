@@ -7,7 +7,7 @@
  * Implements LlmProvider interface from @cnma/sap-aicore-integrate/types.
  */
 
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import type {
   LlmProvider,
   ToolSchema,
@@ -20,11 +20,15 @@ import type {
   ContentPart,
 } from '@cnma/sap-aicore-integrate/types';
 import { EMBEDDING_DIM } from '../../config/ai';
+import { LlmHttpError, postLlm, withTokenLimit } from './http';
 
 export interface LocalLlmOptions {
   baseUrl?: string;
   apiKey?: string;
   model?: string;
+  /** Name shown in error messages. */
+  label?: string;
+  http?: AxiosRequestConfig;
 }
 
 /** OpenAI's GPT-5 and later (and o-series) reject `max_tokens` and any temperature but the default. */
@@ -47,6 +51,10 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
   private apiKey: string;
   private defaultModel: string;
   private http: AxiosInstance;
+  private label: string;
+  /** Parameters this endpoint refused once; they are not sent again. */
+  private rejectedParams = new Set<string>();
+  private readonly tokens: { limit?: number } = {};
   private embeddingsSupported: boolean = true;
 
   constructor(options: LocalLlmOptions = {}) {
@@ -70,22 +78,23 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
     // Switched off means no case text leaves for /embeddings either.
     if ((process.env.EMBEDDINGS_DISABLED || '').toLowerCase() === 'true') this.embeddingsSupported = false;
 
+    this.label = options.label ?? `Dịch vụ AI tại ${this.baseUrl}`;
     this.http = axios.create({
+      ...options.http,
       baseURL: this.baseUrl,
       timeout: 180_000,
     });
   }
 
   private getHeaders(): Record<string, string> {
-    const key = process.env.LOCAL_LLM_KEY || process.env.OPENAI_API_KEY || this.apiKey || 'ollama';
     return {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${key}`,
+      Authorization: `Bearer ${this.apiKey}`,
     };
   }
 
   public getModelName(requestedModel?: string): string {
-    const configured = process.env.LOCAL_LLM_MODEL || this.defaultModel;
+    const configured = this.defaultModel;
     if (!requestedModel) return configured;
     const lower = requestedModel.toLowerCase();
     if (
@@ -123,6 +132,38 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
   }
 
   /**
+   * Compatible servers differ in the parameters they take. The refusal names the one
+   * it does not know, so that one is changed or dropped and remembered.
+   */
+  private async chat(payload: Record<string, any>): Promise<any> {
+    for (;;) {
+      if (this.rejectedParams.has('max_tokens') && payload.max_tokens) {
+        payload.max_completion_tokens = payload.max_tokens;
+        delete payload.max_tokens;
+      }
+      for (const name of ['temperature', 'response_format']) {
+        if (this.rejectedParams.has(name)) delete payload[name];
+      }
+      try {
+        const field = 'max_completion_tokens' in payload ? 'max_completion_tokens' : 'max_tokens';
+        return await withTokenLimit(payload[field], this.tokens, (max) => postLlm(
+          this.http,
+          '/chat/completions',
+          max ? { ...payload, [field]: max } : payload,
+          this.label,
+          { headers: this.getHeaders() },
+        ));
+      } catch (err) {
+        const refused = err instanceof LlmHttpError && err.kind === 'rejected'
+          ? ['max_tokens', 'temperature', 'response_format'].find((name) => name in payload && err.detail.includes(name))
+          : undefined;
+        if (!refused) throw err;
+        this.rejectedParams.add(refused);
+      }
+    }
+  }
+
+  /**
    * Plain chat completion
    */
   public async complete(
@@ -154,44 +195,36 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
       }
     }
 
-    try {
-      const resp = await this.http.post('/chat/completions', payload, {
-        headers: this.getHeaders(),
-      });
-      const choice = resp.data?.choices?.[0];
-      let content = (choice?.message?.content || '').trim();
+    const data = await this.chat(payload);
+    const choice = data?.choices?.[0];
+    let content = (choice?.message?.content || '').trim();
 
-      // Bóc markdown fences
-      if (config?.responseMimeType === 'application/json' || config?.responseSchema || content.includes('```')) {
-        const fenceMatch = content.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
-        if (fenceMatch) {
-          content = fenceMatch[1].trim();
-        }
+    // Bóc markdown fences
+    if (config?.responseMimeType === 'application/json' || config?.responseSchema || content.includes('```')) {
+      const fenceMatch = content.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+      if (fenceMatch) {
+        content = fenceMatch[1].trim();
       }
-
-      // Nếu yêu cầu JSON nhưng có văn bản dư xung quanh, trích xuất từ { đầu tiên đến } cuối cùng
-      if ((config?.responseMimeType === 'application/json' || config?.responseSchema) && !content.startsWith('{')) {
-        const firstBrace = content.indexOf('{');
-        const lastBrace = content.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace > firstBrace) {
-          content = content.slice(firstBrace, lastBrace + 1).trim();
-        }
-      }
-
-      return {
-        content,
-        usage: {
-          promptTokens: resp.data?.usage?.prompt_tokens,
-          completionTokens: resp.data?.usage?.completion_tokens,
-          totalTokens: resp.data?.usage?.total_tokens,
-        },
-        finishReason: choice?.finish_reason || 'stop',
-      };
-    } catch (err: any) {
-      const detail = err?.response?.data?.error?.message || err?.message || String(err);
-      console.error(`[Local LLM Error (${model})]:`, detail);
-      throw new Error(`Local LLM Error (${this.baseUrl}): ${detail}`);
     }
+
+    // Nếu yêu cầu JSON nhưng có văn bản dư xung quanh, trích xuất từ { đầu tiên đến } cuối cùng
+    if ((config?.responseMimeType === 'application/json' || config?.responseSchema) && !content.startsWith('{')) {
+      const firstBrace = content.indexOf('{');
+      const lastBrace = content.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        content = content.slice(firstBrace, lastBrace + 1).trim();
+      }
+    }
+
+    return {
+      content,
+      usage: {
+        promptTokens: data?.usage?.prompt_tokens,
+        completionTokens: data?.usage?.completion_tokens,
+        totalTokens: data?.usage?.total_tokens,
+      },
+      finishReason: choice?.finish_reason || 'stop',
+    };
   }
 
   /**
@@ -219,50 +252,42 @@ export class OpenAICompatibleLlmProvider implements LlmProvider {
       })),
     };
 
-    try {
-      const resp = await this.http.post('/chat/completions', payload, {
-        headers: this.getHeaders(),
-      });
-      const choice = resp.data?.choices?.[0];
-      const msg = choice?.message;
+    const data = await this.chat(payload);
+    const choice = data?.choices?.[0];
+    const msg = choice?.message;
 
-      const functionCalls: Array<{
-        id?: string;
-        name: string;
-        args: Record<string, unknown>;
-      }> = [];
+    const functionCalls: Array<{
+      id?: string;
+      name: string;
+      args: Record<string, unknown>;
+    }> = [];
 
-      if (Array.isArray(msg?.tool_calls)) {
-        for (const tc of msg.tool_calls) {
-          let parsedArgs = {};
-          try {
-            parsedArgs = JSON.parse(tc.function?.arguments || '{}');
-          } catch {
-            parsedArgs = { raw: tc.function?.arguments };
-          }
-          functionCalls.push({
-            id: tc.id || tc.function?.name,
-            name: tc.function?.name,
-            args: parsedArgs,
-          });
+    if (Array.isArray(msg?.tool_calls)) {
+      for (const tc of msg.tool_calls) {
+        let parsedArgs = {};
+        try {
+          parsedArgs = JSON.parse(tc.function?.arguments || '{}');
+        } catch {
+          parsedArgs = { raw: tc.function?.arguments };
         }
+        functionCalls.push({
+          id: tc.id || tc.function?.name,
+          name: tc.function?.name,
+          args: parsedArgs,
+        });
       }
-
-      return {
-        content: msg?.content || '',
-        functionCalls: functionCalls.length > 0 ? functionCalls : undefined,
-        usage: {
-          promptTokens: resp.data?.usage?.prompt_tokens,
-          completionTokens: resp.data?.usage?.completion_tokens,
-          totalTokens: resp.data?.usage?.total_tokens,
-        },
-        finishReason: choice?.finish_reason || 'stop',
-      };
-    } catch (err: any) {
-      const detail = err?.response?.data?.error?.message || err?.message || String(err);
-      console.error(`[Local LLM Tools Error (${model})]:`, detail);
-      throw new Error(`Local LLM Error (${this.baseUrl}): ${detail}`);
     }
+
+    return {
+      content: msg?.content || '',
+      functionCalls: functionCalls.length > 0 ? functionCalls : undefined,
+      usage: {
+        promptTokens: data?.usage?.prompt_tokens,
+        completionTokens: data?.usage?.completion_tokens,
+        totalTokens: data?.usage?.total_tokens,
+      },
+      finishReason: choice?.finish_reason || 'stop',
+    };
   }
 
   /**

@@ -20,6 +20,7 @@ import { extractDeepCase, classifyAction, mapCase } from '../caseMapper';
 import { tokenizeText } from './scoring';
 import { flattenPayload } from './sourceFields';
 import { buildSearchText } from './searchText';
+import { runWithAiAccess, serverAiAccess } from '../../../core/ai/access';
 import { batchEmbed, currentEmbeddingModel } from '../../../core/ai/llmClient';
 import { hasEmbeddingBackend } from '../../../core/ai/providerFactory';
 import { isDegenerateVector } from '../../../core/ai/vectorQuality';
@@ -308,7 +309,8 @@ export async function seedLibraryFromBundle(dir: string = LIBRARY_DIR): Promise<
  * khi phần chấm điểm theo luật vốn không cần vector.
  */
 export function embedLibraryInBackground(): void {
-    cds.spawn({}, async () => {
+    // Vectors of the shared library are the owner's cost, so they use the server's key.
+    runWithAiAccess(async () => serverAiAccess(), () => cds.spawn({}, async () => {
         try {
             const r = await embedLibrary(false);
             if (r.embedded || r.failed) {
@@ -320,7 +322,7 @@ export function embedLibraryInBackground(): void {
                 + 'tiêu chí ngữ nghĩa sẽ im lặng cho tới khi chạy lại action embedCaseLibrary.',
             );
         }
-    });
+    }));
 }
 
 export interface EmbedReport {

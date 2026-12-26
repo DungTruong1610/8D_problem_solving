@@ -48,7 +48,7 @@ describe('chọn provider chat', () => {
         for (const key of KEYS) delete process.env[key];
         Object.assign(process.env, env);
         let name = '';
-        jest.isolateModules(() => { name = require('../llmClient').chatProviderName(); });
+        jest.isolateModules(() => { name = require('../access').serverAiAccess().name; });
         return name;
     }
 

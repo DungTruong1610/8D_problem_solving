@@ -144,6 +144,12 @@ describe('callAndParse', () => {
         expect(call).toHaveBeenCalledTimes(2);
     });
 
+    it('KHÔNG hỏi lại khi chính lời gọi hỏng: câu hỏi không sai, và lớp HTTP đã chờ rồi', async () => {
+        const call = jest.fn().mockRejectedValue(new PipelineError('Dịch vụ quá tải', 502));
+        await expect(callAndParse('test', call)).rejects.toThrow('Dịch vụ quá tải');
+        expect(call).toHaveBeenCalledTimes(1);
+    });
+
     it('KHÔNG thử lại khi lỗi là cụt token', async () => {
         // Gọi lại sẽ cụt y hệt — phải sửa ngân sách token, không phải thử lại.
         const call = jest.fn().mockResolvedValue({ content: '{"a":', finishReason: 'length' });

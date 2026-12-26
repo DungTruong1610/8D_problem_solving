@@ -5,7 +5,7 @@
  */
 
 import cds from '@sap/cds';
-import { chatProviderName } from '../core/ai/llmClient';
+import { currentAiAccess, type AiAccess } from '../core/ai/access';
 import { assertReportOpen, recordEffectiveness } from '../domain/eightd/eightDRepository';
 import { hasRole } from '../domain/eightd/review';
 import { loadDashboard } from '../domain/healthcare/dashboard';
@@ -33,7 +33,7 @@ export const actorOf = (req: any): string => String(req.user?.id ?? 'anonymous')
 /** Expected errors keep their message; anything else is logged, not shown. */
 export function replyError(req: any, e: any) {
     const code = Number(e?.code);
-    if ([400, 403, 404, 409, 413, 422, 502, 503, 504].includes(code)) return req.error(code, e.message);
+    if ([400, 403, 404, 409, 413, 422, 429, 502, 503, 504].includes(code)) return req.error(code, e.message);
     LOG.error(e);
     return req.error(500, 'Lỗi hệ thống. Xem nhật ký máy chủ.');
 }
@@ -55,7 +55,13 @@ export function decodeContent(content: unknown): Buffer {
     return Buffer.from(text, 'base64');
 }
 
-export function integrationStatus(env: Record<string, string | undefined> = process.env, llm = chatProviderName()) {
+type Env = Record<string, string | undefined>;
+
+/** The VNPT keys in .env are the owner's: every other account gets the labelled mock. */
+export const vnptEnv = (req: any, env: Env = process.env): Env =>
+    (req.user?.is?.('owner') || vnptMode(env) === 'off' ? env : { ...env, VNPT_MODE: 'mock' });
+
+export function integrationStatus(env: Env, ai: Pick<AiAccess, 'source' | 'name' | 'label' | 'model'>) {
     const detail = {
         live: 'Gọi dịch vụ VNPT thật.',
         mock: 'MOCK: kết quả giả lập.',
@@ -74,8 +80,10 @@ export function integrationStatus(env: Record<string, string | undefined> = proc
             detail: botMode === 'mock' ? 'MOCK: tìm theo từ khóa trong tài liệu quy trình.' : 'Chưa tích hợp: VNPT chưa công bố tài liệu API.',
         },
         {
-            id: 'llm', name: 'Mô hình ngôn ngữ', mode: llm === 'mock' ? 'mock' : 'live',
-            detail: llm === 'mock' ? 'MOCK: bản nháp 8D sinh bằng luật, không gọi mô hình.' : `Nhà cung cấp: ${llm}.`,
+            id: 'llm', name: 'Mô hình ngôn ngữ', mode: ai.name === 'mock' ? 'mock' : 'live',
+            detail: ai.name === 'mock'
+                ? 'MOCK: bản nháp 8D sinh bằng luật, không gọi mô hình. Gắn khóa API ở trang Tài khoản để dùng AI thật.'
+                : `${ai.label}${ai.model ? `, mô hình ${ai.model}` : ''} (${ai.source === 'user' ? 'khóa của bạn' : 'khóa của máy chủ'}).`,
         },
     ];
     return { services };
@@ -143,23 +151,23 @@ export function registerHealthcareHandlers(srv: any): void {
     srv.on('getDashboard', reply((req) => loadDashboard(req.data?.fromDate || null, req.data?.toDate || null)));
 
     // ── VNPT ─────────────────────────────────────────────────────────────────
-    srv.on('getIntegrationStatus', reply(() => integrationStatus()));
+    srv.on('getIntegrationStatus', reply(async (req) => integrationStatus(vnptEnv(req), await currentAiAccess())));
 
     srv.on('extractDocument', reply(async (req) => {
         const { fileName, mediaType, content } = req.data ?? {};
-        const document = await readDocument(String(fileName ?? ''), String(mediaType ?? ''), decodeContent(content));
+        const document = await readDocument(String(fileName ?? ''), String(mediaType ?? ''), decodeContent(content), { env: vnptEnv(req) });
         const equipment = await SELECT.from('cnma.proresolve.MedicalEquipment').columns('equipmentId') as any[];
         return { ...document, fields: extractFields(document.text, equipment.map((e) => e.equipmentId)) };
     }));
 
     srv.on('transcribeAudio', reply((req) =>
-        transcribe(String(req.data?.mediaType ?? ''), decodeContent(req.data?.content))));
+        transcribe(String(req.data?.mediaType ?? ''), decodeContent(req.data?.content), { env: vnptEnv(req) })));
 
     srv.on('askSop', reply((req) => {
         const question = String(req.data?.question ?? '').trim();
         if (!question || question.length > 500) {
             throw Object.assign(new Error('Câu hỏi phải có từ 1 đến 500 ký tự.'), { code: 400 });
         }
-        return askSop(question);
+        return askSop(question, { env: vnptEnv(req) });
     }));
 }

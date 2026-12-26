@@ -27,7 +27,21 @@ services:
       - key: NODE_ENV
         value: production
       - key: CDS_CONFIG
-        value: '{"requires":{"db":{"kind":"sqlite","credentials":{"url":"db.healthcare.sqlite"}},"auth":{"kind":"mocked"}}}'
+        value: '{"requires":{"db":{"kind":"sqlite","credentials":{"url":"db.healthcare.sqlite"}}}}'
+
+      # ── Tài khoản (xem mục 0 của .env.example) ──
+      # GÓI FREE KHÔNG CÓ Ổ ĐĨA BỀN: SQLite trở về bản lúc build sau mỗi lần máy ngủ hay deploy,
+      # nên tài khoản và khóa API đã gắn sẽ mất. Dùng thật thì gắn Render Disk hoặc PostgreSQL.
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: APP_ENCRYPTION_KEY
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: TRUST_PROXY
+        value: "true"
 
       # ── Chat: DeepSeek chính hãng (Platform API) ──
       # DEEPSEEK_API_KEY điền tay trong Render Dashboard (sync: false) để bảo mật tuyệt đối, không lộ ra git/frontend.

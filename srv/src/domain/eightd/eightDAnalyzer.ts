@@ -14,7 +14,9 @@
  */
 
 import cds from '@sap/cds';
-import { chatProviderName, complete, resolveModel } from '../../core/ai/llmClient';
+import { currentAiAccess } from '../../core/ai/access';
+import { mayBeTheRequest } from '../../core/ai/http';
+import { complete, resolveModel } from '../../core/ai/llmClient';
 import { ANALYZE_FALLBACK_MODEL } from '../../config/ai';
 import { blockingIssues, validateDataset } from './datasetValidator';
 import { mapCase } from './caseMapper';
@@ -147,7 +149,10 @@ async function ask(...args: Parameters<typeof complete>): ReturnType<typeof comp
     } catch (error) {
         if (error instanceof PipelineError) throw error;
         const reason = error instanceof Error ? error.message : String(error);
-        throw new PipelineError(`Không gọi được mô hình AI (${reason}). Không có nội dung thay thế nào được tạo.`, 502);
+        throw Object.assign(
+            new PipelineError(`Không gọi được mô hình AI (${reason}). Không có nội dung thay thế nào được tạo.`, 502),
+            { cause: error },
+        );
     }
 }
 
@@ -420,10 +425,10 @@ async function generateReportProgressive(
             try {
                 res = await callWith(useStrict ? dataSchema : undefined);
             } catch (error: any) {
-                if (!useStrict) throw error;
+                if (!useStrict || !mayBeTheRequest(error?.cause)) throw error;
                 strictSchemaRejected = true;
                 LOG.warn(
-                    `${code}: AI Core từ chối schema dựng từ Form Editor, gọi lại bằng envelope phẳng. ` +
+                    `${code}: mô hình từ chối schema dựng từ Form Editor, gọi lại bằng envelope phẳng. ` +
                     `Các ràng buộc enum/minItems của bước này sẽ chỉ còn được kiểm ở backend. ` +
                     `Nguyên nhân: ${error?.message ?? error}`,
                 );
@@ -492,7 +497,8 @@ async function generateReportProgressive(
         // chết vì bất cứ lý do gì thì giữ kết quả sẵn có — cơ chế cứu không được
         // phép trở thành lý do hỏng.
         const unresolved = missingRequiredData(stepConfig, parsedStep.value);
-        if (unresolved && ANALYZE_FALLBACK_MODEL) {
+        // Khoá của người dùng chỉ có một model: không có model nào để leo lên.
+        if (unresolved && ANALYZE_FALLBACK_MODEL && !(await currentAiAccess()).model) {
             const currentModel = await resolveModel(ACTIVITY_ANALYZE);
             if (currentModel !== ANALYZE_FALLBACK_MODEL) {
                 LOG.warn(
@@ -812,7 +818,7 @@ async function run(
         context, enrichment, independent, perStep, onStepComplete, initialCompleted, targetCodes,
     );
 
-    const provider = chatProviderName();
+    const provider = (await currentAiAccess()).name;
     const analyzeModel = provider === 'mock' ? 'mock' : await resolveModel(ACTIVITY_ANALYZE);
 
     const runtime = Object.fromEntries(generated.result.disciplines.flatMap((discipline) => {

@@ -10,10 +10,12 @@ import { registerAppEmbeddingCorpora } from './src/core/ai/embeddingCorpora';
 import { initEmbeddings } from './src/core/ai/llmClient';
 import { runAiStartupProbes } from './src/core/ai/startupProbes';
 import { registerAiAdminHandlers, seedDefaultModelsIfEmpty } from './src/services/aiAdminService';
+import { registerAuthHandlers } from './src/services/authService';
 import { registerIdentityHandlers } from './src/services/identityService';
 import { registerEightDHandlers, sweepOnStartup } from './src/services/eightDService';
 import { seedRetrievalConfig } from './src/domain/eightd/precedent/configRepository';
 import { seedRetrievalProfiles } from './src/domain/eightd/precedent/profileRepository';
+import { ensureAccountTables } from './src/domain/accounts/schema';
 import { ensureReviewEventColumns } from './src/domain/eightd/auditSchema';
 import {
     embedLibraryInBackground,
@@ -32,6 +34,9 @@ const logger = cds.log('Bootstrap');
  * Hooks into CDS bootstrap to add middleware, routes, and configuration.
  */
 cds.on('bootstrap', (app: express.Application) => {
+    // Behind one reverse proxy (Render) the caller's address is in X-Forwarded-For.
+    if (process.env.TRUST_PROXY === 'true') app.set('trust proxy', 1);
+
     // ===== SAP AI CORE =====
     // Registry activity và embedding corpus của CDK là theo từng bundle và khởi
     // đầu RỖNG. Đăng ký ở đây, trước khi bất kỳ handler nào có thể gọi model.
@@ -93,6 +98,10 @@ cds.on('serving', (srv) => {
     if (srv.name === 'IdentityService') {
         registerIdentityHandlers(srv as cds.ApplicationService);
     }
+    if (srv.name === 'AuthService') {
+        registerAuthHandlers(srv);
+    }
+
     if (srv.name === 'AiAdminService') {
         registerAiAdminHandlers(srv);
     }
@@ -131,6 +140,11 @@ cds.on('served', async () => {
 
     // TRƯỚC khi mở cổng (CAP chờ handler này): request duyệt đầu tiên đã ghi vào
     // các cột mới của ReviewEvents. Chỉ là một PRAGMA khi DB đã đủ cột.
+    try {
+        await ensureAccountTables();
+    } catch (e: any) {
+        logger.error('Không tạo được bảng tài khoản:', e?.message ?? e);
+    }
     try {
         await ensureReviewEventColumns();
     } catch (e: any) {

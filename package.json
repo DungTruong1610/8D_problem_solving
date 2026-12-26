@@ -27,7 +27,7 @@
     "clean": "node -e \"['gen','dist','ui_resources','app/ui_resources'].forEach(d=>{try{require('fs').rmSync(d,{recursive:true,force:true})}catch(e){}})\"",
     "build": "cds build --production && npm run compile:srv",
     "test": "jest",
-    "test:e2e": "node scripts/e2e-run.mjs",
+    "test:e2e": "node scripts/e2e-run.mjs && tsx scripts/e2e-accounts.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "export:prompts": "node --import ./node_modules/tsx/dist/loader.mjs scripts/export-step-prompts.mjs",
@@ -128,58 +128,7 @@
         }
       },
       "auth": {
-        "kind": "mocked",
-        "users": {
-          "alice": false,
-          "bob": false,
-          "carol": false,
-          "dave": false,
-          "erin": false,
-          "fred": false,
-          "me": false,
-          "yves": false,
-          "*": false,
-          "reporter": {
-            "password": "demo",
-            "roles": [
-              "Reporter",
-              "authenticated-user"
-            ]
-          },
-          "engineer": {
-            "password": "demo",
-            "roles": [
-              "Engineer",
-              "authenticated-user"
-            ]
-          },
-          "quality": {
-            "password": "demo",
-            "roles": [
-              "Quality",
-              "authenticated-user"
-            ]
-          },
-          "manager": {
-            "password": "demo",
-            "roles": [
-              "Manager",
-              "authenticated-user"
-            ]
-          },
-          "admin": {
-            "password": "demo",
-            "roles": [
-              "admin",
-              "Admin",
-              "Reporter",
-              "Engineer",
-              "Quality",
-              "Manager",
-              "authenticated-user"
-            ]
-          }
-        }
+        "impl": "srv/auth"
       }
     }
   }

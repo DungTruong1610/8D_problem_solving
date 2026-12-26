@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, cn } from '@cnma/react-ui';
 import {
-    BookOpen, ClipboardList, LayoutDashboard, Library, LogOut, Menu, Microscope, Settings2, TriangleAlert, X,
+    BookOpen, ClipboardList, LayoutDashboard, Library, LogOut, Menu, Microscope, Settings2, TriangleAlert, UserRound, UsersRound, X,
 } from 'lucide-react';
-import { useAuth } from '@/lib/auth';
+import { AiPill } from '@/components/ui';
+import { useAuth, useMe } from '@/lib/auth';
 
 const NAV = [
     { to: '/', key: 'nav.dashboard', icon: LayoutDashboard },
@@ -14,12 +15,15 @@ const NAV = [
     { to: '/library', key: 'nav.library', icon: Library },
     { to: '/equipment', key: 'nav.equipment', icon: Microscope },
     { to: '/ai-config', key: 'nav.workflow', icon: Settings2 },
+    { to: '/account', key: 'nav.account', icon: UserRound },
+    { to: '/users', key: 'nav.users', icon: UsersRound, ownerOnly: true },
     { to: '/guide', key: 'nav.guide', icon: BookOpen },
 ] as const;
 
 export function Layout() {
     const { t } = useTranslation();
     const { user, roleLabel, logout } = useAuth();
+    const me = useMe().data;
     const [open, setOpen] = useState(false);
     const closeButton = useRef<HTMLButtonElement>(null);
     useEffect(() => {
@@ -57,7 +61,7 @@ export function Layout() {
                     </Button>
                 </div>
                 <nav aria-label="Điều hướng chính" className="flex-1 space-y-1 overflow-y-auto px-3">
-                    {NAV.map(({ to, key, icon: Icon }) => (
+                    {NAV.filter((item) => !('ownerOnly' in item) || user?.owner).map(({ to, key, icon: Icon }) => (
                         <NavLink
                             key={to}
                             to={to}
@@ -76,10 +80,11 @@ export function Layout() {
                     ))}
                 </nav>
                 <div className="flex items-center gap-2 border-t border-white/15 p-3">
-                    <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold">{user?.id}</p>
-                        <p className="truncate text-xs text-sidebar-foreground/75">{roleLabel}</p>
-                    </div>
+                    <Link to="/account" title="Tài khoản và khóa API" className="min-w-0 flex-1 rounded-md" onClick={() => setOpen(false)}>
+                        <p className="truncate text-sm font-semibold">{user?.trial ? 'Dùng thử' : user?.displayName}</p>
+                        <p className="mb-1 truncate text-xs text-sidebar-foreground/75" title={roleLabel}>{roleLabel}</p>
+                        {me && <AiPill ai={me.ai} />}
+                    </Link>
                     <Button type="button" variant="ghost" size="icon" aria-label={t('nav.logOut')} title={t('nav.logOut')} className="text-sidebar-foreground" onClick={logout}>
                         <LogOut className="h-4 w-4" aria-hidden />
                     </Button>

@@ -1,10 +1,16 @@
-/** Basic-auth session of a mocked demo user. Tab-scoped on purpose (sessionStorage). */
-const KEY = 'hc.session';
+/** The signed-in session. Tab-scoped on purpose (sessionStorage): closing the tab signs out. */
+const KEY = 'hc.session.v2';
 
 export interface Session {
-    id: string;
+    /** Bearer = own account; Basic = a shared trial account. */
+    scheme: 'Bearer' | 'Basic';
     token: string;
+    /** The name the audit trail records. */
+    id: string;
+    displayName: string;
     roles: string[];
+    trial: boolean;
+    owner: boolean;
 }
 
 export function readSession(): Session | null {

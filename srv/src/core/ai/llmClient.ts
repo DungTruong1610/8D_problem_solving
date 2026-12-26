@@ -1,6 +1,4 @@
 import {
-  getLlmProvider,
-  setLlmProvider,
   resolveActivityModel,
   configureEmbeddings,
   getEmbeddingSettings,
@@ -18,18 +16,18 @@ import {
   EMBEDDING_DIM,
   DEFAULT_EMBEDDING_MODEL,
 } from '../../config/ai';
+import { currentAiAccess } from './access';
 import { getGlobalModelConfig } from './globalModelConfig';
 
 /**
- * Lớp bọc mỏng quanh provider AI đang hoạt động.
+ * Lớp bọc mỏng quanh provider mà lượt gọi này được phép dùng (xem `access.ts`).
  *
- * Chỉ thêm ba thứ:
+ * Chỉ thêm hai thứ:
  *   1. Chọn model theo activity: cấu hình theo tenant → mặc định của app
  *   2. Truyền thinking budget từ aiAgentConfig
- *   3. Chọn và cắm provider lúc bootstrap (DeepSeek / Gemini / LLM local / AI Core / Mock)
  *
- * **KHÔNG thêm retry, cache hay timeout** — CDK đã lo hết qua llmSemaphore và
- * withRetries. Thêm ở đây là nhân đôi số lần gọi thật.
+ * **KHÔNG thêm retry, cache hay timeout** — `http.ts` lo cho mọi provider độc lập,
+ * CDK lo cho AI Core. Thêm ở đây là nhân đôi số lần gọi thật.
  */
 
 /** Tuỳ chọn chung cho mọi lời gọi qua client này. */
@@ -40,122 +38,8 @@ export interface LlmCallOptions extends AIConfig {
   aiAgentConfig?: Record<string, unknown> | string | null;
 }
 
-import { CompositeLlmProvider } from './compositeLlmProvider';
 import { OpenAiEmbeddingLlmProvider } from './openAiEmbeddingProvider';
-import {
-  createAiCoreProvider,
-  createMockChatProvider,
-  hasAiCoreCredentials,
-  resolveChatProvider,
-  resolveEmbeddingProvider,
-} from './providerFactory';
-
-let providerInitialized = false;
-
-function installMockProvider(reason: string): void {
-  setLlmProvider(createMockChatProvider());
-  console.log(`[ai/llmClient] Chế độ Mock LLM đang hoạt động: ${reason}.`);
-}
-
-/**
- * Cắm provider cho tiến trình, đúng MỘT lần.
- *
- * Chat và embedding là hai quyết định độc lập: DeepSeek không có API embedding,
- * nên cấu hình hay dùng nhất là chat DeepSeek + vector Jina. Khi hai nửa khác
- * họ, `CompositeLlmProvider` chia việc; khi cùng một provider (Gemini lo cả
- * hai) thì cắm thẳng, không bọc thừa một tầng.
- *
- * Không có gì được cấu hình mà vẫn có credential AI Core thì KHÔNG cắm gì cả —
- * `getLlmProvider()` rơi về `OrchestrationProvider` mặc định của CDK, đúng như
- * hành vi cũ trên BTP.
- */
-export function ensureLlmProvider(): void {
-  if (providerInitialized) return;
-
-  try {
-    const existing = getLlmProvider();
-    if (existing && existing.name && existing.name.startsWith('test')) {
-      providerInitialized = true;
-      return;
-    }
-  } catch {
-    // ignore
-  }
-
-  if (process.env.MOCK_LLM === 'true') {
-    installMockProvider('MOCK_LLM=true trong .env');
-    providerInitialized = true;
-    return;
-  }
-
-  const chat = resolveChatProvider();
-  const embeddings = resolveEmbeddingProvider();
-  const embeddingProvider =
-    embeddings.provider && chat.provider?.name !== embeddings.provider.name
-      ? embeddings.provider
-      : null;
-
-  if (chat.provider) {
-    setLlmProvider(
-      embeddingProvider
-        ? new CompositeLlmProvider(chat.provider, embeddingProvider)
-        : chat.provider,
-    );
-    logActiveProviders(chat.provider.name, embeddingProvider?.name ?? null);
-    providerInitialized = true;
-    return;
-  }
-
-  if (embeddingProvider) {
-    // Chỉ có embedding: phần chat để AI Core lo nếu có credential, không thì mock.
-    const chatHalf = hasAiCoreCredentials() ? createAiCoreProvider() : createMockChatProvider();
-    setLlmProvider(new CompositeLlmProvider(chatHalf, embeddingProvider));
-    logActiveProviders(chatHalf.name, embeddingProvider.name);
-    if (chatHalf.name !== 'orchestration') {
-      console.warn(
-        '[ai/llmClient] Chưa cấu hình model chat (DEEPSEEK_API_KEY / GEMINI_API_KEY / LOCAL_LLM_URL) '
-          + '- phần chat chạy Mock, chỉ có embedding là thật.',
-      );
-    }
-    providerInitialized = true;
-    return;
-  }
-
-  if (!hasAiCoreCredentials()) {
-    installMockProvider('Chưa cấu hình DEEPSEEK_API_KEY, GEMINI_API_KEY hay LOCAL_LLM_URL trong .env');
-    console.warn(
-      '[ai/llmClient] Chưa cấu hình nhà cung cấp AI nào trong .env - hệ thống tự động chạy Mock Mode '
-        + 'để web vẫn hoạt động trơn tru mà không lỗi.',
-    );
-  } else {
-    console.log(
-      '[ai/llmClient] Không có provider standalone nào - dùng SAP AI Core mặc định của CDK.',
-    );
-  }
-  providerInitialized = true;
-}
-
-/** Một dòng log nói rõ ai đang lo việc gì — thứ đầu tiên cần khi AI trả lời sai. */
-function logActiveProviders(chatName: string, embeddingName: string | null): void {
-  const embedding = embeddingName ?? 'KHÔNG CÓ (tiêu chí ngữ nghĩa sẽ bị bỏ qua)';
-  console.log(`[ai/llmClient] Chat: ${chatName} - Embedding: ${embedding}`);
-  if (!embeddingName) {
-    console.warn(
-      '[ai/llmClient] Không có nhà cung cấp embedding. Tiêu chí "Similar description" '
-        + 'sẽ cho 0 điểm cho mọi case thay vì so ngữ nghĩa. '
-        + 'Cắm JINA_API_KEY (hoặc EMBEDDING_API_KEY + EMBEDDING_BASE_URL) để bật lại.',
-    );
-  }
-}
-
-
-
-/** The provider that produces chat text ('mock' when no model is configured). */
-export function chatProviderName(): string {
-  ensureLlmProvider();
-  const provider = getLlmProvider();
-  return provider instanceof CompositeLlmProvider ? provider.chatName : provider.name;
-}
+import { resolveEmbeddingProvider } from './providerFactory';
 
 /** Đọc `models[activity]` mà KHÔNG rơi về `model` chung. */
 function explicitActivityModel(
@@ -171,7 +55,7 @@ function explicitActivityModel(
 /**
  * Chọn model cho một activity.
  *
- * Thứ tự ưu tiên:
+ * Provider chỉ có một model (khoá người dùng tự gắn) thì luôn là model đó. Còn lại, theo thứ tự:
  *   1. cấu hình truyền thẳng vào lời gọi (theo tenant / theo đối tượng)
  *   2. `models[activity]` của cấu hình chung — trang AI Settings ghi đè từng bước
  *   3. `ACTIVITY_MODEL_DEFAULTS` — ý kiến của ứng dụng cho các bước cơ khí
@@ -187,6 +71,9 @@ async function resolveModel(
   activity: string,
   aiAgentConfig?: LlmCallOptions['aiAgentConfig'],
 ): Promise<string> {
+  const { model: only } = await currentAiAccess();
+  if (only) return only;
+
   const perCall = resolveActivityModel(aiAgentConfig ?? null, activity);
   if (perCall) return perCall;
 
@@ -263,7 +150,8 @@ async function buildConfig(options: LlmCallOptions): Promise<AIConfig> {
     resolveThinkingBudget(activity, aiAgentConfig, undefined) ??
     resolveThinkingBudget(activity, globalCfg, fallbackBudget);
 
-  const model = rest.model ?? (await resolveModel(activity, aiAgentConfig));
+  const { model: only } = await currentAiAccess();
+  const model = only ?? rest.model ?? (await resolveModel(activity, aiAgentConfig));
   const thinkingBudget = effectiveThinkingBudget(model, resolvedBudget);
 
   return {
@@ -278,8 +166,8 @@ export async function complete(
   messages: CanonicalMessage[],
   options: LlmCallOptions,
 ): Promise<AIResponse> {
-  ensureLlmProvider();
-  return getLlmProvider().complete(messages, await buildConfig(options));
+  const { provider } = await currentAiAccess();
+  return provider.complete(messages, await buildConfig(options));
 }
 
 /** Chat completion có khai báo tool (vòng lặp ReAct). */
@@ -288,20 +176,20 @@ export async function completeWithTools(
   tools: ToolSchema[],
   options: LlmCallOptions,
 ): Promise<AIToolResponse> {
-  ensureLlmProvider();
-  return getLlmProvider().completeWithTools(messages, tools, await buildConfig(options));
+  const { provider } = await currentAiAccess();
+  return provider.completeWithTools(messages, tools, await buildConfig(options));
 }
 
-/** Nhúng một đoạn văn bản. */
+/** Nhúng một đoạn văn bản. Mảng rỗng khi lượt gọi này không có nguồn vector. */
 export async function embed(text: string): Promise<number[]> {
-  ensureLlmProvider();
-  return getLlmProvider().embed(text);
+  const { embedder } = await currentAiAccess();
+  return embedder ? embedder.embed(text) : [];
 }
 
 /** Nhúng nhiều đoạn văn bản, giữ nguyên thứ tự đầu vào. */
 export async function batchEmbed(texts: string[], batchSize?: number): Promise<number[][]> {
-  ensureLlmProvider();
-  return getLlmProvider().batchEmbed(texts, batchSize);
+  const { embedder } = await currentAiAccess();
+  return embedder ? embedder.batchEmbed(texts, batchSize) : texts.map(() => []);
 }
 
 /**
@@ -316,7 +204,6 @@ export async function batchEmbed(texts: string[], batchSize?: number): Promise<n
  * không so" sẽ chặn nhầm — hoặc tệ hơn, cho so hai không gian vector khác nhau.
  */
 export function initEmbeddings(): void {
-  ensureLlmProvider();
   const settings = resolveEmbeddingSettings();
   configureEmbeddings({ model: settings.model, dim: EMBEDDING_DIM });
   console.log(

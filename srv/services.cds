@@ -1,6 +1,7 @@
 using from './ValueHelpService';
 using from './AiAdminService';
 using from './EightDService';
+using from './AuthService';
 
 // Import @cnma/cap-identity backend services & database models
 using from '@cnma/cap-identity/db/identity.cds';

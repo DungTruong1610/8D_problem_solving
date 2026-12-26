@@ -5,7 +5,9 @@ import { mapCase } from '../domain/eightd/caseMapper';
 import { getStepPromptRuntimeConfig } from '../domain/eightd/precedent/configRepository';
 import { ENTITIES } from '../config/ai';
 import { getGlobalAiConfigRaw, saveGlobalAiConfig } from '../core/ai/globalModelConfig';
-import { resolveEmbeddingProvider } from '../core/ai/providerFactory';
+import { resolveChatProvider, resolveEmbeddingProvider } from '../core/ai/providerFactory';
+import { DeepSeekLlmProvider } from '../core/ai/deepseekProvider';
+import { OpenAICompatibleLlmProvider } from '../core/ai/openAiCompatibleProvider';
 import { OpenAiEmbeddingLlmProvider } from '../core/ai/openAiEmbeddingProvider';
 import {
   clearRetrievalConfigCache,
@@ -306,27 +308,30 @@ function classifyGeminiModel(modelId: string) {
 }
 
 /**
- * Nạp lại danh mục model, theo đúng nhà cung cấp chat đang chạy.
- *
- * Thứ tự nhánh phản ánh thứ tự ưu tiên của `resolveChatProvider`:
- * DeepSeek → Gemini → discovery của AI Core. Danh mục phải khớp cổng đang gọi,
- * nếu không ô chọn model trên UI sẽ mời admin chọn những cái tên không tồn tại.
+ * Danh mục của nhà cung cấp chat đang chạy, hỏi thẳng `resolveChatProvider`: lệch
+ * nhau thì ô chọn trên UI mời admin chọn những cái tên không tồn tại. Nhà cung cấp
+ * chỉ có một model thì `mode` là tên nhà cung cấp và danh mục là đúng model đó.
  */
+export function chatCatalog(): { mode: string; models: DiscoveredModel[] } {
+  const { provider, model, label } = resolveChatProvider();
+  if (provider instanceof DeepSeekLlmProvider) return { mode: 'deepseek', models: deepseekCatalog() };
+
+  const only = model ?? (provider instanceof OpenAICompatibleLlmProvider ? provider.getModelName() : undefined);
+  if (only) return { mode: label, models: [{ model: only, capabilities: ['chat'], streamingSupported: true }] };
+
+  if (process.env.AICORE_AUTH_URL && !process.env.GEMINI_API_KEY) return { mode: 'aicore', models: [] };
+  return { mode: 'gemini', models: GEMINI_MODELS };
+}
+
+/** Nạp lại danh mục model, theo đúng nhà cung cấp chat đang chạy. */
 async function syncModels(): Promise<string> {
   const db = await cds.connect.to('db');
-  const deepseekKey = process.env.DEEPSEEK_API_KEY;
-  const isDeepSeek = Boolean(deepseekKey && deepseekKey.trim().length > 0);
-  let mode: 'deepseek' | 'gemini' | 'aicore' = isDeepSeek
-    ? 'deepseek'
-    : Boolean(process.env.GEMINI_API_KEY) || !process.env.AICORE_AUTH_URL
-      ? 'gemini'
-      : 'aicore';
+  const catalog = chatCatalog();
+  let mode = catalog.mode;
 
   let discovered: DiscoveredModel[] = [];
-  if (mode === 'deepseek') {
-    discovered = [...deepseekCatalog(), ...embeddingCatalogEntries()];
-  } else if (mode === 'gemini') {
-    discovered = [...GEMINI_MODELS, ...embeddingCatalogEntries()];
+  if (mode !== 'aicore') {
+    discovered = [...catalog.models, ...embeddingCatalogEntries()];
   } else {
     try {
       const discovery = await getDiscovery();
@@ -359,9 +364,11 @@ async function syncModels(): Promise<string> {
 
     const classification = mode === 'deepseek'
       ? classifyDeepSeekModel(modelId)
-      : mode === 'gemini' || !discoveryClassifier
-        ? classifyGeminiModel(modelId)
-        : discoveryClassifier.classifyModel(modelId);
+      : mode === 'aicore' && discoveryClassifier
+        ? discoveryClassifier.classifyModel(modelId)
+        : mode === 'aicore' || mode === 'gemini' || item.capabilities?.includes('embedding')
+          ? classifyGeminiModel(modelId)
+          : { provider: mode, displayName: modelId, sortOrder: 1 };
 
     const patch = buildDiscoveryPatch(item, classification);
     if (existingSet.has(modelId)) {

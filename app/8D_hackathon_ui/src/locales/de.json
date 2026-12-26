@@ -10,6 +10,8 @@
         "library": "Wissensbasis",
         "equipment": "Geräte & Wartung",
         "workflow": "KI-Konfiguration",
+        "account": "Konto & API-Schlüssel",
+        "users": "Benutzer",
         "guide": "Anleitung",
         "logOut": "Abmelden"
     }

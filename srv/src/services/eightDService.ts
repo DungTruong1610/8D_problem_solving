@@ -93,9 +93,23 @@ import {
     isIncidentIdUsed,
     loadIncidentPayload,
 } from '../domain/healthcare/incidents';
+import { currentAiAccess, type AiAccess } from '../core/ai/access';
 import { actorOf, registerHealthcareHandlers, replyError, rolesOf } from './healthcareHandlers';
 
 const LOG = cds.log('eightd-service');
+
+/**
+ * Looked up before anything is written, so an attached key that cannot be read stops
+ * the request instead of leaving a half-started case. Null = already answered.
+ */
+async function aiFor(req: any): Promise<AiAccess | null> {
+    try {
+        return await currentAiAccess();
+    } catch (e) {
+        replyError(req, e);
+        return null;
+    }
+}
 
 /** Câu người dùng đọc được. Phản hồi thô của nhà cung cấp chỉ nằm trong log. */
 function describe(e: any): string {
@@ -258,6 +272,7 @@ export function registerEightDHandlers(srv: any): void {
         if (typeof payload !== 'string' || !payload.trim()) {
             return req.error(400, 'Thiếu payload (chuỗi JSON của hồ sơ sự cố).');
         }
+        if (!(await aiFor(req))) return;
 
         // Kiểm và map TRƯỚC khi ghi: payload rác không để lại bản ghi nào. Số cấp
         // ra nằm trong transaction của request nên cũng được hoàn lại.
@@ -317,6 +332,7 @@ export function registerEightDHandlers(srv: any): void {
     srv.on('startEightD', async (req: any) => {
         const key = String(req.data?.incidentKey ?? '').trim();
         if (!key) return req.error(400, 'Thiếu incidentKey.');
+        if (!(await aiFor(req))) return;
 
         // Ngày gõ sai phải được báo, không lặng lẽ bỏ qua.
         const rawDueDate = String(req.data?.dueDate ?? '').trim();
@@ -393,6 +409,11 @@ export function registerEightDHandlers(srv: any): void {
         if (!row) return void req.error(404, `Không tìm thấy báo cáo ${reportID}.`);
         if (!row.sourcePayload) return void req.error(422, 'Báo cáo không còn dữ liệu gốc để chạy lại.');
         if (row.status === 'Analyzing') return void req.error(409, 'Báo cáo đang được phân tích.');
+        const ai = await aiFor(req);
+        if (!ai) return;
+        if (ai.name === 'mock' && row.aiProvider && row.aiProvider !== 'mock') {
+            return void req.error(409, 'Bản nháp này do AI thật soạn. Tài khoản của bạn đang chạy MOCK, chạy lại sẽ thay nó bằng bản giả lập. Hãy gắn khóa API trước.');
+        }
         // Chạy lại hồ sơ đã đóng sẽ xoá các bước đã duyệt trong khi hồ sơ vẫn ở kho.
         if (row.status === 'Closed') return void req.error(409, 'Hồ sơ đã đóng. Lãnh đạo cần mở lại D8 trước khi phân tích lại.');
         return { reportID, row };

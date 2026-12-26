@@ -9,7 +9,7 @@
  * GEMINI_MODEL=gemini-2.5-flash (or gemini-3.7-flash, gemini-2.5-pro, etc.)
  */
 
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import type {
   LlmProvider,
   ToolSchema,
@@ -22,12 +22,16 @@ import type {
   ContentPart,
 } from '@cnma/sap-aicore-integrate/types';
 import { EMBEDDING_DIM } from '../../config/ai';
+import { postLlm, withTokenLimit } from './http';
 
 export interface GeminiProviderOptions {
   apiKey?: string;
   defaultModel?: string;
   embeddingModel?: string;
   baseUrl?: string;
+  /** Name shown in error messages. */
+  label?: string;
+  http?: AxiosRequestConfig;
 }
 
 export class GeminiLlmProvider implements LlmProvider {
@@ -37,6 +41,8 @@ export class GeminiLlmProvider implements LlmProvider {
   private embeddingModel: string;
   private baseUrl: string;
   private http: AxiosInstance;
+  private label: string;
+  private readonly tokens: { limit?: number } = {};
 
   constructor(options: GeminiProviderOptions = {}) {
     this.apiKey = options.apiKey || process.env.GEMINI_API_KEY || '';
@@ -54,11 +60,15 @@ export class GeminiLlmProvider implements LlmProvider {
       process.env.GEMINI_API_BASE_URL ||
       'https://generativelanguage.googleapis.com/v1beta';
 
+    this.label = options.label ?? 'Google Gemini';
     this.http = axios.create({
+      ...options.http,
       baseURL: this.baseUrl,
       timeout: 120_000,
       headers: {
         'Content-Type': 'application/json',
+        // In a header, not in the address: addresses end up in logs.
+        'x-goog-api-key': this.apiKey,
       },
     });
   }
@@ -179,6 +189,16 @@ export class GeminiLlmProvider implements LlmProvider {
     };
   }
 
+  private generate(url: string, payload: Record<string, any>): Promise<any> {
+    const asked = payload.generationConfig?.maxOutputTokens;
+    return withTokenLimit(asked, this.tokens, (max) => postLlm(
+      this.http,
+      url,
+      max ? { ...payload, generationConfig: { ...payload.generationConfig, maxOutputTokens: max } } : payload,
+      this.label,
+    ));
+  }
+
   /**
    * Plain chat completion
    */
@@ -219,30 +239,22 @@ export class GeminiLlmProvider implements LlmProvider {
       payload.generationConfig = generationConfig;
     }
 
-    const url = `/models/${model}:generateContent?key=${this.apiKey}`;
-    try {
-      const resp = await this.http.post(url, payload);
-      const data = resp.data;
-      const candidate = data.candidates?.[0];
-      const textParts = (candidate?.content?.parts || [])
-        .map((p: any) => p.text || '')
-        .join('');
+    const url = `/models/${model}:generateContent`;
+    const data = await this.generate(url, payload);
+    const candidate = data.candidates?.[0];
+    const textParts = (candidate?.content?.parts || [])
+      .map((p: any) => p.text || '')
+      .join('');
 
-      return {
-        content: textParts,
-        usage: {
-          promptTokens: data.usageMetadata?.promptTokenCount,
-          completionTokens: data.usageMetadata?.candidatesTokenCount,
-          totalTokens: data.usageMetadata?.totalTokenCount,
-        },
-        finishReason: candidate?.finishReason || 'stop',
-      };
-    } catch (err: any) {
-      const detail =
-        err?.response?.data?.error?.message || err?.message || String(err);
-      console.error(`[Gemini Provider] Error generating content with model "${model}":`, detail);
-      throw new Error(`Google Gemini API Error (${model}): ${detail}`);
-    }
+    return {
+      content: textParts,
+      usage: {
+        promptTokens: data.usageMetadata?.promptTokenCount,
+        completionTokens: data.usageMetadata?.candidatesTokenCount,
+        totalTokens: data.usageMetadata?.totalTokenCount,
+      },
+      finishReason: candidate?.finishReason || 'stop',
+    };
   }
 
   /**
@@ -285,46 +297,38 @@ export class GeminiLlmProvider implements LlmProvider {
       payload.generationConfig = generationConfig;
     }
 
-    const url = `/models/${model}:generateContent?key=${this.apiKey}`;
-    try {
-      const resp = await this.http.post(url, payload);
-      const data = resp.data;
-      const candidate = data.candidates?.[0];
-      const parts = candidate?.content?.parts || [];
+    const url = `/models/${model}:generateContent`;
+    const data = await this.generate(url, payload);
+    const candidate = data.candidates?.[0];
+    const parts = candidate?.content?.parts || [];
 
-      const textParts = parts.map((p: any) => p.text || '').join('');
-      const functionCalls: Array<{
-        id?: string;
-        name: string;
-        args: Record<string, unknown>;
-      }> = [];
+    const textParts = parts.map((p: any) => p.text || '').join('');
+    const functionCalls: Array<{
+      id?: string;
+      name: string;
+      args: Record<string, unknown>;
+    }> = [];
 
-      for (const p of parts) {
-        if (p.functionCall) {
-          functionCalls.push({
-            id: p.functionCall.name,
-            name: p.functionCall.name,
-            args: p.functionCall.args || {},
-          });
-        }
+    for (const p of parts) {
+      if (p.functionCall) {
+        functionCalls.push({
+          id: p.functionCall.name,
+          name: p.functionCall.name,
+          args: p.functionCall.args || {},
+        });
       }
-
-      return {
-        content: textParts,
-        functionCalls: functionCalls.length > 0 ? functionCalls : undefined,
-        usage: {
-          promptTokens: data.usageMetadata?.promptTokenCount,
-          completionTokens: data.usageMetadata?.candidatesTokenCount,
-          totalTokens: data.usageMetadata?.totalTokenCount,
-        },
-        finishReason: candidate?.finishReason || (functionCalls.length > 0 ? 'tool_calls' : 'stop'),
-      };
-    } catch (err: any) {
-      const detail =
-        err?.response?.data?.error?.message || err?.message || String(err);
-      console.error(`[Gemini Provider] Error calling tools with model "${model}":`, detail);
-      throw new Error(`Google Gemini API Error (${model}): ${detail}`);
     }
+
+    return {
+      content: textParts,
+      functionCalls: functionCalls.length > 0 ? functionCalls : undefined,
+      usage: {
+        promptTokens: data.usageMetadata?.promptTokenCount,
+        completionTokens: data.usageMetadata?.candidatesTokenCount,
+        totalTokens: data.usageMetadata?.totalTokenCount,
+      },
+      finishReason: candidate?.finishReason || (functionCalls.length > 0 ? 'tool_calls' : 'stop'),
+    };
   }
 
   /**
@@ -346,7 +350,7 @@ export class GeminiLlmProvider implements LlmProvider {
    * Embed single text
    */
   public async embed(text: string): Promise<number[]> {
-    const url = `/models/${this.embeddingModel}:embedContent?key=${this.apiKey}`;
+    const url = `/models/${this.embeddingModel}:embedContent`;
     try {
       const resp = await this.http.post(url, {
         model: `models/${this.embeddingModel}`,
@@ -388,7 +392,7 @@ export class GeminiLlmProvider implements LlmProvider {
     // Process in batches
     for (let i = 0; i < texts.length; i += batchSize) {
       const chunk = texts.slice(i, i + batchSize);
-      const url = `/models/${this.embeddingModel}:batchEmbedContents?key=${this.apiKey}`;
+      const url = `/models/${this.embeddingModel}:batchEmbedContents`;
       const requests = chunk.map((t) => ({
         model: `models/${this.embeddingModel}`,
         content: { parts: [{ text: t || ' ' }] },

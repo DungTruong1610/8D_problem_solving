@@ -17,6 +17,8 @@ const EightDDetail = lazy(() => import('@/pages/eightd/detail'));
 const LibraryPage = lazy(() => import('@/pages/library'));
 const EquipmentPage = lazy(() => import('@/pages/equipment'));
 const AiConfig = lazy(() => import('@/pages/ai-config'));
+const AccountPage = lazy(() => import('@/pages/account'));
+const UsersPage = lazy(() => import('@/pages/users'));
 const Guide = lazy(() => import('@/pages/guide'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -78,6 +80,8 @@ export default function App() {
                                 <Route path="/library" element={<LibraryPage />} />
                                 <Route path="/equipment" element={<EquipmentPage />} />
                                 <Route path="/ai-config" element={<AiConfig />} />
+                                <Route path="/account" element={<AccountPage />} />
+                                <Route path="/users" element={<UsersPage />} />
                                 <Route path="/guide" element={<Guide />} />
                                 <Route path="*" element={<Navigate to="/" replace />} />
                             </Route>

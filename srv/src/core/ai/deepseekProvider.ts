@@ -29,7 +29,7 @@
  */
 
 import crypto from 'node:crypto';
-import axios, { AxiosInstance } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import type { LlmProvider, ToolSchema } from '@cnma/sap-aicore-integrate/types';
 import type {
   CanonicalMessage,
@@ -38,12 +38,16 @@ import type {
   AIToolResponse,
   ContentPart,
 } from '@cnma/sap-aicore-integrate/types';
+import { LlmHttpError, postLlm, withTokenLimit } from './http';
 
 export interface DeepSeekProviderOptions {
   apiKey?: string;
   baseUrl?: string;
   model?: string;
   timeoutMs?: number;
+  /** Tên hiện trong thông báo lỗi. */
+  label?: string;
+  http?: AxiosRequestConfig;
 }
 
 /** Định danh client — OpenCode Go yêu cầu client tự giới thiệu, không đội lốt SDK. */
@@ -65,9 +69,11 @@ export class DeepSeekLlmProvider implements LlmProvider {
   private baseUrl: string;
   private defaultModel: string;
   private http: AxiosInstance;
+  private label: string;
 
   /** Đã gặp 400 vì tham số thinking chưa? Gặp rồi thì thôi không gửi nữa. */
   private thinkingRejected = false;
+  private readonly tokens: { limit?: number } = {};
 
   constructor(options: DeepSeekProviderOptions = {}) {
     this.apiKey = options.apiKey || process.env.DEEPSEEK_API_KEY || '';
@@ -101,7 +107,9 @@ export class DeepSeekLlmProvider implements LlmProvider {
       headers['x-opencode-session'] = SESSION_ID;
     }
 
+    this.label = options.label ?? 'DeepSeek';
     this.http = axios.create({
+      ...options.http,
       baseURL: this.baseUrl,
       timeout: options.timeoutMs ?? 180_000,
       headers,
@@ -234,28 +242,24 @@ export class DeepSeekLlmProvider implements LlmProvider {
    * API gốc. Một lần 400 vì `thinking` không được nhận diện không đáng làm hỏng
    * cả lượt phân tích: bỏ tham số, ghi log, và nhớ cho các lời gọi sau.
    */
-  private async postChat(payload: Record<string, any>, model: string): Promise<any> {
+  private postChat(payload: Record<string, any>): Promise<any> {
+    return withTokenLimit(payload.max_tokens, this.tokens, (max) =>
+      this.postOnce(max ? { ...payload, max_tokens: max } : payload));
+  }
+
+  private async postOnce(payload: Record<string, any>): Promise<any> {
     try {
-      const resp = await this.http.post('/chat/completions', payload);
-      return resp.data;
-    } catch (err: any) {
-      const status = err?.response?.status;
-      const detail = err?.response?.data?.error?.message || err?.message || String(err);
-      const mentionsThinking = /thinking|reasoning_effort/i.test(String(detail));
-
-      if (status === 400 && mentionsThinking && !this.thinkingRejected) {
-        this.thinkingRejected = true;
-        const { thinking, reasoning_effort, ...clean } = payload;
-        console.warn(
-          `[DeepSeek] Cổng API từ chối tham số thinking (${detail}). `
-            + 'Thử lại không kèm tham số này và tắt nó cho các lời gọi sau.',
-        );
-        const retry = await this.http.post('/chat/completions', clean);
-        return retry.data;
-      }
-
-      console.error(`[DeepSeek Provider] Lỗi gọi "${model}" tại ${this.baseUrl}:`, detail);
-      throw new Error(`DeepSeek API Error (${model}): ${detail}`);
+      return await postLlm(this.http, '/chat/completions', payload, this.label);
+    } catch (err) {
+      if (!(err instanceof LlmHttpError) || err.kind !== 'rejected' || this.thinkingRejected
+        || !/thinking|reasoning_effort/i.test(err.detail)) throw err;
+      this.thinkingRejected = true;
+      const { thinking, reasoning_effort, ...clean } = payload;
+      console.warn(
+        `[DeepSeek] Cổng API từ chối tham số thinking (${err.detail}). `
+          + 'Thử lại không kèm tham số này và tắt nó cho các lời gọi sau.',
+      );
+      return postLlm(this.http, '/chat/completions', clean, this.label);
     }
   }
 
@@ -270,7 +274,7 @@ export class DeepSeekLlmProvider implements LlmProvider {
     if (config?.max_tokens) payload.max_tokens = config.max_tokens;
     this.applyJsonMode(payload, config);
 
-    const data = await this.postChat(payload, model);
+    const data = await this.postChat(payload);
     const choice = data?.choices?.[0];
 
     return {
@@ -306,7 +310,7 @@ export class DeepSeekLlmProvider implements LlmProvider {
     };
     if (config?.max_tokens) payload.max_tokens = config.max_tokens;
 
-    const data = await this.postChat(payload, model);
+    const data = await this.postChat(payload);
     const choice = data?.choices?.[0];
     const msg = choice?.message;
     const functionCalls: Array<{ id?: string; name: string; args: Record<string, unknown> }> = [];
