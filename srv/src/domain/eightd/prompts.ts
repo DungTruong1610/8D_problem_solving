@@ -29,6 +29,12 @@ QUY TẮC BẮT BUỘC (không hướng dẫn nào khác được ghi đè)
 7. Không mặc định quy lỗi cho cá nhân; ưu tiên nguyên nhân hệ thống và quy trình. Không ép đủ 5 câu "Tại sao".
 `.trim();
 
+/** The branches as the screens label them. Left undefined, the model names the right cause under another branch. */
+export const BRANCH_GUIDE = 'Man là con người và tổ chức (năng lực, phân công, bàn giao ca); Machine là bản thân thiết bị (chi tiết mòn, hỏng); '
+    + 'Method là quy trình, phiếu thao tác, kế hoạch bảo trì; Material là vật tư, hóa chất, nước cấp, phụ kiện; '
+    + 'Measurement là đo lường, hiệu chuẩn, cảnh báo và dữ liệu; Environment là môi trường và hạ tầng phòng máy (nhiệt, ẩm, điện, nước máy). '
+    + 'Xếp theo nguyên nhân sâu nhất mà bằng chứng còn đỡ được, không theo hiện tượng: chi tiết hỏng vì kế hoạch bảo trì thiếu mục kiểm tra thì xếp Method.';
+
 const STEP_RULES = `
 PHÂN BIỆT RÕ KHI VIẾT
 - Dữ kiện: điều đã ghi trong hồ sơ, có nguồn.
@@ -55,7 +61,7 @@ export const DEFAULT_DISCIPLINE_GUIDE: Readonly<Record<DisciplineCode, string>> 
 - Nói một câu vì sao mỗi vai trò cần cho sự cố này.
 Ví dụ (giả định): "Kỹ sư thiết bị (Unassigned): đọc nhật ký lỗi của tủ VD-01."`,
 
-    D2: `Mô tả sự cố từ cùng một bộ dữ kiện: một đoạn ngắn, rồi bảng 5W2H. Hai phần phải khớp nhau.
+    D2: `Mô tả sự cố từ cùng một bộ dữ kiện: một đoạn ngắn, rồi 5W2H, mỗi mục một gạch đầu dòng, không kẻ bảng. Hai phần phải khớp nhau.
 - Cái gì: hiện tượng, loại sự cố, mã lỗi nếu có. Ở đâu: khoa và mã thiết bị. Khi nào: đúng theo timeline, ghi nguồn. Ai: người hoặc vai trò đã báo, không có thì nói là chưa ghi. Bằng cách nào: được phát hiện từ tài liệu nào. Bao nhiêu: số mẫu hoặc công việc bị ảnh hưởng, chưa biết thì nói chưa biết.
 - Số đo lấy nguyên từ checks, kèm giới hạn đã ghi. outOfLimit = null nghĩa là chưa kết luận được.
 - Is / Is-Not do hệ thống tính từ lịch sử kiểm tra; chỉ diễn giải trong problem.isIsNotBasis, không tự chọn lại. Hệ thống báo không so sánh được thì để trống.
@@ -72,7 +78,7 @@ Ví dụ (giả định): "Đề xuất: treo nhãn tạm ngừng tủ VD-01 và
     D4: `Phân tích nguyên nhân gốc, chỉ đi xa đến đâu còn bằng chứng.
 - Nếu rootCause đã ghi: đi theo chuỗi fiveWhy đã ghi, dẫn bằng chứng từng bước, nói nhánh nào đã loại và vì sao.
 - Nếu chưa ghi: rootCause.statement bắt đầu bằng "Giả thuyết (chưa xác minh):" hoặc "Chưa đủ bằng chứng". Nêu bằng chứng ủng hộ, bằng chứng trái chiều và cách kiểm chứng.
-- rootCause.ishikawaBoard đủ 6 nhánh; nhánh chưa kiểm tra ghi "Chưa đánh giá". isRootCause chỉ bằng true ở nhánh mà hồ sơ đã đánh dấu.
+- rootCause.ishikawaBoard đủ 6 nhánh. ${BRANCH_GUIDE} Nhánh chưa kiểm tra ghi "Chưa đánh giá". isRootCause chỉ bằng true ở nhánh mà hồ sơ đã đánh dấu.
 - rootCause.fiveWhy: 0 đến 5 bước. Không có bằng chứng thì để mảng rỗng và ghi vào rootCause.evidenceGaps.
 - Nguyên nhân của tiền lệ chỉ là giả thuyết để kiểm tra: nêu mã sự cố và dữ kiện sẽ xác nhận hoặc bác bỏ.
 - Cuối cùng nêu kết quả kiểm tra độc lập: trùng, khác, hoặc chưa đủ để so.

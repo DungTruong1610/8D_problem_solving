@@ -208,7 +208,7 @@ export function RefereeTab({ report }: { report: Report }) {
                     {report.aiProvider === 'mock' && <Pill tone="warning">MOCK</Pill>}
                     {!assessed ? <Pill>{NOT_ASSESSED}</Pill>
                         : verdict?.agrees === true ? <Pill tone="success">Trùng với kết luận đã ghi</Pill>
-                            : verdict?.agrees === false ? <Pill tone="danger">Khác kết luận đã ghi ({label(ISHIKAWA, verdict.recordedCategory)})</Pill>
+                            : verdict?.agrees === false ? <Pill tone="warning">Xếp khác nhánh đã ghi ({label(ISHIKAWA, verdict.recordedCategory)}): so nội dung hai kết luận</Pill>
                                 : <Pill>Chưa có kết luận ghi sẵn để so sánh</Pill>}
                     <span className="text-muted-foreground">Độ tin cậy: {confidenceText(assessed ? finding.confidence : null)}</span>
                 </div>

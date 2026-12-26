@@ -232,7 +232,7 @@ export function evaluateStops(input: StopInput): Stop[] {
     if (contradiction) {
         add('unverified-facts', 'record-contradicts-evidence', 'D4', {
             reason: contradiction,
-            questionForHuman: 'Đối chiếu kết luận trên hồ sơ với số đo. Nguyên nhân nào đứng được?',
+            questionForHuman: 'Đối chiếu nội dung hai kết luận, không chỉ nhánh được xếp. Nguyên nhân nào đứng được với số đo và nhật ký?',
             requiredRole: 'Quality',
             facts: [contradiction],
         });
@@ -285,7 +285,7 @@ export function contradictingEvidence(ctx: any, input: Pick<StopInput, 'recorded
     const recorded = text(input.recordedRootCause);
     const independent = text(input.independentRootCause);
     if (recorded && independent && recorded.toLowerCase() !== independent.toLowerCase()) {
-        return `Hồ sơ ghi nguyên nhân "${recorded}", kiểm tra độc lập từ số đo cho "${independent}".`;
+        return `Hồ sơ xếp nguyên nhân vào nhánh "${recorded}", kiểm tra độc lập xếp vào "${independent}".`;
     }
     return null;
 }

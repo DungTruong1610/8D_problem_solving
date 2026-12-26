@@ -176,7 +176,7 @@ export function deriveFacts(context: CaseContext): ContextEnrichment {
 // mà kết quả KHÔNG THỂ có được bằng cách chép lại input.
 // ─────────────────────────────────────────────────────────────────────────────
 
-async function diagnoseIndependently(
+export async function diagnoseIndependently(
     context: CaseContext,
 ): Promise<{ analysis: IndependentAnalysis; tokens: number }> {
     let tokens = 0;

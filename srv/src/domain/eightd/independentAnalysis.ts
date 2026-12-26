@@ -9,7 +9,7 @@
 import { ISHIKAWA_CATEGORIES, type CaseContext, type IshikawaCategory } from './types';
 import { hasCausalEvidence, type BlindEvidence } from './blindEvidence';
 import { SECTION } from '../../core/ai/promptSections';
-import { SAFETY_RULES, renderEvidence } from './prompts';
+import { BRANCH_GUIDE, SAFETY_RULES, renderEvidence } from './prompts';
 
 export interface DerivedWhyStep {
     stepNo: number;
@@ -105,8 +105,8 @@ Bạn chỉ nhận bằng chứng thô: tài liệu nguồn, các quan sát về
 ${SAFETY_RULES}
 
 VIỆC CẦN LÀM
-1. Chọn tối đa một nhánh nguyên nhân khả dĩ nhất trong Man, Machine, Method, Material, Measurement, Environment. Nếu bằng chứng không đủ để chọn, đặt rootCauseCategory = null và nói rõ còn thiếu gì. Trả lời "chưa đủ bằng chứng" là câu trả lời đúng khi đúng là vậy.
-2. rootCauseStatement: một câu. Nếu có chọn nhánh, bắt đầu bằng "Giả thuyết (chưa xác minh):". Nếu không, bắt đầu bằng "Chưa đủ bằng chứng".
+1. Chọn tối đa một nhánh nguyên nhân khả dĩ nhất trong sáu nhánh. ${BRANCH_GUIDE} Nếu bằng chứng không đủ để chọn, đặt rootCauseCategory = null và nói rõ còn thiếu gì. Trả lời "chưa đủ bằng chứng" là câu trả lời đúng khi đúng là vậy.
+2. rootCauseStatement: một câu, nêu nguyên nhân sâu nhất còn có bằng chứng, không dừng ở bộ phận hỏng khi tài liệu cho biết vì sao nó hỏng mà không ai phát hiện. Nếu có chọn nhánh, bắt đầu bằng "Giả thuyết (chưa xác minh):". Nếu không, bắt đầu bằng "Chưa đủ bằng chứng".
 3. supportingEvidence: dữ kiện ủng hộ giả thuyết. contradictingEvidence: dữ kiện trái chiều. Mỗi mục trích một dữ kiện có thật trong đầu vào.
 4. derivedFiveWhy: chỉ đi tiếp khi bước sau còn có bằng chứng. 0 bước cũng được. Không kéo cho đủ 5.
 5. ruledOut: chỉ liệt kê nhánh mà bằng chứng thật sự loại trừ, kèm lý do cụ thể. Nhánh chưa được kiểm tra thì không đưa vào.

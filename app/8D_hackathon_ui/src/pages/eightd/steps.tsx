@@ -146,7 +146,7 @@ function StepPanel({ report, discipline, all, stops, evidence }: {
             <ReviewBar report={report} discipline={discipline} all={all} stops={stops} evidence={evidence} />
             <StopList reportID={report.ID} stops={stops.filter((s) => s.step === code)} />
             {discipline.dataBacked === false && (
-                <Notice tone="warning">Nội dung bước này do AI suy luận, chưa có dữ liệu nguồn. Cần người kiểm chứng trước khi dùng.</Notice>
+                <Notice tone="warning">Bước này còn thiếu dữ liệu nguồn hoặc dựa trên dữ liệu chưa được xác nhận. Cần người kiểm chứng trước khi dùng.</Notice>
             )}
             {(discipline.summary || discipline.content) && (
                 <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
