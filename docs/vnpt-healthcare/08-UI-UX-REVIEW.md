@@ -4,7 +4,7 @@ Người rà: chính tác nhân xây sản phẩm, bằng Playwright + Chrome tr
 
 ## Phạm vi đã kiểm
 
-Màn hình: đăng nhập, tổng quan, sự cố (danh sách, tạo, chi tiết), 8D (danh sách, tổng quan, dòng thời gian, D4, sự cố tương tự, điểm dừng, nhật ký), kho tri thức, thiết bị, cấu hình AI, hướng dẫn.
+Màn hình: đăng nhập, tổng quan, sự cố (danh sách, tạo, chi tiết), 8D (danh sách, tám bước, dòng thời gian, bằng chứng, sự cố tương tự, tổng quan; hộp điểm dừng, nhật ký, AI Referee, JSON gốc), thiết bị, kho hồ sơ đã đóng, cấu hình AI, tài khoản, người dùng, hướng dẫn, hướng dẫn nhanh.
 
 Khổ: 1920×1080, 1366×768, 1024×768, 768×1024, 390×844. Lần crawl cuối trước commit `b8defc0`: không lỗi console, không HTTP ≥ 400, không tràn ngang toàn trang. Bảng rộng cuộn trong khung riêng.
 
@@ -12,9 +12,9 @@ Khổ: 1920×1080, 1366×768, 1024×768, 768×1024, 390×844. Lần crawl cuối
 
 | Trước | Sau |
 |---|---|
-| `screenshots/before/` (bản sản xuất) | `screenshots/after/` (chụp ở `492e320`) |
+| `screenshots/before/` (bản sản xuất) | `screenshots/after/` (chụp lại 26/12 sau khi trả về giao diện gốc; `17`, `18`, `19` là ảnh lúc gọi mô hình và SmartReader thật nên giữ nguyên, còn màu của bản trước) |
 
-Sau `492e320` giao diện chỉ đổi: nhãn mẫu JSON, mã sự cố trong phần xem trước, câu giải thích ở hộp "Phân tích lại", ô kế hoạch bị khóa ở bước đã duyệt.
+Bản y tế đầu tiên dùng giao diện xanh viết mới. Ngày 26/12, theo yêu cầu của chủ dự án, giao diện trở về bố cục và màu đỏ/trắng của 8D Copilot gốc (`main`): thanh bên thu gọn được, danh sách 8D, thẻ bước, hộp thoại, hướng dẫn nhanh. Mọi tính năng y tế giữ nguyên; nhãn vẫn là tiếng Việt.
 
 ## Lỗi đã tìm và sửa khi đi thử
 
@@ -25,6 +25,8 @@ Sau `492e320` giao diện chỉ đổi: nhãn mẫu JSON, mã sự cố trong ph
 | Hồ sơ đã đóng vẫn báo thiếu dữ liệu đã bổ sung | Ẩn khoảng trống đã được lấp |
 | Bảng danh sách bị bóp, khó đọc | Độ rộng tối thiểu cột, cuộn trong khung |
 | Tab bị cắt ở 390px (B-08) | Tab cuộn |
+| Lưu một công việc rồi xóa việc khác ngay khi máy chậm làm mất việc vừa lưu | Nút khóa cho tới khi dữ liệu mới về |
+| Bấm lại "Ghi cách xử lý" trong lúc tải lại báo lỗi khó hiểu | Như trên |
 
 ## Chưa làm
 

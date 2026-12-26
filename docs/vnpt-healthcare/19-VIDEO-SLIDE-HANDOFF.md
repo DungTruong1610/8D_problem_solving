@@ -97,8 +97,8 @@ Dữ liệu mẫu, giả lập toàn bộ: 1 bệnh viện, 7 khoa/phòng, 24 th
 | Cổng duyệt | Bước trước chưa duyệt thì bước sau khóa; D5 và D6 song song | Thêm: D1 cần trưởng nhóm, D4 cần người chọn nguyên nhân, D6 cần kết quả hiệu quả, D8 chỉ lãnh đạo |
 | Tìm ca tương tự | Chấm điểm có giải thích, không đủ điểm thì nói "không có" | Tiêu chí mới (dưới bảng); **bỏ Knowledge Graph** |
 | VNPT | — | Mới: `srv/src/integrations/vnpt/` cho SmartReader và SmartVoice, nhãn LIVE / MOCK / UNAVAILABLE |
-| Giao diện | — | Viết lại, tiếng Việt: Đăng nhập, Tổng quan, Sự cố, Điều tra 8D, Kho tri thức, Thiết bị & bảo trì, Cấu hình AI, Hướng dẫn |
-| Đã bỏ | — | Màn Master Data, Workflow, Guided Tour, trang chấm thử `/verify` |
+| Giao diện | Bố cục, màu đỏ/trắng, danh sách 8D, thẻ bước, hướng dẫn nhanh | Tiếng Việt; mới: Đăng nhập, Tài khoản & khóa API, Người dùng, Dòng thời gian, Dữ liệu gốc (Sự cố, Thiết bị & bảo trì, Kho hồ sơ đã đóng) |
+| Đã bỏ | — | Danh mục sản xuất (vật tư, lô, trung tâm gia công), Workflow, trang chấm thử `/verify` |
 
 Tiêu chí tìm ca tương tự, từ "máy, mã lỗi, vật tư" sang: trùng mã lỗi 4 · triệu chứng chung từ khóa 3 · cùng loại thiết bị 2 · cùng model 2 · cùng loại sự cố 2 · cùng khoa 1 · gần nghĩa 5. Tổng 19, ngưỡng 6.
 
@@ -134,8 +134,9 @@ Số liệu ngành (36,3% sự cố thuộc nhóm thiết bị, 30,5% không đ�
 
 ## 7. Hình thức
 
-- Giao diện cũ màu đỏ `#b10e10`, nay xanh. Màu nhấn `#1463b8`, nền tối `#0f2742`, nền sáng `#f4f6f9`, cảnh báo và mâu thuẫn `#b42318`.
-- Khung và số khoanh trong video dùng `#1463b8`; chỉ dùng đỏ cho chỗ mâu thuẫn hoặc bị chặn.
+- Giao diện giữ như bản 8D cũ: đỏ `#b10e10` trên nền trắng và xám nhạt, logo cũ. Cảnh cũ và cảnh mới ghép cạnh nhau được.
+- Khung và số khoanh trong video nên dùng xanh `#0064d9` để không lẫn với màu đỏ của giao diện.
+- Ba ảnh `17-live-model-referee.png`, `18-live-model-d4.png`, `19-vnpt-smartreader-live.png` chụp lúc gọi dịch vụ thật nên còn màu xanh của bản trước; nội dung vẫn đúng.
 - Quay ở 1920×1080. Ảnh có sẵn đa số 1366×768, đủ cho slide nhưng nên quay lại cho video.
 
 ## 8. Video: đề xuất 3 phút
@@ -151,16 +152,16 @@ Cuộc thi không bắt buộc video, nên độ dài là đề xuất. Lời đ
 | 1:15–1:30 | `engineer` giải quyết mâu thuẫn, hiện 42 phút | "Kỹ sư xác nhận 08:05 là lúc máy ngừng, 08:15 là lúc báo, và ghi căn cứ. Khi đó hệ thống mới tính: 42 phút." |
 | 1:30–1:50 | D1–D8, mở D4 | "AI soạn nháp tám bước. Nguyên nhân gốc phải do người đánh dấu." |
 | 1:50–2:05 | AI Referee | "Một lượt AI thứ hai phân tích lại mà không thấy kết luận có sẵn, và nêu còn thiếu bằng chứng gì." |
-| 2:05–2:20 | Sự cố tương tự, 14/19 | "Ca cũ được gợi ý kèm lý do giống từng điểm." |
+| 2:05–2:20 | Sự cố tương tự, 11/19 | "Ca cũ được gợi ý kèm lý do giống từng điểm." |
 | 2:20–2:40 | INC-2026-0003, Điểm dừng | "Thiết bị mới, không có ca tương tự, không có số đo. Hệ thống dừng và hỏi người." |
-| 2:40–2:50 | INC-2026-0001 đã đóng, Kho tri thức | "Lãnh đạo duyệt bước cuối. Hồ sơ thành kinh nghiệm cho lần sau." |
+| 2:40–2:50 | INC-2026-0001 đã đóng, Dữ liệu gốc → Kho hồ sơ đã đóng | "Lãnh đạo duyệt bước cuối. Hồ sơ thành kinh nghiệm cho lần sau." |
 | 2:50–3:00 | Tên sản phẩm; dòng "Dữ liệu trong video là giả lập" | "AI đề xuất. Người quyết định. Mỗi dữ kiện đều có nguồn." |
 
 Lưu ý khi quay:
 - Phải nói hoặc ghi chữ rằng dữ liệu là giả lập, và nếu tua nhanh lúc chờ AI thì ghi "đã tua nhanh".
 - Chạy không có khóa thì AI ở chế độ MOCK và **không suy luận nguyên nhân**. Cảnh AI Referee nên dùng ảnh `17-live-model-referee.png` (GPT-6.1 Terra, chạy thật), ghi rõ tên mô hình. Ảnh này thuộc ca INC-2026-0001, không phải ca 0002 đang kể, nên ghi mã ca dưới ảnh.
 - Cảnh SmartReader LIVE cần khóa của chủ dự án, hết hạn 14:15 ngày 27/12/2026. Không có thì dùng ảnh `19-vnpt-smartreader-live.png`.
-- Đừng phóng to giờ trong tab Nhật ký: hồ sơ mẫu được duyệt cách nhau vài phút, trong khi ghi chú nói "theo dõi 4 tuần".
+- Đừng phóng to giờ trong hộp Nhật ký: hồ sơ mẫu được duyệt cách nhau vài phút, trong khi ghi chú nói "theo dõi 4 tuần".
 
 Cảnh cũ dùng lại được ý, chỉ quay lại màn hình: danh sách 8D, tạo hồ sơ từ sự cố, kho ca đã đóng, điểm dừng, nhật ký, tám bước, D4, AI Referee, bằng chứng, "không có tiền lệ thì nói không có". Bỏ hẳn cảnh Knowledge Graph và cảnh so lô đạt với lô lỗi.
 
@@ -205,7 +206,7 @@ Lấy từ nhánh `claude/8d-healthcare-vnpt` của https://github.com/DungTruon
 
 | Cần ảnh gì | Tệp trong `screenshots/after/` |
 |---|---|
-| Mâu thuẫn, rồi 42 phút | `demo-b-conflict.png`, `demo-b-resolved.png` |
+| Mâu thuẫn, rồi 42 phút; ca tương tự của ca này | `demo-b-conflict.png`, `demo-b-resolved.png`, `demo-b-similar.png` |
 | SmartReader LIVE | `19-vnpt-smartreader-live.png` |
 | D4 | `08-8d-d4-1920x1080.png`; bản cũ: `screenshots/before/09-d4-1366x768.png` |
 | AI Referee, mô hình thật | `17-live-model-referee.png` |

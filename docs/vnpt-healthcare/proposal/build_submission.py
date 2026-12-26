@@ -32,9 +32,9 @@ from content import INTERVIEWS, MATRIX, SOURCES, T, TEAM
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHOTS = os.path.join(HERE, '..', 'screenshots', 'after')
 # (file, crop box): each box keeps only the part being discussed so the text stays readable.
-SHOT_CONFLICT = ('demo-b-conflict.png', (248, 232, 1358, 712))
-SHOT_GATE = ('15-demo-c-stops-1366x768.png', (258, 208, 1045, 678))
-SHOT_SIMILAR = ('09-8d-similar-1366x768.png', (258, 176, 1045, 646))
+SHOT_CONFLICT = ('demo-b-conflict.png', (308, 183, 1346, 636))
+SHOT_GATE = ('15-demo-c-stops-1366x768.png', (236, 172, 1131, 677))
+SHOT_SIMILAR = ('demo-b-similar.png', (308, 0, 1110, 470))
 SHOT_READER = ('19-vnpt-smartreader-live.png', (528, 401, 2311, 1400))
 SHOT_LIVE = ('17-live-model-referee.png', (0, 0, 1094, 496))
 

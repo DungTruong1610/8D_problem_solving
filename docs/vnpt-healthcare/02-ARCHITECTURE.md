@@ -18,7 +18,7 @@ Khóa AI và VNPT chỉ nằm ở máy chủ. Trình duyệt chỉ nói chuyện
 
 | Thư mục | Việc |
 |---|---|
-| `app/8D_hackathon_ui/src` | Đăng nhập, tổng quan, sự cố, nhập liệu (tay, JSON, OCR, giọng nói), 8D, kho tri thức, thiết bị, cấu hình AI, hướng dẫn |
+| `app/8D_hackathon_ui/src` | Đăng nhập, tổng quan, sự cố, nhập liệu (tay, JSON, OCR, giọng nói), 8D, dữ liệu gốc (sự cố, thiết bị, kho hồ sơ đã đóng), cấu hình AI, hướng dẫn và hướng dẫn nhanh |
 | `srv/src/services` | Handler OData: `eightDService`, `healthcareHandlers`, `aiAdminService`, `identityService` |
 | `srv/src/domain/healthcare` | Sự cố (server cấp số, khóa sau khi có 8D), dòng thời gian, bảng điều khiển, trích trường từ văn bản |
 | `srv/src/domain/eightd` | Pipeline 8D, truy hồi tiền lệ, điểm dừng, duyệt, nhật ký, chặn ghi (`clientWrite.ts`), bảo trì |

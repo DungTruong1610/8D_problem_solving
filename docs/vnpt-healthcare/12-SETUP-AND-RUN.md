@@ -36,7 +36,7 @@ CSDL có từ trước khi có tài khoản: không cần tạo lại, máy ch�
 | `APP_ENCRYPTION_KEY` | Ít nhất 32 ký tự. Thiếu thì không ai gắn được khóa API. Đổi thì mọi người phải gắn lại |
 | `GOOGLE_CLIENT_ID` | Bật nút Google. Trống thì nút không hiện |
 
-Tạo Google Client ID: vào https://console.cloud.google.com/apis/credentials → **Create credentials** → **OAuth client ID** → **Web application** → thêm `http://localhost:5554` và `http://localhost` (và địa chỉ thật của giao diện nếu đã triển khai) vào **Authorized JavaScript origins**. Không cần client secret.
+Tạo Google Client ID: vào https://console.cloud.google.com/apis/credentials → **Create credentials** → **OAuth client ID** → **Web application** → thêm `http://localhost:5554` và `http://localhost` (và địa chỉ thật của giao diện nếu đã triển khai) vào **Authorized JavaScript origins**. Không cần client secret. Màn hình đồng ý còn ở trạng thái **Testing** thì chỉ các Gmail khai trong **Test users** đăng nhập được; bấm **Publish app** để mở cho mọi người. Dán Client ID vào `GOOGLE_CLIENT_ID` rồi khởi động lại máy chủ. Gmail nằm trong `ADMIN_EMAILS` là quản trị; Gmail khác là người dùng thường và tự gắn khóa.
 
 ## Cài mới từ git
 
@@ -52,6 +52,16 @@ Copy-Item .env.example .env
 ## Chế độ AI
 
 Khóa trong `.env` chỉ dành cho tài khoản quản trị: `DEEPSEEK_API_KEY`, `GEMINI_API_KEY`, `LOCAL_LLM_URL`, hoặc `<TÊN>_API_KEY` và `<TÊN>_MODEL` của nhà cung cấp khác (`OPENAI`, `ANTHROPIC`, `FPT`, `GROQ`…). Có nhiều khóa thì chọn bằng `AI_PROVIDER`. `MOCK_LLM=true` ép mọi người dùng mock. VNPT xem 05.
+
+Ví dụ dùng GPT-6.1 Terra của OpenAI:
+
+```
+OPENAI_API_KEY=<khóa>
+OPENAI_MODEL=gpt-6.1-terra
+AI_PROVIDER=openai
+```
+
+Không đặt `OPENAI_BASE_URL` (biến đó dành cho mô hình chạy tại chỗ). Khởi động lại máy chủ; trang **Tài khoản & khóa API** của quản trị phải hiện "OpenAI (GPT)" và `gpt-6.1-terra`.
 
 Người dùng khác gắn khóa của họ ở trang **Tài khoản & khóa API**: 14 nhà cung cấp có sẵn, thêm mục "Khác" cho mọi dịch vụ tương thích OpenAI.
 

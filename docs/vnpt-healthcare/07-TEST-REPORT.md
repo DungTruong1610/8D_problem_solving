@@ -9,6 +9,7 @@
 | E2E qua API (DB mới) | 127 pass, 0 fail | `evidence/e2e.txt` |
 | E2E tài khoản và AI (hai dịch vụ AI giả, CSDL cũ chưa có bảng tài khoản) | 35 pass, 0 fail | `evidence/e2e-accounts.txt` |
 | Tài khoản trên Chrome, bản build production, bản sao CSDL thật | Đạt ở bốn khổ màn hình; tìm và sửa bốn lỗi giao diện | `evidence/browser-accounts.txt` |
+| Giao diện gốc trên Chrome (26/12, bản build production, bản sao CSDL): mọi màn hình ở 1920, 1366, 768, 390; hai hồ sơ từ tạo tới đóng qua ba vai trò; tài khoản; đăng nhập Google bằng khóa ký thử | Đạt; tìm và sửa hai lỗi khi bấm nhanh lúc máy chậm (08) | Kịch bản ngoài repo |
 | Dữ liệu | PASS | `evidence/dataset-check.txt` |
 | Build backend, build UI | Đạt | `evidence/build-*.txt` |
 | Mô hình thật (GPT-6.1 Terra) | Đo riêng: 13/14 chỉ số đạt ngưỡng, giọng nói chưa đo | `17-LIVE-AI-EVALUATION.md` |
@@ -34,7 +35,7 @@ Khởi động lại backend giữ nguyên dữ liệu; 5 khổ màn hình; nh�
 - VNPT SmartVoice (dịch vụ trả 423). SmartReader và mô hình thật mới đo trên dữ liệu giả lập (05, 17).
 - `npm run lint`: không chạy được vì `eslint` không nằm trong gói cài đặt.
 - Tải đồng thời, hiệu năng, phục hồi sau mất điện giữa giao dịch.
-- Kiểm thử xâm nhập. Đăng nhập Google mới có unit test với khóa RSA tự tạo và nút Google hiện đúng; chưa đăng nhập bằng Client ID thật.
+- Kiểm thử xâm nhập. Đăng nhập Google đã chạy trọn luồng trên Chrome bằng khóa ký thử (15 phép kiểm: đúng quyền quản trị; từ chối token giả, hết hạn, của trang khác, email chưa xác minh); chưa đăng nhập bằng Client ID thật.
 - AI Referee sau khi sửa prompt và cơ chế chờ khi quá tải: chưa chạy với mô hình thật (17).
 - Trợ năng bằng công cụ; trình duyệt ngoài Chrome.
 - Cài từ bản clone sạch; PostgreSQL; triển khai.

@@ -12,7 +12,7 @@
 
 - VNPT SmartVoice: mọi lượt gọi trả 423 (vượt mức xử lý cho phép), chưa rõ nguyên nhân. SmartReader đã gọi thật với chữ in, chưa thử chữ viết tay. SmartBot: chưa tích hợp.
 - Chất lượng AI trên hồ sơ thật và với mô hình trong nước; embedding. Đo trên dữ liệu giả lập đạt 13/14 ngưỡng (`17-LIVE-AI-EVALUATION.md`), nhưng đáp án do phía nhóm viết. Giọng nói chưa đo.
-- Đăng nhập Google với Client ID thật (mới có unit test và nút hiện đúng).
+- Đăng nhập Google với Client ID thật (đã chạy trọn luồng trên Chrome bằng khóa ký thử).
 - Khóa thật của từng nhà cung cấp trong danh sách: luồng gọi mới thử với dịch vụ giả; chỉ OpenAI đã từng chạy thật.
 - PostgreSQL, SAP BTP, triển khai bất kỳ.
 - Cài từ bản clone sạch.
