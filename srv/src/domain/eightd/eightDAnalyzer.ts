@@ -605,6 +605,10 @@ async function generateReportProgressive(
             }
         }
 
+        // Models often split citations between the step and its form field; keep both before the form wins.
+        if (Array.isArray(discipline.sources) && Array.isArray(discipline.data?.sources)) {
+            discipline.data.sources = [...new Set([...discipline.sources, ...discipline.data.sources].map(String))];
+        }
         syncLegacyFields(discipline);
 
         // Run postProcess for this discipline

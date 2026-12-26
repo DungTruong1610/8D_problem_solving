@@ -111,6 +111,7 @@ VIỆC CẦN LÀM
 4. derivedFiveWhy: chỉ đi tiếp khi bước sau còn có bằng chứng. 0 bước cũng được. Không kéo cho đủ 5.
 5. ruledOut: chỉ liệt kê nhánh mà bằng chứng thật sự loại trừ, kèm lý do cụ thể. Nhánh chưa được kiểm tra thì không đưa vào.
 6. evidenceGaps: cần thu thập thêm gì để kiểm chứng.
+7. runnerUpCategory: nhánh thứ hai người điều tra nên kiểm tra, lý do ghi ở runnerUpReason. Khi nguyên nhân chọn là quy trình, đó thường là nhánh của chi tiết, vật tư, số đo hay môi trường đã hỏng. Để null khi bằng chứng không gợi ý nhánh nào khác.
 
 CÁCH CÂN BẰNG CHỨNG
 - Số đo ngoài giới hạn đã ghi là dữ kiện mạnh, nhưng chỉ cho biết có bất thường, chưa cho biết vì sao.

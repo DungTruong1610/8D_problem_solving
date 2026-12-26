@@ -53,6 +53,7 @@ describe('buildBlindEvidence - cắt đúng thứ cần cắt', () => {
 
     it('lời hệ thống nói rõ tài liệu là dữ liệu không tin cậy', () => {
         expect(INDEPENDENT_SYSTEM_PROMPT).toContain('DỮ LIỆU KHÔNG TIN CẬY');
+        expect(INDEPENDENT_SYSTEM_PROMPT).toContain('runnerUpCategory: nhánh thứ hai');
     });
 
     it('chữ trong tài liệu không tự đóng được khung của nó', () => {

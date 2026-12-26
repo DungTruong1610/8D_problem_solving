@@ -52,6 +52,25 @@ describe('lời hệ thống của một bước', () => {
     });
 });
 
+describe('phạm vi trích dẫn của bước', () => {
+    const constraintsOf = (code: string) => DEFAULT_STEP_PROMPTS.find((p) => p.stepCode === code)!.constraintsJson;
+
+    it('nói bằng lời các nhóm nguồn mà luật đã cấu hình cho phép', () => {
+        expect(buildSingleStepSystemPrompt('D8', undefined, constraintsOf('D8')))
+            .toContain('chỉ gồm đường dẫn bắt đầu bằng: lessonsLearned, actions, team, gaps, timeline.');
+        expect(buildSingleStepSystemPrompt('D7', undefined, constraintsOf('D7'))).toContain('bắt đầu bằng: actions.preventive, risk,');
+    });
+
+    it.each([
+        ['không có luật', undefined],
+        ['luật đang tắt', JSON.stringify({ rules: [{ type: 'sourcePattern', enabled: false, pattern: '^(team)' }] })],
+        ['mẫu quản trị tự viết', JSON.stringify({ rules: [{ type: 'sourcePattern', enabled: true, pattern: '^team(\\.|#)' }] })],
+        ['JSON hỏng', '{'],
+    ])('%s thì không tự diễn giải', (_, constraint) => {
+        expect(buildSingleStepSystemPrompt('D8', undefined, constraint)).not.toContain('chỉ gồm đường dẫn bắt đầu bằng');
+    });
+});
+
 describe('seed prompt', () => {
     it('đủ 8 bước, trỏ về hằng số trong prompts.ts', () => {
         expect(DEFAULT_STEP_PROMPTS.map((p) => p.stepCode)).toEqual([...DISCIPLINE_CODES]);

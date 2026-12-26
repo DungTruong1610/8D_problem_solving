@@ -236,6 +236,17 @@ function renderPrecedents(precedents: PromptPrecedent[], code: DisciplineCode, r
 // One discipline per call
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Says the configured source rule in words: models follow a sentence better than a pattern inside JSON. */
+function citationScope(constraint?: string): string[] {
+    const rules = parseConfig<{ rules?: { type?: string; enabled?: boolean; pattern?: string }[] }>(constraint)?.rules ?? [];
+    return rules.flatMap((rule) => {
+        const groups = rule.type === 'sourcePattern' && rule.enabled !== false && /^\^\(([^()]+)\)$/.exec(rule.pattern ?? '');
+        return groups
+            ? [`sources của bước này chỉ gồm đường dẫn bắt đầu bằng: ${groups[1].replace(/\\/g, '').split('|').join(', ')}. Dữ kiện khác vẫn dùng để viết, nhưng không đưa vào sources.`]
+            : [];
+    });
+}
+
 export function buildSingleStepSystemPrompt(code: DisciplineCode, overrideGuide?: string, constraint?: string): string {
     return [
         '## LƯỢT GỌI NÀY',
@@ -251,7 +262,7 @@ export function buildSingleStepSystemPrompt(code: DisciplineCode, overrideGuide?
         overrideGuide?.trim() || DEFAULT_DISCIPLINE_GUIDE[code],
         '',
         'Nếu hướng dẫn bước mâu thuẫn với QUY TẮC BẮT BUỘC thì theo QUY TẮC BẮT BUỘC.',
-        ...(constraint?.trim() ? ['', `Ràng buộc cấu hình của ${code}:`, constraint.trim()] : []),
+        ...(constraint?.trim() ? ['', `Ràng buộc cấu hình của ${code}:`, constraint.trim(), ...citationScope(constraint)] : []),
         'Chỉ trả JSON đúng schema.',
     ].join('\n');
 }

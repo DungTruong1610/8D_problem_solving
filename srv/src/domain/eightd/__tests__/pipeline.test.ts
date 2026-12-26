@@ -128,6 +128,16 @@ describe('mock - nội dung theo hồ sơ', () => {
         expect((outcome.independent as { finding: { rootCauseCategory: unknown } }).finding.rootCauseCategory).toBeNull();
     });
 
+    it('mô hình chia nguồn vào hai danh sách thì giữ cả hai', async () => {
+        useModel((answer) => {
+            const d = answer.disciplines?.[0] ?? answer;
+            if (d.code !== 'D4') return;
+            d.sources = ['checks#1'];
+            d.data.sources = ['timeline.downtimeMinutes'];
+        });
+        expect(step(await run(openIncident()), 'D4').sources).toEqual(expect.arrayContaining(['checks#1', 'timeline.downtimeMinutes']));
+    });
+
     it('lời gọi kiểm tra độc lập không mang nguyên nhân hay hành động đã ghi', async () => {
         const incident = investigatedIncident();
         await run(incident);
