@@ -30,6 +30,22 @@
 
 Khoảng hợp lý 70–80, vẫn do chính người viết chấm. Đạt 70 chưa chắc vào Top 20 nếu nhiều đội vượt ngưỡng. Kế hoạch vòng 2 ở `15-ROUND2-PLAN.md`.
 
+### Sau bản hồ sơ thứ hai (26/12, `proposal/content.py` + `build_submission.py`)
+
+Thêm: bảng đối chiếu tiêu chí, quy định và nghiên cứu có nguồn, sơ đồ trước/sau, kiến trúc AI và hệ thống, quy trình và rào chắn, một ca mẫu, kế hoạch đánh giá có ngưỡng, TAM/SAM/SOM, mô hình kinh doanh, ma trận rủi ro, khai báo giấy phép.
+
+| Tiêu chí (tối đa) | Tự chấm | Cần gì để lên cao hơn |
+|---|---:|---|
+| Phù hợp đề bài (20) | 16 | Phỏng vấn người dùng thật (`16-INTERVIEW-GUIDE.md`) |
+| Giá trị, tiềm năng (15) | 11 | Số đo thời gian tiết kiệm; giá được người mua xác nhận |
+| Đổi mới (15) | 12 | Dùng thử giải pháp đối chiếu thay vì chỉ đọc trang công khai |
+| Phương pháp AI (25) | 19 | Số đo với mô hình thật |
+| Thiết kế, kiến trúc (15) | 13 | Gói triển khai chạy được |
+| Khả thi, rủi ro (10) | 8 | Gọi được API thật |
+| **Tổng (100)** | **79** | |
+
+Khoảng hợp lý 72–85. **Chưa đạt mục tiêu 90–95**: phần còn thiếu là bằng chứng từ bên ngoài (người dùng, mô hình thật), viết thêm không bù được.
+
 ## Vòng 2
 
 | Tiêu chí (tối đa) | Trước | Sau | Bằng chứng | Điểm yếu | Cách nâng |

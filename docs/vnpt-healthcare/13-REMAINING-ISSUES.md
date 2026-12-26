@@ -4,7 +4,7 @@
 
 | # | Vấn đề | Ai xử lý |
 |---|---|---|
-| R-01 | Sáu gói `@cnma/*` là mã đóng của Conarum (`UNLICENSED`). Thể lệ cần văn bản cho phép. | Chủ dự án |
+| R-01 | Đã xử lý (26/12): sáu gói `@cnma/*` là mã đóng của Conarum (`UNLICENSED`); chủ dự án cho biết đã có văn bản cho phép, hồ sơ ghi như vậy (mục 6.4). Giữ sẵn văn bản để trình khi BTC hỏi. | Chủ dự án |
 | R-02 | Proposal chưa có tên đội, thành viên. Chưa đăng ký, chưa nộp. | Chủ dự án |
 | R-03 | Xác thực là `mocked` với mật khẩu `demo`; `render.yaml` cũng vậy. **Không đưa lên địa chỉ công khai.** | Trước khi triển khai |
 

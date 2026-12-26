@@ -17,6 +17,7 @@ Lập ngày 26/12/2026. Nguồn thể lệ: https://vnptai.io/sovereign-intellig
 1. Đăng ký đội bằng form trên trang cuộc thi (Track 1). Sau khi BTC xác nhận thì không đổi được thành viên.
 2. Điền tên đội: sửa `proposal/team.json` rồi chạy `python build_submission.py`, hoặc sửa thẳng trong docx và pptx rồi nén lại.
 3. Nộp `proposal/8D-Healthcare-Copilot_Round1.zip` trên Portal. Không có tài khoản thì gọi 088 956 1166 hoặc gửi vnptai@vnpt.vn.
+4. Nếu kịp trước khi nộp: hỏi một người theo `16-INTERVIEW-GUIDE.md`, ghi vào `proposal/interviews.json` rồi build lại.
 
 ## Vòng 2: tiêu chí và khoảng cách
 
@@ -32,11 +33,11 @@ Lập ngày 26/12/2026. Nguồn thể lệ: https://vnptai.io/sovereign-intellig
 
 | # | Việc | Ai | Ước lượng | Xong khi |
 |---|---|---|---|---|
-| 1 | Quyết định về thư viện đóng `@cnma`: có văn bản của Conarum, hoặc thay thế (khoảng 25 tệp giao diện; identity, value help, lớp gọi LLM ở server). Thể lệ cấm dùng thành phần bên thứ ba không được phép | Chủ dự án quyết, agent thay | 1 ngày nếu thay | Build và test đạt, không còn `@cnma`, hoặc có văn bản |
+| 1 | Thư viện đóng `@cnma`: **đã quyết 26/12**, giữ lại vì chủ dự án đã có văn bản cho phép của Conarum. Không thay | Chủ dự án | — | Văn bản sẵn để trình khi BTC hỏi |
 | 2 | Gói triển khai: Docker, PostgreSQL, bỏ đăng nhập `mocked`/mật khẩu `demo` | Agent | 1 ngày | Cài từ bản clone sạch bằng một lệnh |
-| 3 | Bộ đánh giá: 40 ca, script tính chỉ số ở mục 4.4 của proposal | Agent viết script; **người khác viết đáp án** | 0,5 ngày + công người | Chạy một lệnh ra bảng số |
+| 3 | Bộ đánh giá: 40 ca, script tính chỉ số ở mục 4.6 của proposal | Agent viết script; **người khác viết đáp án** | 0,5 ngày + công người | Chạy một lệnh ra bảng số |
 | 4 | Script thử nhanh SmartReader, SmartVoice, mô hình ngôn ngữ; xin BTC tài liệu SmartBot | Agent | 2 giờ | Dán khóa là biết API nào chạy |
-| 5 | Phỏng vấn 3–5 người; xin một thư quan tâm | Chủ dự án | Theo lịch người được hỏi | Có ghi chép, không ghi tên bệnh nhân |
+| 5 | Phỏng vấn 3–5 người theo `16-INTERVIEW-GUIDE.md`; xin một thư quan tâm | Chủ dự án | Theo lịch người được hỏi | Có ghi chép, không ghi tên bệnh nhân |
 | 6 | Giá giả định và chi phí mỗi ca | Cùng làm | 2 giờ | Một slide có công thức và giả định |
 
 ## 29/12 – 02/01
