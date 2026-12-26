@@ -30,10 +30,13 @@ QUY TẮC BẮT BUỘC (không hướng dẫn nào khác được ghi đè)
 `.trim();
 
 /** The branches as the screens label them. Left undefined, the model names the right cause under another branch. */
-export const BRANCH_GUIDE = 'Man là con người và tổ chức (năng lực, phân công, bàn giao ca); Machine là bản thân thiết bị (chi tiết mòn, hỏng); '
-    + 'Method là quy trình, phiếu thao tác, kế hoạch bảo trì; Material là vật tư, hóa chất, nước cấp, phụ kiện; '
-    + 'Measurement là đo lường, hiệu chuẩn, cảnh báo và dữ liệu; Environment là môi trường và hạ tầng phòng máy (nhiệt, ẩm, điện, nước máy). '
-    + 'Xếp theo nguyên nhân sâu nhất mà bằng chứng còn đỡ được, không theo hiện tượng: chi tiết hỏng vì kế hoạch bảo trì thiếu mục kiểm tra thì xếp Method.';
+export const BRANCH_GUIDE = 'Man là con người và tổ chức (năng lực, đào tạo, phân công, bàn giao ca); Machine là chi tiết của thiết bị tự mòn, hỏng; '
+    + 'Method là cách vận hành và bảo trì chính thiết bị đó (bước thao tác, kế hoạch bảo trì, thay đổi cài đặt, phần mềm); '
+    + 'Material là vật tư, hóa chất, nước cấp, phụ kiện, kể cả khâu nhận, bảo quản, nhận diện, dự trữ chúng; '
+    + 'Measurement là đo lường, hiệu chuẩn, ngưỡng, cảnh báo, đồng hồ và biểu mẫu ghi số đo; Environment là môi trường và hạ tầng phòng máy (nhiệt, ẩm, điện, nước máy, rung, bụi, chỗ đặt). '
+    + 'Xếp theo THỨ bị thiếu kiểm soát, không theo việc thiếu quy trình: nguyên nhân nào đi tới cùng cũng có một quy định còn thiếu, nên hãy hỏi quy định đó quản cái gì. '
+    + 'Thiếu quy định bảo quản hóa chất là Material; thiếu lịch hiệu chuẩn là Measurement; không ai được giao việc là Man; thiếu kiểm soát nhiệt ẩm của phòng là Environment; '
+    + 'chỉ khi thiếu ở thao tác, bảo trì hoặc cài đặt của chính thiết bị mới là Method; bảo trì đủ mà chi tiết vẫn hỏng là Machine.';
 
 const STEP_RULES = `
 PHÂN BIỆT RÕ KHI VIẾT

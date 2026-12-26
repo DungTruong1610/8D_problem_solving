@@ -109,3 +109,12 @@ Ghi lúc 13:10 ngày 26/12/2026, cùng commit với phần sửa prompt và trư
 | Đúng trường đọc từ ảnh phiếu (mã thiết bị, mã lỗi, giờ) | ≥ 90% | giữ nguyên | 30 ảnh phiếu giả lập; GPT-6.1 Terra đọc ảnh thay SmartReader, bộ tách trường là mã của sản phẩm |
 
 Không đo lại thời gian: lượt này gửi qua Batch API nên không có độ trễ thật. Chưa đo được giọng nói: cần khóa SmartVoice.
+
+### Đo lại nhánh 6M sau khi sửa quy tắc xếp nhánh, ghi trước khi chạy
+
+Lượt hai trên 34 ca (102 câu trả lời): nhánh thứ nhất trùng 51/102 (50%, **không đạt** 70%), một trong hai nhánh trùng 89/102 (87%, đạt 85%). Lý do trượt nằm ở hướng dẫn của ta: câu "xếp theo nguyên nhân sâu nhất … thì xếp Method" thêm ở `0d22f99` làm AI xếp Method trong 90 trên 102 câu, vì nguyên nhân nào đi tới cùng cũng có một quy định còn thiếu. Nhãn như vậy không còn giúp gì cho người đọc. Kho ca (có trước, commit `fc2fc2c`) xếp theo thứ bị thiếu kiểm soát.
+
+Sửa: quy tắc xếp nhánh hỏi "quy định còn thiếu quản cái gì". Đo lại bằng hai bộ, mỗi ca 3 lần, ngưỡng giữ nguyên 70% / 85% / 80% / 5%:
+
+- 34 ca cũ: không độc lập, vì quy tắc được sửa sau khi đọc các ca này.
+- **24 ca mới** (`scripts/holdout-cases.py`), mỗi nhánh 4 ca, đáp án chốt trong cùng commit này, chưa mô hình nào từng thấy. Đây là con số để báo cáo. Giới hạn: vẫn do phía nhóm viết, có AI hỗ trợ.

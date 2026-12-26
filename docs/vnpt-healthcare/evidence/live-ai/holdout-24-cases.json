@@ -1,0 +1,2336 @@
+[
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0001",
+  "symptomShortText": "Máy khí máu BG01 không đạt nội kiểm sau khi đổi ca",
+  "description": "Nội kiểm pO2 lệch ở cả hai mức sau khi thay bộ cảm biến.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-01",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "ICU",
+   "name": "Khoa Hồi sức"
+  },
+  "equipment": {
+   "equipmentId": "ICU-BG01",
+   "name": "Máy khí máu BG01",
+   "equipmentClass": "blood-gas-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hồi sức"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 10,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố ICU-BG01",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 01/10/2025\nThiết bị: Máy khí máu BG01 (ICU-BG01)\nKhoa: Khoa Hồi sức\nMô tả: Máy khí máu BG01 không đạt nội kiểm sau khi đổi ca. Nội kiểm pO2 lệch ở cả hai mức sau khi thay bộ cảm biến."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị ICU-BG01",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị ICU-BG01 ngày 01/10/2025\n06:40 Thay bộ cảm biến, người dùng DD-07\n06:52 Bỏ qua bước xả bọt khí\n07:05 Nội kiểm pO2 không đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Người dùng DD-07 chuyển từ khoa khác về tuần trước. Danh sách người được vận hành máy lập từ năm ngoái, không cập nhật khi luân chuyển.\nHướng dẫn thay cảm biến treo tại máy có ghi bước xả bọt khí."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "ICU-BG01",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Lệch pO2 mức 1",
+    "reading": "14",
+    "lowerLimit": -8,
+    "upperLimit": 8,
+    "uom": "mmHg",
+    "equipmentId": "ICU-BG01",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Man",
+    "description": "Giao thao tác thay cảm biến cho người chưa được đào tạo trên máy vì danh sách người vận hành không được cập nhật khi luân chuyển",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0002",
+  "symptomShortText": "Tủ âm sâu FZ02 báo nhiệt độ cao suốt đêm mà không ai xử lý",
+  "description": "Sáng vào ca thấy tủ đang kêu, nhiệt độ −52 °C.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-02",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "MIC",
+   "name": "Khoa Vi sinh"
+  },
+  "equipment": {
+   "equipmentId": "MIC-FZ02",
+   "name": "Tủ âm sâu FZ02",
+   "equipmentClass": "freezer",
+   "model": "(giả lập)",
+   "location": "Khoa Vi sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": "T-HIG-02",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 11,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố MIC-FZ02",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 02/10/2025\nThiết bị: Tủ âm sâu FZ02 (MIC-FZ02)\nKhoa: Khoa Vi sinh\nMô tả: Tủ âm sâu FZ02 báo nhiệt độ cao suốt đêm mà không ai xử lý. Sáng vào ca thấy tủ đang kêu, nhiệt độ −52 °C."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị MIC-FZ02",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị MIC-FZ02 ngày 02/10/2025\n01:12 T-HIG-02 nhiệt độ −60 °C, chuông và tin nhắn đã gửi\n01:42 Nhắc lại lần 1, chưa ai xác nhận\n06:30 Xác nhận cảnh báo"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Cửa tủ đóng chưa sát, đóng lại thì nhiệt độ giảm.\nTin nhắn đã tới điện thoại chung của khoa. Lịch trực đêm không ghi ai giữ điện thoại; hai kỹ thuật viên trực đều nghĩ người kia giữ."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "MIC-FZ02",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Nhiệt độ trong tủ",
+    "reading": "-52",
+    "lowerLimit": -86,
+    "upperLimit": -65,
+    "uom": "°C",
+    "equipmentId": "MIC-FZ02",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Man",
+    "description": "Lịch trực đêm không phân công người nhận và xử lý cảnh báo của tủ",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0003",
+  "symptomShortText": "Máy nhuộm lam ST01 cho lam nhạt màu ở mẻ đầu ca chiều",
+  "description": "Lam đối chứng nhạt màu, phải nhuộm lại 22 lam.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-03",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "PAT",
+   "name": "Khoa Giải phẫu bệnh"
+  },
+  "equipment": {
+   "equipmentId": "PAT-ST01",
+   "name": "Máy nhuộm lam ST01",
+   "equipmentClass": "slide-stainer",
+   "model": "(giả lập)",
+   "location": "Khoa Giải phẫu bệnh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 12,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố PAT-ST01",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 03/10/2025\nThiết bị: Máy nhuộm lam ST01 (PAT-ST01)\nKhoa: Khoa Giải phẫu bệnh\nMô tả: Máy nhuộm lam ST01 cho lam nhạt màu ở mẻ đầu ca chiều. Lam đối chứng nhạt màu, phải nhuộm lại 22 lam."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị PAT-ST01",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị PAT-ST01 ngày 03/10/2025\n13:20 Chạy mẻ 1 ca chiều\n13:55 Lam đối chứng không đạt\n14:10 Thay thuốc nhuộm, chạy lại đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Thuốc nhuộm đã dùng quá số lam cho phép. Quy định thay thuốc nằm trong bảng việc hằng ngày.\nCa sáng nói đã dặn miệng ca chiều thay; ca chiều nói không nghe dặn. Sổ giao ca hôm đó để trống phần việc còn lại."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "PAT-ST01",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Số lam đã nhuộm từ lần thay thuốc",
+    "reading": "640",
+    "lowerLimit": 0,
+    "upperLimit": 500,
+    "uom": "lam",
+    "equipmentId": "PAT-ST01",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Man",
+    "description": "Việc thay thuốc nhuộm chỉ dặn miệng khi giao ca, không ghi vào sổ nên bị bỏ sót",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0004",
+  "symptomShortText": "Máy cấy máu BC01 khóa ngăn, chai cấy phải chờ hai ngày",
+  "description": "Ngăn 3 khóa, chai mới không nạp được.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-04",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "MIC",
+   "name": "Khoa Vi sinh"
+  },
+  "equipment": {
+   "equipmentId": "MIC-BC01",
+   "name": "Máy cấy máu BC01",
+   "equipmentClass": "blood-culture",
+   "model": "(giả lập)",
+   "location": "Khoa Vi sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": "BC-DRW-05",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 13,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố MIC-BC01",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 04/10/2025\nThiết bị: Máy cấy máu BC01 (MIC-BC01)\nKhoa: Khoa Vi sinh\nMô tả: Máy cấy máu BC01 khóa ngăn, chai cấy phải chờ hai ngày. Ngăn 3 khóa, chai mới không nạp được."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị MIC-BC01",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị MIC-BC01 ngày 04/10/2025\n08:10 BC-DRW-05 ngăn 3 khóa, yêu cầu người quản trị đặt lại\n08:11 Không có người quản trị đăng nhập\nHôm sau 15:30 Quản trị đặt lại ngăn"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Đặt lại ngăn mất 5 phút, hướng dẫn có sẵn. Chỉ một kỹ thuật viên có quyền quản trị và được hướng dẫn; người này nghỉ phép dài ngày, không có người thay.\nCơ cấu ngăn hoạt động bình thường sau khi đặt lại."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "MIC-BC01",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Thời gian đặt lại ngăn",
+    "reading": "5",
+    "lowerLimit": 0,
+    "upperLimit": 15,
+    "uom": "phút",
+    "equipmentId": "MIC-BC01",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Man",
+    "description": "Chỉ một người được đào tạo và có quyền đặt lại máy, không có người dự phòng khi nghỉ",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0005",
+  "symptomShortText": "Máy huyết học H05 ngừng, báo van xả không đóng",
+  "description": "Máy dừng giữa mẻ, nước thải chảy ngược vào khay.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-05",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "HEM",
+   "name": "Khoa Huyết học"
+  },
+  "equipment": {
+   "equipmentId": "HEM-H05",
+   "name": "Máy huyết học H05",
+   "equipmentClass": "hematology-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Huyết học"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Ngừng hoạt động"
+  },
+  "errorCode": "E-VLV-14",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 14,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố HEM-H05",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 05/10/2025\nThiết bị: Máy huyết học H05 (HEM-H05)\nKhoa: Khoa Huyết học\nMô tả: Máy huyết học H05 ngừng, báo van xả không đóng. Máy dừng giữa mẻ, nước thải chảy ngược vào khay."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị HEM-H05",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị HEM-H05 ngày 05/10/2025\n10:14 E-VLV-14 van xả không phản hồi\n10:15 Dừng hút mẫu\n14:40 Thay van xả, máy chạy lại"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Van xả bị kẹt lõi, đã chạy 410.000 chu kỳ; hãng khuyến nghị thay ở 1.000.000 chu kỳ.\nBảo trì tháng và quý làm đủ mục theo hãng, có kiểm tra van, lần cuối cách 12 ngày: đạt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "HEM-H05",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Số chu kỳ của van xả",
+    "reading": "410000",
+    "lowerLimit": 0,
+    "upperLimit": 1000000,
+    "uom": "chu kỳ",
+    "equipmentId": "HEM-H05",
+    "result": "Pass"
+   },
+   {
+    "checkItem": "Điện trở cuộn van",
+    "reading": "2",
+    "lowerLimit": 50,
+    "upperLimit": 70,
+    "uom": "ohm",
+    "equipmentId": "HEM-H05",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Machine",
+    "description": "Van xả hỏng cuộn điện từ sớm hơn tuổi thọ khuyến nghị dù đã bảo trì đủ",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0006",
+  "symptomShortText": "Máy ly tâm CT07 không khởi động",
+  "description": "Bấm chạy không quay, màn hình báo lỗi truyền động.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-06",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-CT07",
+   "name": "Máy ly tâm CT07",
+   "equipmentClass": "centrifuge",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Ngừng hoạt động"
+  },
+  "errorCode": "CT-DRV-09",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 15,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-CT07",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 06/10/2025\nThiết bị: Máy ly tâm CT07 (LAB-CT07)\nKhoa: Khoa Hóa sinh\nMô tả: Máy ly tâm CT07 không khởi động. Bấm chạy không quay, màn hình báo lỗi truyền động."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-CT07",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-CT07 ngày 06/10/2025\n07:32 CT-DRV-09 mất tín hiệu bộ điều khiển động cơ\n07:33 Khởi động lại, lỗi lặp lại\n16:05 Thay bo điều khiển, chạy thử đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Bo điều khiển động cơ cháy một linh kiện công suất. Rô-to, ổ bi và chổi than tốt.\nĐiện áp ổn định cả tuần theo máy ghi. Bảo trì năm vừa làm tháng trước, đủ hạng mục."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-CT07",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Điện áp nguồn",
+    "reading": "221",
+    "lowerLimit": 210,
+    "upperLimit": 230,
+    "uom": "V",
+    "equipmentId": "LAB-CT07",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Machine",
+    "description": "Bo điều khiển động cơ hỏng linh kiện công suất",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0007",
+  "symptomShortText": "Máy sinh hóa A09 báo cường độ đèn thấp, nội kiểm enzyme lệch",
+  "description": "Nội kiểm ALT, AST lệch âm từ đầu ca.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-07",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-A09",
+   "name": "Máy sinh hóa A09",
+   "equipmentClass": "chemistry-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": "E-LMP-03",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 16,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-A09",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 07/10/2025\nThiết bị: Máy sinh hóa A09 (LAB-A09)\nKhoa: Khoa Hóa sinh\nMô tả: Máy sinh hóa A09 báo cường độ đèn thấp, nội kiểm enzyme lệch. Nội kiểm ALT, AST lệch âm từ đầu ca."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-A09",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-A09 ngày 07/10/2025\n06:50 E-LMP-03 cường độ đèn 61 %\n07:10 Nội kiểm ALT, AST không đạt\n08:25 Thay đèn, nội kiểm đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Đèn đã chạy 580 giờ; lịch thay theo hãng là 1.000 giờ và đang được theo dõi đúng.\nBóng đèn đen một bên. Buồng quang sạch, nước làm mát đạt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-A09",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Cường độ đèn",
+    "reading": "61",
+    "lowerLimit": 80,
+    "upperLimit": 100,
+    "uom": "%",
+    "equipmentId": "LAB-A09",
+    "result": "Fail"
+   },
+   {
+    "checkItem": "Giờ chạy của đèn",
+    "reading": "580",
+    "lowerLimit": 0,
+    "upperLimit": 1000,
+    "uom": "giờ",
+    "equipmentId": "LAB-A09",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Machine",
+    "description": "Đèn quang phổ suy giảm sớm trước hạn thay",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0008",
+  "symptomShortText": "Máy PCR 02 dừng chu trình vì quạt tản nhiệt",
+  "description": "Mẻ 96 mẫu dừng ở chu kỳ 18.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-08",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "MIC",
+   "name": "Khoa Vi sinh"
+  },
+  "equipment": {
+   "equipmentId": "MIC-PCR02",
+   "name": "Máy PCR 02",
+   "equipmentClass": "thermal-cycler",
+   "model": "(giả lập)",
+   "location": "Khoa Vi sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": "PC-FAN-01",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 17,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố MIC-PCR02",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 08/10/2025\nThiết bị: Máy PCR 02 (MIC-PCR02)\nKhoa: Khoa Vi sinh\nMô tả: Máy PCR 02 dừng chu trình vì quạt tản nhiệt. Mẻ 96 mẫu dừng ở chu kỳ 18."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị MIC-PCR02",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị MIC-PCR02 ngày 08/10/2025\n11:20 PC-FAN-01 tốc độ quạt 0 vòng/phút\n11:21 Dừng chu trình để bảo vệ khối nhiệt\n15:10 Thay quạt, chạy kiểm tra đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Ổ bi của quạt kẹt cứng. Lưới gió sạch, phiếu vệ sinh tuần ghi đủ.\nPhòng 23 °C. Bảo trì nửa năm có mục kiểm tra quạt, lần trước đạt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "MIC-PCR02",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Tốc độ quạt",
+    "reading": "0",
+    "lowerLimit": 1800,
+    "upperLimit": 2600,
+    "uom": "vòng/phút",
+    "equipmentId": "MIC-PCR02",
+    "result": "Fail"
+   },
+   {
+    "checkItem": "Nhiệt độ phòng",
+    "reading": "23",
+    "lowerLimit": 18,
+    "upperLimit": 26,
+    "uom": "°C",
+    "equipmentId": "MIC-PCR02",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Machine",
+    "description": "Quạt tản nhiệt kẹt ổ bi",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0009",
+  "symptomShortText": "Máy miễn dịch I05 không đạt nội kiểm sau khi bật lại",
+  "description": "Tín hiệu nền cao ở mẻ đầu sau khi máy tắt cuối tuần.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-09",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "IMM",
+   "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+   "equipmentId": "IMM-I05",
+   "name": "Máy miễn dịch I05",
+   "equipmentClass": "immunoassay-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Miễn dịch"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 18,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố IMM-I05",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 09/10/2025\nThiết bị: Máy miễn dịch I05 (IMM-I05)\nKhoa: Khoa Miễn dịch\nMô tả: Máy miễn dịch I05 không đạt nội kiểm sau khi bật lại. Tín hiệu nền cao ở mẻ đầu sau khi máy tắt cuối tuần."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị IMM-I05",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị IMM-I05 ngày 09/10/2025\n06:30 Bật máy sau hai ngày tắt\n06:41 Chạy nội kiểm, bỏ qua mồi đường rửa\n07:02 Nội kiểm không đạt, nền cao\n07:40 Mồi đường rửa ba lần, nội kiểm đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Người vận hành làm đúng phiếu khởi động của khoa. Phiếu này viết cho lần bật máy hằng ngày, không có bước mồi đường rửa sau khi tắt lâu.\nTài liệu của hãng có yêu cầu mồi khi tắt quá 24 giờ."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "IMM-I05",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Tín hiệu nền",
+    "reading": "2100",
+    "lowerLimit": 0,
+    "upperLimit": 1200,
+    "uom": "RLU",
+    "equipmentId": "IMM-I05",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Method",
+    "description": "Phiếu khởi động máy của khoa thiếu bước mồi đường rửa sau khi tắt lâu",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0010",
+  "symptomShortText": "Máy nước tiểu U06 tắc đường hút lặp lại đầu ca sáng",
+  "description": "Lần thứ ba trong tháng, luôn vào mẻ đầu ngày.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-10",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-U06",
+   "name": "Máy nước tiểu U06",
+   "equipmentClass": "urine-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": "U-FLW-08",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 19,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-U06",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 10/10/2025\nThiết bị: Máy nước tiểu U06 (LAB-U06)\nKhoa: Khoa Hóa sinh\nMô tả: Máy nước tiểu U06 tắc đường hút lặp lại đầu ca sáng. Lần thứ ba trong tháng, luôn vào mẻ đầu ngày."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-U06",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-U06 ngày 10/10/2025\n06:35 U-FLW-08 lưu lượng hút thấp\n06:50 Thông đường hút bằng dung dịch rửa\n07:05 Lưu lượng đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Tinh thể bám trong đường hút. Phiếu tắt máy cuối ngày chỉ ghi tắt nguồn và lau ngoài, không có bước xả đường hút.\nĐường hút mới thay tháng trước, không gập."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-U06",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Lưu lượng hút",
+    "reading": "0.6",
+    "lowerLimit": 1.0,
+    "upperLimit": 1.6,
+    "uom": "mL/phút",
+    "equipmentId": "LAB-U06",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Method",
+    "description": "Quy trình tắt máy cuối ngày không có bước xả đường hút",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0011",
+  "symptomShortText": "Máy điện di EP01 cho dải nhòe, phải chạy lại",
+  "description": "Dải albumin nhòe ở hai mẻ liên tiếp.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-11",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-EP01",
+   "name": "Máy điện di EP01",
+   "equipmentClass": "electrophoresis",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 20,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-EP01",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 11/10/2025\nThiết bị: Máy điện di EP01 (LAB-EP01)\nKhoa: Khoa Hóa sinh\nMô tả: Máy điện di EP01 cho dải nhòe, phải chạy lại. Dải albumin nhòe ở hai mẻ liên tiếp."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-EP01",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-EP01 ngày 11/10/2025\n09:05 Mẻ 1 dòng điện dao động\n09:50 Mẻ 2 dòng điện dao động\n13:20 Vệ sinh điện cực, chạy lại đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Điện cực bám muối dày. Kế hoạch bảo trì nửa năm của máy liệt kê nguồn, làm mát và phần mềm; không có điện cực.\nĐệm pha đúng, còn hạn."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-EP01",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Dao động dòng điện",
+    "reading": "18",
+    "lowerLimit": 0,
+    "upperLimit": 5,
+    "uom": "%",
+    "equipmentId": "LAB-EP01",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Method",
+    "description": "Kế hoạch bảo trì máy điện di không có hạng mục vệ sinh điện cực",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0012",
+  "symptomShortText": "Máy sinh hóa A11 lệch kết quả nội kiểm sau khi hãng nâng cấp phần mềm",
+  "description": "Nội kiểm ure, creatinin lệch từ sáng hôm sau nâng cấp.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-12",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-A11",
+   "name": "Máy sinh hóa A11",
+   "equipmentClass": "chemistry-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 21,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-A11",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 12/10/2025\nThiết bị: Máy sinh hóa A11 (LAB-A11)\nKhoa: Khoa Hóa sinh\nMô tả: Máy sinh hóa A11 lệch kết quả nội kiểm sau khi hãng nâng cấp phần mềm. Nội kiểm ure, creatinin lệch từ sáng hôm sau nâng cấp."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-A11",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-A11 ngày 12/10/2025\nHôm trước 17:20 Nâng cấp phần mềm máy, phiên bản mới\n07:05 Nội kiểm ure, creatinin không đạt\n09:30 Đặt lại hệ số pha loãng, nội kiểm đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Sau nâng cấp, hệ số pha loãng của 6 xét nghiệm trở về mặc định.\nBiên bản nâng cấp chỉ có chữ ký hoàn thành, không có bước so cài đặt trước và sau, không chạy thử trước khi trả máy. Khoa không có quy định cho việc này."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-A11",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Hệ số pha loãng ure",
+    "reading": "1",
+    "lowerLimit": 5,
+    "upperLimit": 5,
+    "uom": "lần",
+    "equipmentId": "LAB-A11",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Method",
+    "description": "Nâng cấp phần mềm máy không qua kiểm soát thay đổi: không so cài đặt và không chạy thử trước khi dùng",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0013",
+  "symptomShortText": "Máy huyết học H07 báo nền tiểu cầu cao",
+  "description": "Mẫu trắng không đạt sau khi thay thùng dung dịch.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-13",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "HEM",
+   "name": "Khoa Huyết học"
+  },
+  "equipment": {
+   "equipmentId": "HEM-H07",
+   "name": "Máy huyết học H07",
+   "equipmentClass": "hematology-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Huyết học"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 22,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố HEM-H07",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 13/10/2025\nThiết bị: Máy huyết học H07 (HEM-H07)\nKhoa: Khoa Huyết học\nMô tả: Máy huyết học H07 báo nền tiểu cầu cao. Mẫu trắng không đạt sau khi thay thùng dung dịch."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị HEM-H07",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị HEM-H07 ngày 13/10/2025\n08:30 Thay thùng pha loãng, lô mới\n08:42 Mẫu trắng PLT 14, không đạt\n10:15 Đổi về lô cũ, mẫu trắng đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Thùng lô mới có cặn lơ lửng khi soi đèn. Phiếu nhập kho chỉ đếm số thùng, không xem cảm quan, không thử mẫu trắng lô mới trước khi đưa ra dùng.\nMáy vừa vệ sinh tuần, bộ lọc tốt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "HEM-H07",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Mẫu trắng PLT",
+    "reading": "14",
+    "lowerLimit": 0,
+    "upperLimit": 5,
+    "uom": "x10^9/L",
+    "equipmentId": "HEM-H07",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Material",
+    "description": "Lô dung dịch pha loãng có cặn được đưa vào dùng vì không kiểm lô mới khi nhận",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0014",
+  "symptomShortText": "Máy khí máu BG03 từ chối ba hộp thuốc thử liên tiếp",
+  "description": "Ba hộp mới đều báo lỗi khi nạp.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-14",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "ER",
+   "name": "Khoa Cấp cứu"
+  },
+  "equipment": {
+   "equipmentId": "ER-BG03",
+   "name": "Máy khí máu BG03",
+   "equipmentClass": "blood-gas-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Cấp cứu"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Vật tư, hóa chất"
+  },
+  "errorCode": "BG-CRT-11",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 23,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố ER-BG03",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 14/10/2025\nThiết bị: Máy khí máu BG03 (ER-BG03)\nKhoa: Khoa Cấp cứu\nMô tả: Máy khí máu BG03 từ chối ba hộp thuốc thử liên tiếp. Ba hộp mới đều báo lỗi khi nạp."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị ER-BG03",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị ER-BG03 ngày 14/10/2025\n14:05 BG-CRT-11 hộp thuốc thử không hợp lệ\n14:12 BG-CRT-11 hộp thứ hai\n14:20 BG-CRT-11 hộp thứ ba\n16:45 Nạp hộp thuộc đợt giao khác, đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Thẻ chỉ thị nhiệt trong thùng đã chuyển màu: hàng từng bị đông lạnh khi vận chuyển. Người nhận ký phiếu mà không xem thẻ; phiếu nhận hàng không có ô cho thẻ này.\nMáy đạt kiểm tra tự động."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "ER-BG03",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Nhiệt độ tủ trữ thuốc thử",
+    "reading": "5",
+    "lowerLimit": 2,
+    "upperLimit": 8,
+    "uom": "°C",
+    "equipmentId": "ER-BG03",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Material",
+    "description": "Hộp thuốc thử bị đông lạnh khi vận chuyển, không bị phát hiện vì nhận hàng không kiểm thẻ chỉ thị nhiệt",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0015",
+  "symptomShortText": "Máy sinh hóa A12 hiệu chuẩn hỏng sau khi thay chất chuẩn",
+  "description": "Hiệu chuẩn glucose, lipid không đạt hai lần.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-15",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-A12",
+   "name": "Máy sinh hóa A12",
+   "equipmentClass": "chemistry-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 24,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-A12",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 15/10/2025\nThiết bị: Máy sinh hóa A12 (LAB-A12)\nKhoa: Khoa Hóa sinh\nMô tả: Máy sinh hóa A12 hiệu chuẩn hỏng sau khi thay chất chuẩn. Hiệu chuẩn glucose, lipid không đạt hai lần."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-A12",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-A12 ngày 15/10/2025\n07:15 Hiệu chuẩn không đạt\n07:40 Hiệu chuẩn lại không đạt\n08:50 Dùng lọ chất chuẩn khác, đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Lọ đã dùng là chất chuẩn mức 2, cần mức 1. Hai loại cùng màu nắp, để chung một khay trong tủ, không có nhãn phụ phân biệt mức.\nMáy tính và pipet đạt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-A12",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Hệ số hiệu chuẩn glucose",
+    "reading": "2.1",
+    "lowerLimit": 0.9,
+    "upperLimit": 1.1,
+    "uom": "lần",
+    "equipmentId": "LAB-A12",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Material",
+    "description": "Hai mức chất chuẩn giống nhau để lẫn trong một khay, không có dấu phân biệt",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0016",
+  "symptomShortText": "Máy đông máu C05 lệch nội kiểm APTT giữa tuần",
+  "description": "APTT dài dần từ thứ Tư.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-16",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "HEM",
+   "name": "Khoa Huyết học"
+  },
+  "equipment": {
+   "equipmentId": "HEM-C05",
+   "name": "Máy đông máu C05",
+   "equipmentClass": "coagulation-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Huyết học"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 25,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố HEM-C05",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 16/10/2025\nThiết bị: Máy đông máu C05 (HEM-C05)\nKhoa: Khoa Huyết học\nMô tả: Máy đông máu C05 lệch nội kiểm APTT giữa tuần. APTT dài dần từ thứ Tư."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị HEM-C05",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị HEM-C05 ngày 16/10/2025\nThứ Ba 07:30 Nội kiểm APTT đạt\nThứ Tư 07:30 APTT sát giới hạn trên\nThứ Năm 07:35 APTT không đạt\nThứ Năm 09:00 Hoàn nguyên lọ mới, đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Lọ hóa chất APTT trên máy không ghi ngày hoàn nguyên; người dùng nhớ là từ thứ Hai. Hạn sau hoàn nguyên là 48 giờ.\nNhiệt độ khay 15 °C, đạt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "HEM-C05",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "APTT mức bình thường",
+    "reading": "39",
+    "lowerLimit": 26,
+    "upperLimit": 34,
+    "uom": "giây",
+    "equipmentId": "HEM-C05",
+    "result": "Fail"
+   },
+   {
+    "checkItem": "Nhiệt độ khay hóa chất",
+    "reading": "15",
+    "lowerLimit": 12,
+    "upperLimit": 18,
+    "uom": "°C",
+    "equipmentId": "HEM-C05",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Material",
+    "description": "Hóa chất dùng quá hạn sau hoàn nguyên vì lọ không ghi ngày hoàn nguyên",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0017",
+  "symptomShortText": "Tủ mát RF04 mất dữ liệu nhiệt độ hai ngày cuối tuần",
+  "description": "Không chứng minh được nhiệt độ bảo quản từ thứ Bảy.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-17",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "PHA",
+   "name": "Khoa Dược"
+  },
+  "equipment": {
+   "equipmentId": "PHA-RF04",
+   "name": "Tủ mát RF04",
+   "equipmentClass": "refrigerator",
+   "model": "(giả lập)",
+   "location": "Khoa Dược"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 26,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố PHA-RF04",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 17/10/2025\nThiết bị: Tủ mát RF04 (PHA-RF04)\nKhoa: Khoa Dược\nMô tả: Tủ mát RF04 mất dữ liệu nhiệt độ hai ngày cuối tuần. Không chứng minh được nhiệt độ bảo quản từ thứ Bảy."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị PHA-RF04",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị PHA-RF04 ngày 17/10/2025\nThứ Bảy 03:10 Bộ ghi dừng, pin 0 %\nThứ Hai 07:20 Thay pin, bộ ghi chạy lại, nhiệt độ 4 °C"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Tủ chạy bình thường, máy nén đạt. Bộ ghi dùng pin, có báo pin yếu trên màn hình nhỏ của chính nó; phần mềm giám sát không lấy trạng thái pin.\nKhông có nhiệt kế thứ hai."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "PHA-RF04",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Pin bộ ghi nhiệt độ",
+    "reading": "0",
+    "lowerLimit": 20,
+    "upperLimit": 100,
+    "uom": "%",
+    "equipmentId": "PHA-RF04",
+    "result": "Fail"
+   },
+   {
+    "checkItem": "Nhiệt độ tủ sáng thứ Hai",
+    "reading": "4",
+    "lowerLimit": 2,
+    "upperLimit": 8,
+    "uom": "°C",
+    "equipmentId": "PHA-RF04",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Measurement",
+    "description": "Hệ thống giám sát không theo dõi pin của bộ ghi nên việc ghi nhiệt độ ngắt mà không ai biết",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0018",
+  "symptomShortText": "Máy sinh hóa A14 lệch nội kiểm HbA1c",
+  "description": "HbA1c lệch cao ở cả hai mức.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-18",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-A14",
+   "name": "Máy sinh hóa A14",
+   "equipmentClass": "chemistry-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 27,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-A14",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 18/10/2025\nThiết bị: Máy sinh hóa A14 (LAB-A14)\nKhoa: Khoa Hóa sinh\nMô tả: Máy sinh hóa A14 lệch nội kiểm HbA1c. HbA1c lệch cao ở cả hai mức."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-A14",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-A14 ngày 18/10/2025\n07:00 Nội kiểm HbA1c không đạt\n07:20 Đường chuẩn HbA1c lập cách đây 45 ngày\n08:05 Lập lại đường chuẩn, đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Đường chuẩn HbA1c chỉ có giá trị 30 ngày. Chức năng nhắc hết hạn đường chuẩn trên máy đang tắt, không rõ từ khi nào.\nHóa chất đúng lô, còn hạn. Đèn và nước đạt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-A14",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Tuổi đường chuẩn HbA1c",
+    "reading": "45",
+    "lowerLimit": 0,
+    "upperLimit": 30,
+    "uom": "ngày",
+    "equipmentId": "LAB-A14",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Measurement",
+    "description": "Đường chuẩn quá hạn không được phát hiện vì chức năng nhắc hiệu chuẩn bị tắt",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0019",
+  "symptomShortText": "Máy miễn dịch I08 lệch nội kiểm TSH theo hệ thống",
+  "description": "TSH lệch thấp đều khoảng 12 %.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-19",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "IMM",
+   "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+   "equipmentId": "IMM-I08",
+   "name": "Máy miễn dịch I08",
+   "equipmentClass": "immunoassay-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Miễn dịch"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 28,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố IMM-I08",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 19/10/2025\nThiết bị: Máy miễn dịch I08 (IMM-I08)\nKhoa: Khoa Miễn dịch\nMô tả: Máy miễn dịch I08 lệch nội kiểm TSH theo hệ thống. TSH lệch thấp đều khoảng 12 %."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị IMM-I08",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị IMM-I08 ngày 19/10/2025\n07:10 Nội kiểm TSH không đạt\n07:45 Chạy lại vẫn không đạt\n10:30 Pha lại chất chuẩn bằng pipet khác, đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Pipet P-1000 số 14 dùng để pha chất chuẩn hút thiếu 11 %. Pipet này mua bổ sung năm nay, không có trong danh mục phải hiệu chuẩn, chưa hiệu chuẩn lần nào.\nNgười pha đã được đánh giá đạt, làm đúng hướng dẫn."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "IMM-I08",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Thể tích pipet P-1000 số 14 ở mức 1000 µL",
+    "reading": "890",
+    "lowerLimit": 992,
+    "upperLimit": 1008,
+    "uom": "µL",
+    "equipmentId": "IMM-I08",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Measurement",
+    "description": "Pipet pha chất chuẩn không nằm trong danh mục hiệu chuẩn nên sai số không bị phát hiện",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0020",
+  "symptomShortText": "Tủ ấm IN04 để CO2 thấp cả đêm mà không báo động",
+  "description": "Sáng thấy CO2 2,1 %, không có cảnh báo nào.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-20",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "MIC",
+   "name": "Khoa Vi sinh"
+  },
+  "equipment": {
+   "equipmentId": "MIC-IN04",
+   "name": "Tủ ấm CO2 IN04",
+   "equipmentClass": "incubator",
+   "model": "(giả lập)",
+   "location": "Khoa Vi sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 29,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố MIC-IN04",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 20/10/2025\nThiết bị: Tủ ấm CO2 IN04 (MIC-IN04)\nKhoa: Khoa Vi sinh\nMô tả: Tủ ấm IN04 để CO2 thấp cả đêm mà không báo động. Sáng thấy CO2 2,1 %, không có cảnh báo nào."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị MIC-IN04",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị MIC-IN04 ngày 20/10/2025\n22:40 CO2 bắt đầu giảm, bình khí cạn\n23:30 CO2 2,1 %\n06:45 Đổi bình khí, CO2 về 5 %"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Ngưỡng báo động CO2 thấp đang đặt ở 0,4 % thay vì 4 %: cài lúc lắp tủ, phiếu nghiệm thu không ghi giá trị ngưỡng, chưa ai đối chiếu.\nChuông thử hoạt động tốt."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "MIC-IN04",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Nồng độ CO2",
+    "reading": "2.1",
+    "lowerLimit": 4.5,
+    "upperLimit": 5.5,
+    "uom": "%",
+    "equipmentId": "MIC-IN04",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Measurement",
+    "description": "Ngưỡng cảnh báo CO2 cài sai và chưa từng được đối chiếu",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0021",
+  "symptomShortText": "Máy soi lam SM01 mất nét ngắt quãng",
+  "description": "Ảnh mờ từng đợt, khoảng 10 phút một lần.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-21",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "HEM",
+   "name": "Khoa Huyết học"
+  },
+  "equipment": {
+   "equipmentId": "HEM-SM01",
+   "name": "Máy soi lam tự động SM01",
+   "equipmentClass": "slide-scanner",
+   "model": "(giả lập)",
+   "location": "Khoa Huyết học"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": "SM-FOC-02",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 30,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố HEM-SM01",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 21/10/2025\nThiết bị: Máy soi lam tự động SM01 (HEM-SM01)\nKhoa: Khoa Huyết học\nMô tả: Máy soi lam SM01 mất nét ngắt quãng. Ảnh mờ từng đợt, khoảng 10 phút một lần."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị HEM-SM01",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị HEM-SM01 ngày 21/10/2025\n09:02 SM-FOC-02 không lấy được nét\n09:14 SM-FOC-02\n09:26 SM-FOC-02\n10:20 Chuyển máy sang bàn khác, hết lỗi"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Lỗi trùng lúc máy ly tâm trên cùng bàn tăng tốc. Khi kê lại phòng tuần trước, không ai xem yêu cầu chống rung của máy soi.\nỐng kính sạch, cơ cấu lấy nét đạt kiểm tra."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "HEM-SM01",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Độ rung mặt bàn",
+    "reading": "4.2",
+    "lowerLimit": 0,
+    "upperLimit": 1.0,
+    "uom": "mm/s",
+    "equipmentId": "HEM-SM01",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Environment",
+    "description": "Máy soi đặt cùng bàn với máy ly tâm, vị trí đặt không được đánh giá về rung",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0022",
+  "symptomShortText": "Máy miễn dịch I09 báo bẩn quang học ba lần trong tuần",
+  "description": "Lau xong một ngày lại báo.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-22",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "IMM",
+   "name": "Khoa Miễn dịch"
+  },
+  "equipment": {
+   "equipmentId": "IMM-I09",
+   "name": "Máy miễn dịch I09",
+   "equipmentClass": "immunoassay-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Miễn dịch"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Thiết bị báo lỗi"
+  },
+  "errorCode": "E-OPT-06",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 31,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố IMM-I09",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 22/10/2025\nThiết bị: Máy miễn dịch I09 (IMM-I09)\nKhoa: Khoa Miễn dịch\nMô tả: Máy miễn dịch I09 báo bẩn quang học ba lần trong tuần. Lau xong một ngày lại báo."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị IMM-I09",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị IMM-I09 ngày 22/10/2025\nThứ Hai 08:15 E-OPT-06\nThứ Tư 08:20 E-OPT-06\nThứ Sáu 08:05 E-OPT-06\nThứ Sáu 11:00 Dán kín cửa, lau quang học, đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Bụi xi măng trong buồng quang và trên mặt bàn. Tòa bên cạnh đang phá dỡ từ đầu tuần, cửa sổ phòng máy hở khe; khoa không được báo để che chắn.\nVệ sinh máy làm đủ theo lịch."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "IMM-I09",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Bụi PM10 trong phòng",
+    "reading": "310",
+    "lowerLimit": 0,
+    "upperLimit": 100,
+    "uom": "µg/m3",
+    "equipmentId": "IMM-I09",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Environment",
+    "description": "Bụi thi công lọt vào phòng máy vì cửa không kín và không có biện pháp che chắn",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0023",
+  "symptomShortText": "Máy sinh hóa A15 tự khởi động lại vào giữa sáng",
+  "description": "Ba lần trong tuần, cùng khung giờ.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-23",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "LAB",
+   "name": "Khoa Hóa sinh"
+  },
+  "equipment": {
+   "equipmentId": "LAB-A15",
+   "name": "Máy sinh hóa A15",
+   "equipmentClass": "chemistry-analyzer",
+   "model": "(giả lập)",
+   "location": "Khoa Hóa sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Ngừng hoạt động"
+  },
+  "errorCode": "E-PWR-02",
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 32,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố LAB-A15",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 23/10/2025\nThiết bị: Máy sinh hóa A15 (LAB-A15)\nKhoa: Khoa Hóa sinh\nMô tả: Máy sinh hóa A15 tự khởi động lại vào giữa sáng. Ba lần trong tuần, cùng khung giờ."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị LAB-A15",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị LAB-A15 ngày 23/10/2025\n09:31 E-PWR-02 điện áp vào 168 V\n09:31 Khởi động lại\n09:44 Sẵn sàng"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Khung giờ trùng lúc nồi hấp khoa Kiểm soát nhiễm khuẩn chạy; hai nơi chung một nhánh điện từ khi sửa tủ điện tháng trước.\nBộ nguồn của máy đạt kiểm tra."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "LAB-A15",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Điện áp thấp nhất",
+    "reading": "168",
+    "lowerLimit": 200,
+    "upperLimit": 240,
+    "uom": "V",
+    "equipmentId": "LAB-A15",
+    "result": "Fail"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Environment",
+    "description": "Máy dùng chung nhánh điện với nồi hấp công suất lớn nên sụt áp",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ },
+ {
+  "schemaVersion": "hc-1",
+  "incidentId": "INC-2024-0024",
+  "symptomShortText": "Máy đọc khay RD01 không đạt nội kiểm vào buổi chiều",
+  "description": "Sáng đạt, chiều từ 15 giờ không đạt.",
+  "recordStatus": "Closed",
+  "severity": "Medium",
+  "foundDate": "2025-10-24",
+  "hospital": {
+   "hospitalId": "HOSP-01",
+   "name": "Bệnh viện Đa khoa Minh An (giả lập)"
+  },
+  "department": {
+   "departmentId": "MIC",
+   "name": "Khoa Vi sinh"
+  },
+  "equipment": {
+   "equipmentId": "MIC-RD01",
+   "name": "Máy đọc khay RD01",
+   "equipmentClass": "plate-reader",
+   "model": "(giả lập)",
+   "location": "Khoa Vi sinh"
+  },
+  "incidentType": {
+   "code": "EQ-ERROR",
+   "text": "Nội kiểm không đạt"
+  },
+  "errorCode": null,
+  "operationalImpact": {
+   "description": "Chậm trả kết quả",
+   "affectedCount": 33,
+   "affectedUnit": "mẫu"
+  },
+  "sources": [
+   {
+    "sourceId": "S1",
+    "kind": "incident-slip",
+    "title": "Phiếu báo sự cố MIC-RD01",
+    "origin": "manual",
+    "recordedBy": "Kỹ thuật viên",
+    "text": "PHIẾU BÁO SỰ CỐ THIẾT BỊ\nNgày 24/10/2025\nThiết bị: Máy đọc khay RD01 (MIC-RD01)\nKhoa: Khoa Vi sinh\nMô tả: Máy đọc khay RD01 không đạt nội kiểm vào buổi chiều. Sáng đạt, chiều từ 15 giờ không đạt."
+   },
+   {
+    "sourceId": "S2",
+    "kind": "device-log",
+    "title": "Nhật ký thiết bị MIC-RD01",
+    "origin": "import",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nhật ký thiết bị MIC-RD01 ngày 24/10/2025\n08:00 Nội kiểm đạt\n15:10 Nội kiểm không đạt, nhiệt độ buồng đọc 41 °C\n16:30 Kéo rèm, chờ nguội, nội kiểm đạt"
+   },
+   {
+    "sourceId": "S3",
+    "kind": "maintenance-record",
+    "title": "Biên bản kiểm tra",
+    "origin": "manual",
+    "recordedBy": "Kỹ sư thiết bị 1",
+    "text": "Nắng chiều chiếu thẳng vào máy từ 14 đến 16 giờ sau khi tháo rèm để giặt. Nhiệt độ phòng 24 °C.\nMáy đạt kiểm tra kỹ thuật tháng này."
+   }
+  ],
+  "observations": [
+   {
+    "observationId": "O1",
+    "sourceId": "S1",
+    "field": "equipmentId",
+    "value": "MIC-RD01",
+    "locator": "dòng 3",
+    "status": "confirmed"
+   }
+  ],
+  "checks": [
+   {
+    "checkItem": "Nhiệt độ buồng đọc",
+    "reading": "41",
+    "lowerLimit": 20,
+    "upperLimit": 32,
+    "uom": "°C",
+    "equipmentId": "MIC-RD01",
+    "result": "Fail"
+   },
+   {
+    "checkItem": "Nhiệt độ phòng",
+    "reading": "24",
+    "lowerLimit": 18,
+    "upperLimit": 26,
+    "uom": "°C",
+    "equipmentId": "MIC-RD01",
+    "result": "Pass"
+   }
+  ],
+  "responsibility": {
+   "reportedBy": "Kỹ thuật viên",
+   "coordinator": "Kỹ sư thiết bị 1"
+  },
+  "causesIshikawa": [
+   {
+    "category": "Environment",
+    "description": "Nắng chiếu trực tiếp vào máy vì cửa sổ không có rèm che",
+    "isRootCause": true,
+    "source": "S3"
+   }
+  ],
+  "fiveWhyChain": [],
+  "actions": []
+ }
+]
