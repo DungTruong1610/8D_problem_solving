@@ -35,7 +35,7 @@ Lập ngày 26/12/2026. Nguồn thể lệ: https://vnptai.io/sovereign-intellig
 |---|---|---|---|---|
 | 1 | Thư viện đóng `@cnma`: **đã quyết 26/12**, giữ lại vì chủ dự án đã có văn bản cho phép của Conarum. Không thay | Chủ dự án | — | Văn bản sẵn để trình khi BTC hỏi |
 | 2 | Gói triển khai: Docker, PostgreSQL, bỏ đăng nhập `mocked`/mật khẩu `demo` | Agent | 1 ngày | Cài từ bản clone sạch bằng một lệnh |
-| 3 | Bộ đánh giá: 40 ca, script tính chỉ số ở mục 4.6 của proposal. Đã có `scripts/eval-referee.ts` và lần đo đầu (17) | Agent viết script; **người khác viết đáp án** | 0,5 ngày + công người | Chạy một lệnh ra bảng số |
+| 3 | Bộ đánh giá: 40 ca, script tính chỉ số ở mục 4.6 của proposal. Đã có `scripts/eval-referee.ts`, 24 ca mới và ba lượt đo (17) | Agent viết script; **người khác viết đáp án** | 0,5 ngày + công người | Chạy một lệnh ra bảng số |
 | 4 | Script thử nhanh SmartReader, SmartVoice, mô hình ngôn ngữ; xin BTC tài liệu SmartBot | Agent | 2 giờ | Dán khóa là biết API nào chạy |
 | 5 | Phỏng vấn 3–5 người theo `16-INTERVIEW-GUIDE.md`; xin một thư quan tâm | Chủ dự án | Theo lịch người được hỏi | Có ghi chép, không ghi tên bệnh nhân |
 | 6 | Giá giả định và chi phí mỗi ca | Cùng làm | 2 giờ | Một slide có công thức và giả định |

@@ -38,6 +38,6 @@ Nói ngay từ đầu: dữ liệu giả lập; AI và VNPT đang ở chế đ�
 | Câu hỏi | Trả lời |
 |---|---|
 | VNPT chạy thật chưa? | Chưa. Có mã cho SmartReader, SmartVoice; chưa có khóa. SmartBot chưa tích hợp. |
-| AI chính xác bao nhiêu? | Chưa đo trên dữ liệu y tế. |
+| AI chính xác bao nhiêu? | Trên 24 ca giả lập mới, GPT-6.1 Terra nêu cùng nguyên nhân với hồ sơ ở 93% câu trả lời theo nhóm đọc, 81% theo mô hình đọc lại. Đáp án do phía nhóm viết; chưa đo trên hồ sơ thật và mô hình trong nước (17). |
 | Bệnh viện nào dùng? | Chưa có. |
 | Dữ liệu có rời bệnh viện? | Với mô hình đám mây thì có. Phương án tại chỗ có mã, chưa kiểm thử. |

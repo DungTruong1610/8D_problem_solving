@@ -1,6 +1,6 @@
 # 04 — Luồng AI
 
-> Kiểm thử tự động và ba kịch bản trình diễn chạy bằng **mock provider**. Mock sắp xếp lại dữ liệu của hồ sơ theo luật, không suy luận, và luôn được ghi nhãn MOCK. Phần AI đã đo lần đầu với mô hình thật trên dữ liệu giả lập ngày 26/12/2026: `17-LIVE-AI-EVALUATION.md`.
+> Kiểm thử tự động và ba kịch bản trình diễn chạy bằng **mock provider**. Mock sắp xếp lại dữ liệu của hồ sơ theo luật, không suy luận, và luôn được ghi nhãn MOCK. Phần AI đã đo ba lượt với mô hình thật trên dữ liệu giả lập ngày 26/12/2026: `17-LIVE-AI-EVALUATION.md`.
 
 ## Các bước (`srv/src/domain/eightd`)
 

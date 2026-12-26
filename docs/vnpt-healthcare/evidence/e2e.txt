@@ -1,5 +1,5 @@
 $ node scripts/e2e-run.mjs
-# node v22.20.0, 2026-12-26 12:25, commit a216a46
+# node v22.20.0, 2026-12-26 13:42, code at commit e663c64
 
 === security
 PASS  security: anonymous request is 401

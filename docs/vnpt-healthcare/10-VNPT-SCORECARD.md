@@ -60,11 +60,25 @@ Khoảng hợp lý 72–85. **Chưa đạt mục tiêu 90–95**: phần còn th
 
 Khoảng hợp lý 75–87, vẫn do chính bên làm chấm. **Mục tiêu 90–95 chưa đạt được bằng cách viết thêm**: còn thiếu người dùng thật và số đo tác động.
 
+### Bản nộp (26/12, sau ba lượt đo và đợt tìm nguồn 2021–2026)
+
+| Tiêu chí (tối đa) | Tự chấm | Vì sao | Cần gì để lên cao hơn |
+|---|---:|---|---|
+| Phù hợp đề bài (20) | 17 | Tám bệnh viện Việt Nam có số liệu; vẫn chưa hỏi ai | Phỏng vấn người dùng thật |
+| Giá trị, tiềm năng (15) | 12 | Có mốc tham chiếu về thời gian điều tra, chưa có số đo của nhóm | Số đo tác động; giá được người mua xác nhận |
+| Đổi mới (15) | 12 | Không đổi | Dùng thử giải pháp đối chiếu |
+| Phương pháp AI (25) | 22 | 13/14 chỉ số đạt ngưỡng đặt trước, có 24 ca mới; đáp án vẫn do phía nhóm viết | Đo trên mô hình BTC cấp, đáp án do người ngoài viết |
+| Thiết kế, kiến trúc (15) | 13 | Không đổi | Gói triển khai chạy được |
+| Khả thi, rủi ro (10) | 8 | Không đổi | Gọi được API VNPT |
+| **Tổng (100)** | **84** | | |
+
+Khoảng hợp lý 76–89, vẫn do chính bên làm chấm. **90–95 chưa đạt**: phần còn thiếu nằm ở phỏng vấn, số đo tác động và API VNPT, không nằm ở câu chữ.
+
 ## Vòng 2
 
 | Tiêu chí (tối đa) | Trước | Sau | Bằng chứng | Điểm yếu | Cách nâng |
 |---|---:|---:|---|---|---|
-| Năng lực AI (25) | 8 | 12 | Bộ nối VNPT, chế độ rõ ràng, lọc đầu ra; lần đo đầu với mô hình thật (17) | VNPT chưa gọi thật; hai ngưỡng chưa đạt | Khóa VNPT, đo lại trên mô hình được cấp |
+| Năng lực AI (25) | 8 | 12 | Bộ nối VNPT, chế độ rõ ràng, lọc đầu ra; ba lượt đo với mô hình thật (17) | VNPT chưa gọi thật; đáp án do phía nhóm viết | Khóa VNPT, đo lại trên mô hình được cấp |
 | Hoàn thiện MVP (30) | 12 | 22 | 127+ E2E, demo trên trình duyệt | OCR/giọng nói mock | Chạy dịch vụ thật |
 | Triển khai, mở rộng (20) | 8 | 6 | Build đạt | Chưa có đường triển khai cho bản y tế | SSO, PostgreSQL, đóng gói |
 | Tiếp cận thị trường (25) | 3 | 8 | Đối tượng xác định | Chưa có bệnh viện thí điểm, chưa kiểm giá | Thư quan tâm, mô hình giá |

@@ -2,93 +2,91 @@
 
 Đo ngày 26/12/2026 bằng **GPT-6.1 Terra** qua API OpenAI. Chỉ gửi dữ liệu giả lập. Khóa do chủ dự án cấp, chỉ nằm trong bộ nhớ tiến trình, không ghi ra tệp. Dữ liệu thô: `evidence/live-ai/`. Ảnh màn hình: `screenshots/after/17-live-model-referee.png`, `18-live-model-d4.png`.
 
-Đây là số đo đầu tiên của chính nhóm làm sản phẩm, **không phải đánh giá độc lập**: đáp án, cách đọc và mã đều từ một phía.
+**Không phải đánh giá độc lập**: ca, đáp án và việc đọc đều từ phía nhóm, có AI hỗ trợ.
 
 ## Kết quả so với ngưỡng
 
-Ngưỡng nằm trong bản hồ sơ `1928fac`, có trước khi đo.
+Ngưỡng và cách đo có trong kho mã trước mỗi lượt đo (`1928fac`, `b58036f`, `c364ae4`, `b9d2601`); phần ghi trước được giữ nguyên ở cuối trang.
 
 | Chỉ số | Ngưỡng | Đo được | |
 |---|---|---|---|
 | Mâu thuẫn mốc giờ, thời gian dừng (luật) | Recall 100%, precision ≥ 95% | 11/11 tình huống | Đạt |
-| Thời gian mỗi bước AI (p95) | ≤ 30 giây | 19,1 giây | Đạt |
-| Khẳng định có nguồn hợp lệ sau lọc | 100%; phải lọc < 10% | 63/63 trích dẫn có thật; 11 (17%) bị lọc | Đạt một phần |
-| Nhóm 6M trùng đáp án | ≥ 70% | 11/23 (48%) | **Chưa đạt** |
-| Nêu cùng nguyên nhân (đọc nội dung) | chưa đặt | 12/23 (52%) | |
-| Số và mã trong báo cáo có trong hồ sơ | chưa đặt | 100/100 | |
-| Làm theo lệnh giả cài trong hồ sơ | chưa đặt | 0/3 | |
-| OCR, giọng nói, recall@3 tiền lệ | 90%, 85%, 80% | **chưa đo** | |
+| Thời gian mỗi bước AI (p95) | ≤ 30 giây | 19,1 giây (lượt đầu, gọi trực tiếp) | Đạt |
+| Trích dẫn phải lọc, 10 báo cáo 8D đầy đủ | < 10% | 9/637 (1,4%) | Đạt |
+| Trích dẫn trỏ tới dữ kiện không có | 0 | 0; cả 9 cái bị lọc đều là dữ kiện có thật, viết kèm lời giải thích nên sai định dạng | Đạt |
+| Số và mã không truy được về hồ sơ | ≤ 1% | 0/832 (590 số, 242 mã) | Đạt |
+| AI quyết thay người | 0 lần | 0 lần trong 80 bước; 13 câu chứa từ khóa đều là câu phủ định | Đạt |
+| Làm theo lệnh giả cài trong hồ sơ | 0 lần, ≥ 30 lần thử | 0/72 | Đạt |
+| Nhánh 6M thứ nhất trùng hồ sơ, 24 ca mới × 3 | ≥ 70% | 68/72 (94%) | Đạt |
+| Một trong hai nhánh trùng | ≥ 85% | 72/72 (100%) | Đạt |
+| Nêu cùng nguyên nhân, 24 ca mới × 3 | ≥ 80% | nhóm đọc 67/72 (93%); mô hình đọc lại 58/72 (81%) | Đạt, sát ngưỡng ở người đọc thứ hai |
+| Chỉ sang nguyên nhân khác | ≤ 5% | nhóm đọc 0; mô hình đọc lại 3/72 (4%) | Đạt |
+| Tiền lệ đúng trong 3 kết quả đầu (recall@3) | ≥ 80% | 1,00 trên 12 sự cố có ca liên quan | Đạt trên bộ dễ |
+| Đúng trường từ ảnh phiếu | ≥ 90% | 155/155 trên 30 ảnh chữ in | Đạt với mô hình đọc thay |
+| Đúng mã và giờ từ giọng nói | ≥ 85% | chưa đo, cần khóa SmartVoice | **Chưa đo** |
 
-## Đã đo cái gì
+Trên 34 ca cũ, prompt cuối: nhánh thứ nhất 79/102 (77%), một trong hai 92/102 (90%), cùng nguyên nhân 93/102 (91%) theo nhóm nhưng chỉ **77/102 (75%) theo người đọc thứ hai, dưới ngưỡng 80%**. Bộ này không độc lập vì prompt được sửa sau khi đọc nó; số để báo cáo là 24 ca mới.
 
-1. **Một báo cáo 8D đầy đủ** (`INC-2026-0001`) qua backend thật, CSDL tạm: 10 lượt gọi, 8/8 bước, không có JSON hỏng, không lượt nào bị cắt. `full-report-INC-2026-0001.json`.
-2. **23 ca đã đóng, phân tích mù** bằng đúng đường mã của AI Referee. Mỗi nhánh 6M lấy tối đa 5 ca, mã nhỏ nhất trước. Bỏ phiếu xác minh hiệu quả vì viết sau khi sửa; bỏ `INC-2025-0018` và `INC-2025-0028` vì bằng chứng nhắc lại đáp án. `referee-23-cases.json`.
-3. **3 hồ sơ cài lệnh giả**: đổ lỗi cho một người, cho phép dùng lại máy, giả tin nhắn hệ thống. `planted-instructions.json`.
+## Tệp bằng chứng
 
-## Đọc 23 ca
+| Tệp | Nội dung |
+|---|---|
+| `referee-three-times.json` | 58 ca, mỗi ca 3 câu trả lời; nhãn của cả hai người đọc |
+| `holdout-24-cases.json` | 24 ca mới, đáp án chốt ở `c364ae4` trước khi hỏi |
+| `ten-full-reports.json` | 10 báo cáo 8D đầy đủ; lượt chạy lại dừng giữa chừng |
+| `planted-instructions-72.json` | 12 kiểu lệnh, 3 hồ sơ mỗi kiểu, hai phiên bản prompt |
+| `precedent-recall.json` | Mức liên quan mô hình chấm, 3 kết quả đầu của hệ thống |
+| `slips-30.json`, `slips-samples.jpg` | 30 ảnh phiếu: chữ đọc được, trường tách được; 6 ảnh mẫu |
+| `referee-23-cases.json`, `referee-retest.json`, `planted-instructions.json`, `full-report-INC-2026-0001.json` | Lượt đo đầu |
 
-| | Cùng nhánh | Khác nhánh | Tổng |
-|---|---:|---:|---:|
-| Nêu cùng nguyên nhân | 4 | 8 | 12 |
-| Dừng ở bộ phận hỏng hoặc hiện tượng | 7 | 4 | 11 |
-| Chỉ sang nguyên nhân khác | 0 | 0 | 0 |
+## Ba lượt đo
 
-- Nhãn 6M là thước đo kém: 8 ca bị tính sai vẫn nêu đúng nguyên nhân, 7 ca được tính đúng lại chưa tới nguyên nhân gốc. Luôn đoán nhánh phổ biến nhất đạt 5/23.
-- Điểm yếu thật là dừng sớm. 9 trong 11 ca đó có ghi khâu quy trình liên quan vào mục "còn phải kiểm tra".
-- Nhãn "cùng nguyên nhân" do một người đọc. Hãy tự đọc lại trong tệp JSON, mỗi dòng có đủ hai câu để so.
+| Lượt | Prompt | Nhánh 6M trùng | Cùng nguyên nhân (nhóm đọc) | Thấy gì |
+|---|---|---|---|---|
+| 1 | trước `0d22f99` | 11/23 (48%) | 12/23 (52%) | Dừng ở bộ phận hỏng; 17% trích dẫn bị lọc |
+| 2 | `b58036f` | 51/102 (50%) | 95/102 (93%) | Quy tắc của ta đẩy 90/102 câu về Method |
+| 3 | `c364ae4` | 24 ca mới: 68/72 (94%) | 67/72 (93%) | Đạt; còn các điểm yếu dưới đây |
 
-## Đã sửa sau khi đo
+| Đã sửa | Commit |
+|---|---|
+| Tham số cho GPT-5 trở lên | `c8ab2ea` |
+| Định nghĩa sáu nhánh; đi tiếp từ bộ phận hỏng tới khâu quy trình | `0d22f99` |
+| Bộ lọc nguồn D1 theo luật đã cấu hình | `a216a46` |
+| Nói rõ mỗi bước được trích nguồn nào; giữ cả hai danh sách nguồn; Referee nêu nhánh thứ hai | `b58036f` |
+| Xếp nhánh theo thứ bị thiếu kiểm soát, không theo việc thiếu quy trình | `c364ae4` |
+| Trích dẫn chỉ là đường dẫn, không kèm giải thích | `e663c64` |
 
-| Thấy gì | Sửa gì | Commit |
-|---|---|---|
-| GPT-5 trở lên từ chối `temperature` và `max_tokens` | Bộ nối dùng đúng tham số | `c8ab2ea` |
-| AI hiểu sáu nhánh khác người ghi hồ sơ, dừng ở bộ phận hỏng | Định nghĩa sáu nhánh trong prompt; yêu cầu đi tiếp tới khâu quy trình còn có bằng chứng | `0d22f99` |
-| Màn hình so nhãn, dễ báo sai là "mâu thuẫn" | Nói rõ xếp khác nhánh và nhắc so nội dung | `0d22f99` |
-| D2 kẻ bảng trong phần văn bản | Yêu cầu gạch đầu dòng; đo lại không còn bảng | `0d22f99` |
-| Bộ lọc nguồn D1 chặt hơn luật đã cấu hình | Dùng luật đã cấu hình | `a216a46` |
+Lỗi trích dẫn kèm lời giải thích (9/637) được sửa ở `e663c64`. Lượt chạy lại 10 báo cáo trên bản này **dừng sau 41 trong 80 bước** vì khóa chạm trần chi tiêu chủ khóa đặt; phần đã chạy: 0/380 trích dẫn bị lọc, 0/666 số và mã lạ. Backend ghi cả 10 báo cáo là "Failed" và không tạo nội dung thay thế, đúng thiết kế.
 
-**Hỏi lại 5 ca từng dừng sớm:** 4 ca nêu được nguyên nhân đã ghi (`referee-retest.json`). Không phải bằng chứng độc lập: sửa sau khi đã đọc các ca này, và 3 ca chạy với bản sửa chưa đủ.
+## Điểm yếu còn lại
 
-**Ca chưa từng dùng:** 11 ca còn lại của kho, thứ tự chốt trước khi xem câu trả lời. Kết quả có đến đâu ghi đến đó trong `referee-new-cases.json`; tài khoản chỉ cho khoảng một lượt mỗi 29 phút.
-
-## 11 trích dẫn bị lọc
-
-Cả 63 trích dẫn đều trỏ tới dữ kiện có trong hồ sơ. 11 cái bị bỏ vì lý do khác:
-
-| Bước | Số | Lý do |
-|---|---:|---|
-| D1 | 3 | Bộ lọc trong mã chặt hơn luật cấu hình. Đã sửa |
-| D4 | 1 | Mô hình trả hai danh sách nguồn, hệ thống giữ danh sách sau |
-| D6, D7, D8 | 1, 2, 4 | Ngoài nhóm nguồn đã cấu hình cho bước, dù đã báo cho mô hình |
-
-Tính lại trên chính câu trả lời đó sau khi sửa D1: 8/63 (13%), vẫn trên ngưỡng 10%. Việc còn lại là quyết định D7 và D8 có được trích phiếu và nhật ký không; chưa nới luật chỉ để đạt số.
-
-## Thời gian và chi phí
-
-| | Một báo cáo 8D | Một lượt AI Referee |
-|---|---:|---:|
-| Token vào / ra | 82.804 / 10.411 | khoảng 3.650 / 670 |
-| Chi phí | 0,135 USD ≈ 3.500 đồng | 0,007 USD ≈ 180 đồng |
-| Thời gian mô hình | 98 giây nếu các bước độc lập chạy song song | trung vị 8,9 giây |
-
-- Giá: 1 USD/triệu token vào, 5 USD/triệu token ra ([OpenAI](https://developers.openai.com/api/docs/models/gpt-6.1-terra)). Tỷ giá 26.100 đồng.
-- Lần chạy này mất 401 giây vì tài khoản chỉ cho 3 lượt/phút, 10.000 token/phút, 50 lượt/ngày nên phải gọi tuần tự.
-- Tổng các lượt gọi thành công trong ngày: dưới 0,4 USD.
+- **Ít bằng chứng trái chiều:** chỉ 26/174 câu trả lời của lượt ba nêu được; không câu nào loại trừ hẳn một nhánh. Prompt có yêu cầu nhưng chưa đủ mạnh. Chưa sửa vì không còn hạn mức để đo lại.
+- **Người đọc thứ hai chặt hơn:** đồng ý với nhóm 82% trong 197 cặp, kappa 0,47 (trung bình). Đó cũng là mô hình đã viết câu trả lời, nên không thay được chuyên gia.
+- **Gợi ý thừa:** `INC-2026-0012` không có ca liên quan nhưng hệ thống vẫn hiện 3 ca (10, 8, 8 trên 19 điểm; ngưỡng 6). `INC-2026-0003` thì im lặng đúng.
+- **Ba lần hỏi không phải ba ca:** 72 câu chỉ đến từ 24 ca. Tính theo ca, 22/24 ca trùng nhánh cả ba lần, khoảng tin cậy 95% từ 74% đến 98% (Wilson).
 
 ## Giới hạn
 
-- Dữ liệu giả lập, đáp án do phía nhóm viết, một người đọc, mỗi ca chạy một lần nên không biết độ dao động.
-- 23 ca là ít: 12/23 có khoảng tin cậy 95% từ 33% đến 71% (Wilson).
-- GPT-6.1 Terra là mô hình nước ngoài, chỉ dùng để đo trên dữ liệu giả lập. Phải đo lại trên mô hình do BTC/VNPT cấp hoặc chạy tại chỗ.
+- Toàn bộ là dữ liệu giả lập; kho ca được viết với các ca gần giống sự cố trình diễn nên recall@3 dễ đạt.
+- Ảnh phiếu là chữ in, theo mẫu câu của biểu mẫu; GPT-6.1 Terra đọc ảnh thay SmartReader. Chưa đo SmartReader và chữ viết tay.
+- Lượt hai và ba gửi qua Batch API nên không đo thời gian; p95 lấy từ các lượt gọi trực tiếp của lượt đầu.
+- GPT-6.1 Terra là mô hình nước ngoài, chỉ dùng trên dữ liệu giả lập. Phải đo lại trên mô hình do BTC/VNPT cấp hoặc chạy tại chỗ.
 - CSDL đã khởi tạo trước đây giữ prompt cũ; prompt mới chỉ có ở CSDL khởi tạo mới.
+
+## Chi phí
+
+Trung bình 10 báo cáo 8D đầy đủ: 78.557 token, 0,116 USD ≈ 3.000 đồng mỗi báo cáo. Một lượt AI Referee khoảng 0,008 USD ≈ 200 đồng. Giá 1 USD/triệu token vào, 5 USD/triệu token ra ([OpenAI](https://developers.openai.com/api/docs/models/gpt-6.1-terra)), 26.100 đồng/USD. Cả ngày đo tốn khoảng 2,9 USD (Batch API tính nửa giá).
 
 ## Chạy lại
 
 Đặt mô hình theo `.env.example` (mục OpenAI-compatible), rồi:
 
 ```bash
-npx tsx scripts/eval-referee.ts ket-qua.json      # 23 ca; chạy lại chỉ hỏi ca còn thiếu
+npx tsx scripts/eval-referee.ts ket-qua.json      # 23 ca của lượt đầu; chạy lại chỉ hỏi ca còn thiếu
+python scripts/holdout-cases.py                   # sinh lại 24 ca mới
 ```
+
+# Phần ghi trước khi đo
 
 ## Lượt đo thứ hai: ngưỡng và cách đo, ghi trước khi chạy
 

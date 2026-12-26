@@ -49,7 +49,7 @@ Mở http://localhost:5554, đăng nhập `engineer` / `demo` (còn `reporter`, 
 
 ## Giới hạn
 
-VNPT chưa gọi thật; chưa đo chất lượng mô hình; xác thực demo; SQLite một kết nối; sáu gói `@cnma/*` cần văn bản cho phép. Đầy đủ: [13](docs/vnpt-healthcare/13-REMAINING-ISSUES.md).
+VNPT chưa gọi thật; chất lượng AI mới đo trên dữ liệu giả lập với một mô hình nước ngoài ([17](docs/vnpt-healthcare/17-LIVE-AI-EVALUATION.md)); xác thực demo; SQLite một kết nối; sáu gói `@cnma/*` cần văn bản cho phép. Đầy đủ: [13](docs/vnpt-healthcare/13-REMAINING-ISSUES.md).
 
 ## Nguồn gốc
 

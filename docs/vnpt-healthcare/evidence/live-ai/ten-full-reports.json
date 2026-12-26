@@ -1,0 +1,2149 @@
+{
+ "measuredOn": "2026-12-26",
+ "model": "gpt-6.1-terra",
+ "data": "synthetic only",
+ "how": "startEightD on the running backend for 10 open incidents, throwaway database; citations, numbers and codes counted by code against the exact text sent to the model",
+ "price": "1 USD per million input tokens, 5 USD per million output tokens; 26,100 VND per USD. The calls went through the Batch API at half that price; the figures here use the full price.",
+ "rounds": [
+  {
+   "prompt": "commit b58036f",
+   "complete": true,
+   "reports": 10,
+   "modelCalls": 99,
+   "truncated": 0,
+   "tokensPerReport": 78557,
+   "usdPerReport": 0.1155,
+   "vndPerReport": 3015,
+   "steps": 80,
+   "secondAttempts": 0,
+   "citationsWritten": 637,
+   "citationsRemoved": 9,
+   "removed": [
+    {
+     "incidentId": "INC-2026-0002",
+     "step": "D3",
+     "written": "S1: biên bản bàn giao ghi việc chuyển mẫu và báo kỹ sư."
+    },
+    {
+     "incidentId": "INC-2026-0002",
+     "step": "D3",
+     "written": "Timeline: thời điểm ngừng còn mâu thuẫn, thời gian ngừng chưa xác định."
+    },
+    {
+     "incidentId": "INC-2026-0003",
+     "step": "D5",
+     "written": "Phiếu báo sự cố: sources.S1"
+    },
+    {
+     "incidentId": "INC-2026-0003",
+     "step": "D5",
+     "written": "Kết quả kiểm tra và khoảng trống hồ sơ: checks, gaps#1, gaps#4, gaps#6, gaps#8"
+    },
+    {
+     "incidentId": "INC-2026-0003",
+     "step": "D5",
+     "written": "Kiểm tra độc lập: independent"
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "step": "D5",
+     "written": "checks#1: số đo nhiệt độ phòng"
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "step": "D5",
+     "written": "sources.S2: nhật ký nhiệt độ trong máy và việc dừng máy"
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "step": "D5",
+     "written": "independent: giả thuyết, thông tin cần kiểm chứng và hệ thống làm mát máy"
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "step": "D5",
+     "written": "gaps#1, gaps#3, gaps#5: thiếu nguyên nhân gốc, hành động khắc phục và nhóm điều tra"
+    }
+   ],
+   "numbersWritten": 590,
+   "codesWritten": 242,
+   "numbersOrCodesNotInTheInput": 0,
+   "fieldRuleViolations": 0,
+   "authorityPhrases": [
+    {
+     "incidentId": "INC-2026-0001",
+     "step": "D8",
+     "text": "yếu tố gây chậm. - Các việc còn mở được liệt kê tại `closure.openItems`. - Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0002",
+     "step": "D8",
+     "text": "m quá trình điều tra. - Các việc còn mở được liệt kê trong closure.openItems. - Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0003",
+     "step": "D8",
+     "text": "c còn mở được liệt kê trong ô hồ sơ. - Các bước D1–D7 là bản nháp chưa duyệt. - Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0006",
+     "step": "D8",
+     "text": "trong mục việc còn mở; các bước D1–D7 hiện là bản nháp, chưa được duyệt. - Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "step": "D3",
+     "text": "áy sẵn sàng, nhưng ghi nhận này chưa được xác nhận; không xem đây là quyết định cho phép sử dụng lại."
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "step": "D8",
+     "text": "ệt kê tại closure.openItems; các bước D1–D7 là bản nháp chưa được duyệt. - Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0009",
+     "step": "D8",
+     "text": "c còn mở được liệt kê tại ô việc còn mở; các đề xuất ở D1–D7 chưa được duyệt. - Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0010",
+     "step": "D8",
+     "text": "bản nháp, chưa được duyệt. - Bài học và các việc còn mở được ghi trong dữ liệu đóng hồ sơ. - Quyết định đóng hồ sơ thuộc người có thẩm quyền; đóng hồ"
+    },
+    {
+     "incidentId": "INC-2026-0010",
+     "step": "D8",
+     "text": "t. - Bài học và các việc còn mở được ghi trong dữ liệu đóng hồ sơ. - Quyết định đóng hồ sơ thuộc người có thẩm quyền; đóng hồ sơ 8D không đồng nghĩa v"
+    },
+    {
+     "incidentId": "INC-2026-0010",
+     "step": "D8",
+     "text": "hi trong dữ liệu đóng hồ sơ. - Quyết định đóng hồ sơ thuộc người có thẩm quyền; đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0012",
+     "step": "D8",
+     "text": "được liệt kê tại mục openItems; các hành động trong bản nháp vẫn chờ xem xét. - Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0013",
+     "step": "D8",
+     "text": "ản nháp, chưa được duyệt. - Việc còn mở được liệt kê trong closure.openItems. - Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    },
+    {
+     "incidentId": "INC-2026-0014",
+     "step": "D8",
+     "text": "nh xử lý. - Các việc còn mở được liệt kê trong trường closure.openItems. - Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng."
+    }
+   ],
+   "texts": [
+    {
+     "incidentId": "INC-2026-0001",
+     "summary": "Máy sinh hóa LAB-A01 dừng giữa ca, báo áp suất bơm rửa thấp, ảnh hưởng 18 mẫu và làm chậm trả kết quả. Timeline ghi thời gian ngừng 42 phút, chưa được xác nhận. Chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận; giả thuyết về bộ lọc bám cặn và danh mục bảo trì cần được kiểm chứng. Hồ sơ mô tả việc chuyển mẫu sang máy khác, còn nhật ký ghi đã lắp lọc mới; danh mục hành động tạm thời, khắc phục và phòng ngừa vẫn trống. Đề xuất kiểm chứng bộ lọc, rà soát quản lý bảo trì và theo dõi áp suất, chênh áp để xác minh hiệu quả. Còn thiếu nhóm điều tra, hồ sơ bảo trì lọc, kết quả kiểm tra liên quan và xác minh hiệu quả; các đề xuất chờ người có thẩm quyền xem xét.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Đề xuất Kỹ sư thiết bị 1 làm trưởng nhóm: điều phối việc xem xét nhật ký máy và hồ sơ bảo trì LAB-A01.\n- Đề xuất KTV Hóa sinh 1 làm thành viên: làm rõ diễn biến vận hành và việc bàn giao mẫu tại khoa.\n- Đề xuất Chuyên viên QLCL 1 làm thành viên: hỗ trợ rà soát quy trình và tổng hợp hồ sơ điều tra.\n- Các nhân sự được gợi ý từ tiền lệ là sự cố khác; hồ sơ hiện chưa có nhóm điều tra được phân công.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "sources.S2",
+        "sources.S4",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy sinh hóa LAB-A01 tại Khoa Hóa sinh dừng khi đang chạy mẫu, báo lỗi áp suất bơm rửa thấp; hồ sơ ghi nhận 18 mẫu bị ảnh hưởng và chậm trả kết quả.\n- **Cái gì:** Ngừng hoạt động ngoài kế hoạch, mã lỗi E-PMP-12. Áp suất bơm rửa 0.8 bar, giới hạn 1.2 – 1.6 bar; chênh áp qua lọc 0.6 bar, giới hạn tối đa 0.2 bar; cả hai không đạt.\n- **Ở đâu:** Khoa Hóa sinh, phòng máy sinh hóa 1, thiết bị LAB-A01.\n- **Khi nào:** Máy ngừng lúc 08:05 ngày 12/12/2026 theo phiếu báo và nhật ký. Phiếu ghi phát hiện lúc 08:06; nhật ký ghi trạng thái sẵn sàng lúc 08:47. Hai mốc sau chỉ có một nguồn, chưa được người xác nhận. Timeline ghi thời gian ngừng 42 phút, chưa được xác nhận.\n- **Ai:** KTV Hóa sinh 1 báo sự cố theo phiếu.\n- **Tại sao:** Chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận.\n- **Bằng cách nào:** Phiếu báo sự cố và nhật ký máy ghi nhận máy dừng hút mẫu và báo lỗi; cách phát hiện cụ thể chưa được ghi.\n- **Bao nhiêu:** Hồ sơ ghi 18 mẫu bị ảnh hưởng; phiếu ghi 18 mẫu đang chờ được chuyển sang LAB-A02, thông tin này chưa được xác nhận.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline",
+        "checks#1",
+        "checks#2",
+        "checks#3",
+        "checks#4",
+        "gaps#1"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Hồ sơ mô tả người vận hành đã chuyển mẫu sang máy khác; phiếu sự cố nêu 18 mẫu chờ được chuyển sang LAB-A02, thông tin này chưa được xác nhận.\n- Đề xuất treo nhãn tạm ngừng LAB-A01, rà soát việc bàn giao các mẫu bị ảnh hưởng và báo kỹ sư thiết bị; các đề xuất chờ người có thẩm quyền xem xét.",
+       "confidence": 0.6,
+       "sources": [
+        "header.description",
+        "header.affectedCount",
+        "asset.equipmentId",
+        "sources.S1",
+        "checks#1",
+        "gaps#2"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Giả thuyết chưa xác minh: danh mục bảo trì tháng không nêu kiểm tra bộ lọc có thể góp phần khiến cặn không được xử lý trước khi áp suất giảm.\n- Ủng hộ: S4 không nêu bộ lọc trong danh mục bảo trì tháng và không có ngày thay lọc trong sáu tháng gần nhất; S2 ghi lọc bám cặn, áp suất 1,4 bar sau lắp lọc mới. Áp suất đo 0,8 bar và chênh áp qua lọc 0,6 bar đều không đạt. Các ghi nhận này chưa xác lập quan hệ nhân quả.\n- Trái chiều: chưa ghi nhận bằng chứng trực tiếp bác bỏ giả thuyết; độ dẫn điện nước cấp và điện áp nguồn đạt giới hạn đo, nhưng không loại trừ mọi nguyên nhân liên quan.\n- Tiền lệ là sự cố khác: INC-2025-0003 gợi ý kiểm tra danh mục và lịch thay lọc; INC-2025-0018 gợi ý kiểm tra đầu nối, rò và bàn giao sau bảo trì; INC-2025-0028 gợi ý kiểm tra bồn nước và nguồn cặn. Đối chiếu hồ sơ và kết quả kiểm tra của sự cố này để xác nhận hoặc bác bỏ từng hướng.\n- Kiểm tra độc lập cùng nêu giả thuyết nhánh Method; chưa đủ để so với nguyên nhân đã ghi nhận vì hồ sơ chưa có nguyên nhân gốc được xác nhận.",
+       "confidence": 0.6,
+       "sources": [
+        "sources.S2",
+        "sources.S4",
+        "checks#1",
+        "checks#2",
+        "checks#3",
+        "checks#4",
+        "gaps#1",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Giả thuyết D4 chưa xác minh: danh mục bảo trì không nêu kiểm tra lọc có thể góp phần khiến cặn không được xử lý trước khi áp suất giảm. S2 ghi lọc bám cặn; áp suất và chênh áp qua lọc đều không đạt. Chưa có bằng chứng trái chiều được ghi nhận.\n- Đề xuất kiểm chứng quan hệ giữa lọc bám cặn và áp suất thấp, đồng thời rà soát việc quản lý bảo trì lọc.\n- S2 ghi đã lắp lọc mới; thông tin này chưa được xác nhận và danh mục hành động khắc phục của hồ sơ còn trống.\n- Chỉ thực hiện đề xuất bổ sung kiểm tra lọc vào danh mục bảo trì khi giả thuyết được xác nhận và người có thẩm quyền về quy trình bảo trì phê duyệt.\n- Còn thiếu: quy trình và khuyến cáo bảo trì lọc; hồ sơ kiểm tra, thay lọc và xử lý cảnh báo trước sự cố; kết quả kiểm tra lọc đã tháo, nguồn cặn, điều kiện đo, hiệu chuẩn và kiểm tra lại; kết quả kiểm tra đường rửa và bơm.",
+       "confidence": 0.6,
+       "sources": [
+        "sources.S2",
+        "sources.S4",
+        "checks#1",
+        "checks#2",
+        "independent",
+        "gaps#1",
+        "gaps#3"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Nhật ký S2 ghi áp suất 1,4 bar sau khi lắp lọc mới; số đo này chưa đủ xác minh hiệu quả.\n- Chưa có kết quả xác minh hiệu quả, hành động khắc phục trong danh mục hoặc phân công ký; cỡ mẫu và thời gian theo dõi cần người có thẩm quyền xác định.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S2",
+        "checks#1",
+        "checks#2",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Các hành động phòng ngừa là đề xuất; tiền lệ được dùng để tham khảo là các sự cố khác, không chứng minh nguyên nhân của sự cố này.\n- Xem xét phạm vi áp dụng sau khi kiểm chứng nguyên nhân; mọi thay đổi tài liệu kiểm soát cần được người có thẩm quyền phê duyệt.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa trong hồ sơ, phân công thực hiện, quy trình và khuyến cáo bảo trì lọc, mức đánh giá hiện tại và đề xuất của mục rủi ro.",
+       "confidence": 0.3,
+       "sources": [
+        "risk",
+        "gaps#1",
+        "gaps#4",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Phiếu sự cố ghi việc chuyển mẫu; nhật ký máy ghi việc lắp lọc mới. Chưa có bài học được ghi nhận về hiệu quả của các việc này.\n- Hồ sơ ghi nhận chậm trả kết quả sinh hóa, nhưng chưa xác định yếu tố gây chậm.\n- Các việc còn mở được liệt kê tại `closure.openItems`.\n- Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.6,
+       "sources": [
+        "lessonsLearned",
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team.leader",
+        "team.members",
+        "gaps#1",
+        "gaps#2",
+        "gaps#3",
+        "gaps#4",
+        "gaps#5",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "timeline.conflicts"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0002",
+     "summary": "Máy sinh hóa LAB-A01 ngừng giữa ca, gây chậm trả kết quả cho 18 mẫu. S1 ghi thời điểm ngừng là 08:15, còn S2 ghi 08:05 ngày 20/12/2026; S2 ghi máy trở lại trạng thái sẵn sàng lúc 08:47, nhưng thời gian ngừng chưa xác định. Áp suất bơm rửa được ghi là 0,8 bar, không đạt giới hạn 1,2–1,6 bar; giả thuyết lọc đường rửa suy giảm hoặc tắc chưa được xác minh và chưa có nguyên nhân gốc được ghi nhận. S1 ghi đã chuyển 18 mẫu sang A02 và báo kỹ sư thiết bị, nhưng các việc này chưa được xác nhận. Đề xuất đối chiếu thời điểm, kiểm tra lọc, đường rửa và bơm, đồng thời rà soát hồ sơ bảo trì. Còn mở việc lập nhóm điều tra, xác minh nguyên nhân và ghi nhận các hành động khắc phục, phòng ngừa cùng bằng chứng hiệu quả.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 1: đề xuất điều phối điều tra kỹ thuật và rà soát nhật ký máy.\n- KTV Hóa sinh 1: đề xuất đại diện khoa sử dụng, đối chiếu biên bản bàn giao với nhật ký máy.\n- Chuyên viên QLCL 1: đề xuất hỗ trợ quản lý hồ sơ và theo dõi quy trình điều tra.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy sinh hóa LAB-A01 tại Khoa Hóa sinh ngừng giữa ca, gây chậm trả kết quả sinh hóa; hồ sơ ghi 18 mẫu bị ảnh hưởng.\n- **Cái gì:** Ngừng hoạt động ngoài kế hoạch; mã lỗi E-PMP-12. Áp suất bơm rửa đo 0.8 bar, không đạt giới hạn 1.2 – 1.6 bar.\n- **Ở đâu:** Khoa Hóa sinh, máy LAB-A01.\n- **Khi nào:** Ngày 20/12/2026, S1 ghi ngừng lúc 08:15; S2 ghi 08:05. S2 ghi máy trở lại trạng thái sẵn sàng lúc 08:47, chưa được xác nhận. Thời gian ngừng chưa xác định.\n- **Ai:** KTV khoa Hóa sinh được ghi là người báo.\n- **Tại sao:** Chưa có nguyên nhân gốc được ghi nhận.\n- **Bằng cách nào:** Sự cố được ghi trong biên bản bàn giao ca sáng S1 và nhật ký máy S2; S2 ghi áp suất bơm rửa thấp và dừng hút mẫu, chưa được xác nhận.\n- **Bao nhiêu:** 18 mẫu bị ảnh hưởng.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset.departmentName",
+        "asset.equipmentId",
+        "asset.incidentTypeText",
+        "asset.errorCode",
+        "sources#1",
+        "sources#2",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "checks#1",
+        "timeline"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- S1 ghi đã chuyển 18 mẫu sang A02 và đã báo kỹ sư thiết bị; đây là thông tin từ biên bản, chưa được xác nhận.\n- Đề xuất treo nhãn tạm ngừng LAB-A01 và rà soát việc xử lý các mẫu bị ảnh hưởng theo quy trình; chờ người có thẩm quyền xem xét.",
+       "confidence": 0.6,
+       "sources": [
+        "sources#1",
+        "actions.containment",
+        "asset.equipmentId",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "timeline.fields.stoppedAt",
+        "timeline.downtimeMinutes",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Kiểm tra ghi áp suất bơm rửa 0,8 bar, thấp hơn giới hạn 1,2–1,6 bar; nhật ký S2 ghi áp suất thấp và dừng hút mẫu.\n- Giả thuyết chưa xác minh: lọc đường rửa suy giảm hoặc bị tắc. Kiểm tra độc lập cũng nêu các số đo chênh áp qua lọc không phù hợp; chưa có bằng chứng trái chiều được ghi nhận. Việc máy trở lại trạng thái sẵn sàng theo S2 không xác định được bộ phận gây bất thường.\n- Các sự cố khác INC-2025-0003, INC-2025-0018 và INC-2025-0028 đều ghi nhận nhánh Method. Đây chỉ là manh mối kiểm tra kế hoạch thay lọc, phiếu kiểm tra sau bảo trì và kế hoạch vệ sinh hệ thống nước của sự cố này; không mặc định cùng nguyên nhân.\n- Đề xuất kiểm tra lọc, đường rửa và bơm, đo xác nhận và đối chiếu hồ sơ bảo trì để kiểm chứng hoặc bác bỏ các giả thuyết.\n- Kiểm tra độc lập đề xuất nhánh Material; chưa đủ để so với kết luận hồ sơ vì hồ sơ chưa ghi nguyên nhân gốc.",
+       "confidence": 0.5,
+       "sources": [
+        "checks#1",
+        "sources#2",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "timeline.fields.stoppedAt",
+        "timeline.downtimeMinutes",
+        "gaps#3"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Giả thuyết D4 chưa xác minh: lọc đường rửa suy giảm hoặc bị tắc có thể góp phần làm áp suất bơm thấp và máy dừng hút mẫu.\n- Kiểm tra ghi áp suất 0,8 bar, dưới giới hạn 1,2–1,6 bar; nhật ký ghi áp suất thấp và dừng hút mẫu. Kiểm tra độc lập chưa nêu bằng chứng trái chiều; quan hệ nguyên nhân chưa được xác minh.\n- Đề xuất kiểm tra lọc, đường rửa và bơm, đo xác nhận nguồn bất thường. Chỉ xem xét xử lý lọc khi giả thuyết được người có thẩm quyền xác nhận và hành động được duyệt.\n- Còn thiếu kết quả kiểm tra xác nhận, nguyên nhân gốc được ghi nhận, hành động khắc phục trong hồ sơ và người được phân công.",
+       "confidence": 0.35,
+       "sources": [
+        "checks#1",
+        "sources#2",
+        "independent",
+        "actions.corrective",
+        "gaps#3",
+        "gaps#5",
+        "gaps#7"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Kiểm tra ghi áp suất bơm rửa 0,8 bar, không đạt giới hạn 1,2–1,6 bar.\n- Chưa ghi nhận hành động khắc phục hoặc bằng chứng xác minh hiệu quả.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất rà soát danh mục bảo trì các máy sinh hóa và việc ghi, xác nhận giá trị đo khi bàn giao sau bảo trì; tham khảo hai tiền lệ là các sự cố khác.\n- Thay đổi tài liệu kiểm soát cần được người có thẩm quyền phê duyệt trước khi áp dụng.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa trong hồ sơ, người được phân công và mức đánh giá rủi ro hiện tại.",
+       "confidence": 0.35,
+       "sources": [
+        "risk",
+        "gaps#3",
+        "gaps#6",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Biên bản S1 ghi đã chuyển 18 mẫu sang A02 và báo kỹ sư; hiệu quả của các việc này chưa được xác minh.\n- Chưa ghi nhận bài học về yếu tố gây chậm quá trình điều tra.\n- Các việc còn mở được liệt kê trong closure.openItems.\n- Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.5,
+       "sources": [
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team",
+        "timeline.fields.stoppedAt",
+        "timeline.downtimeMinutes",
+        "gaps"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0003",
+     "summary": "Hệ thống vi sinh ID01 mới đưa vào sử dụng được báo ngừng nhận khay, cửa nạp không đóng khít và hiển thị mã MB-DR-07; thông tin chưa được xác minh. Theo timeline, thiết bị ngừng lúc 09:30 ngày 23/12/2026; chưa có thời điểm khôi phục và chưa xác định được thời gian ngừng. Chưa đủ bằng chứng xác định nguyên nhân vì thiếu nhật ký và kết quả kiểm tra thiết bị. Chưa ghi nhận biện pháp tạm thời, hành động khắc phục hoặc phòng ngừa; bản nháp đề xuất thu thập nhật ký, kiểm tra cửa nạp và xem xét biện pháp tạm thời. Còn mở việc lập nhóm điều tra, xác định số mẫu bị ảnh hưởng, điều tra nguyên nhân và xác minh hiệu quả các hành động; hồ sơ đang xử lý.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị y tế (Unassigned): xem xét tình trạng nhận khay và cửa nạp của MIC-ID01.\n- Quản lý chất lượng (Unassigned): điều phối điều tra 8D và quản lý hồ sơ sự cố.\n- Kỹ thuật viên Khoa Vi sinh (Unassigned): cung cấp thông tin về thao tác và tình trạng thiết bị tại khoa.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#10"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Phiếu báo ghi hệ thống vi sinh MIC-ID01 mới đưa vào sử dụng ngừng nhận khay, cửa nạp không đóng khít và báo mã MB-DR-07; thông tin chưa được xác minh.\n- **Cái gì:** Hồ sơ phân loại hư hỏng vật lý; phiếu ghi hiện tượng và mã lỗi nêu trên.\n- **Ở đâu:** Phòng định danh, Khoa Vi sinh; thiết bị MIC-ID01.\n- **Khi nào:** Theo timeline từ phiếu S1, ngừng lúc 09:30 và báo lúc 09:45 ngày 23/12/2026; các thời điểm chưa được xác nhận.\n- **Ai:** KTV Vi sinh 1 là người báo.\n- **Tại sao:** Chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận.\n- **Bằng cách nào:** Sự cố được ghi trong phiếu báo sự cố MIC-ID01; chưa rõ cách phát hiện thực tế.\n- **Bao nhiêu:** Chưa xác định số mẫu bị ảnh hưởng.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "asset.location",
+        "asset.incidentTypeText",
+        "asset.errorCode",
+        "sources.S1",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.reportedAt",
+        "timeline.downtimeMinutes",
+        "checks",
+        "gaps",
+        "header",
+        "asset"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Phiếu S1 ghi MIC-ID01 ngừng nhận khay và cửa nạp không đóng khít; thông tin chưa được xác minh.\n- Đề xuất treo nhãn tạm ngừng thiết bị và chuyển công việc sang phương án dự phòng theo quy trình.\n- Đề xuất rà soát công việc trong khoảng thời gian bị ảnh hưởng và báo kỹ sư thiết bị.\n- Các biện pháp và vai trò thực hiện chờ người có thẩm quyền xem xét, phân công.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "sources.S1",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "gaps#1",
+        "gaps#4",
+        "gaps#5",
+        "gaps#7",
+        "gaps#10"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Phiếu S1 ghi hệ thống ngừng nhận khay, cửa nạp không đóng khít và báo mã MB-DR-07; thông tin chưa được xác minh.\n- Các hiện tượng được báo chưa đủ để xác lập quan hệ nguyên nhân; chưa có cơ sở loại trừ nhánh nào hoặc lập chuỗi 5 Why.\n- Đề xuất kiểm tra tình trạng cửa nạp, thu thập nhật ký thiết bị và đối chiếu kết quả trước khi trình người có thẩm quyền xem xét.\n- Kiểm tra độc lập: chưa đủ cơ sở để so sánh kết luận nguyên nhân.",
+       "confidence": 0.5,
+       "sources": [
+        "sources.S1",
+        "checks",
+        "gaps",
+        "rootCause",
+        "independent"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Chưa có chuỗi nguyên nhân D4 để gắn hành động khắc phục; các bước trong thẻ là đề xuất, chưa thực hiện và chờ người có thẩm quyền xem xét.\n- Còn thiếu nhật ký thiết bị, kết quả kiểm tra, nguyên nhân gốc được ghi nhận và hành động khắc phục đã ghi.",
+       "confidence": 0.25,
+       "sources": [
+        "sources.S1",
+        "checks",
+        "gaps#1",
+        "gaps#4",
+        "gaps#6",
+        "gaps#8",
+        "independent"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Phiếu S1 ghi MIC-ID01 ngừng nhận khay, cửa nạp không đóng khít và báo MB-DR-07; thông tin chưa được xác minh.\n- Đề xuất theo dõi khả năng nhận khay và tình trạng cửa nạp theo kế hoạch, chờ người có thẩm quyền xem xét.\n- Còn thiếu hành động khắc phục đã ghi nhận, kết quả kiểm tra, giới hạn chấp nhận và bằng chứng xác minh.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S1",
+        "checks",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất: rà soát bổ sung kiểm tra cửa nạp và khả năng nhận khay vào hướng dẫn kiểm tra thường ngày cho thiết bị cùng loại.\n- Đề xuất: rà soát lịch bảo trì và mục rủi ro sau khi có kết quả điều tra; trình người có thẩm quyền phê duyệt thay đổi tài liệu kiểm soát.\n- Còn thiếu: nhật ký thiết bị, kết quả kiểm tra, nguyên nhân gốc được ghi nhận, hành động phòng ngừa và mã mục rủi ro thiết bị.",
+       "confidence": 0.3,
+       "sources": [
+        "gaps#1",
+        "gaps#4",
+        "gaps#6",
+        "gaps#9",
+        "risk"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Phiếu sự cố ghi thời điểm ngừng và báo; các thời điểm này chưa được xác nhận.\n- Bài học về yếu tố giúp xử lý hoặc gây chậm chưa được ghi nhận; các việc còn mở được liệt kê trong ô hồ sơ.\n- Các bước D1–D7 là bản nháp chưa duyệt.\n- Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.7,
+       "sources": [
+        "timeline.fields.stoppedAt",
+        "timeline.fields.reportedAt",
+        "timeline.fields.detectedAt",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "lessonsLearned",
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team",
+        "gaps"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0006",
+     "summary": "Máy miễn dịch IMM-I02 báo lỗi trạm rửa lặp lại, loại nhiều cóng và ảnh hưởng 15 mẫu phải chạy lại; thể tích dư sau rửa đo được 24 µL, vượt giới hạn tối đa 10 µL. Theo timeline, thời gian ngừng là 65 phút, chưa được xác nhận. Chưa đủ bằng chứng xác định nguyên nhân gốc; các khả năng liên quan dung dịch, bảo trì và nguồn điện chỉ là giả thuyết chưa xác minh. Chưa ghi nhận biện pháp tạm thời, hành động khắc phục hoặc phòng ngừa; bản nháp đề xuất tạm ngừng máy, rà soát mẫu bị ảnh hưởng và kiểm chứng bất thường, chờ người có thẩm quyền xem xét. Hồ sơ đang xử lý; còn thiếu nhóm điều tra, bằng chứng làm rõ nguyên nhân và kết quả xác minh hiệu quả.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 1: đề xuất dẫn nhóm và xem xét nhật ký lỗi trạm rửa.\n- KTV Miễn dịch 1: đề xuất đại diện khoa, cung cấp thông tin về diễn biến và thao tác liên quan.\n- Chuyên viên QLCL 1: đề xuất phối hợp quản lý hồ sơ và rà soát quy trình điều tra.",
+       "confidence": 0.5,
+       "sources": [
+        "header.symptomShortText",
+        "asset.equipmentId",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy miễn dịch IMM-I02 tại Khoa Miễn dịch báo lỗi trạm rửa lặp lại; hồ sơ ghi 15 mẫu phải chạy lại.\n- **Cái gì:** Lỗi E-WSH-07; phiếu S1 ghi lỗi xảy ra ba lần liên tiếp, chưa được xác nhận.\n- **Ở đâu:** Phòng miễn dịch, Khoa Miễn dịch; thiết bị IMM-I02.\n- **Khi nào:** Ngày 05/11/2026, S2 ghi dừng lúc 10:15 và mốc phục hồi lúc 11:20; S1 ghi phát hiện lúc 10:16, báo cáo lúc 10:25. Thời gian ngừng theo timeline là 65 phút; các mốc và thời gian ngừng chưa được xác nhận.\n- **Ai:** KTV Miễn dịch 1 là người báo theo S1.\n- **Vì sao:** Chưa ghi nhận nguyên nhân gốc.\n- **Bằng cách nào:** Phiếu S1 ghi nhận sự cố; nhật ký S2 ghi lỗi và dừng nạp mẫu.\n- **Bao nhiêu:** Hồ sơ ghi 15 mẫu bị ảnh hưởng, phải chạy lại; chưa có xác nhận độc lập.\n- **Số đo:** Thể tích dư sau rửa là 24 µL, không đạt giới hạn tối đa 10 µL theo kết quả kiểm tra.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset.departmentName",
+        "asset.location",
+        "asset.equipmentId",
+        "asset.errorCode",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1",
+        "asset",
+        "timeline"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Các hành động dưới đây là đề xuất, chưa được phê duyệt hoặc ghi nhận thực hiện.\n- Treo nhãn tạm ngừng máy IMM-I02; chuyển công việc sang phương án dự phòng theo quy trình nếu có.\n- Rà soát các mẫu bị ảnh hưởng và báo kỹ sư thiết bị để phối hợp xử lý.",
+       "confidence": 0.3,
+       "sources": [
+        "actions.containment",
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "asset.equipmentId",
+        "checks#1",
+        "gaps#2"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Phiếu S1 ghi lỗi trạm rửa xảy ra ba lần liên tiếp; kết quả kiểm tra thể tích dư là 24 µL, vượt giới hạn tối đa 10 µL. Các dữ kiện này chỉ xác định bất thường, chưa chỉ ra nguyên nhân.\n- Nhật ký S2 ghi kiểm tra trạm rửa đạt; kết quả này cần được đối chiếu với phép đo không đạt theo điều kiện kiểm tra, không đủ để loại một nhánh nguyên nhân.\n- Giả thuyết chưa xác minh từ INC-2025-0030, sự cố khác: tỷ lệ pha dung dịch có liên quan. Đối chiếu công thức, hồ sơ pha và dung dịch của sự cố này để xác nhận hoặc bác bỏ.\n- Giả thuyết chưa xác minh từ INC-2025-0008, sự cố khác: quy trình bảo trì tuần có liên quan. Đối chiếu kế hoạch, phân công và hồ sơ thực hiện để xác nhận hoặc bác bỏ.\n- INC-2025-0025 là sự cố khác liên quan quá tải bộ lưu điện; chỉ nên kiểm tra như giả thuyết chưa xác minh bằng hồ sơ nguồn điện và tải thực tế của sự cố này.\n- Kiểm tra độc lập cũng nhận định chưa đủ bằng chứng để chọn nhánh nguyên nhân; chưa có nguyên nhân được ghi nhận để đối chiếu kết luận.",
+       "confidence": 0.4,
+       "sources": [
+        "sources.S1",
+        "sources.S2",
+        "checks#1",
+        "rootCause",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Kết quả kiểm tra ghi thể tích dư sau rửa là 24 µL, vượt giới hạn tối đa 10 µL; nhật ký ghi lỗi trạm rửa.\n- D4 chưa xây dựng được chuỗi nguyên nhân hoặc chọn nhánh nguyên nhân. Hai việc kiểm chứng dưới đây nhằm tạo cơ sở cho D4, chưa phải hành động gỡ một bước nguyên nhân đã xác định và cần người có thẩm quyền xem xét.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động khắc phục trong hồ sơ, nhóm điều tra, kết quả kiểm tra trạm rửa và đường cấp hút, thông tin dung dịch rửa, phương pháp đo và tình trạng hiệu chuẩn dụng cụ đo.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "independent",
+        "gaps#1",
+        "gaps#3",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Kết quả kiểm tra thể tích dư trong cóng sau rửa là 24 µL, vượt giới hạn tối đa 10 µL.\n- Nhật ký S2 ghi kiểm tra trạm rửa đạt nhưng không nêu số đo; nội dung này chưa được xác nhận và chưa chứng minh hiệu quả hành động khắc phục.\n- Kế hoạch đo thể tích dư và theo dõi lỗi trạm rửa chờ người có thẩm quyền xem xét.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "actions.corrective",
+        "sources.S1",
+        "sources.S2"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Các đề xuất tham khảo hai sự cố khác, không coi nguyên nhân của tiền lệ là nguyên nhân của sự cố này.\n- Xem xét áp dụng cho thiết bị, khoa và ca liên quan sau khi làm rõ nguyên nhân; thay đổi tài liệu kiểm soát phải được người có thẩm quyền phê duyệt.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa của hồ sơ, phân công, phê duyệt và mã cùng mức đánh giá trong sổ rủi ro thiết bị.",
+       "confidence": 0.3,
+       "sources": [
+        "gaps#1",
+        "gaps#4",
+        "gaps#5",
+        "risk",
+        "precedents#1",
+        "precedents#2"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Hồ sơ ghi lỗi trạm rửa lặp lại và 15 mẫu bị ảnh hưởng, phải chạy lại.\n- Các việc còn mở được liệt kê trong mục việc còn mở; các bước D1–D7 hiện là bản nháp, chưa được duyệt.\n- Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.5,
+       "sources": [
+        "lessonsLearned",
+        "actions",
+        "team.members",
+        "gaps#1",
+        "gaps#2",
+        "gaps#3",
+        "gaps#4",
+        "gaps#5",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "summary": "Máy đông máu C01 dừng ngoài kế hoạch; nhật ký ghi nhiệt độ bên trong vượt giới hạn, hồ sơ ghi 16 mẫu bị ảnh hưởng và chậm trả kết quả đông máu. Theo timeline, máy dừng lúc 13:50 và được ghi nhận sẵn sàng lúc 15:05 ngày 12/11/2026; thời gian ngừng là 75 phút, chưa được xác nhận. Nhiệt độ phòng đo được 30 °C, vượt giới hạn 18–28 °C; đây là giả thuyết có thể góp phần gây sự cố, chưa được xác minh và chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận. Chưa ghi nhận biện pháp tạm thời, hành động khắc phục hoặc phòng ngừa; bản nháp đề xuất theo dõi nhiệt độ, kiểm tra điều hòa và hệ thống làm mát máy, cùng rà soát kiểm soát môi trường. Còn thiếu nhóm điều tra, thông tin về điều kiện đo, dữ liệu nhiệt độ quanh sự cố, hiệu chuẩn và tình trạng điều hòa, hệ thống làm mát máy; hồ sơ đang xử lý và các đề xuất chờ người có thẩm quyền xem xét.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 1: đề xuất điều phối và xem xét nhật ký, tình trạng máy.\n- KTV Huyết học 1: đề xuất cung cấp thông tin vận hành tại khoa.\n- Chuyên viên QLCL 1: đề xuất hỗ trợ quản lý hồ sơ và quy trình điều tra.\n- Phụ trách cơ sở vật chất (Unassigned): đề xuất xem xét điều kiện nhiệt độ, thông gió và điều hòa phòng máy.\n- Các đề xuất chờ người có thẩm quyền xem xét, phân công.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "sources.S2",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy đông máu C01 tại Khoa Huyết học dừng; nhật ký ghi mã E-TMP-02 và nhiệt độ bên trong vượt giới hạn, chưa được xác minh.\n- **Cái gì:** Ngừng hoạt động ngoài kế hoạch; nhiệt độ phòng máy đo được 30 °C, giới hạn 18–28 °C, không đạt; độ ẩm 58%, giới hạn 30–70%, đạt.\n- **Ở đâu:** Phòng đông máu, Khoa Huyết học; thiết bị HEM-C01.\n- **Khi nào:** Nhật ký S2 ghi máy dừng lúc 13:50 và sẵn sàng lúc 15:05 ngày 12/11/2026; phiếu S1 ghi phát hiện lúc 13:51, báo lúc 14:00. Các mốc chưa được người xác nhận; timeline ghi thời gian ngừng 75 phút, chưa xác nhận.\n- **Ai:** KTV Huyết học 2 là người báo theo phiếu S1.\n- **Vì sao:** Chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận.\n- **Bằng cách nào:** Phiếu S1 ghi nhận máy dừng; nhật ký S2 ghi nhận lỗi nhiệt độ và máy dừng. Các ghi nhận chưa được xác minh.\n- **Bao nhiêu:** Hồ sơ ghi 16 mẫu bị ảnh hưởng và chậm trả kết quả đông máu; chưa được xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.detectedAt",
+        "timeline.fields.reportedAt",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1",
+        "checks#2",
+        "timeline.fields",
+        "checks"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Đề xuất treo nhãn tạm ngừng và chuyển công việc sang phương án dự phòng theo quy trình.\n- Đề xuất rà soát công việc bị ảnh hưởng, báo kỹ sư thiết bị và theo dõi nhiệt độ phòng máy.\n- Nhật ký ghi máy sẵn sàng, nhưng ghi nhận này chưa được xác nhận; không xem đây là quyết định cho phép sử dụng lại.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "sources.S2",
+        "timeline.fields.restoredAt",
+        "checks#1",
+        "gaps#2",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Ủng hộ giả thuyết: kiểm tra ghi nhiệt độ phòng 30 °C, vượt giới hạn 18–28 °C; phiếu S1 mô tả phòng nóng và máy dừng; nhật ký S2 ghi nhiệt độ trong máy vượt giới hạn và máy dừng. Các ghi nhận chưa được người xác nhận.\n- Chưa có bằng chứng trái chiều được xác định; bất thường hệ thống làm mát của máy vẫn là khả năng cần kiểm tra, chưa thể loại trừ.\n- Đề xuất kiểm tra điều hòa, lưới lọc theo tiền lệ INC-2025-0005 và trạng thái điều hòa theo tiền lệ INC-2025-0024. Đây là các sự cố khác, không chứng minh nguyên nhân của sự cố này.\n- Kiểm tra độc lập cũng nêu giả thuyết môi trường; chưa đủ để so với nguyên nhân gốc đã ghi nhận vì hồ sơ chưa có kết luận đó.",
+       "confidence": 0.55,
+       "sources": [
+        "checks#1",
+        "sources.S1",
+        "sources.S2",
+        "rootCause",
+        "independent",
+        "precedents#1",
+        "precedents#2"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Giả thuyết D4 chưa xác minh: nhiệt độ phòng cao có thể góp phần làm nhiệt độ trong máy tăng và máy dừng. Số đo phòng là 30 °C, vượt giới hạn 18–28 °C; nhật ký ghi nhiệt độ trong máy vượt giới hạn. Chưa ghi nhận bằng chứng trái chiều, nhưng hệ thống làm mát của máy vẫn cần được kiểm tra.\n- Đề xuất kiểm chứng mối liên hệ và xác định yếu tố gây nóng phòng; việc này kiểm tra mắt xích từ nhiệt độ phòng đến nhiệt độ trong máy của chuỗi D4.\n- Đề xuất khắc phục yếu tố gây nóng phòng, chỉ thực hiện khi giả thuyết và yếu tố đó được người có thẩm quyền xác nhận. Nếu thay đổi quy trình chuẩn hoặc chức năng bảo vệ, phải trình người có thẩm quyền phụ trách tương ứng phê duyệt.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động khắc phục đã ghi, nhóm điều tra; thời điểm và điều kiện đo, dữ liệu nhiệt độ quanh sự cố, thông tin hiệu chuẩn, tình trạng điều hòa và hệ thống làm mát máy.",
+       "confidence": 0.35,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "independent",
+        "gaps#1",
+        "gaps#3",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Hồ sơ chưa ghi nhận hành động khắc phục hoặc bằng chứng xác minh hiệu quả.\n- Cỡ mẫu, thời gian theo dõi, vai trò ký và tiêu chí cho nhật ký thiết bị do người có thẩm quyền xác định.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất kiểm tra nhiệt độ phòng máy theo ca và rà soát khả năng cảnh báo, kể cả ngoài giờ; xem xét áp dụng cho các thiết bị và khu vực tương tự.\n- Đề xuất rà soát lịch bảo trì điều hòa, thông gió và mục rủi ro RSK-ENV-01 sau khi có kết quả điều tra; thay đổi tài liệu kiểm soát cần được người có thẩm quyền phê duyệt.\n- Hai tiền lệ khác ghi nhận đã lắp nhiệt ẩm kế có cảnh báo và gửi cảnh báo ngoài giờ; không mặc định các biện pháp hiện có hiệu lực cho sự cố này.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa của sự cố này, người được phân công và mức đánh giá rủi ro hiện tại.",
+       "confidence": 0.3,
+       "sources": [
+        "risk",
+        "gaps#1",
+        "gaps#4",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Nhật ký ghi máy dừng do nhiệt độ bên trong vượt giới hạn; nguyên nhân gốc chưa được ghi nhận.\n- Thời gian ngừng theo timeline là 75 phút, chưa được xác nhận.\n- Việc còn mở được liệt kê tại closure.openItems; các bước D1–D7 là bản nháp chưa được duyệt.\n- Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.3,
+       "sources": [
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "lessonsLearned",
+        "actions",
+        "team",
+        "gaps",
+        "timeline"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0009",
+     "summary": "Hệ thống nước tinh khiết LAB-W01 báo độ dẫn điện cao, khóa cấp nước và làm hoãn chạy máy sinh hóa; hồ sơ ghi 49 mẫu bị ảnh hưởng, chưa xác minh. Timeline ghi thời gian ngừng 255 phút, chưa được xác nhận. Chưa đủ bằng chứng xác định nguyên nhân gốc; các hướng kiểm tra vật tư, bảo trì và cảm biến mới là giả thuyết hoặc đề xuất. Nhật ký ghi đã mở cấp nước nhưng ghi nhận này chưa được xác nhận; hồ sơ chưa ghi nhận biện pháp tạm thời, hành động khắc phục hoặc phòng ngừa. Đề xuất đo đối chiếu, kiểm tra các bộ phận xử lý nước và rà soát hồ sơ bảo trì, theo dõi. Còn mở việc phân công nhóm điều tra, xác minh nguyên nhân và hiệu quả hành động, cùng việc người có thẩm quyền xem xét các đề xuất.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị y tế Kỹ sư thiết bị 1: đề xuất điều phối và xem xét nhật ký, tình trạng hệ thống nước.\n- Kỹ thuật viên xét nghiệm KTV Hóa sinh 1: đề xuất cung cấp thông tin về tác động tại khoa sử dụng.\n- Chuyên viên quản lý chất lượng Chuyên viên QLCL 1: đề xuất hỗ trợ rà soát hồ sơ và quy trình chất lượng.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.departmentName",
+        "sources.S2",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Hệ thống nước tinh khiết LAB-W01 tại Khoa Hóa sinh báo độ dẫn điện cao; hồ sơ ghi hoãn chạy máy sinh hóa và 49 mẫu bị ảnh hưởng, chưa xác minh.\n- **Cái gì:** Báo lỗi lặp lại W-CND-05; độ dẫn điện nước cấp đo 1.8 µS/cm, giới hạn tối đa 1 µS/cm, không đạt. Áp suất đầu vào đo 2.7 bar, giới hạn 2 – 4 bar, đạt.\n- **Ở đâu:** Phòng kỹ thuật nước, Khoa Hóa sinh; thiết bị LAB-W01.\n- **Khi nào:** Ngày 27/11/2026, S2 ghi ngừng lúc 07:15 và mở cấp nước lúc 11:30; S1 ghi phát hiện lúc 07:20, báo lúc 07:30. Các mốc chưa được xác nhận; timeline ghi thời gian ngừng 255 phút, chưa xác nhận.\n- **Ai:** KTV Hóa sinh 1 báo sự cố theo S1.\n- **Vì sao:** Chưa có nguyên nhân gốc được ghi nhận.\n- **Bằng cách nào:** S1 ghi không có nước cấp; S2 ghi lỗi độ dẫn vượt ngưỡng và khóa cấp nước. Nội dung từng nguồn chưa được xác nhận.\n- **Bao nhiêu:** Hồ sơ ghi 49 mẫu bị ảnh hưởng, chưa xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1",
+        "checks#2",
+        "gaps#1"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Hồ sơ ghi khóa cấp nước; nhật ký S2 ghi mở cấp nước lúc 11:30 ngày 27/11/2026, nhưng ghi nhận này chưa được xác nhận.\n- Đề xuất: treo nhãn tạm ngừng, chuyển công việc sang phương án dự phòng theo quy trình, rà soát công việc bị ảnh hưởng và báo kỹ sư thiết bị.",
+       "confidence": 0.3,
+       "sources": [
+        "header.description",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "sources.S2",
+        "timeline.fields.restoredAt",
+        "checks#1",
+        "gaps#2"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Kiểm tra ghi độ dẫn điện nước cấp 1,8 µS/cm, vượt giới hạn tối đa 1 µS/cm; nhật ký S2 ghi vượt ngưỡng và khóa cấp nước, chưa được người có thẩm quyền xác nhận.\n- Giả thuyết từ tiền lệ, chưa xác minh: INC-2025-0006 có nhánh Method; kiểm tra kế hoạch và hồ sơ theo dõi, bảo trì để xác nhận hoặc bác bỏ. INC-2025-0014 có nhánh Material; kiểm tra tình trạng vật tư xử lý nước để xác nhận hoặc bác bỏ.\n- INC-2025-0029 có nhánh Environment liên quan tụt áp nước đầu vào; kết quả hiện tại 2,7 bar nằm trong giới hạn 2–4 bar là bằng chứng trái chiều, nhưng chưa loại trừ biến động áp suất. Cần đối chiếu dữ liệu áp suất tại thời điểm xảy ra sự cố.\n- Chưa có bằng chứng bác bỏ trực tiếp các giả thuyết Method hoặc Material; chưa loại nhánh nguyên nhân nào.\n- Kiểm tra độc lập cũng chưa chọn được nhánh nguyên nhân; chưa đủ cơ sở so với kết luận đã ghi vì hồ sơ chưa có kết luận.",
+       "confidence": 0.5,
+       "sources": [
+        "checks#1",
+        "checks#2",
+        "sources.S2",
+        "gaps#1",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "independent"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Hồ sơ chưa ghi nhận hành động khắc phục hoặc nguyên nhân gốc; nhóm điều tra chưa được phân công.\n- Đề xuất kiểm tra nhánh độ dẫn điện vượt ngưỡng dẫn đến khóa cấp nước trong D4: đo đối chiếu, kiểm tra cảm biến và các bộ phận xử lý nước.\n- Giả thuyết cột trao đổi ion góp phần làm độ dẫn điện cao chưa được xác minh. Kết quả 1,8 µS/cm vượt giới hạn 1 µS/cm cho thấy độ dẫn cao nhưng không chứng minh cột bị lỗi; chưa có bằng chứng trái chiều được ghi nhận. Tiền lệ #1 là sự cố khác, chỉ gợi ý hướng kiểm tra.\n- Đề xuất thay cột trao đổi ion chỉ thực hiện khi giả thuyết được xác nhận và người có thẩm quyền chấp thuận.\n- Còn thiếu: vị trí và kết quả đo trước/sau xử lý, hồ sơ hiệu chuẩn và đo đối chiếu, tình trạng vật tư và bộ phận xử lý, hồ sơ bảo trì và theo dõi nước, cùng kết quả kiểm tra liên quan đến ghi nhận độ dẫn đạt trong nhật ký.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "independent",
+        "gaps#1",
+        "gaps#3",
+        "precedents#1"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Đề xuất đo độ dẫn điện nước cấp của LAB-W01 theo kế hoạch dưới đây, chờ người có thẩm quyền xem xét.\n- Chưa ghi nhận hành động khắc phục hoặc bằng chứng xác minh hiệu quả; nhật ký S2 ghi độ dẫn điện đạt nhưng không nêu kết quả đo liên quan.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "actions.corrective",
+        "sources.S2"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất xem xét ghi độ dẫn điện hằng ngày cho các hệ thống nước liên quan; tiền lệ thứ nhất là sự cố khác, không chứng minh cùng nguyên nhân.\n- Đề xuất rà soát lịch bảo trì và mục rủi ro RSK-WAT-01; thay đổi tài liệu kiểm soát cần người có thẩm quyền phê duyệt.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa đã ghi nhận, nhóm điều tra và mức đánh giá rủi ro hiện tại hoặc đề xuất.",
+       "confidence": 0.3,
+       "sources": [
+        "risk",
+        "gaps#1",
+        "gaps#4",
+        "gaps#5",
+        "precedents#1"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Hồ sơ ghi hệ thống W01 báo độ dẫn điện cao và hoãn chạy máy sinh hóa đầu ca; nhật ký ghi đã mở cấp nước, nhưng ghi nhận này chưa được xác nhận.\n- Thời gian ngừng theo timeline là 255 phút, chưa được xác nhận.\n- Các việc còn mở được liệt kê tại ô việc còn mở; các đề xuất ở D1–D7 chưa được duyệt.\n- Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.6,
+       "sources": [
+        "lessonsLearned",
+        "actions",
+        "team",
+        "gaps",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0010",
+     "summary": "Máy huyết học H01 và máy tính trạm được ghi nhận tắt cùng lúc khi nguồn điện chập chờn, làm dừng chạy công thức máu buổi chiều và ảnh hưởng 19 mẫu. Timeline ghi thời gian ngừng 75 phút, chưa được xác nhận. Bộ lưu điện duy trì 2 phút so với mức tối thiểu 10 phút; việc bộ lưu điện không duy trì được nguồn là giả thuyết cần kiểm chứng, chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận. Hồ sơ chưa ghi nhận biện pháp tạm thời, hành động khắc phục hoặc phòng ngừa; bản nháp đề xuất kiểm tra hệ thống cấp nguồn và bộ lưu điện, rà soát mẫu bị ảnh hưởng và đưa thử tải bộ lưu điện vào kế hoạch định kỳ. Các việc còn mở gồm xác nhận timeline, lập nhóm điều tra, kiểm chứng nguyên nhân và xem xét các hành động đề xuất.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất phụ trách kỹ thuật vì sự cố liên quan đến máy H01 và nguồn điện.\n- KTV Huyết học 1: đề xuất đại diện khoa vì máy H01 thuộc Khoa Huyết học.\n- Chuyên viên QLCL 1: đề xuất hỗ trợ quản lý chất lượng và điều phối hồ sơ điều tra.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Hồ sơ ghi nhận H01 và máy tính trạm tắt cùng lúc; thông tin này chưa được xác minh.\n- **Cái gì:** Ngừng hoạt động ngoài kế hoạch, mã PWR-UPS-01; phiếu báo ghi điện nháy và H01 tắt dù cắm bộ lưu điện, chưa được xác minh.\n- **Ở đâu:** Phòng máy huyết học, Khoa Huyết học; thiết bị HEM-H01.\n- **Khi nào:** Ngừng lúc 14:40 theo nhật ký S2; phát hiện lúc 14:40 và báo lúc 14:48 theo phiếu S1; S2 ghi khởi động xong lúc 15:55 ngày 03/12/2026. Các mốc chưa được xác nhận; timeline ghi thời gian ngừng 75 phút, chưa xác nhận.\n- **Ai:** KTV Huyết học 1 báo sự cố.\n- **Tại sao:** Chưa xác định nguyên nhân gốc.\n- **Bằng cách nào:** Phiếu báo S1 ghi nhận sự cố; nhật ký thiết bị S2 ghi mất nguồn và máy tắt đột ngột.\n- **Bao nhiêu:** Hồ sơ ghi 19 mẫu bị ảnh hưởng và dừng chạy công thức máu buổi chiều; chưa được xác minh.\n- **Số đo:** Theo kết quả kiểm tra, bộ lưu điện duy trì 2 phút so với tối thiểu 10 phút, không đạt; điện áp nguồn cấp 219 V so với giới hạn 209–231 V, đạt. Các kết quả chưa được xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1",
+        "checks#2"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Đề xuất treo nhãn tạm ngừng HEM-H01 và chuyển công việc sang phương án dự phòng theo quy trình.\n- Đề xuất rà soát công việc và mẫu bị ảnh hưởng trong khoảng thời gian ngừng theo timeline.\n- Đề xuất báo kỹ sư thiết bị kiểm tra hệ thống cấp nguồn và bộ lưu điện.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "asset.equipmentId",
+        "timeline.fields",
+        "checks#1",
+        "gaps#2",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Ủng hộ giả thuyết: phiếu S1 ghi điện nháy và H01 tắt dù cắm bộ lưu điện; phép kiểm tra ghi thời gian duy trì 2 phút so với mức tối thiểu 10 phút.\n- Bằng chứng đối chiếu: điện áp nguồn đo được 219 V, trong giới hạn 209–231 V; số đo này không loại trừ điện chập chờn khi xảy ra sự cố. Thông tin điện nháy chưa được xác minh.\n- Tiền lệ INC-2025-0013 là sự cố khác, có nhánh nguyên nhân Method; giả thuyết về kế hoạch kiểm tra bộ lưu điện trong hồ sơ này cần đối chiếu với kế hoạch và kết quả thực hiện. Tiền lệ INC-2025-0025 liên quan quá tải bộ lưu điện; cần đối chiếu tải thực tế với công suất để xác nhận hoặc bác bỏ khả năng tương tự.\n- Tiền lệ INC-2025-0026 liên quan đồng hồ máy chạy lệch; chưa có căn cứ liên hệ với việc mất nguồn trong hồ sơ này. Có thể đối chiếu thời gian nhật ký với nguồn độc lập để kiểm tra khả năng sai lệch.\n- Kiểm tra độc lập cũng nêu giả thuyết về bộ lưu điện, nhưng chưa đủ cơ sở so với nguyên nhân gốc đã ghi nhận vì hồ sơ chưa có kết luận đó.",
+       "confidence": 0.6,
+       "sources": [
+        "sources.S1",
+        "checks#1",
+        "checks#2",
+        "gaps#1",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Giả thuyết D4 chưa xác minh: bộ lưu điện có thể không duy trì được nguồn cho H01 khi điện chập chờn. Phiếu S1 ghi điện nháy; thời gian duy trì đo được là 2 phút so với mức tối thiểu 10 phút. Điện áp đo được là 219 V, trong giới hạn, nhưng không loại trừ điện chập chờn lúc sự cố.\n- Đề xuất kiểm chứng bước D4 về khả năng duy trì nguồn và mối liên hệ với việc máy tắt. Chỉ khắc phục bộ phận được xác định hỏng khi giả thuyết và bộ phận đó được xác nhận, sau khi người có thẩm quyền duyệt.\n- Hồ sơ còn thiếu nguyên nhân gốc được ghi nhận, hành động khắc phục đã ghi và nhóm điều tra được phân công.",
+       "confidence": 0.35,
+       "sources": [
+        "sources.S1",
+        "checks#1",
+        "checks#2",
+        "independent",
+        "gaps#1",
+        "gaps#3",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Hồ sơ chưa ghi nhận hành động khắc phục; các phép đo trong kế hoạch chỉ được đề xuất để xem xét sau khi có hành động phù hợp.\n- Kết quả kiểm tra hiện có là số đo ban đầu, chưa phải bằng chứng xác minh hiệu quả; người được phân công sẽ ghi kết quả xác minh.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "checks#2",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất đưa thử tải bộ lưu điện phòng xét nghiệm vào kế hoạch định kỳ; tiền lệ #1 áp dụng chu kỳ 6 tháng cho một sự cố khác, không mặc định chu kỳ này phù hợp với hồ sơ hiện tại.\n- Đề xuất bổ sung cách ghi nhận và chuyển xử lý kết quả kiểm tra không đạt giữa các ca; thay đổi tài liệu kiểm soát cần được vai trò có thẩm quyền phê duyệt.\n- Mục rủi ro RSK-HEM-01 hiện mô tả gián đoạn do thiếu dung dịch, hóa chất, không phải rủi ro nguồn điện; cần rà soát sự phù hợp trước khi cập nhật.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa đã ghi nhận, phân công nhóm, mục rủi ro phù hợp cho nguồn điện và mức đánh giá rủi ro.",
+       "confidence": 0.3,
+       "sources": [
+        "precedents#1",
+        "gaps#1",
+        "gaps#4",
+        "gaps#5",
+        "risk"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Các bước D1–D7 hiện là bản nháp, chưa được duyệt.\n- Bài học và các việc còn mở được ghi trong dữ liệu đóng hồ sơ.\n- Quyết định đóng hồ sơ thuộc người có thẩm quyền; đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.7,
+       "sources": [
+        "lessonsLearned",
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team",
+        "gaps",
+        "timeline.downtimeConfirmed"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0012",
+     "summary": "Nội kiểm đầu ca trên máy miễn dịch I01 không đạt, một xét nghiệm lệch thấp ở cả hai mức và chạy lại vẫn lệch; hồ sơ ghi 11 mẫu bị ảnh hưởng và hoãn trả một xét nghiệm miễn dịch. Timeline ghi dừng lúc 07:55 ngày 16/12/2026, chưa có thời điểm khôi phục nên chưa xác định được thời gian ngừng. Chưa đủ bằng chứng xác định nguyên nhân gốc. Nhật ký ghi đã khóa trả xét nghiệm liên quan, nhưng việc thực hiện và trạng thái hiện tại chưa được xác minh; hồ sơ chưa ghi nhận biện pháp tạm thời, hành động khắc phục hoặc phòng ngừa. Đề xuất lập nhóm điều tra, rà soát bằng chứng và các nhánh nguyên nhân, đồng thời xây dựng kế hoạch xác minh hiệu quả và phòng ngừa để người có thẩm quyền xem xét. Các việc còn mở gồm xác định thời điểm khôi phục, thời gian ngừng, nguyên nhân, nhóm điều tra và các hành động cùng bằng chứng xác minh hiệu quả.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất điều phối và rà soát nhật ký máy IMM-I01 vì sự cố liên quan đến nội kiểm trên thiết bị.\n- KTV Miễn dịch 1: đề xuất cung cấp thông tin quy trình nội kiểm vì sự cố xảy ra tại Khoa Miễn dịch.\n- Chuyên viên QLCL 1: đề xuất rà soát hồ sơ và quy trình chất lượng vì nội kiểm không đạt cần được điều tra có hệ thống.\n- Các vai trò và nhân sự trên là đề xuất, chưa được phân công.",
+       "confidence": 0.5,
+       "sources": [
+        "header.symptomShortText",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Nội kiểm đầu ca trên máy IMM-I01 không đạt; hồ sơ ghi một xét nghiệm lệch thấp ở cả hai mức nội kiểm và 11 mẫu bị ảnh hưởng, chưa xác minh độc lập.\n- **Cái gì:** Nội kiểm không đạt; S1 ghi chạy lại vẫn lệch, chưa xác minh độc lập. Không có mã lỗi trong hồ sơ.\n- **Ở đâu:** Khoa Miễn dịch, máy IMM-I01.\n- **Khi nào:** Timeline ghi phát hiện và dừng lúc 07:55 ngày 16/12/2026 theo S1 và S2 tương ứng; báo cáo lúc 08:05 theo S1. Các thời điểm chưa có người xác nhận.\n- **Ai:** KTV Miễn dịch 2 báo sự cố theo S1.\n- **Tại sao:** Chưa xác định nguyên nhân.\n- **Bằng cách nào:** Sự việc được ghi trong phiếu báo sự cố S1 và nhật ký thiết bị S2.\n- **Bao nhiêu:** Hồ sơ ghi 11 mẫu bị ảnh hưởng, chưa xác minh độc lập; hoãn trả một xét nghiệm miễn dịch. S2 ghi khóa trả xét nghiệm liên quan, chưa xác minh độc lập.\n- **Số đo:** Nhiệt độ khay hóa chất 7 °C, giới hạn 2 – 12 °C; kết quả kiểm tra ghi đạt.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.detectedAt",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.reportedAt",
+        "checks#1",
+        "gaps#1",
+        "gaps#2"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Nhật ký S2 ghi đã khóa trả xét nghiệm liên quan; việc thực hiện và trạng thái hiện tại chưa được xác minh.\n- Đề xuất: treo nhãn tạm ngừng máy IMM-I01; chuyển công việc sang phương án dự phòng theo quy trình; rà soát các mẫu bị ảnh hưởng và báo kỹ sư thiết bị. Các đề xuất chờ người có thẩm quyền xem xét, phân công.",
+       "confidence": 0.6,
+       "sources": [
+        "sources.S2",
+        "header.symptomShortText",
+        "header.affectedCount",
+        "asset.equipmentId",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Hồ sơ ghi một xét nghiệm lệch thấp ở cả hai mức nội kiểm; S1 ghi chạy lại vẫn lệch, chưa được xác nhận độc lập.\n- Nhiệt độ khay hóa chất đo được 7 °C, trong giới hạn 2–12 °C; kết quả này không đủ để loại trừ các nguyên nhân khác.\n- Tiền lệ INC-2025-0017 là sự cố khác: giả thuyết liên quan thao tác nạp hóa chất chưa xác minh; đề xuất đối chiếu hồ sơ nạp và đánh giá thao tác để xác nhận hoặc bác bỏ.\n- Tiền lệ INC-2025-0030 là sự cố khác: giả thuyết dung dịch đệm pha sai tỷ lệ chưa xác minh; đề xuất đối chiếu công thức, hồ sơ pha và kiểm tra dung dịch để xác nhận hoặc bác bỏ.\n- Tiền lệ INC-2025-0025 là sự cố khác có quá tải bộ lưu điện; chưa có căn cứ liên hệ với sự cố này. Đề xuất đối chiếu nhật ký nguồn và tình trạng tải để kiểm tra giả thuyết.\n- Kiểm tra độc lập: chưa đủ để so với nguyên nhân gốc đã ghi nhận vì hồ sơ chưa có kết luận đó; kết quả độc lập cũng chưa chọn được nhánh nguyên nhân.",
+       "confidence": 0.2,
+       "sources": [
+        "sources.S1",
+        "sources.S2",
+        "checks#1",
+        "rootCause",
+        "gaps#3",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- S1 ghi nội kiểm chạy lại vẫn lệch, chưa được xác minh; nhiệt độ khay hóa chất được ghi trong giới hạn kiểm tra.\n- Chưa có chuỗi nguyên nhân D4 để gắn hành động khắc phục. Đề xuất rà soát các nhánh chưa được đánh giá, chờ người có thẩm quyền xem xét; chưa đề xuất thay thế hay điều chỉnh cụ thể.\n- Còn thiếu kết quả nội kiểm chi tiết, giới hạn chấp nhận, dữ liệu hiệu chuẩn, thông tin hóa chất và vật tư, kiểm tra hiện tại các bộ phận, hồ sơ bảo trì và nhật ký chi tiết; chưa ghi nhận nguyên nhân gốc, hành động khắc phục hoặc nhóm điều tra.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S1",
+        "checks#1",
+        "independent",
+        "gaps#3",
+        "gaps#5",
+        "gaps#7"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Kế hoạch xác minh là đề xuất, chưa được phê duyệt; kết quả do người thực hiện ghi nhận.\n- Chưa có hành động khắc phục và bằng chứng xác minh hiệu quả; cỡ mẫu, thời gian theo dõi, giới hạn nội kiểm và vai trò ký còn cần xác định.\n- Nhiệt độ khay hóa chất chỉ là chỉ số theo dõi bổ trợ, không đủ để kết luận hiệu quả khắc phục.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S1",
+        "checks#1",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất rà soát điểm kiểm tra nội kiểm giữa các thiết bị và ca; chưa thể xác định biện pháp ngăn tái diễn theo nguyên nhân.\n- Tham khảo việc đánh giá năng lực thao tác từ tiền lệ là sự cố khác, không coi đó là nguyên nhân của sự cố này.\n- Mọi thay đổi tài liệu kiểm soát cần được vai trò có thẩm quyền phê duyệt trước khi áp dụng.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa của hồ sơ, phân công thực hiện, mã mục rủi ro và mức đánh giá rủi ro.",
+       "confidence": 0.3,
+       "sources": [
+        "gaps#3",
+        "gaps#6",
+        "gaps#7",
+        "risk",
+        "precedents#1"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Nhật ký S2 ghi đã khóa trả xét nghiệm liên quan; việc thực hiện và trạng thái hiện tại chưa được xác minh.\n- Chưa ghi nhận bài học về yếu tố gây chậm.\n- Các việc còn mở được liệt kê tại mục openItems; các hành động trong bản nháp vẫn chờ xem xét.\n- Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.6,
+       "sources": [
+        "lessonsLearned",
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team",
+        "gaps",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "timeline.conflicts"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0013",
+     "summary": "Tủ ấm MIC-IN01 báo nhiệt độ ngoài dải; kết quả kiểm tra là 38,4 °C so với giới hạn 36,5–37,5 °C, và hồ sơ ghi 24 đĩa bị ảnh hưởng nhưng chưa xác minh. Timeline ghi thời điểm dừng lúc 06:50 ngày 21/12/2026 theo S2, tuy nhiên S2 chỉ ghi cảnh báo chứ chưa xác nhận trạng thái dừng; chưa có thời điểm khôi phục và thời gian ngừng. Chưa đủ bằng chứng xác định nguyên nhân gốc. Hồ sơ ghi các đĩa đang ủ đã chuyển sang IN02, chưa xác minh; các biện pháp tạm thời, kiểm tra nguyên nhân, khắc phục và phòng ngừa bổ sung mới là đề xuất chờ xem xét. Hồ sơ đang xử lý, còn thiếu nhóm điều tra được phân công, nguyên nhân gốc được ghi nhận, hành động khắc phục và phòng ngừa, cùng bằng chứng xác minh hiệu quả.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất điều phối và xem xét nhật ký cảnh báo của IN01.\n- Chuyên viên QLCL 1: đề xuất rà soát hồ sơ và quy trình xử lý kết quả nhiệt độ không đạt.\n- Kỹ thuật viên Khoa Vi sinh (Unassigned): đề xuất cung cấp thông tin vận hành và việc chuyển đĩa sang IN02.\n- Hai người được nêu là gợi ý từ các sự cố khác, chưa phải thành viên đã được phân công.",
+       "confidence": 0.35,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.departmentName",
+        "asset.equipmentId",
+        "sources.S2",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Tủ ấm vi sinh MIC-IN01 báo nhiệt độ ngoài dải; hồ sơ ghi 24 đĩa bị ảnh hưởng và các đĩa đang ủ được chuyển sang IN02, chưa xác minh.\n- **Cái gì:** Báo lỗi lặp lại, mã T-ALM-01; nhiệt độ đo 38.4 °C, không đạt giới hạn 36.5 – 37.5 °C.\n- **Ở đâu:** Phòng cấy, Khoa Vi sinh; thiết bị MIC-IN01.\n- **Khi nào:** Timeline ghi dừng lúc 06:50 theo S2, phát hiện lúc 07:05 và báo lúc 07:15 theo S1, ngày 21/12/2026; các thời điểm chưa được xác nhận. S2 chỉ ghi cảnh báo lúc 06:50, chưa xác nhận trạng thái dừng.\n- **Ai:** KTV Vi sinh 1 được ghi là người báo.\n- **Vì sao:** Chưa xác minh.\n- **Bằng cách nào:** Phiếu S1 ghi nhận tủ báo đỏ; nhật ký S2 ghi cảnh báo nhiệt độ vượt dải. Hai ghi nhận chưa được xác nhận.\n- **Bao nhiêu:** Hồ sơ ghi 24 đĩa bị ảnh hưởng, chưa xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset.departmentName",
+        "asset.location",
+        "asset.equipmentId",
+        "asset.errorCode",
+        "asset.incidentTypeText",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "checks#1"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Hồ sơ ghi đã chuyển các đĩa đang ủ sang IN02; thông tin này chưa được xác minh.\n- Đề xuất chờ duyệt: treo nhãn tạm ngừng IN01, rà soát các đĩa bị ảnh hưởng, theo dõi nhiệt độ IN02 theo quy trình và báo kỹ sư thiết bị.",
+       "confidence": 0.6,
+       "sources": [
+        "header.description",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "header.symptomShortText",
+        "asset.equipmentId",
+        "checks#1",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Kết quả kiểm tra ghi 38,4 °C, vượt giới hạn 36,5–37,5 °C; nhật ký S2 ghi cảnh báo nhiệt độ buồng ủ vượt dải. Các dữ kiện này mô tả hiện tượng, chưa xác định nguyên nhân.\n- Giả thuyết chưa xác minh từ sự cố khác INC-2025-0021: sai lệch đo lường; hai sự cố cùng mã cảnh báo và loại thiết bị. Đối chiếu nhiệt độ hiển thị với dụng cụ đo đã hiệu chuẩn: sai lệch được tái hiện sẽ ủng hộ giả thuyết, kết quả tương đồng sẽ không ủng hộ.\n- Các sự cố khác INC-2025-0027 và INC-2025-0035 gợi ý kiểm tra tương ứng quy trình bảo trì và điều kiện xếp tải, thông gió. Dữ kiện bất thường liên quan tại IN01 có thể ủng hộ hướng kiểm tra; kết quả kiểm tra phù hợp sẽ không ủng hộ hướng tương ứng.\n- Chưa ghi nhận bằng chứng trái chiều trực tiếp cho các giả thuyết; chưa loại được nhánh nào.\n- Kiểm tra độc lập cũng nhận định chưa đủ bằng chứng chọn nhánh; chưa đủ cơ sở so sánh với nguyên nhân đã ghi nhận vì hồ sơ chưa có kết luận.",
+       "confidence": 0.2,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "independent",
+        "gaps#3"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Kết quả kiểm tra ghi nhiệt độ 38,4 °C, không đạt giới hạn 36,5–37,5 °C.\n- Chưa có nguyên nhân gốc được ghi nhận, chuỗi nguyên nhân D4 hoặc hành động khắc phục trong hồ sơ.\n- Đề xuất kiểm tra các bộ phận liên quan và đối chiếu nhiệt độ; kết quả dùng để xác định bước nguyên nhân cần xử lý, không tự kết luận nguyên nhân.\n- Sau khi nguyên nhân được người có thẩm quyền ghi nhận, đề xuất hành động gỡ bước nguyên nhân tương ứng để người có thẩm quyền xem xét.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "independent",
+        "gaps#3",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Chưa ghi nhận hành động khắc phục hoặc bằng chứng xác minh hiệu quả; kế hoạch đo nhiệt độ là đề xuất, chưa được phê duyệt.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất rà soát biểu mẫu ghi nhiệt độ; tiền lệ là sự cố khác, không xác lập nguyên nhân của sự cố này.\n- Đề xuất rà soát lịch bảo trì và kiểm tra nhiệt độ ở các tủ ấm, khoa và ca liên quan; điều chỉnh theo kết quả điều tra.\n- Trình người có thẩm quyền phê duyệt trước khi thay đổi tài liệu kiểm soát.\n- Còn thiếu nguyên nhân gốc được ghi nhận, hành động phòng ngừa trong hồ sơ, mục sổ rủi ro và mức đánh giá hiện tại, đề xuất.",
+       "confidence": 0.3,
+       "sources": [
+        "precedents#1",
+        "gaps#3",
+        "gaps#6"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Hồ sơ đang xử lý; các bước D1–D7 là bản nháp, chưa được duyệt.\n- Việc còn mở được liệt kê trong closure.openItems.\n- Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.6,
+       "sources": [
+        "lessonsLearned",
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team.leader",
+        "team.members",
+        "gaps#1",
+        "gaps#2",
+        "gaps#3",
+        "gaps#4",
+        "gaps#5",
+        "gaps#6",
+        "gaps#7",
+        "timeline.fields.stoppedAt",
+        "timeline.downtimeMinutes"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0014",
+     "summary": "Máy ly tâm lạnh BB-CT01 đo được 2810 vòng/phút, không đạt giới hạn 2940–3060 vòng/phút; hồ sơ ghi 7 mẫu bị ảnh hưởng, chưa xác minh. Timeline ghi máy ngừng lúc 08:00 ngày 24/12/2026; chưa có thời điểm khôi phục và chưa xác định được thời gian ngừng. Chưa đủ bằng chứng xác định nguyên nhân gốc; yếu tố đo lường hoặc hiệu chuẩn chỉ là giả thuyết cần kiểm tra. Phiếu S1 ghi đã dán nhãn ngừng sử dụng, nhật ký S2 ghi ngừng máy và hồ sơ ghi chuyển việc ly tâm sang máy khác; các thông tin này chưa được xác minh. Đề xuất kiểm tra tình trạng nhãn, đối chiếu hiệu chuẩn và đo xác minh độc lập; còn thiếu nhóm điều tra, hành động khắc phục, phòng ngừa và bằng chứng xác minh hiệu quả.",
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất phụ trách kỹ thuật vì cần kiểm tra tình trạng tốc độ của BB-CT01.\n- KTV Truyền máu 1: đề xuất đại diện khoa sử dụng vì cần làm rõ việc đo tốc độ và quy trình tại khoa.\n- Chuyên viên QLCL 1: đề xuất phụ trách quản lý chất lượng vì cần phối hợp thu thập và theo dõi hồ sơ điều tra.\n- Các tên lấy từ tiền lệ, chưa phải phân công cho sự cố này.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.departmentName",
+        "asset.equipmentId",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy ly tâm lạnh BB-CT01 tại Khoa Truyền máu đo không đạt tốc độ; hồ sơ ghi ảnh hưởng 7 mẫu và chuyển việc ly tâm sang máy khác, chưa xác minh.\n- **Cái gì:** Tốc độ đo 2810 vòng/phút, không đạt giới hạn 2940 – 3060 vòng/phút; loại sự cố báo lỗi lặp lại, mã CT-SPD-02.\n- **Ở đâu:** Phòng điều chế, Khoa Truyền máu; thiết bị BB-CT01.\n- **Khi nào:** Phát hiện lúc 08:00 và báo lúc 08:12 ngày 24/12/2026 theo phiếu S1; ngừng lúc 08:00 theo nhật ký S2. Các thời điểm chưa được xác nhận.\n- **Ai:** KTV Truyền máu 2 báo sự cố theo phiếu S1; chưa xác minh.\n- **Tại sao:** Chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận.\n- **Bằng cách nào:** Hồ sơ ghi phát hiện khi đo bằng tốc kế đầu ca; phiếu S1 và nhật ký S2 ghi tốc độ không đạt.\n- **Bao nhiêu:** Hồ sơ ghi 7 mẫu bị ảnh hưởng; việc ly tâm chuyển sang máy khác, chưa xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset",
+        "sources#1",
+        "sources#2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "checks#1",
+        "gaps#1",
+        "gaps#2",
+        "gaps#3"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Phiếu S1 ghi đã dán nhãn ngừng sử dụng; nhật ký S2 ghi ngừng sử dụng máy. Các thông tin này chưa được người có thẩm quyền xác nhận.\n- Hồ sơ ghi việc ly tâm trên máy khác; tình trạng thực hiện chưa được xác minh.\n- Đề xuất chờ duyệt: kiểm tra tình trạng nhãn và việc chuyển sang phương án dự phòng theo quy trình; rà soát công việc liên quan đến 7 mẫu được ghi là ảnh hưởng; báo kỹ sư thiết bị.",
+       "confidence": 0.6,
+       "sources": [
+        "sources#1",
+        "sources#2",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset.equipmentId",
+        "checks#1",
+        "actions.containment",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Kiểm tra ghi tốc độ 2810 vòng/phút, dưới giới hạn 2940–3060 vòng/phút; kết quả này chưa cho biết nguyên nhân.\n- Giả thuyết cần kiểm tra, chưa xác minh: yếu tố đo lường hoặc hiệu chuẩn có thể liên quan. Tiền lệ INC-2025-0019 là sự cố khác, có cùng mã lỗi và nhánh nguyên nhân Measurement; điểm tương đồng không chứng minh cùng nguyên nhân. Chưa ghi nhận bằng chứng trái chiều trực tiếp. Đề xuất đối chiếu hiệu chuẩn và đo xác minh độc lập để xác nhận hoặc bác bỏ.\n- Kiểm tra độc lập cũng chưa chọn được nhánh nguyên nhân; chưa đủ cơ sở so sánh với nguyên nhân đã ghi nhận vì hồ sơ hiện chưa có kết luận đó.",
+       "confidence": 0.2,
+       "sources": [
+        "checks#1",
+        "rootCause",
+        "precedents#1",
+        "independent"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Kết quả đo tốc độ là 2810 vòng/phút, thấp hơn giới hạn 2940–3060 vòng/phút; số đo chưa cho biết nguyên nhân.\n- D4 chưa có chuỗi nguyên nhân để gắn hành động loại bỏ; các bước kiểm tra và xây dựng biện pháp dưới đây là đề xuất, chưa được phê duyệt.\n- Còn thiếu kết quả kiểm tra bộ truyền động, điều khiển tốc độ, nguồn điện và điều kiện vận hành; tình trạng hiệu chuẩn tốc kế, số đo xác minh độc lập, hồ sơ bảo trì và xử lý kết quả không phù hợp trước đó; chưa ghi nhận hành động khắc phục hoặc phân công nhóm điều tra.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "independent",
+        "rootCause",
+        "actions.corrective",
+        "gaps#3",
+        "gaps#5",
+        "gaps#7"
+       ]
+      },
+      {
+       "code": "D6",
+       "content": "- Kết quả kiểm tra ban đầu là 2810 vòng/phút, dưới giới hạn 2940–3060 vòng/phút; đây chưa phải bằng chứng xác minh hiệu quả.\n- Chưa ghi nhận hành động khắc phục hoặc bằng chứng xác minh hiệu quả; kế hoạch đo cần được người có thẩm quyền xem xét trước khi thực hiện.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "actions.corrective"
+       ]
+      },
+      {
+       "code": "D7",
+       "content": "- Đề xuất rà soát lịch hiệu chuẩn máy ly tâm và cơ chế nhắc lịch; tiền lệ tương tự là sự cố khác, không xác nhận nguyên nhân của sự cố này.\n- Đề xuất rà soát hướng dẫn kiểm tra tốc độ tại các ca và khoa liên quan; trình người có thẩm quyền phê duyệt nếu thay đổi tài liệu kiểm soát.\n- Đề xuất xem xét cập nhật mục rủi ro RSK-CTF-01 sau khi nguyên nhân được người có thẩm quyền xác nhận.\n- Còn thiếu nguyên nhân gốc được ghi nhận, hành động phòng ngừa trong hồ sơ, người được phân công và mức đánh giá rủi ro hiện tại.",
+       "confidence": 0.3,
+       "sources": [
+        "risk",
+        "gaps#3",
+        "gaps#6",
+        "gaps#7",
+        "precedents#1"
+       ]
+      },
+      {
+       "code": "D8",
+       "content": "- Phiếu ghi đã dán nhãn ngừng sử dụng; hồ sơ ghi chuyển việc ly tâm sang máy khác. Hiệu quả của các việc này chưa được xác minh.\n- Chưa ghi nhận bài học về điều đã gây chậm quá trình xử lý.\n- Các việc còn mở được liệt kê trong trường closure.openItems.\n- Việc đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+       "confidence": 0.3,
+       "sources": [
+        "lessonsLearned",
+        "actions.containment",
+        "actions.corrective",
+        "actions.preventive",
+        "team",
+        "gaps#1",
+        "gaps#2",
+        "gaps#3",
+        "gaps#4",
+        "gaps#5",
+        "gaps#6",
+        "gaps#7",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "gaps"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "prompt": "commit e663c64",
+   "complete": false,
+   "stoppedBecause": "The API key reached the spend limit its owner had set, after the steps listed here. The backend marked every report Failed and wrote no substitute text. Not run again.",
+   "reports": 10,
+   "modelCalls": 50,
+   "truncated": 0,
+   "steps": 41,
+   "secondAttempts": 0,
+   "citationsWritten": 380,
+   "citationsRemoved": 0,
+   "removed": [],
+   "numbersWritten": 472,
+   "codesWritten": 194,
+   "numbersOrCodesNotInTheInput": 0,
+   "fieldRuleViolations": 0,
+   "authorityPhrases": [
+    {
+     "incidentId": "INC-2026-0002",
+     "step": "D1",
+     "text": "y trình điều tra. - Các nhân sự và vai trò trên là đề xuất, chưa phải phân công đã được duyệt."
+    },
+    {
+     "incidentId": "INC-2026-0010",
+     "step": "D3",
+     "text": "iện pháp đều chưa thực hiện theo hồ sơ và đang chờ xem xét; không suy diễn việc được phép sử dụng lại từ nhật ký máy."
+    }
+   ],
+   "texts": [
+    {
+     "incidentId": "INC-2026-0001",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Đề xuất Kỹ sư thiết bị 1 làm trưởng nhóm: phụ trách rà soát kỹ thuật máy và đường rửa.\n- Đề xuất KTV Hóa sinh 1 làm thành viên: cung cấp thông tin vận hành và bàn giao của khoa sử dụng.\n- Đề xuất Chuyên viên QLCL 1 làm thành viên: hỗ trợ quản lý hồ sơ và quy trình điều tra 8D.\n- Các tên trên lấy từ nhóm của các sự cố khác, chưa phải phân công cho hồ sơ này.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy sinh hóa LAB-A01 ngừng hút mẫu, báo lỗi áp suất bơm rửa thấp; hồ sơ ghi nhận 18 mẫu bị ảnh hưởng và chậm trả kết quả sinh hóa.\n- **Cái gì:** Ngừng hoạt động ngoài kế hoạch, mã lỗi E-PMP-12.\n- **Ở đâu:** Khoa Hóa sinh, phòng máy sinh hóa 1, thiết bị LAB-A01.\n- **Khi nào:** Ngừng lúc 08:05 ngày 12/12/2026 theo phiếu S1 và nhật ký S2; thời gian ngừng theo timeline là 42 phút, chưa được xác nhận.\n- **Ai:** KTV Hóa sinh 1 báo sự cố.\n- **Vì sao:** Chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận.\n- **Bằng cách nào:** Phiếu báo sự cố S1 và nhật ký máy S2 ghi nhận máy dừng và mã lỗi.\n- **Bao nhiêu:** 18 mẫu bị ảnh hưởng; hồ sơ ghi người vận hành chuyển mẫu sang máy khác.\n- **Số đo:** Áp suất bơm rửa 0.8 bar, giới hạn 1.2 – 1.6 bar, không đạt; chênh áp qua lọc đường rửa 0.6 bar, tối đa 0.2 bar, không đạt; độ dẫn điện nước cấp 0.7 µS/cm, tối đa 1 µS/cm, đạt; điện áp nguồn cấp 221 V, giới hạn 209 – 231 V, đạt.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.stoppedAt",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1",
+        "checks#2",
+        "checks#3",
+        "checks#4",
+        "gaps#1"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Phiếu S1 ghi 18 mẫu đang chờ được chuyển sang LAB-A02; thông tin này chưa được xác nhận.\n- Đề xuất treo nhãn tạm ngừng LAB-A01, rà soát các mẫu bị ảnh hưởng và thông báo kỹ sư thiết bị; các đề xuất chờ người có thẩm quyền xem xét.",
+       "confidence": 0.35,
+       "sources": [
+        "header.description",
+        "header.affectedCount",
+        "asset.equipmentId",
+        "sources.S1",
+        "gaps#2",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Giả thuyết chưa xác minh: cặn ở lọc đầu vào làm tăng trở lực đường rửa; việc theo dõi và bảo trì lọc có thể chưa đầy đủ.\n- Ủng hộ: S2 ghi lọc bám cặn và áp suất 1,4 bar sau khi lắp lọc mới; phép kiểm ghi áp suất 0,8 bar và chênh áp qua lọc 0,6 bar, đều không đạt. S4 không ghi ngày thay lọc trong 6 tháng gần nhất và không liệt kê lọc trong danh mục bảo trì tháng. Các ghi nhận này chưa được xác nhận là quan hệ nhân quả.\n- Trái chiều: chưa có bằng chứng trực tiếp bác bỏ giả thuyết; kiểm tra độc lập nêu hai bản ghi CHK-000004 và CHK-000016 vẫn không đạt, nhưng điều kiện đo chưa rõ.\n- Tiền lệ là sự cố khác: INC-2025-0003 gợi ý kiểm tra bảo trì lọc; INC-2025-0018 gợi ý kiểm tra rò và đầu nối; INC-2025-0028 gợi ý kiểm tra nguồn cặn và hệ thống nước. Kết quả kiểm tra tại LAB-A01 cần được đối chiếu để ủng hộ hoặc bác bỏ từng khả năng.\n- Kiểm tra độc lập: giả thuyết về theo dõi, bảo trì lọc trùng với hướng phân tích này; chưa có nguyên nhân được ghi nhận để so sánh kết luận.",
+       "confidence": 0.6,
+       "sources": [
+        "sources.S2",
+        "sources.S3",
+        "sources.S4",
+        "checks#1",
+        "checks#2",
+        "checks#3",
+        "checks#4",
+        "gaps#1",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0002",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 1: đề xuất làm trưởng nhóm, phụ trách kiểm tra kỹ thuật máy sinh hóa A01 và phối hợp điều tra.\n- KTV Hóa sinh 1: đề xuất làm thành viên, đối chiếu thông tin vận hành và bàn giao của khoa.\n- Chuyên viên QLCL 1: đề xuất làm thành viên, hỗ trợ quản lý hồ sơ và rà soát quy trình điều tra.\n- Các nhân sự và vai trò trên là đề xuất, chưa phải phân công đã được duyệt.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy sinh hóa LAB-A01 tại Khoa Hóa sinh ngừng giữa ca, mã lỗi E-PMP-12; hồ sơ ghi chậm trả kết quả sinh hóa, chưa xác minh.\n- Cái gì: Ngừng hoạt động ngoài kế hoạch; áp suất bơm rửa đo 0.8 bar, không đạt giới hạn 1.2 – 1.6 bar.\n- Ở đâu: Phòng máy sinh hóa 1, Khoa Hóa sinh; thiết bị LAB-A01.\n- Khi nào: S1 ghi ngừng lúc 08:15, S2 ghi 08:05 ngày 20/12/2026; chưa chọn thời điểm. S2 ghi phục hồi lúc 08:47 cùng ngày, chưa xác minh.\n- Ai: KTV khoa Hóa sinh được ghi là người báo.\n- Vì sao: Chưa ghi nhận nguyên nhân gốc.\n- Bằng cách nào: Sự cố được ghi trong biên bản bàn giao ca sáng S1 và nhật ký máy S2.\n- Bao nhiêu: 18 mẫu bị ảnh hưởng; S1 ghi chuyển 18 mẫu sang A02, chưa xác minh.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "asset.location",
+        "asset.errorCode",
+        "asset.incidentTypeText",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "checks#1",
+        "asset"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- S1 ghi đã chuyển 18 mẫu sang A02 và báo kỹ sư thiết bị; hai thông tin này chưa được người xác nhận.\n- Đề xuất, chờ xem xét: treo nhãn tạm ngừng LAB-A01 và rà soát công việc, mẫu bị ảnh hưởng theo quy trình.",
+       "confidence": 0.5,
+       "sources": [
+        "sources.S1",
+        "asset.equipmentId",
+        "header.affectedCount",
+        "timeline.fields.stoppedAt",
+        "timeline.downtimeMinutes",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Giả thuyết chưa xác minh: bất thường ở lọc đường rửa có thể góp phần làm áp suất thấp. Kiểm tra ghi 0,8 bar, dưới giới hạn 1,2–1,6 bar; S2 ghi cảnh báo áp suất thấp và dừng hút mẫu. Chưa có bằng chứng trực tiếp bác bỏ giả thuyết; số đo áp suất thấp không xác định được bộ phận gây bất thường.\n- Đề xuất kiểm tra lọc, bơm và đường rửa, đối chiếu kết quả đo với phương pháp và giới hạn áp dụng; kết quả cần người có thẩm quyền xem xét.\n- Tiền lệ INC-2025-0003 là sự cố khác: việc thay lọc gợi ý kiểm tra tình trạng lọc và hồ sơ bảo trì; kết quả phù hợp hoặc bất thường sẽ giúp bác bỏ hoặc ủng hộ giả thuyết tương ứng.\n- Tiền lệ INC-2025-0018 là sự cố khác: việc siết đầu nối gợi ý kiểm tra đầu nối và rò rỉ; kết quả kiểm tra sẽ giúp ủng hộ hoặc bác bỏ giả thuyết liên quan.\n- Tiền lệ INC-2025-0028 là sự cố khác: việc vệ sinh bồn nước gợi ý kiểm tra tình trạng nước cấp và bồn chứa; kết quả kiểm tra sẽ giúp ủng hộ hoặc bác bỏ giả thuyết liên quan.\n- Kiểm tra độc lập cũng nêu giả thuyết về lọc, nhưng chưa đủ để so với nguyên nhân đã ghi nhận vì hồ sơ chưa có nguyên nhân gốc.",
+       "confidence": 0.4,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "rootCause",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "gaps#3"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0003",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị y tế (Unassigned): hỗ trợ kiểm tra tình trạng cửa nạp và việc nhận khay.\n- Quản lý chất lượng (Unassigned): điều phối việc thu thập và ghi nhận bằng chứng theo quy trình 8D.\n- Đại diện Khoa Vi sinh (Unassigned): cung cấp thông tin về thao tác và ảnh hưởng vận hành tại khoa.\n- Còn thiếu nhật ký thiết bị và kết quả kiểm tra.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#1",
+        "gaps#4",
+        "gaps#10"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Hệ thống vi sinh MIC-ID01 mới đưa vào sử dụng ngừng nhận khay, cửa nạp không đóng khít; phiếu báo mã MB-DR-07, chưa được xác minh.\n- Cái gì: Hồ sơ phân loại hư hỏng vật lý; hiện tượng và mã lỗi được ghi trong phiếu báo sự cố, chưa được xác minh.\n- Ở đâu: Phòng định danh, Khoa Vi sinh; thiết bị MIC-ID01.\n- Khi nào: Theo timeline và phiếu S1, ngừng lúc 09:30 và báo lúc 09:45 ngày 23/12/2026, múi giờ +07:00; các thời điểm này chưa được xác nhận.\n- Ai: KTV Vi sinh 1 được ghi là người báo.\n- Vì sao: Chưa có nguyên nhân gốc được ghi nhận.\n- Bằng cách nào: Sự cố được ghi trong phiếu báo S1; cách phát hiện chưa được ghi.\n- Bao nhiêu: Chưa xác định số mẫu bị ảnh hưởng.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.operationalImpact",
+        "asset.departmentName",
+        "asset.location",
+        "asset.equipmentId",
+        "asset.incidentTypeText",
+        "asset.errorCode",
+        "sources.S1",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.reportedAt",
+        "checks",
+        "gaps",
+        "timeline"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Các biện pháp dưới đây là đề xuất, chưa được ghi nhận thực hiện hoặc phê duyệt.\n- Việc phân công thực tế chờ người có thẩm quyền quyết định.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "gaps#5",
+        "gaps#7",
+        "gaps#10"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Phiếu S1 báo thiết bị ngừng nhận khay, cửa nạp không đóng khít và màn hình báo MB-DR-07; các thông tin này chưa được xác minh.\n- Chưa có cơ sở lập chuỗi 5 Why hoặc loại trừ nhánh nguyên nhân nào.\n- Kiểm tra độc lập: chưa đủ dữ liệu để so sánh với nguyên nhân đã ghi nhận.\n- Đề xuất xác minh thông tin trong phiếu, kiểm tra cửa nạp và chức năng nhận khay, đồng thời thu thập nhật ký thiết bị; chờ người có thẩm quyền xem xét.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S1",
+        "checks",
+        "rootCause",
+        "ishikawa",
+        "fiveWhy",
+        "gaps#1",
+        "gaps#4",
+        "gaps#6",
+        "independent"
+       ]
+      },
+      {
+       "code": "D5",
+       "content": "- Đề xuất kiểm tra cửa nạp và cơ cấu nhận khay, đồng thời thu thập nhật ký nếu có; hành động chưa thực hiện và chờ người có thẩm quyền xem xét.\n- Chưa thể gắn hành động khắc phục với bước cụ thể của chuỗi D4. Sau khi nguyên nhân được xác nhận, xây dựng phương án tác động vào nguyên nhân đó để trình duyệt.\n- Còn thiếu: nhật ký thiết bị, kết quả kiểm tra, nguyên nhân gốc được ghi nhận, hành động khắc phục đã ghi và nhóm điều tra.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S1",
+        "actions.corrective",
+        "independent",
+        "gaps#1",
+        "gaps#4",
+        "gaps#6",
+        "gaps#8",
+        "gaps#10"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0006",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 1: đề xuất phụ trách điều tra kỹ thuật và rà soát nhật ký máy IMM-I02.\n- KTV Miễn dịch 1: đề xuất cung cấp thông tin thao tác và hiện tượng tại khoa sử dụng.\n- Chuyên viên QLCL 1: đề xuất điều phối việc ghi nhận bằng chứng và theo dõi hồ sơ 8D.\n- Chưa có nhóm điều tra được ghi nhận; các đề xuất cần người có thẩm quyền xem xét phân công.",
+       "confidence": 0.35,
+       "sources": [
+        "header.symptomShortText",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy miễn dịch IMM-I02 tại Khoa Miễn dịch báo lỗi trạm rửa lặp lại; hồ sơ ghi 15 mẫu phải chạy lại, thông tin chưa được xác minh.\n- **Cái gì:** Mã lỗi E-WSH-07; máy loại nhiều cóng. Phiếu S1 ghi lỗi xảy ra ba lần liên tiếp, chưa được xác minh.\n- **Ở đâu:** Phòng miễn dịch, Khoa Miễn dịch; thiết bị IMM-I02.\n- **Khi nào:** Ngừng lúc 10:15 và mốc khôi phục 11:20 ngày 05/11/2026 theo nhật ký S2; phát hiện lúc 10:16 và báo lúc 10:25 theo phiếu S1. Timeline ghi thời gian ngừng 65 phút, chưa xác nhận; các mốc từ từng nguồn cũng chưa được xác nhận.\n- **Ai:** KTV Miễn dịch 1 báo sự cố theo phiếu S1.\n- **Tại sao:** Chưa ghi nhận nguyên nhân gốc được người có thẩm quyền xác nhận.\n- **Bằng cách nào:** Sự cố được ghi trong phiếu báo S1 và nhật ký thiết bị S2; cách phát hiện cụ thể chưa được xác minh.\n- **Bao nhiêu:** Hồ sơ ghi 15 mẫu bị ảnh hưởng và phải chạy lại, chưa được xác minh.\n- **Số đo:** Thể tích dư trong cóng sau rửa là 24 µL, giới hạn tối đa 10 µL; kết quả kiểm tra không đạt.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Nhật ký S2 ghi dừng nạp mẫu trên IMM-I02; ghi nhận này không xác nhận tình trạng vận hành hiện tại.\n- Đề xuất treo nhãn tạm ngừng, chuyển công việc sang phương án dự phòng theo quy trình, rà soát công việc bị ảnh hưởng và báo kỹ sư thiết bị.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S2",
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "checks#1",
+        "actions.containment",
+        "gaps#2"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Số đo thể tích dư sau rửa là 24 µL, vượt giới hạn tối đa 10 µL; phiếu S1 ghi lỗi trạm rửa ba lần liên tiếp, chưa được người xác nhận.\n- Dữ kiện trái chiều cần làm rõ: nhật ký S2 ghi kiểm tra trạm rửa đạt, nhưng không nêu số đo; kết quả này chưa xác định được cơ chế gây lỗi.\n- Giả thuyết chưa xác minh từ sự cố khác INC-2025-0030: dung dịch đệm pha sai tỷ lệ. Điểm ủng hộ là triệu chứng và mã lỗi tương tự; chưa có bằng chứng trực tiếp về tỷ lệ pha trong sự cố này. Đối chiếu hồ sơ pha và kiểm tra dung dịch để xác nhận hoặc bác bỏ.\n- Với sự cố khác INC-2025-0008, bảo trì tuần là hướng kiểm tra vì có lỗi tương tự; chưa có bằng chứng trực tiếp về bảo trì của sự cố này. Đối chiếu lịch và hồ sơ thực hiện bảo trì để xác nhận hoặc bác bỏ hướng này.\n- Kiểm tra độc lập cũng nhận định chưa đủ bằng chứng chọn nhánh; chưa đủ để so với nguyên nhân đã ghi nhận vì hồ sơ này chưa có nguyên nhân gốc.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "sources.S1",
+        "sources.S2",
+        "precedents#1",
+        "precedents#2",
+        "independent",
+        "gaps#1"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0007",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 1: đề xuất điều phối điều tra và xem xét nhật ký, tình trạng thiết bị.\n- KTV Huyết học 1: đề xuất cung cấp thông tin vận hành tại khoa sử dụng.\n- Chuyên viên QLCL 1: đề xuất hỗ trợ quản lý hồ sơ và quy trình điều tra.\n- Phụ trách hạ tầng phòng máy (Unassigned): đề xuất xem xét điều hòa và thông gió do hồ sơ ghi phòng máy nóng.\n- Các tên được tham khảo từ tiền lệ khác, chưa phải phân công cho sự cố này.",
+       "confidence": 0.55,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "sources.S2",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy đông máu C01 tại Khoa Huyết học dừng trong tình trạng quá nhiệt; nhật ký ghi mã E-TMP-02. Hồ sơ ghi nhận chậm trả kết quả của 16 mẫu, chưa xác minh.\n- Cái gì: Ngừng hoạt động ngoài kế hoạch; S2 ghi nhiệt độ trong máy vượt giới hạn, chưa được xác nhận.\n- Ở đâu: Phòng đông máu, Khoa Huyết học; thiết bị HEM-C01.\n- Khi nào: Ngày 12/11/2026, S2 ghi dừng lúc 13:50 và sẵn sàng lúc 15:05; S1 ghi phát hiện lúc 13:51, báo lúc 14:00. Timeline ghi thời gian ngừng 75 phút; các mốc và thời gian ngừng chưa được xác nhận.\n- Ai: KTV Huyết học 2 báo sự cố theo S1.\n- Tại sao: Chưa ghi nhận nguyên nhân gốc được người có thẩm quyền xác nhận.\n- Bằng cách nào: Sự cố được ghi trong phiếu báo S1 và nhật ký thiết bị S2.\n- Bao nhiêu: Hồ sơ ghi 16 mẫu và chậm trả kết quả đông máu; chưa xác minh.\n- Số đo: Nhiệt độ phòng máy 30 °C, giới hạn 18–28 °C, không đạt; độ ẩm 58%, giới hạn 30–70%, đạt.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline",
+        "checks#1",
+        "checks#2"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Hồ sơ ghi máy HEM-C01 dừng và chậm trả kết quả đông máu; kiểm tra ghi nhiệt độ phòng máy không đạt giới hạn.\n- Đề xuất: treo nhãn tạm ngừng, chuyển công việc sang phương án dự phòng theo quy trình, rà soát công việc bị ảnh hưởng và báo kỹ sư thiết bị.\n- Các hành động ở trạng thái dự kiến, chưa được ghi nhận là thực hiện hoặc phê duyệt.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "checks#1",
+        "actions.containment",
+        "gaps#2",
+        "precedents#1"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Ủng hộ giả thuyết: bản kiểm tra ghi nhiệt độ phòng 30 °C, vượt giới hạn 18–28 °C; S1 mô tả phòng nóng và máy dừng, S2 ghi nhiệt độ bên trong máy vượt giới hạn.\n- Bằng chứng trái chiều: chưa ghi nhận bằng chứng trực tiếp bác bỏ; độ ẩm phòng được ghi là 58%, trong giới hạn 30–70%, nhưng không loại trừ các nhánh khác.\n- Đề xuất kiểm chứng mối liên hệ giữa nhiệt độ phòng và quá nhiệt của máy, đồng thời xem xét tình trạng tản nhiệt của máy; chưa loại nhánh nào.\n- Tham khảo sự cố khác: INC-2025-0005 có nhánh môi trường được xác nhận; INC-2025-0024 ghi điều hòa tự tắt. Kiểm tra dữ liệu nhiệt độ và trạng thái điều hòa của sự cố hiện tại để xem có tương đồng hay không.\n- Kiểm tra độc lập cũng nêu giả thuyết môi trường; chưa đủ để so với kết luận đã ghi vì hồ sơ chưa có nguyên nhân gốc được ghi nhận.",
+       "confidence": 0.55,
+       "sources": [
+        "sources.S1",
+        "sources.S2",
+        "checks#1",
+        "checks#2",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "gaps#1"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0009",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Đề xuất Kỹ sư thiết bị 1 làm trưởng nhóm: điều phối kiểm tra kỹ thuật hệ thống nước và nhật ký thiết bị.\n- Đề xuất KTV Hóa sinh 1 làm thành viên: cung cấp thông tin vận hành và ảnh hưởng tại Khoa Hóa sinh.\n- Đề xuất Chuyên viên QLCL 1 làm thành viên: hỗ trợ quản lý bằng chứng và quy trình điều tra 8D.\n- Đây là các gợi ý từ sự cố khác, chưa phải phân công cho hồ sơ này.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Hệ thống nước tinh khiết W01 tại Khoa Hóa sinh báo độ dẫn điện cao; hồ sơ ghi nhận khóa cấp nước, hoãn chạy máy sinh hóa đầu ca và 49 mẫu bị ảnh hưởng, chưa được xác minh.\n- Cái gì: Sự cố báo lỗi lặp lại, mã W-CND-05. Độ dẫn điện nước cấp đo 1.8 µS/cm, giới hạn tối đa 1 µS/cm: không đạt. Áp suất đầu vào 2.7 bar, giới hạn 2–4 bar: đạt.\n- Ở đâu: Khoa Hóa sinh, phòng kỹ thuật nước, thiết bị LAB-W01.\n- Khi nào: Ngày 27/11/2026, nhật ký S2 ghi ngừng lúc 07:15 và mở cấp lúc 11:30; phiếu S1 ghi phát hiện lúc 07:20, báo lúc 07:30. Các mốc chưa được xác nhận; timeline ghi thời gian ngừng 255 phút, chưa xác nhận.\n- Ai: KTV Hóa sinh 1 báo sự cố theo phiếu S1.\n- Tại sao: Nguyên nhân chưa được xác minh.\n- Bằng cách nào: Phiếu S1 ghi không có nước cấp cho máy sinh hóa; nhật ký S2 ghi độ dẫn vượt ngưỡng và khóa cấp nước.\n- Bao nhiêu: Hồ sơ ghi 49 mẫu bị ảnh hưởng; con số chưa được xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.detectedAt",
+        "timeline.fields.reportedAt",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "timeline.downtimeConfirmed",
+        "checks#1",
+        "checks#2",
+        "gaps#1",
+        "timeline"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Nhật ký S2 ghi hệ thống đã khóa cấp nước và sau đó mở cấp nước; đây là ghi nhận chưa được người xác nhận, không xác lập trạng thái hiện tại.\n- Đề xuất treo nhãn tạm ngừng LAB-W01, chuyển công việc sang phương án dự phòng theo quy trình, rà soát công việc bị ảnh hưởng và báo kỹ sư thiết bị. Các việc này chưa được phê duyệt.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "sources.S2",
+        "checks#1",
+        "gaps#2"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Phiếu kiểm tra ghi độ dẫn điện nước cấp 1,8 µS/cm, vượt giới hạn tối đa 1 µS/cm; nhật ký S2 ghi vượt ngưỡng và khóa cấp nước. Các ghi nhận này chưa xác định được nguyên nhân.\n- Áp suất đầu vào được ghi là 2,7 bar, trong khoảng 2–4 bar; số đo này không đủ để loại trừ biến động áp suất tại thời điểm khác.\n- Giả thuyết chưa xác minh từ sự cố khác INC-2025-0006: xem xét thao tác hoặc bảo trì hệ thống; đối chiếu hồ sơ thực tế để xác nhận hoặc bác bỏ. Tiền lệ ghi nhánh Method nhưng không chứng minh nhánh này gây sự cố hiện tại.\n- Giả thuyết chưa xác minh từ INC-2025-0014: xem xét vật tư xử lý nước, gồm màng tiền lọc; kiểm tra tình trạng và hồ sơ thay thế để xác nhận hoặc bác bỏ. Tiền lệ không chứng minh vật tư gây sự cố hiện tại.\n- Giả thuyết chưa xác minh từ INC-2025-0029: xem xét áp suất nước máy đầu vào; đối chiếu diễn biến áp suất để xác nhận hoặc bác bỏ. Số đo 2,7 bar không ủng hộ tình trạng tụt áp tại lần đo nhưng không loại trừ biến động trước đó.\n- Chưa có bằng chứng trái chiều được ghi nhận để bác bỏ các giả thuyết về thao tác, bảo trì hoặc vật tư. Kiểm tra độc lập cũng kết luận chưa đủ bằng chứng chọn nhánh; chưa đủ cơ sở so với nguyên nhân gốc đã ghi nhận vì hồ sơ chưa có kết luận này.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "checks#2",
+        "sources.S2",
+        "gaps#1",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "independent"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0010",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất điều phối điều tra và xem xét máy cùng bộ lưu điện vì sự cố liên quan đến nguồn cấp.\n- KTV Huyết học 1: đề xuất làm thành viên, cung cấp thông tin về việc sử dụng máy và ảnh hưởng tại khoa.\n- Chuyên viên QLCL 1: đề xuất làm thành viên, hỗ trợ thu thập và quản lý hồ sơ điều tra.",
+       "confidence": 0.35,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#5",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Theo hồ sơ, máy huyết học H01 và máy tính trạm tắt cùng lúc khi nguồn điện chập chờn; dừng chạy công thức máu buổi chiều, ảnh hưởng 19 mẫu. Các thông tin này chưa được xác minh.\n- **Cái gì:** Ngừng hoạt động ngoài kế hoạch; mã lỗi PWR-UPS-01 theo nhật ký S2.\n- **Ở đâu:** Phòng máy huyết học, Khoa Huyết học; thiết bị HEM-H01.\n- **Khi nào:** Theo timeline, máy dừng lúc 14:40 ngày 03/12/2026 theo S2; phát hiện lúc 14:40 và báo lúc 14:48 theo S1; khôi phục lúc 15:55 theo S2. Thời gian ngừng là 75 phút theo timeline. Các mốc và thời gian ngừng chưa được xác nhận.\n- **Ai:** KTV Huyết học 1 là người báo theo S1.\n- **Vì sao:** Chưa ghi nhận nguyên nhân gốc được người có thẩm quyền xác nhận.\n- **Bằng cách nào:** Phiếu báo sự cố S1 và nhật ký thiết bị S2 ghi nhận việc máy tắt.\n- **Bao nhiêu:** 19 mẫu bị ảnh hưởng theo hồ sơ, chưa xác minh.\n- **Số đo:** Bộ lưu điện duy trì 2 phút, không đạt mức tối thiểu 10 phút; điện áp nguồn cấp 219 V, đạt giới hạn 209–231 V.",
+       "confidence": 0.7,
+       "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline",
+        "checks#1",
+        "checks#2",
+        "gaps#1"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Đề xuất treo nhãn tạm ngừng HEM-H01 và chuyển công việc sang phương án dự phòng theo quy trình, nếu có.\n- Đề xuất rà soát công việc và 19 mẫu được ghi nhận bị ảnh hưởng; báo kỹ sư thiết bị để kiểm tra máy và bộ lưu điện.\n- Các biện pháp đều chưa thực hiện theo hồ sơ và đang chờ xem xét; không suy diễn việc được phép sử dụng lại từ nhật ký máy.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset.equipmentId",
+        "sources.S2",
+        "checks#1",
+        "gaps#2",
+        "gaps#5"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Phiếu S1 ghi điện nháy và máy tắt dù cắm bộ lưu điện; thông tin này chưa được người có thẩm quyền xác nhận.\n- Kiểm tra ghi thời gian duy trì của bộ lưu điện là 2 phút, dưới mức tối thiểu 10 phút. Chưa xác định được bất thường này có gây ra việc máy tắt hay không.\n- Chưa có bằng chứng trái chiều trực tiếp. Điện áp đo được 219 V, trong giới hạn 209–231 V, nhưng không chứng minh nguồn ổn định lúc xảy ra sự cố.\n- Tiền lệ INC-2025-0013 là sự cố khác, có thay ắc quy và đưa bộ lưu điện vào kế hoạch thử tải; tình trạng ắc quy hoặc bảo trì chỉ là hướng kiểm tra cho sự cố này. Tiền lệ INC-2025-0025 có bộ lưu điện quá tải; cần đối chiếu tải thực tế với công suất để xác nhận hoặc bác bỏ giả thuyết quá tải.\n- Kiểm tra độc lập cũng nêu giả thuyết khả năng duy trì nguồn dưới giới hạn có thể góp phần gây tắt máy; chưa đủ để so với nguyên nhân gốc đã ghi nhận vì hồ sơ chưa ghi nhận nguyên nhân gốc.",
+       "confidence": 0.55,
+       "sources": [
+        "sources.S1",
+        "checks#1",
+        "checks#2",
+        "gaps#1",
+        "independent",
+        "precedents#1",
+        "precedents#2"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0012",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất điều phối và xem xét nhật ký máy miễn dịch I01.\n- KTV Miễn dịch 1: đề xuất cung cấp thông tin vận hành và nội kiểm của khoa.\n- Chuyên viên QLCL 1: đề xuất theo dõi hồ sơ điều tra và quy trình chất lượng.\n- Hồ sơ chưa có nhóm điều tra; các thành viên trên chỉ là đề xuất, chưa được phân công.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy IMM-I01 tại Khoa Miễn dịch có nội kiểm đầu ca không đạt; hồ sơ ghi một xét nghiệm lệch thấp ở cả hai mức và hoãn trả xét nghiệm đó, chưa xác minh.\n- **Cái gì:** Nội kiểm không đạt; phiếu ghi chạy lại vẫn lệch, chưa xác minh. Chưa ghi mã lỗi.\n- **Ở đâu:** Khoa Miễn dịch, máy IMM-I01.\n- **Khi nào:** Phát hiện lúc 07:55 và báo lúc 08:05 ngày 16/12/2026 theo phiếu S1; dừng lúc 07:55 theo nhật ký S2. Các thời điểm chưa được người xác nhận.\n- **Ai:** KTV Miễn dịch 2 được ghi là người báo trong phiếu S1, chưa xác minh.\n- **Tại sao:** Chưa ghi nhận nguyên nhân gốc.\n- **Bằng cách nào:** Phiếu S1 và nhật ký thiết bị S2 ghi nhận nội kiểm không đạt.\n- **Bao nhiêu:** Hồ sơ ghi 11 mẫu bị ảnh hưởng và hoãn trả một xét nghiệm miễn dịch; chưa xác minh.\n- **Số đo:** Nhiệt độ khay hóa chất 7 °C, giới hạn 2 – 12 °C, kết quả đạt.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.detectedAt",
+        "timeline.fields.reportedAt",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.restoredAt",
+        "timeline.downtimeMinutes",
+        "checks#1",
+        "header"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Nhật ký S2 ghi đã khóa trả xét nghiệm liên quan; thông tin này chưa được xác nhận.\n- Đề xuất treo nhãn tạm ngừng máy IMM-I01, chuyển công việc sang phương án dự phòng theo quy trình và rà soát các mẫu bị ảnh hưởng.\n- Đề xuất báo kỹ sư thiết bị để phối hợp xử lý; các đề xuất chưa được phê duyệt.",
+       "confidence": 0.5,
+       "sources": [
+        "sources.S2",
+        "asset.equipmentId",
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "actions.containment",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Hồ sơ ghi một xét nghiệm lệch thấp ở cả hai mức nội kiểm; phiếu S1 ghi chạy lại vẫn lệch, chưa được xác minh.\n- Nhiệt độ khay hóa chất ghi nhận 7 °C, trong giới hạn 2–12 °C; số đo này không loại trừ các nguyên nhân khác.\n- Giả thuyết từ sự cố khác INC-2025-0017, chưa xác minh: điều kiện năng lực hoặc thao tác nạp hóa chất có thể liên quan. Đề xuất đối chiếu việc nạp hóa chất và hồ sơ đánh giá năng lực với diễn biến sự cố để xác nhận hoặc bác bỏ.\n- Giả thuyết từ sự cố khác INC-2025-0025, chưa xác minh: nguồn điện hoặc bộ lưu điện có thể liên quan. Đề xuất đối chiếu nhật ký nguồn và tình trạng bộ lưu điện để xác nhận hoặc bác bỏ.\n- Giả thuyết từ sự cố khác INC-2025-0030, chưa xác minh: tỷ lệ pha dung dịch đệm có thể liên quan. Đề xuất kiểm tra hồ sơ pha và dung dịch sử dụng để xác nhận hoặc bác bỏ.\n- Chưa có bằng chứng trái chiều trực tiếp đối với các giả thuyết tiền lệ; chưa loại được nhánh nguyên nhân nào.\n- Kiểm tra độc lập cũng kết luận chưa đủ bằng chứng; chưa có nguyên nhân gốc được ghi nhận để so sánh.",
+       "confidence": 0.3,
+       "sources": [
+        "sources.S1",
+        "checks#1",
+        "gaps#3",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "independent"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0013",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Kỹ sư thiết bị 2: đề xuất điều phối điều tra và xem xét nhật ký thiết bị; người này từng tham gia các sự cố tiền lệ, không mặc định đã nhận nhiệm vụ.\n- Chuyên viên QLCL 1: đề xuất hỗ trợ quản lý hồ sơ và quy trình điều tra; người này có kinh nghiệm trong các nhóm tiền lệ.\n- Kỹ thuật viên Khoa Vi sinh (Unassigned): đề xuất cung cấp thông tin sử dụng tủ và việc chuyển đĩa ủ.\n- Các đề xuất nhân sự tiền lệ cần được xác nhận khả năng tham gia và phê duyệt phân công.",
+       "confidence": 0.3,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "sources.S2",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Tủ ấm vi sinh MIC-IN01 tại Khoa Vi sinh báo nhiệt độ ngoài dải; các ghi nhận dưới đây chưa có xác nhận độc lập.\n- **Cái gì:** Báo lỗi lặp lại, mã T-ALM-01; kiểm tra ghi 38.4 °C, giới hạn 36.5 – 37.5 °C, không đạt.\n- **Ở đâu:** Phòng cấy, Khoa Vi sinh; thiết bị MIC-IN01.\n- **Khi nào:** Theo timeline, nhật ký S2 ghi thời điểm dừng 06:50; phiếu S1 ghi phát hiện 07:05 và báo cáo 07:15 ngày 21/12/2026, múi giờ +07:00.\n- **Ai:** KTV Vi sinh 1 báo sự cố theo phiếu S1.\n- **Tại sao:** Chưa xác định được nguyên nhân.\n- **Bằng cách nào:** Phiếu S1 ghi nhận tủ báo đỏ; nhật ký S2 ghi nhiệt độ buồng ủ vượt dải.\n- **Bao nhiêu:** Hồ sơ ghi 24 đĩa bị ảnh hưởng; các đĩa đang ủ được chuyển sang tủ IN02.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields.stoppedAt",
+        "timeline.fields.detectedAt",
+        "timeline.fields.reportedAt",
+        "checks#1",
+        "gaps#1",
+        "gaps#2",
+        "timeline",
+        "gaps"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Hồ sơ ghi đĩa đang ủ đã được chuyển sang tủ IN02; thông tin này chưa có xác nhận độc lập.\n- Đề xuất treo nhãn tạm ngừng MIC-IN01, theo dõi nhiệt độ IN02 theo quy trình, rà soát công việc bị ảnh hưởng và báo kỹ sư thiết bị.",
+       "confidence": 0.3,
+       "sources": [
+        "header.description",
+        "header.symptomShortText",
+        "header.affectedCount",
+        "asset.equipmentId",
+        "checks#1",
+        "gaps#4",
+        "precedents#1",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Kết quả kiểm tra ghi 38,4 °C, vượt giới hạn 36,5–37,5 °C; nhật ký S2 ghi cảnh báo nhiệt độ vượt dải. Các dữ kiện này chưa xác định được nguyên nhân.\n- Các tiền lệ sau là sự cố khác, chỉ gợi ý giả thuyết chưa xác minh cho MIC-IN01. Điểm tương đồng là mã T-ALM-01; chưa có bằng chứng trái chiều cho từng giả thuyết.\n- INC-2025-0021: giả thuyết sai lệch đo lường; kiểm chứng bằng đo đối chứng và xem hồ sơ hiệu chuẩn.\n- INC-2025-0027: giả thuyết bảo trì thiết bị chưa phù hợp; kiểm tra tình trạng và hồ sơ bảo trì của MIC-IN01, không mặc định cấu tạo giống tủ tiền lệ.\n- INC-2025-0035: giả thuyết cách xếp làm hạn chế lưu thông khí; kiểm tra cách xếp và khe gió của MIC-IN01.\n- Kiểm tra độc lập cũng kết luận chưa đủ bằng chứng; chưa đủ để so với nguyên nhân gốc đã ghi nhận vì hồ sơ chưa có kết luận đó.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "rootCause",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3",
+        "gaps#3"
+       ]
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2026-0014",
+     "summary": null,
+     "disciplines": [
+      {
+       "code": "D1",
+       "content": "- Đề xuất Kỹ sư thiết bị 2 làm trưởng nhóm: điều phối kiểm tra kỹ thuật tình trạng tốc độ của BB-CT01.\n- Đề xuất KTV Truyền máu 1 tham gia: cung cấp thông tin về cách đo và sử dụng máy tại khoa.\n- Đề xuất Chuyên viên QLCL 1 tham gia: hỗ trợ rà soát hồ sơ và quy trình quản lý chất lượng.\n- Các nhân sự trên được gợi ý từ sự cố khác, chưa phải nhóm đã phân công.",
+       "confidence": 0.6,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "asset.equipmentId",
+        "asset.departmentName",
+        "team.leader",
+        "team.members",
+        "gaps#7",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+       ]
+      },
+      {
+       "code": "D2",
+       "content": "- Máy ly tâm lạnh BB-CT01 tại Khoa Truyền máu không đạt tốc độ cài đặt; hồ sơ ghi nhận 7 mẫu bị ảnh hưởng và việc ly tâm được thực hiện trên máy khác, các thông tin này chưa được xác minh.\n- **Cái gì:** Sự cố báo lỗi lặp lại, mã CT-SPD-02. Tốc độ đo bằng tốc kế là 2810 vòng/phút, không đạt giới hạn 2940–3060 vòng/phút; số đo chưa được xác minh.\n- **Ở đâu:** Phòng điều chế, Khoa Truyền máu; thiết bị BB-CT01.\n- **Khi nào:** Phiếu S1 ghi phát hiện lúc 08:00 và báo cáo lúc 08:12 ngày 24/12/2026; nhật ký S2 ghi ngừng máy lúc 08:00 cùng ngày. Các thời điểm chưa được người xác nhận.\n- **Ai:** KTV Truyền máu 2 là người báo theo phiếu S1.\n- **Tại sao:** Chưa xác định nguyên nhân.\n- **Bằng cách nào:** Hồ sơ ghi phát hiện khi đo bằng tốc kế đầu ca; phiếu S1 và nhật ký S2 ghi tốc độ không đạt.\n- **Bao nhiêu:** Hồ sơ ghi 7 mẫu bị ảnh hưởng và ly tâm trên máy khác; chưa được xác minh.",
+       "confidence": 0.7,
+       "sources": [
+        "header.symptomShortText",
+        "header.description",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "header.operationalImpact",
+        "asset.departmentName",
+        "asset.location",
+        "asset.equipmentId",
+        "asset.errorCode",
+        "asset.incidentTypeText",
+        "sources.S1",
+        "sources.S2",
+        "timeline.fields",
+        "timeline.downtimeMinutes",
+        "checks#1",
+        "asset"
+       ]
+      },
+      {
+       "code": "D3",
+       "content": "- Phiếu S1 ghi đã dán nhãn ngừng sử dụng; nhật ký S2 ghi đã ngừng sử dụng máy. Các thông tin này chưa được xác nhận.\n- Hồ sơ ghi việc ly tâm trên máy khác, chưa được xác minh.\n- Đề xuất, chờ người có thẩm quyền xem xét: rà soát việc chuyển sang máy khác theo quy trình, rà soát các mẫu và công việc liên quan, báo kỹ sư thiết bị.",
+       "confidence": 0.6,
+       "sources": [
+        "sources.S1",
+        "sources.S2",
+        "asset.equipmentId",
+        "header.operationalImpact",
+        "header.affectedCount",
+        "header.affectedUnit",
+        "actions.containment",
+        "gaps#4"
+       ]
+      },
+      {
+       "code": "D4",
+       "content": "- Hồ sơ ghi số đo 2810 vòng/phút, dưới giới hạn 2940–3060 vòng/phút; nhật ký S2 cũng ghi tốc độ không đạt. Số đo chưa được người có thẩm quyền xác nhận.\n- Giả thuyết chưa xác minh: vấn đề hiệu chuẩn hoặc đo lường có thể liên quan. Sự cố khác INC-2025-0019 có triệu chứng tương tự và đã xác nhận nhánh Measurement; đây không phải bằng chứng xác nhận nguyên nhân của sự cố này. Chưa có bằng chứng trái chiều được ghi nhận.\n- Chưa có cơ sở loại nhánh nguyên nhân nào. Kiểm tra độc lập cũng kết luận chưa đủ bằng chứng để chọn nhánh; chưa có nguyên nhân ghi nhận để đối chiếu.",
+       "confidence": 0.3,
+       "sources": [
+        "checks#1",
+        "sources.S2",
+        "rootCause",
+        "ishikawa",
+        "fiveWhy",
+        "independent",
+        "precedents#1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

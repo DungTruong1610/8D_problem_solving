@@ -264,7 +264,7 @@ def bullets(doc, items):
 def figure(doc, path, caption, width):
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.keep_with_next = True
+    p.paragraph_format.keep_with_next = bool(caption)
     p.paragraph_format.space_after = Pt(2)
     p.paragraph_format.line_spacing = 1.0
     p.add_run().add_picture(path, width=Cm(width))
@@ -319,8 +319,7 @@ def docx_part(doc, lang):
     para(doc, c['brief'])
     dtable(doc, c['users'], [4.3, 6.0, 7.5])
     head(doc, c['s12'], 2)
-    figure(doc, png('flow', lang), '', 14.4)
-    note(doc, c['flow_note'])
+    figure(doc, png('flow', lang), c['flow_note'], 14.4)
     head(doc, c['s13'], 2)
     para(doc, c['reg_h'], bold=True, keep=True)
     dtable(doc, c['regs'], [4.4, 13.4])
@@ -602,8 +601,11 @@ def build_pptx(lang):
     text(s, 0.45, 6.35, 12.4, 0.6, c['chatbot'], size=12)
 
     s = new_slide(prs, c['sl_eval'])
-    ptable(s, 0.45, 1.15, [5.2, 3.0, 4.2], c['metrics'], size=11.5, row_h=0.35)
-    text(s, 0.45, 5.1, 12.4, 1.9, [c['measured'], c['lesson']], size=11)
+    ptable(s, 0.45, 1.15, [4.7, 2.9, 4.8], c['metrics'], size=11.5, row_h=0.35)
+    text(s, 0.45, 6.5, 12.4, 0.4, c['eval_note'], size=12, color=P_TEAL)
+
+    s = new_slide(prs, c['sl_method'])
+    text(s, 0.45, 1.35, 12.4, 5.3, [c['measured'], c['lesson'], c['eval_sets']], size=16)
 
     s = new_slide(prs, c['sl_diff'])
     rows = [c['matrix_head']] + [[f] + list(m) for f, m in zip(c['features'], MATRIX)]
@@ -644,9 +646,10 @@ def build_pptx(lang):
 
     s = new_slide(prs, c['refs'])
     half = (len(SOURCES) + 1) // 2
+    pitch = 5.8 / half
     for i, (title, url) in enumerate(SOURCES.values()):
         column, row = divmod(i, half)
-        box_ = s.shapes.add_textbox(Inches(0.45 + column * 6.3), Inches(1.12 + row * 0.345), Inches(6.2), Inches(0.33)).text_frame
+        box_ = s.shapes.add_textbox(Inches(0.45 + column * 6.3), Inches(1.12 + row * pitch), Inches(6.2), Inches(pitch)).text_frame
         box_.word_wrap = True
         box_.margin_top = box_.margin_bottom = 0
         r = box_.paragraphs[0].add_run()

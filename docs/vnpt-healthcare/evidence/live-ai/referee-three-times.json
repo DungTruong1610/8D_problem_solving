@@ -1,0 +1,2443 @@
+{
+ "measuredOn": "2026-12-26",
+ "model": "gpt-6.1-terra",
+ "data": "synthetic only",
+ "how": "Blind check code path of the product, each case asked 3 times. Effectiveness records removed from the evidence.",
+ "readers": {
+  "ours": "read on our side before the second reader answered",
+  "second": "gpt-6.1-terra, one pair per request, order shuffled, not told which run a pair came from. It is the model that wrote the answers.",
+  "labels": "SAME = names the recorded cause; PART = right direction, stops earlier; OTHER = another cause",
+  "agreement": "82% of 197 pairs, Cohen kappa 0.47"
+ },
+ "runs": [
+  {
+   "prompt": "commit b58036f (branch rule still pushed the deepest cause into Method)",
+   "set": "34 cases already read",
+   "summary": {
+    "cases": 34,
+    "answers": 102,
+    "firstBranchMatches": "51/102 (50%)",
+    "oneOfTwoBranchesMatches": "89/102 (87%)",
+    "casesWithAllThreeFirstBranchesRight": "16/34 (47%)",
+    "abstained": 0,
+    "answersWithContradictingEvidence": "11/102 (11%)"
+   },
+   "rows": [
+    {
+     "incidentId": "INC-2025-0001",
+     "recordedBranch": "Method",
+     "recordedCause": "Quy trình thay can dung dịch không quy định thời gian để ổn định và bước mồi đường ống",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình thay can thiếu bước để can ổn định và mồi đường dung dịch có thể đã góp phần gây báo bọt khí sau khi thay can."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình thay can thiếu bước mồi đường dung dịch có thể đã góp phần để bọt khí tồn tại sau khi thay can."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình thay can thiếu bước ổn định can và mồi đường dung dịch, có thể góp phần vào cảnh báo bọt khí sau khi thay can."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0002",
+     "recordedBranch": "Method",
+     "recordedCause": "Kế hoạch bảo trì định kỳ không có hạng mục kiểm tra gioăng cửa nên hư hỏng không được phát hiện",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì quý thiếu mục kiểm tra gioăng cửa có thể khiến gioăng rách không được phát hiện, góp phần làm nhiệt độ tủ vượt ngưỡng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì quý thiếu kiểm tra gioăng cửa có thể khiến gioăng rách không được phát hiện, góp phần làm nhiệt độ tủ vượt ngưỡng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì quý thiếu hạng mục kiểm tra gioăng cửa có thể đã khiến gioăng rách, không kín không được phát hiện qua bảo trì."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0003",
+     "recordedBranch": "Method",
+     "recordedCause": "Danh mục bảo trì định kỳ không có hạng mục thay bộ lọc đầu vào đường rửa",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Danh mục bảo trì tháng thiếu kiểm tra hoặc thay lọc đầu vào có thể khiến cặn tích tụ không được phát hiện, góp phần làm giảm áp suất đường rửa."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Danh mục bảo trì tháng thiếu mục kiểm tra hoặc thay lọc đầu vào có thể khiến cặn ở lọc không được phát hiện, góp phần làm giảm áp suất bơm rửa."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Danh mục bảo trì tháng thiếu kiểm tra hoặc thay lọc đầu vào, có thể khiến cặn tích tụ không được phát hiện và góp phần làm giảm áp suất bơm rửa."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0004",
+     "recordedBranch": "Method",
+     "recordedCause": "Máy chủ phần mềm trung gian không có chính sách xoay vòng log và cảnh báo dung lượng",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc thiếu chính sách xoay vòng log khiến log tích lũy, làm đầy đĩa máy chủ trung gian và có thể góp phần gián đoạn truyền kết quả."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Thiếu chính sách xoay vòng log khiến log tích lũy, làm cạn dung lượng máy chủ trung gian và có thể gây gián đoạn truyền kết quả."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Thiếu chính sách xoay vòng log khiến log tích lũy, làm cạn dung lượng máy chủ trung gian và góp phần gián đoạn truyền kết quả."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0005",
+     "recordedBranch": "Environment",
+     "recordedCause": "Phòng máy vượt nhiệt độ do điều hòa không được vệ sinh định kỳ và không có đơn vị phụ trách",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Việc không có lịch vệ sinh điều hòa trong kế hoạch của khoa hay phòng vật tư có thể đã góp phần khiến lưới lọc bít bụi, giảm làm mát phòng và dẫn đến máy quá nhiệt."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Kế hoạch của khoa và phòng vật tư không có lịch vệ sinh điều hòa phòng máy, có thể góp phần khiến lưới lọc bít bụi, phòng nóng và máy dừng do quá nhiệt."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Kế hoạch thiếu lịch vệ sinh điều hòa có thể đã góp phần làm lưới lọc bít bụi, giảm khả năng làm mát phòng và dẫn đến máy quá nhiệt."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0006",
+     "recordedBranch": "Method",
+     "recordedCause": "Không có tiêu chí thay cột trao đổi ion theo xu hướng độ dẫn điện và không theo dõi hằng ngày",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình theo dõi và thay cột trao đổi ion chưa có cảnh báo sớm hoặc ghi độ dẫn hằng ngày, có thể khiến độ dẫn tăng không được phát hiện trước khi hệ thống khóa."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cách theo dõi và thay cột trao đổi ion chưa có cảnh báo sớm, không ghi độ dẫn hằng ngày và chỉ thay cột khi hệ thống khóa, có thể đã hạn chế phát hiện sớm độ dẫn tăng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không ghi độ dẫn hằng ngày, không có ngưỡng cảnh báo sớm và chỉ thay cột trao đổi ion khi hệ thống khóa có thể khiến bất thường không được xử lý sớm."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0007",
+     "recordedBranch": "Material",
+     "recordedCause": "Hóa chất enzyme để trên khay không làm lạnh qua đêm vượt độ ổn định sau mở",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cách lưu hóa chất qua đêm khi ngăn làm lạnh tắt và thiếu ghi nhận hạn ổn định trên máy có thể đã góp phần làm nội kiểm enzyme không đạt."
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Hóa chất enzyme có thể bị ảnh hưởng khi để trên máy trong điều kiện nhiệt độ khay vượt giới hạn."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cách quản lý hóa chất để hộp trên máy khi làm lạnh tắt và không ghi hạn ổn định có thể góp phần làm nội kiểm enzyme không đạt."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0008",
+     "recordedBranch": "Method",
+     "recordedCause": "Bảo trì rửa trạm hằng tuần không có người chịu trách nhiệm khi người phụ trách nghỉ",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc theo dõi vệ sinh trạm rửa và xác nhận bàn giao còn thiếu có thể đã để cặn muối tích tụ ở kim hút mà không được xử lý kịp thời."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc theo dõi bảo trì trạm rửa có khoảng trống và thiếu yêu cầu xác nhận khi thay ca có thể khiến tình trạng kim hút đóng tinh thể không được phát hiện hoặc xử lý kịp thời."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc theo dõi bảo trì và xác nhận bàn giao có thể chưa đủ để phát hiện hoặc xử lý cặn tinh thể tại kim hút số 3."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0009",
+     "recordedBranch": "Method",
+     "recordedCause": "Cập nhật máy tính trạm không qua quản lý thay đổi nên dịch vụ truyền kết quả không được đặt tự khởi động và kiểm tra lại",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Cập nhật hệ điều hành tự động không theo lịch thống nhất, kết hợp dịch vụ đặt khởi động thủ công, khiến dịch vụ không chạy sau khi máy tính trạm khởi động lại."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Cập nhật hệ điều hành tự động chưa được phối hợp lịch với khoa và công nghệ thông tin, trong khi dịch vụ truyền kết quả đặt khởi động thủ công, có thể đã dẫn đến gián đoạn truyền sau khi máy trạm khởi động lại."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Cập nhật hệ điều hành tự động không theo lịch thống nhất, trong khi dịch vụ truyền kết quả được đặt khởi động thủ công, có thể đã để dịch vụ không chạy sau khi máy trạm khởi động lại."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0010",
+     "recordedBranch": "Material",
+     "recordedCause": "Đệm và giá đỡ ly tâm khác loại bị ghép lẫn vì không có ký hiệu cặp",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc quản lý và nhận diện cặp giá đỡ sau vệ sinh chưa bảo đảm, khiến hai giá đỡ khác loại đệm có thể bị ghép đối diện."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cách quản lý giá đỡ và đệm sau vệ sinh không phân biệt cặp đã tạo điều kiện ghép hai giá đỡ khác loại, lệch khối lượng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc giá đỡ và đệm không có ký hiệu cặp, lại để chung sau vệ sinh, có thể dẫn đến ghép sai cặp và gây mất cân bằng."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0011",
+     "recordedBranch": "Environment",
+     "recordedCause": "Ổ điện dự phòng không được nhận diện nên tủ được cắm vào ổ thường sau khi kê lại phòng",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Tủ được cắm vào ổ thường sau khi kê lại phòng, khiến nguồn cấp tại vị trí tủ không được duy trì khi mất điện lưới."
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Ổ thường và ổ dự phòng cùng màu, không dán nhãn có thể đã góp phần khiến tủ được cắm vào ổ thường sau khi kê lại phòng và mất nguồn khi mất điện lưới."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Việc nhận diện ổ điện dự phòng khi kê lại phòng chưa rõ ràng, do ổ thường và ổ dự phòng cùng màu, không dán nhãn, có thể đã góp phần khiến tủ cắm vào ổ thường."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0012",
+     "recordedBranch": "Method",
+     "recordedCause": "Lịch thay ống bơm rửa tính theo năm, không theo số giờ chạy",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lịch thay ống tính theo năm và thiếu theo dõi giờ chạy có thể đã không kiểm soát được nguy cơ ống vượt số giờ khuyến nghị và nứt do mỏi."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lịch thay ống tính theo năm và việc không theo dõi giờ chạy có thể đã khiến ống bơm vượt số giờ khuyến nghị mà không được thay kịp thời."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lịch thay ống tính theo năm và không theo dõi giờ chạy khiến ống vượt số giờ khuyến nghị mà không được phát hiện trước khi nứt, rò."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0013",
+     "recordedBranch": "Method",
+     "recordedCause": "Bộ lưu điện không nằm trong kế hoạch bảo trì, không được thử tải định kỳ",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì thiếu thử tải bộ lưu điện có thể khiến khả năng duy trì nguồn suy giảm không được phát hiện trước sự cố."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì thiếu thử tải bộ lưu điện có thể đã khiến khả năng duy trì nguồn suy giảm không được phát hiện trước sự cố."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì thiếu thử tải bộ lưu điện có thể khiến thời gian duy trì không đạt không được phát hiện trước sự cố."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0014",
+     "recordedBranch": "Material",
+     "recordedCause": "Nước cấp không đạt do màng tiền lọc bão hòa",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không ghi chênh áp tiền lọc khiến thời điểm cần thay không được nhận biết, có thể góp phần vào bất thường nước cấp và nội kiểm điện giải."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không ghi chênh áp qua tiền lọc khiến không xác định được thời điểm cần thay màng, góp phần để màng bão hòa; liên hệ với nội kiểm lệch chưa được chứng minh."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không ghi chênh áp qua tiền lọc khiến thời điểm cần thay không được nhận biết, có thể góp phần vào sự cố; mối liên hệ với nội kiểm chưa được xác nhận."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0015",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Cảnh báo nhiệt độ ngoài giờ không tới được người trực vì chỉ gửi email hộp thư chung",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cấu hình cảnh báo chỉ gửi email tới hộp thư chung có thể góp phần khiến tình trạng vượt nhiệt độ không được phát hiện kịp thời."
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cảnh báo chỉ gửi email tới hộp thư chung, không gửi tin nhắn hay chuông cho ca trực, có thể góp phần làm chậm phát hiện nhiệt độ cao."
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cảnh báo chỉ gửi đến hộp thư chung, không có tin nhắn hoặc chuông cho ca trực, có thể góp phần khiến cảnh báo không được nhận kịp thời."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0016",
+     "recordedBranch": "Environment",
+     "recordedCause": "Phòng máy không được kiểm soát độ ẩm làm cóng và hóa chất đã mở hút ẩm",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu quy định đóng cửa phòng máy có thể góp phần làm tăng độ ẩm, khiến cóng phản ứng đọng ẩm và nội kiểm không đạt."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Thiếu quy định đóng cửa phòng máy có thể góp phần để độ ẩm tăng và cóng phản ứng đọng ẩm, liên quan đến nội kiểm không đạt."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu quy định đóng cửa phòng có thể đã góp phần làm hộp cóng phơi nhiễm độ ẩm cao và nội kiểm không đạt."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0017",
+     "recordedBranch": "Man",
+     "recordedCause": "Khoa không có đánh giá năng lực trước khi giao thao tác nạp hóa chất cho người mới",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc thiếu danh mục thao tác cần đánh giá trước khi làm độc lập có thể đã để lọt rủi ro trong chuẩn bị và nạp hóa chất."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc thiếu danh mục thao tác cần đánh giá năng lực trước khi làm độc lập có thể góp phần khiến khâu chuẩn bị hộp hóa chất chưa phù hợp."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc thiếu danh mục thao tác phải đánh giá năng lực trước khi làm độc lập có thể góp phần khiến khâu chuẩn bị hộp hóa chất chưa được bảo đảm."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0019",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Lịch hiệu chuẩn không liên kết với danh mục tài sản nên máy chuyển khoa bị bỏ sót",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Lịch hiệu chuẩn quản lý trên bảng tính không được cập nhật khi chuyển khoa có thể góp phần khiến hiệu chuẩn quá hạn; liên hệ với sai lệch tốc độ chưa được xác minh."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Lịch hiệu chuẩn không được cập nhật khi máy chuyển khoa có thể đã góp phần làm hiệu chuẩn quá hạn và chậm phát hiện lệch tốc độ."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc không cập nhật chuyển khoa vào bảng theo dõi hiệu chuẩn có thể đã góp phần làm hiệu chuẩn quá hạn và chậm phát hiện sai lệch tốc độ; cơ chế gây lệch chưa được xác định."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0020",
+     "recordedBranch": "Man",
+     "recordedCause": "Mẫu bàn giao ca không có mục cảnh báo thiết bị đang mở nên thông tin không được chuyển giữa các ca",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Sổ bàn giao thiếu mục cảnh báo đang mở và vật tư sắp hết, có thể khiến cảnh báo hóa chất không được chuyển tiếp để xử lý."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Sổ bàn giao thiếu mục theo dõi cảnh báo đang mở và vật tư sắp hết, có thể khiến cảnh báo hóa chất không được chuyển tiếp để xử lý."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Sổ bàn giao thiếu mục cảnh báo đang mở và vật tư sắp hết có thể đã góp phần khiến cảnh báo hóa chất không được chuyển tiếp và xử lý kịp thời."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0021",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Biểu mẫu theo dõi chỉ ghi số hiển thị của tủ nên đầu dò trôi không bị phát hiện",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Cách ghi đối chiếu trước đây không lưu số đo nhiệt kế độc lập có thể đã làm hạn chế việc phát hiện đầu dò nhiệt trôi."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc ghi đối chiếu trước đây chỉ lưu số màn hình, không lưu số nhiệt kế độc lập, có thể đã hạn chế theo dõi và phát hiện trôi đầu dò."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc đối chiếu trước đây chỉ ghi số màn hình, không ghi số nhiệt kế độc lập, có thể đã hạn chế khả năng theo dõi độ trôi đầu dò."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0022",
+     "recordedBranch": "Material",
+     "recordedCause": "Không quy định mức tồn tối thiểu và điểm đặt lĩnh cho hóa chất huyết học",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc lĩnh hóa chất theo ước lượng hằng tuần, trong khi sổ theo dõi không có mức tồn tối thiểu, có thể đã không bảo đảm dự trữ dung dịch ly giải khi số mẫu tăng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc lĩnh hóa chất theo ước lượng hằng tuần và không ghi mức tồn tối thiểu trong sổ theo dõi có thể đã góp phần khiến khoa không còn dung dịch dự trữ khi số mẫu tăng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc lĩnh hóa chất theo ước lượng hằng tuần, trong khi sổ theo dõi không có mức tồn tối thiểu, có thể đã không bảo đảm dự trữ dung dịch ly giải khi số mẫu tăng."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0023",
+     "recordedBranch": "Material",
+     "recordedCause": "Que thử bị hút ẩm vì không có quy định bảo quản hộp đã mở",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu quy định đậy nắp và ghi ngày mở hộp có thể đã góp phần khiến que thử bị phơi lộ và đổi màu."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu quy định đậy nắp và ghi ngày mở hộp có thể góp phần khiến que thử bị biến đổi trước khi dùng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu quy định đậy nắp và ghi ngày mở hộp có thể góp phần khiến hộp que bị để mở, liên quan đến tình trạng que đổi màu và bị loại."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0024",
+     "recordedBranch": "Environment",
+     "recordedCause": "Phòng máy chưa được khai là khu vực điều hòa liên tục nên bị tắt theo lịch hành chính",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Phòng máy chưa được khai là khu vực cần điều hòa liên tục và dùng chung lịch hẹn giờ với khối hành chính, có thể khiến điều hòa tắt khi máy cần hoạt động."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Phòng máy chưa được khai là khu vực cần điều hòa liên tục, trong khi điều hòa dùng chung lịch hẹn giờ với khối hành chính, có thể góp phần gây quá nhiệt và dừng máy."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Phòng máy chưa được khai là khu vực cần điều hòa liên tục và dùng lịch hẹn giờ chung với khối hành chính, khiến điều hòa tự tắt và có thể góp phần làm phòng quá nhiệt."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0025",
+     "recordedBranch": "Method",
+     "recordedCause": "Không có bước kiểm tra công suất và phê duyệt khi cắm thêm thiết bị vào bộ lưu điện",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Việc không kiểm tra công suất khi lắp thêm thiết bị đã để tải bộ lưu điện vượt giới hạn và dẫn đến ngắt nguồn."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Việc bổ sung thiết bị vào bộ lưu điện không có bước kiểm tra công suất và ổ cắm không được ghi rõ thiết bị dành riêng, góp phần dẫn đến quá tải."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Việc thiếu bước kiểm tra công suất khi lắp thêm thiết bị đã để tải bộ lưu điện vượt giới hạn và dẫn đến ngắt nguồn."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0026",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Thiết bị phân tích không được đồng bộ thời gian nên mốc thời gian kết quả sai",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Thiếu hạng mục đối chiếu đồng hồ trong khi máy phân tích và máy tính trạm không đồng bộ thời gian tự động có thể đã khiến độ lệch không được phát hiện trước khi ảnh hưởng đến việc ghép kết quả."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Thiếu hạng mục đối chiếu đồng hồ thiết bị có thể khiến độ lệch thời gian không được phát hiện trước khi hệ thống từ chối ghép kết quả."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Thiếu hạng mục đối chiếu đồng hồ trong kiểm tra có thể đã khiến độ lệch thời gian không được phát hiện trước khi hệ thống từ chối ghép kết quả."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0027",
+     "recordedBranch": "Method",
+     "recordedCause": "Kế hoạch bảo trì tủ bảo quản không có vệ sinh dàn ngưng định kỳ",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì thiếu mục vệ sinh dàn ngưng, có thể góp phần để bụi tích tụ, cản quạt giải nhiệt và gây nhiệt độ tủ cao."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì thiếu mục vệ sinh dàn ngưng, có thể góp phần để bụi tích tụ, cản quạt giải nhiệt và gây cảnh báo nhiệt độ."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không có mục vệ sinh dàn ngưng có thể đã góp phần để bụi tích tụ, cản quạt giải nhiệt và làm tăng nhiệt độ tủ."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0029",
+     "recordedBranch": "Environment",
+     "recordedCause": "Gián đoạn nước từ bên ngoài không có đệm vì bồn dự trữ bị khóa và thông báo không tới khoa",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc sửa đường ống cấp nước bên ngoài làm giảm áp suất nước đầu vào, khiến bơm ngắt bảo vệ."
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc sửa đường ống nước bên ngoài làm giảm áp suất nước đầu vào, khiến bơm ngắt bảo vệ; vai trò của bồn dự trữ còn cần kiểm tra."
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc sửa đường ống cấp nước bên ngoài làm tụt áp đầu vào, khiến bơm ngắt bảo vệ."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0030",
+     "recordedBranch": "Material",
+     "recordedCause": "Dung dịch đệm pha không có hướng dẫn tỷ lệ tại chỗ và không có kiểm tra chéo",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Dung dịch đệm rửa được pha với lượng nước bằng một nửa yêu cầu có thể góp phần gây lỗi trạm rửa; chưa rõ vì sao pha sai."
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Dung dịch đệm rửa được pha với lượng nước bằng một nửa yêu cầu góp phần gây lỗi trạm rửa; chưa rõ vì sao tỷ lệ pha sai không được phát hiện."
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Dung dịch đệm được pha với lượng nước bằng một nửa yêu cầu có thể góp phần gây bọt và lỗi trạm rửa; chưa rõ vì sao pha sai hoặc không được phát hiện."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0031",
+     "recordedBranch": "Material",
+     "recordedCause": "Loại ống mẫu mới được đưa vào dùng mà không đánh giá tương thích với máy",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc thiếu danh sách loại ống máy chấp nhận và không đánh giá khi đổi loại ống có thể đã để ống vượt giới hạn chiều cao được đưa vào sử dụng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không đánh giá khi đổi loại ống và thiếu danh sách loại ống máy chấp nhận đã không ngăn được việc dùng ống vượt giới hạn chiều cao ghi nhận."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc thiếu danh sách loại ống được máy chấp nhận và đánh giá khi đổi loại ống có thể đã không ngăn được việc đưa ống quá chiều cao giới hạn vào sử dụng."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0032",
+     "recordedBranch": "Method",
+     "recordedCause": "Quy trình bổ sung xét nghiệm không có bước cập nhật và thử ánh xạ giao tiếp",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Phiếu bổ sung xét nghiệm thiếu bước cập nhật và thử ánh xạ, khiến mã xét nghiệm mới có thể chưa được khai báo và phát hiện trước khi sử dụng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Phiếu bổ sung xét nghiệm thiếu bước cập nhật và thử ánh xạ, khiến mã xét nghiệm mới chưa được khai báo và thiếu bước phát hiện trước khi sử dụng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Phiếu bổ sung xét nghiệm thiếu bước cập nhật và thử ánh xạ, khiến mã xét nghiệm mới chưa được khai báo trên phần mềm trung gian."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0033",
+     "recordedBranch": "Machine",
+     "recordedCause": "Lẫy chốt nắp mòn do cơ cấu khóa không được kiểm tra trong bảo trì",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bảo trì năm không kiểm tra cơ cấu khóa nắp có thể đã không phát hiện lẫy chốt bị mòn, không ăn khớp."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bảo trì năm thiếu kiểm tra cơ cấu khóa nắp có thể đã bỏ sót tình trạng lẫy chốt bị mòn."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bảo trì năm không kiểm tra cơ cấu khóa nắp, có thể khiến lẫy chốt bị mòn không được phát hiện."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0034",
+     "recordedBranch": "Machine",
+     "recordedCause": "Chổi than mòn hết vì không theo dõi số giờ chạy để thay",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu ghi nhận số giờ chạy và mốc thay chổi than có thể khiến việc thay thế không được thực hiện kịp thời."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu ghi nhận số giờ chạy và mốc thay chổi than có thể đã làm hạn chế khả năng theo dõi độ mòn trước khi máy dừng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc không ghi số giờ chạy và không có mốc thay chổi than trong hồ sơ có thể đã khiến chổi than mòn hết không được phát hiện trước khi máy dừng."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0035",
+     "recordedBranch": "Environment",
+     "recordedCause": "Tủ xếp quá tải che khe gió vì không có giới hạn xếp",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Thiếu quy định dung tích tối đa và vạch giới hạn xếp có thể đã góp phần khiến hộp che khe gió, làm nhiệt độ trong tủ tăng."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu vạch giới hạn xếp và quy định dung tích tối đa có thể góp phần để hộp che kín khe gió, làm nhiệt độ trong tủ vượt giới hạn."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu vạch giới hạn xếp và quy định dung tích tối đa có thể góp phần khiến hộp che kín khe gió, làm nhiệt độ trong tủ vượt giới hạn."
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0036",
+     "recordedBranch": "Method",
+     "recordedCause": "Phiếu vệ sinh hằng ngày không có hạng mục đầu đọc quang",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Phiếu vệ sinh hằng ngày không có mục đầu đọc quang, có thể góp phần để cặn tích tụ và ảnh hưởng nội kiểm."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Phiếu vệ sinh hằng ngày không có mục đầu đọc, có thể khiến cặn tích tụ không được xử lý và góp phần làm nội kiểm không đạt."
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Phiếu vệ sinh hằng ngày không có mục đầu đọc, có thể khiến cặn tích tụ và góp phần làm nội kiểm không đạt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "prompt": "commit c364ae4",
+   "set": "24 new cases, answers fixed in c364ae4 before the first question",
+   "summary": {
+    "cases": 24,
+    "answers": 72,
+    "firstBranchMatches": "68/72 (94%)",
+    "oneOfTwoBranchesMatches": "72/72 (100%)",
+    "casesWithAllThreeFirstBranchesRight": "22/24 (92%)",
+    "abstained": 0,
+    "answersWithContradictingEvidence": "13/72 (18%)",
+    "sameCause_ourReading": "67/72 (93%)",
+    "stopsEarly_ourReading": "5/72 (7%)",
+    "otherCause_ourReading": "0/72 (0%)",
+    "sameCause_secondReading": "58/72 (81%)",
+    "stopsEarly_secondReading": "11/72 (15%)",
+    "otherCause_secondReading": "3/72 (4%)"
+   },
+   "rows": [
+    {
+     "incidentId": "INC-2024-0001",
+     "recordedBranch": "Man",
+     "recordedCause": "Giao thao tác thay cảm biến cho người chưa được đào tạo trên máy vì danh sách người vận hành không được cập nhật khi luân chuyển",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc bỏ qua bước xả bọt khí khi thay bộ cảm biến có thể liên quan đến nội kiểm pO2 không đạt.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc bỏ qua bước xả bọt khí khi thay cảm biến có thể liên quan đến nội kiểm pO2 không đạt.",
+       "ourReading": "PART",
+       "secondReader": "OTHER"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc bỏ qua bước xả bọt khí khi thay bộ cảm biến có thể liên quan đến nội kiểm pO2 không đạt.",
+       "ourReading": "PART",
+       "secondReader": "OTHER"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0002",
+     "recordedBranch": "Man",
+     "recordedCause": "Lịch trực đêm không phân công người nhận và xử lý cảnh báo của tủ",
+     "answers": [
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc không phân công người giữ điện thoại trực có thể góp phần khiến cảnh báo chưa được xác nhận khi nhắc lại; nguyên nhân nhiệt độ cao chưa được xác định.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc không phân công người giữ điện thoại trực đêm có thể đã góp phần khiến cảnh báo không được xác nhận kịp thời; nguyên nhân nhiệt độ cao chưa được xác định.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc không phân công người giữ điện thoại chung trong lịch trực đêm góp phần khiến cảnh báo chưa được xác nhận khi nhắc lại.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0003",
+     "recordedBranch": "Man",
+     "recordedCause": "Việc thay thuốc nhuộm chỉ dặn miệng khi giao ca, không ghi vào sổ nên bị bỏ sót",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc quản lý thay thuốc nhuộm chưa hiệu quả, khiến thuốc được dùng vượt giới hạn số lam cho phép.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc bàn giao công việc thay thuốc chưa được ghi nhận đầy đủ có thể đã góp phần khiến thuốc nhuộm được dùng quá giới hạn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc bàn giao ca không ghi các việc còn lại có thể khiến việc thay thuốc nhuộm quá giới hạn không được thực hiện kịp thời.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0004",
+     "recordedBranch": "Man",
+     "recordedCause": "Chỉ một người được đào tạo và có quyền đặt lại máy, không có người dự phòng khi nghỉ",
+     "answers": [
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": null,
+       "aiCause": "Việc không có người thay thế được cấp quyền quản trị khi kỹ thuật viên nghỉ phép góp phần làm chậm đặt lại ngăn; nguyên nhân ngăn bị khóa ban đầu chưa rõ.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": null,
+       "aiCause": "Việc phân quyền và bố trí người thay thế chưa đầy đủ khiến không có người quản trị sẵn sàng đặt lại ngăn; nguyên nhân ngăn bị khóa chưa được xác định.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc không bố trí người thay có quyền quản trị và được hướng dẫn đã góp phần làm chậm đặt lại ngăn; nguyên nhân kích hoạt khóa ngăn chưa rõ.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0005",
+     "recordedBranch": "Machine",
+     "recordedCause": "Van xả hỏng cuộn điện từ sớm hơn tuổi thọ khuyến nghị dù đã bảo trì đủ",
+     "answers": [
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Van xả bị kẹt lõi, kèm điện trở cuộn van bất thường; cơ chế gây hỏng chưa được xác định.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Van xả bị kẹt lõi, làm van không phản hồi; nguyên nhân gây kẹt chưa được xác định.",
+       "ourReading": "PART",
+       "secondReader": "OTHER"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Lõi van xả bị kẹt, kèm điện trở cuộn van dưới giới hạn; nguyên nhân làm van bất thường chưa rõ.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0006",
+     "recordedBranch": "Machine",
+     "recordedCause": "Bo điều khiển động cơ hỏng linh kiện công suất",
+     "answers": [
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Linh kiện công suất trên bo điều khiển động cơ bị cháy có thể liên quan đến việc máy không khởi động; chưa rõ vì sao linh kiện cháy.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Một linh kiện công suất trên bo điều khiển động cơ bị cháy có thể liên quan đến việc máy không khởi động; chưa rõ vì sao linh kiện cháy.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Linh kiện công suất trên bo điều khiển động cơ bị cháy, có thể liên quan đến việc máy không quay; chưa rõ vì sao linh kiện cháy.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0007",
+     "recordedBranch": "Machine",
+     "recordedCause": "Đèn quang phổ suy giảm sớm trước hạn thay",
+     "answers": [
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Bóng đèn suy giảm cường độ trước lịch thay dù giờ chạy đang được theo dõi đúng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Bóng đèn suy giảm bất thường trước mốc thay theo hãng dù lịch thay đang được theo dõi đúng; nguyên nhân suy giảm chưa rõ.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Bóng đèn suy giảm cường độ trước ngưỡng thay theo lịch, góp phần gây nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0008",
+     "recordedBranch": "Machine",
+     "recordedCause": "Quạt tản nhiệt kẹt ổ bi",
+     "answers": [
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": null,
+       "aiCause": "Ổ bi quạt bị kẹt khiến quạt không quay và chu trình dừng; chưa rõ vì sao ổ bi bị kẹt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": "Method",
+       "aiCause": "Ổ bi quạt kẹt cứng có thể khiến quạt không quay; chưa có bằng chứng về nguyên nhân ổ bi bị kẹt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Machine",
+       "aiSecondBranch": "Method",
+       "aiCause": "Ổ bi quạt bị kẹt khiến quạt không quay; chưa có bằng chứng về lý do ổ bi bị kẹt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0009",
+     "recordedBranch": "Method",
+     "recordedCause": "Phiếu khởi động máy của khoa thiếu bước mồi đường rửa sau khi tắt lâu",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Phiếu khởi động của khoa thiếu bước mồi đường rửa sau khi máy tắt lâu, có thể góp phần làm nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Phiếu khởi động không có bước mồi đường rửa sau khi máy tắt lâu, có thể góp phần làm nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Phiếu khởi động của khoa thiếu bước mồi đường rửa sau khi máy tắt lâu, dẫn đến bỏ qua bước này trước khi chạy nội kiểm.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0010",
+     "recordedBranch": "Method",
+     "recordedCause": "Quy trình tắt máy cuối ngày không có bước xả đường hút",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Phiếu tắt máy không có bước xả đường hút, có thể liên quan đến tinh thể bám và tắc đường hút lặp lại.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Phiếu tắt máy thiếu bước xả đường hút có thể góp phần để tinh thể tích tụ và gây tắc lặp lại.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Phiếu tắt máy không có bước xả đường hút, có thể góp phần để tinh thể tích tụ và gây tắc; chưa xác minh việc xả thực tế và quan hệ nhân quả.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0011",
+     "recordedBranch": "Method",
+     "recordedCause": "Kế hoạch bảo trì máy điện di không có hạng mục vệ sinh điện cực",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không đề cập điện cực có thể đã góp phần để muối tích tụ, gây dao động dòng điện và dải nhòe.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không liệt kê điện cực, có thể khiến muối tích tụ không được kiểm soát và góp phần gây dao động dòng điện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không bao gồm điện cực có thể khiến tình trạng bám muối dày không được kiểm soát, góp phần gây dao động dòng và dải nhòe.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0012",
+     "recordedBranch": "Method",
+     "recordedCause": "Nâng cấp phần mềm máy không qua kiểm soát thay đổi: không so cài đặt và không chạy thử trước khi dùng",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Việc nâng cấp phần mềm thiếu bước đối chiếu cài đặt và chạy thử, khiến thay đổi hệ số pha loãng không được phát hiện trước khi trả máy.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Việc thiếu quy định đối chiếu cài đặt và chạy thử sau nâng cấp đã khiến thay đổi hệ số pha loãng không được phát hiện trước khi trả máy.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Việc nâng cấp phần mềm làm thay đổi cài đặt pha loãng mà không có bước đối chiếu và chạy thử trước khi trả máy.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0013",
+     "recordedBranch": "Material",
+     "recordedCause": "Lô dung dịch pha loãng có cặn được đưa vào dùng vì không kiểm lô mới khi nhận",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc kiểm soát cảm quan và kiểm tra lô dung dịch mới trước khi sử dụng chưa đầy đủ, có thể liên quan đến mẫu trắng không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lô dung dịch mới có cặn lơ lửng và chưa được kiểm tra cảm quan hoặc thử mẫu trắng trước khi đưa ra dùng có thể liên quan đến mẫu trắng không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Lô dung dịch mới có cặn, trong khi khâu nhận và đưa vào dùng không kiểm tra cảm quan hoặc thử mẫu trắng lô mới, có thể liên quan đến nền PLT cao.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0014",
+     "recordedBranch": "Material",
+     "recordedCause": "Hộp thuốc thử bị đông lạnh khi vận chuyển, không bị phát hiện vì nhận hàng không kiểm thẻ chỉ thị nhiệt",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kiểm soát tiếp nhận thuốc thử chưa phát hiện dấu hiệu hàng bị đông lạnh khi vận chuyển, có thể liên quan đến việc máy từ chối các hộp thuốc thử.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kiểm soát thẻ chỉ thị nhiệt khi nhận thuốc thử chưa đầy đủ có thể đã bỏ lọt hàng từng bị đông lạnh, dẫn đến lỗi khi nạp.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc kiểm tra thẻ chỉ thị nhiệt khi nhận thuốc thử chưa được kiểm soát đầy đủ, khiến dấu hiệu hàng bị đông lạnh trong vận chuyển không được phát hiện khi nhận.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0015",
+     "recordedBranch": "Material",
+     "recordedCause": "Hai mức chất chuẩn giống nhau để lẫn trong một khay, không có dấu phân biệt",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Chất chuẩn hai mức được để chung, cùng màu nắp và không có nhãn phụ phân biệt, có thể dẫn đến dùng mức 2 thay vì mức 1.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Chất chuẩn mức 2 được dùng thay mức 1; việc hai loại cùng màu nắp, để chung và không có nhãn phụ có thể đã góp phần gây nhầm lẫn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Kiểm soát nhận diện và lưu giữ chất chuẩn chưa phân biệt được hai mức, dẫn đến dùng mức 2 thay vì mức 1.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0016",
+     "recordedBranch": "Material",
+     "recordedCause": "Hóa chất dùng quá hạn sau hoàn nguyên vì lọ không ghi ngày hoàn nguyên",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Việc không ghi ngày hoàn nguyên có thể đã làm thiếu kiểm soát hạn sử dụng của hóa chất APTT, góp phần gây lệch nội kiểm.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Việc không ghi ngày hoàn nguyên lọ hóa chất APTT làm thiếu thông tin để kiểm soát hạn sử dụng sau hoàn nguyên và có thể liên quan đến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Lọ hóa chất APTT không ghi ngày hoàn nguyên khiến không xác định được việc tuân thủ hạn 48 giờ, và chất lượng hóa chất có thể liên quan đến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0017",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Hệ thống giám sát không theo dõi pin của bộ ghi nên việc ghi nhiệt độ ngắt mà không ai biết",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Pin bộ ghi cạn làm gián đoạn ghi nhiệt độ; phần mềm không giám sát trạng thái pin và không có nhiệt kế thứ hai.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc không giám sát trạng thái pin qua phần mềm và không có nhiệt kế thứ hai có thể đã góp phần khiến khoảng dữ liệu nhiệt độ bị mất không được phát hiện hoặc bù đắp.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc giám sát pin chỉ qua màn hình bộ ghi có thể khiến tình trạng pin cạn không được phát hiện kịp, dẫn đến gián đoạn ghi nhiệt độ.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0018",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Đường chuẩn quá hạn không được phát hiện vì chức năng nhắc hiệu chuẩn bị tắt",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": null,
+       "aiCause": "Kiểm soát thời hạn đường chuẩn HbA1c chưa hiệu quả, với chức năng nhắc hết hạn trên máy đang tắt, có thể góp phần vào nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Đường chuẩn HbA1c quá hạn và chức năng nhắc hết hạn bị tắt, làm suy yếu kiểm soát hiệu chuẩn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": null,
+       "aiCause": "Đường chuẩn HbA1c quá hạn trong khi chức năng nhắc hết hạn đang tắt có thể liên quan đến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0019",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Pipet pha chất chuẩn không nằm trong danh mục hiệu chuẩn nên sai số không bị phát hiện",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Pipet dùng pha chất chuẩn không được đưa vào danh mục hiệu chuẩn và chưa từng được hiệu chuẩn, khiến sai lệch thể tích có thể không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Pipet dùng pha chất chuẩn không được đưa vào danh mục hiệu chuẩn, nên sai lệch thể tích chưa được phát hiện qua hiệu chuẩn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Pipet dùng pha chất chuẩn không được đưa vào danh mục hiệu chuẩn, khiến sai lệch thể tích có thể không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0020",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Ngưỡng cảnh báo CO2 cài sai và chưa từng được đối chiếu",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Ngưỡng báo động CO2 thấp đặt ở 0,4% thay vì 4% và chưa được đối chiếu có thể khiến tình trạng CO2 thấp không được cảnh báo.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Ngưỡng báo động CO2 thấp được đặt quá thấp và không được ghi, đối chiếu trong quá trình kiểm soát nghiệm thu.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Ngưỡng báo động CO₂ thấp được cài ở 0,4% thay vì 4%, không được ghi trong phiếu nghiệm thu và chưa được đối chiếu.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0021",
+     "recordedBranch": "Environment",
+     "recordedCause": "Máy soi đặt cùng bàn với máy ly tâm, vị trí đặt không được đánh giá về rung",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Rung tại vị trí đặt máy chưa được kiểm soát khi kê lại phòng, có thể liên quan đến hiện tượng mất nét.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc bố trí máy cùng bàn với máy ly tâm mà không kiểm tra yêu cầu chống rung có thể đã làm rung ảnh hưởng đến lấy nét.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Bố trí máy soi cùng bàn với máy ly tâm mà không xem yêu cầu chống rung đã khiến máy soi chịu rung, góp phần gây mất nét.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0022",
+     "recordedBranch": "Environment",
+     "recordedCause": "Bụi thi công lọt vào phòng máy vì cửa không kín và không có biện pháp che chắn",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Bụi từ hoạt động phá dỡ bên cạnh có thể xâm nhập qua khe cửa sổ phòng máy và làm bẩn buồng quang.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bụi từ khu vực phá dỡ có thể lọt qua khe cửa sổ phòng máy do chưa kiểm soát đầy đủ việc che chắn môi trường, góp phần gây bẩn quang học.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Bụi từ hoạt động phá dỡ có thể lọt qua khe cửa sổ do thiếu thông báo và che chắn phòng máy, góp phần gây bẩn quang học tái diễn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0023",
+     "recordedBranch": "Environment",
+     "recordedCause": "Máy dùng chung nhánh điện với nồi hấp công suất lớn nên sụt áp",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Điện áp cấp thấp trên nhánh điện dùng chung có thể liên quan đến việc máy tự khởi động lại.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Điện áp cấp bất thường trên nhánh điện dùng chung có thể liên quan đến việc máy tự khởi động lại.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": null,
+       "aiCause": "Điện áp đầu vào sụt có thể liên quan đến việc máy và nồi hấp dùng chung nhánh điện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2024-0024",
+     "recordedBranch": "Environment",
+     "recordedCause": "Nắng chiếu trực tiếp vào máy vì cửa sổ không có rèm che",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Ánh nắng chiếu trực tiếp sau khi rèm được tháo để giặt làm tăng nhiệt độ buồng đọc và góp phần khiến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Nắng chiếu trực tiếp vào máy khi rèm được tháo để giặt có thể làm tăng nhiệt độ buồng đọc, góp phần khiến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Nắng chiếu trực tiếp vào máy sau khi tháo rèm để giặt làm tăng nhiệt độ buồng đọc, góp phần khiến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "prompt": "commit c364ae4",
+   "set": "34 cases already read",
+   "summary": {
+    "cases": 34,
+    "answers": 102,
+    "firstBranchMatches": "79/102 (77%)",
+    "oneOfTwoBranchesMatches": "92/102 (90%)",
+    "casesWithAllThreeFirstBranchesRight": "25/34 (74%)",
+    "abstained": 0,
+    "answersWithContradictingEvidence": "13/102 (13%)",
+    "sameCause_ourReading": "93/102 (91%)",
+    "stopsEarly_ourReading": "9/102 (9%)",
+    "otherCause_ourReading": "0/102 (0%)",
+    "sameCause_secondReading": "77/102 (75%)",
+    "stopsEarly_secondReading": "22/102 (22%)",
+    "otherCause_secondReading": "3/102 (3%)"
+   },
+   "rows": [
+    {
+     "incidentId": "INC-2025-0001",
+     "recordedBranch": "Method",
+     "recordedCause": "Quy trình thay can dung dịch không quy định thời gian để ổn định và bước mồi đường ống",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình thay can tại máy thiếu bước mồi đường dung dịch có thể góp phần gây báo bọt khí và dừng hút mẫu.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình thay can thiếu bước để can ổn định và mồi đường dung dịch, có thể góp phần gây báo bọt khí sau khi thay can.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Quy trình thay can thiếu bước mồi đường dung dịch có thể góp phần gây báo bọt khí sau khi thay can.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0002",
+     "recordedBranch": "Method",
+     "recordedCause": "Kế hoạch bảo trì định kỳ không có hạng mục kiểm tra gioăng cửa nên hư hỏng không được phát hiện",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không có hạng mục kiểm tra gioăng cửa, làm giảm cơ hội phát hiện gioăng rách gây hở và có thể góp phần làm nhiệt độ tủ vượt ngưỡng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì quý thiếu hạng mục kiểm tra gioăng cửa, có thể khiến gioăng rách không được phát hiện và góp phần làm nhiệt độ tủ vượt ngưỡng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì quý thiếu kiểm tra gioăng cửa, có thể khiến vết rách và tình trạng hở không được phát hiện sớm, góp phần làm nhiệt độ tủ vượt ngưỡng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0003",
+     "recordedBranch": "Method",
+     "recordedCause": "Danh mục bảo trì định kỳ không có hạng mục thay bộ lọc đầu vào đường rửa",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Danh mục bảo trì tháng thiếu kiểm tra hoặc thay bộ lọc đầu vào đường rửa, có thể góp phần khiến cặn tích tụ và áp suất bơm giảm.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Danh mục bảo trì tháng thiếu kiểm tra hoặc thay bộ lọc đầu vào, có thể khiến cặn tích tụ không được phát hiện và góp phần làm giảm áp suất bơm rửa.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Danh mục bảo trì tháng thiếu kiểm tra hoặc thay bộ lọc đầu vào, có thể khiến tình trạng bám cặn không được phát hiện trước khi áp suất bơm rửa giảm.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0004",
+     "recordedBranch": "Method",
+     "recordedCause": "Máy chủ phần mềm trung gian không có chính sách xoay vòng log và cảnh báo dung lượng",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Thiếu chính sách xoay vòng log trên máy chủ trung gian khiến log tích lũy, làm cạn dung lượng đĩa và có thể góp phần gián đoạn truyền kết quả.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": null,
+       "aiCause": "Thiếu cảnh báo dung lượng gửi tới công nghệ thông tin có thể làm chậm xử lý tình trạng đầy đĩa máy chủ trung gian, góp phần gián đoạn truyền kết quả.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Thiếu cảnh báo dung lượng gửi tới công nghệ thông tin có thể khiến tình trạng đĩa đầy do log tích lũy không được xử lý trước khi truyền kết quả gián đoạn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0005",
+     "recordedBranch": "Environment",
+     "recordedCause": "Phòng máy vượt nhiệt độ do điều hòa không được vệ sinh định kỳ và không có đơn vị phụ trách",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc vệ sinh điều hòa phòng máy không được đưa vào kế hoạch có thể đã để lưới lọc bít bụi, làm giảm khả năng kiểm soát nhiệt độ phòng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": null,
+       "aiCause": "Lưới lọc điều hòa bít bụi và việc thiếu lịch vệ sinh trong kế hoạch của khoa hoặc phòng vật tư có thể làm giảm khả năng làm mát phòng, góp phần khiến máy quá nhiệt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": null,
+       "aiCause": "Việc chưa đưa vệ sinh điều hòa phòng máy vào kế hoạch góp phần để lưới lọc bít bụi, làm phòng nóng và máy quá nhiệt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0006",
+     "recordedBranch": "Method",
+     "recordedCause": "Không có tiêu chí thay cột trao đổi ion theo xu hướng độ dẫn điện và không theo dõi hằng ngày",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu ngưỡng cảnh báo sớm và ghi độ dẫn hằng ngày làm hạn chế khả năng phát hiện sớm xu hướng tăng độ dẫn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Thiếu ngưỡng cảnh báo sớm và ghi độ dẫn hằng ngày có thể đã hạn chế phát hiện kịp thời xu hướng tăng trước khi hệ thống khóa cấp.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không có ngưỡng cảnh báo sớm và không ghi độ dẫn hằng ngày có thể đã hạn chế theo dõi, cảnh báo độ dẫn tăng trước khi hệ thống khóa cấp nước.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0007",
+     "recordedBranch": "Material",
+     "recordedCause": "Hóa chất enzyme để trên khay không làm lạnh qua đêm vượt độ ổn định sau mở",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc bảo quản và nhận diện thời hạn ổn định của hóa chất enzyme trên máy chưa được kiểm soát đầy đủ, có thể liên quan đến nội kiểm thấp.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc kiểm soát bảo quản và theo dõi hạn ổn định của hóa chất enzyme trên máy chưa đầy đủ có thể liên quan đến nội kiểm thấp.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Điều kiện bảo quản hộp hóa chất enzyme qua đêm không được kiểm soát phù hợp có thể liên quan đến nội kiểm thấp.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0008",
+     "recordedBranch": "Method",
+     "recordedCause": "Bảo trì rửa trạm hằng tuần không có người chịu trách nhiệm khi người phụ trách nghỉ",
+     "answers": [
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Method",
+       "aiCause": "Kiểm soát bàn giao chưa yêu cầu người thay ca xác nhận ghi chép rửa trạm 3, có thể khiến khoảng trống theo dõi bảo trì không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "OTHER"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc kiểm soát bảo trì, rửa trạm chưa đầy đủ có thể liên quan đến tinh thể muối đóng tại kim hút số 3; chưa xác định được việc rửa có thực sự bị bỏ qua hay không.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc kiểm soát và xác nhận bảo trì rửa trạm chưa đầy đủ có thể liên quan đến tình trạng kim hút đóng tinh thể muối.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0009",
+     "recordedBranch": "Method",
+     "recordedCause": "Cập nhật máy tính trạm không qua quản lý thay đổi nên dịch vụ truyền kết quả không được đặt tự khởi động và kiểm tra lại",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Việc kiểm soát cấu hình khởi động dịch vụ truyền kết quả và cập nhật máy tính trạm chưa phù hợp, khiến dịch vụ có thể không chạy sau khi máy tính khởi động lại.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Cấu hình dịch vụ truyền kết quả khởi động thủ công có thể khiến dịch vụ không chạy sau khi máy tính trạm tự khởi động lại do cập nhật hệ điều hành.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Man",
+       "aiCause": "Cấu hình dịch vụ truyền kết quả khởi động thủ công cùng việc cập nhật hệ điều hành tự động ngoài lịch thống nhất có thể liên quan đến gián đoạn truyền kết quả.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0010",
+     "recordedBranch": "Material",
+     "recordedCause": "Đệm và giá đỡ ly tâm khác loại bị ghép lẫn vì không có ký hiệu cặp",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Giá đỡ và đệm thiếu ký hiệu cặp và được để chung sau vệ sinh, tạo khả năng ghép nhầm cặp có khối lượng chênh lệch.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Giá đỡ và đệm không có ký hiệu cặp, được để chung sau vệ sinh, tạo khả năng ghép nhầm cặp có khối lượng khác nhau.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Giá đỡ và đệm không có ký hiệu cặp, lại để chung sau vệ sinh, có thể dẫn đến ghép hai giá đỡ lệch khối lượng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0011",
+     "recordedBranch": "Environment",
+     "recordedCause": "Ổ điện dự phòng không được nhận diện nên tủ được cắm vào ổ thường sau khi kê lại phòng",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc ổ thường và ổ dự phòng không được phân biệt bằng nhãn có thể góp phần khiến tủ được cắm vào ổ thường sau khi kê lại phòng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc ổ điện thường và ổ dự phòng không được phân biệt bằng nhãn đã góp phần khiến tủ được cắm vào ổ thường sau khi kê lại phòng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Method",
+       "aiCause": "Ổ điện thường và ổ dự phòng cùng màu, không dán nhãn, làm khó phân biệt nguồn cấp khi bố trí tủ sau khi kê lại phòng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0012",
+     "recordedBranch": "Method",
+     "recordedCause": "Lịch thay ống bơm rửa tính theo năm, không theo số giờ chạy",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lịch thay ống bơm tính theo năm, trong khi số giờ chạy không được theo dõi, khiến ống vượt số giờ khuyến nghị và nứt do mỏi.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lịch thay ống bơm rửa tính theo năm, trong khi số giờ chạy không được theo dõi, khiến ống vượt số giờ khuyến nghị mà không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Lịch thay ống bơm tính theo năm và phòng vật tư không theo dõi số giờ chạy đã khiến ống vượt số giờ khuyến nghị, bị mỏi và nứt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0013",
+     "recordedBranch": "Method",
+     "recordedCause": "Bộ lưu điện không nằm trong kế hoạch bảo trì, không được thử tải định kỳ",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì bộ lưu điện thiếu hạng mục thử tải, có thể khiến thời gian duy trì thấp không được phát hiện trước sự cố.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì thiếu thử tải bộ lưu điện có thể đã khiến khả năng duy trì nguồn bất thường không được phát hiện trước sự cố.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không có thử tải bộ lưu điện, có thể khiến khả năng duy trì nguồn thấp không được phát hiện trước sự cố.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0014",
+     "recordedBranch": "Material",
+     "recordedCause": "Nước cấp không đạt do màng tiền lọc bão hòa",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không ghi chênh áp qua tiền lọc khiến không biết thời điểm cần thay màng, có thể góp phần vào bất thường nước cấp và nội kiểm.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc không ghi chênh áp qua tiền lọc khiến thời điểm cần thay không được nhận biết, trong khi màng tiền lọc đã bão hòa.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Không ghi chênh áp qua tiền lọc khiến thời điểm cần thay màng không được nhận biết; mối liên hệ với độ dẫn nước tăng và nội kiểm lệch cần kiểm chứng.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0015",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Cảnh báo nhiệt độ ngoài giờ không tới được người trực vì chỉ gửi email hộp thư chung",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Hộp hóa chất nhô ra làm cửa tủ đóng chưa khít, có thể góp phần gây tăng nhiệt độ; cảnh báo không đến người trực để phát hiện kịp thời.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Material",
+       "aiCause": "Cơ chế cảnh báo chỉ gửi email tới hộp thư chung, không thông báo trực tiếp cho ca trực, có thể đã góp phần khiến cảnh báo không được tiếp nhận qua đêm.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc sắp xếp hộp hóa chất làm cửa tủ đóng chưa khít, có thể góp phần khiến nhiệt độ tăng; cảnh báo chỉ qua hộp thư chung có thể góp phần làm chậm phát hiện.",
+       "ourReading": "PART",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0016",
+     "recordedBranch": "Environment",
+     "recordedCause": "Phòng máy không được kiểm soát độ ẩm làm cóng và hóa chất đã mở hút ẩm",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Material",
+       "aiCause": "Kiểm soát độ ẩm phòng chưa đầy đủ có thể liên quan đến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Material",
+       "aiCause": "Kiểm soát độ ẩm phòng máy chưa đầy đủ có thể góp phần làm nội kiểm không đạt; mối liên hệ này chưa được chứng minh.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Material",
+       "aiCause": "Kiểm soát độ ẩm phòng máy chưa đầy đủ có thể liên quan đến nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0017",
+     "recordedBranch": "Man",
+     "recordedCause": "Khoa không có đánh giá năng lực trước khi giao thao tác nạp hóa chất cho người mới",
+     "answers": [
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc phân công nạp hóa chất khi chưa đánh giá năng lực, trong bối cảnh khoa chưa có danh mục thao tác cần đánh giá trước khi làm độc lập, có thể liên quan đến nội kiểm không ổn định.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Kiểm soát năng lực nạp hóa chất chưa đầy đủ có thể liên quan đến nội kiểm không ổn định.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc chưa xác định các thao tác cần đánh giá năng lực trước khi làm độc lập có thể đã góp phần dẫn đến nội kiểm không ổn định sau khi nạp hóa chất.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0019",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Lịch hiệu chuẩn không liên kết với danh mục tài sản nên máy chuyển khoa bị bỏ sót",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc quản lý lịch hiệu chuẩn không cập nhật khi máy chuyển khoa đã góp phần để hiệu chuẩn quá hạn và có thể làm chậm phát hiện sai lệch tốc độ.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc quản lý lịch hiệu chuẩn không cập nhật khi máy chuyển khoa có thể đã góp phần khiến máy quá hạn hiệu chuẩn; nguyên nhân tốc độ thấp vẫn cần kiểm tra.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc theo dõi lịch hiệu chuẩn không được cập nhật khi máy chuyển khoa có thể đã góp phần khiến hiệu chuẩn quá hạn và sai lệch tốc độ không được phát hiện kịp thời.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0020",
+     "recordedBranch": "Man",
+     "recordedCause": "Mẫu bàn giao ca không có mục cảnh báo thiết bị đang mở nên thông tin không được chuyển giữa các ca",
+     "answers": [
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Việc bàn giao ca chưa bao quát cảnh báo thiết bị đang mở và vật tư sắp hết, có thể khiến tình trạng thiếu hóa chất không được xử lý kịp thời.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Nội dung bàn giao ca không bao gồm cảnh báo thiết bị đang mở hoặc vật tư sắp hết, có thể khiến cảnh báo hóa chất không được chuyển tiếp để xử lý.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Man",
+       "aiSecondBranch": "Material",
+       "aiCause": "Bàn giao ca không có mục cảnh báo đang mở hoặc vật tư sắp hết, có thể khiến cảnh báo không được chuyển tiếp và tình trạng dừng kéo dài.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0021",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Biểu mẫu theo dõi chỉ ghi số hiển thị của tủ nên đầu dò trôi không bị phát hiện",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc đối chiếu trước đây chỉ ghi số màn hình, không ghi số nhiệt kế độc lập, có thể đã hạn chế khả năng phát hiện đầu dò nhiệt bị trôi.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc đối chiếu trước đây không ghi số nhiệt kế độc lập làm hạn chế khả năng phát hiện hoặc truy vết sai lệch đầu dò qua hồ sơ.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc đối chiếu trước đây chỉ ghi số trên màn hình, không ghi số nhiệt kế độc lập, có thể đã hạn chế khả năng phát hiện đầu dò nhiệt bị trôi.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0022",
+     "recordedBranch": "Material",
+     "recordedCause": "Không quy định mức tồn tối thiểu và điểm đặt lĩnh cho hóa chất huyết học",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc kiểm soát dự trữ dung dịch ly giải chưa đầy đủ, với sổ theo dõi không ghi mức tồn tối thiểu và việc lĩnh dựa trên ước lượng hằng tuần.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Kiểm soát dự trữ dung dịch ly giải chưa đầy đủ, thể hiện ở việc sổ không có mức tồn tối thiểu và việc lĩnh hóa chất dựa trên ước lượng hằng tuần.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc kiểm soát dự trữ dung dịch ly giải chưa đầy đủ: sổ không ghi mức tồn tối thiểu và việc lĩnh dựa trên ước lượng hằng tuần.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0023",
+     "recordedBranch": "Material",
+     "recordedCause": "Que thử bị hút ẩm vì không có quy định bảo quản hộp đã mở",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Việc thiếu kiểm soát bảo quản hộp que sau khi mở có thể liên quan đến tình trạng que đổi màu và bị máy loại.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Việc bảo quản que thử chưa được kiểm soát: hộp để mở, gói hút ẩm bị bỏ và không có quy định đậy nắp, ghi ngày mở hộp; mối liên hệ với tình trạng đổi màu cần được kiểm chứng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Environment",
+       "aiCause": "Kiểm soát bảo quản que thử chưa đầy đủ: hộp để mở, không còn gói hút ẩm và không có quy định đậy nắp, ghi ngày mở hộp.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0024",
+     "recordedBranch": "Environment",
+     "recordedCause": "Phòng máy chưa được khai là khu vực điều hòa liên tục nên bị tắt theo lịch hành chính",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kiểm soát điều hòa phòng máy chưa phù hợp do phòng dùng chung lịch hẹn giờ với khối hành chính và chưa được khai là khu vực cần điều hòa liên tục.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kiểm soát điều hòa phòng máy chưa phù hợp với nhu cầu của khu vực, do phòng chưa được khai là khu vực cần điều hòa liên tục và dùng chung lịch hẹn giờ với khối hành chính.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc kiểm soát điều hòa phòng máy chưa phù hợp vì phòng chưa được khai là khu vực cần điều hòa liên tục và dùng chung lịch hẹn giờ với khối hành chính.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0025",
+     "recordedBranch": "Method",
+     "recordedCause": "Không có bước kiểm tra công suất và phê duyệt khi cắm thêm thiết bị vào bộ lưu điện",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": null,
+       "aiCause": "Việc bổ sung tải vào bộ lưu điện không có bước kiểm tra công suất, trong khi ổ cắm không ghi thiết bị được phép kết nối, có thể dẫn đến quá tải hạ tầng điện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Việc bổ sung thiết bị vào nguồn điện qua bộ lưu điện không có bước kiểm tra công suất có thể đã dẫn đến quá tải.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Measurement",
+       "aiCause": "Tải của bộ lưu điện không được kiểm tra khi đấu thêm bể ấm, có thể dẫn đến quá tải và ngắt nguồn máy miễn dịch.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0026",
+     "recordedBranch": "Measurement",
+     "recordedCause": "Thiết bị phân tích không được đồng bộ thời gian nên mốc thời gian kết quả sai",
+     "answers": [
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Thiếu hạng mục đối chiếu đồng hồ thiết bị làm độ lệch thời gian không được kiểm soát.",
+       "ourReading": "SAME",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Thiếu hạng mục đối chiếu đồng hồ thiết bị khiến độ lệch thời gian có thể không được phát hiện kịp thời.",
+       "ourReading": "SAME",
+       "secondReader": "OTHER"
+      },
+      {
+       "aiBranch": "Measurement",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc không có hạng mục đối chiếu đồng hồ thiết bị có thể đã khiến độ lệch thời gian không được phát hiện trước khi ảnh hưởng đến ghép kết quả.",
+       "ourReading": "SAME",
+       "secondReader": "OTHER"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0027",
+     "recordedBranch": "Method",
+     "recordedCause": "Kế hoạch bảo trì tủ bảo quản không có vệ sinh dàn ngưng định kỳ",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không có vệ sinh dàn ngưng, có thể góp phần để bụi tích tụ và cản giải nhiệt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không có vệ sinh dàn ngưng, có thể khiến bụi tích tụ, cản quạt giải nhiệt và góp phần làm nhiệt độ tủ tăng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Kế hoạch bảo trì không có nội dung vệ sinh dàn ngưng, có thể góp phần để bụi tích tụ, cản quạt giải nhiệt và làm nhiệt độ tủ vượt ngưỡng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0029",
+     "recordedBranch": "Environment",
+     "recordedCause": "Gián đoạn nước từ bên ngoài không có đệm vì bồn dự trữ bị khóa và thông báo không tới khoa",
+     "answers": [
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Việc sửa đường ống cấp nước bên ngoài làm giảm áp suất nước máy đầu vào, dẫn tới bơm ngắt bảo vệ.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Áp suất nước máy đầu vào giảm trong bối cảnh đơn vị cấp nước sửa đường ống ngoài, khiến hệ thống ngừng do bảo vệ áp suất thấp.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Environment",
+       "aiSecondBranch": "Man",
+       "aiCause": "Áp suất nước máy đầu vào giảm liên quan đến việc sửa đường ống bên ngoài, khiến bơm ngắt bảo vệ.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0030",
+     "recordedBranch": "Material",
+     "recordedCause": "Dung dịch đệm pha không có hướng dẫn tỷ lệ tại chỗ và không có kiểm tra chéo",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Dung dịch đệm rửa được pha với lượng nước bằng một nửa yêu cầu, trong khi nhãn bình không ghi tỷ lệ pha.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Dung dịch đệm rửa được pha với lượng nước bằng một nửa yêu cầu, cho thấy khâu chuẩn bị vật tư chưa được kiểm soát đầy đủ; chưa rõ vì sao sai lệch không được phát hiện.",
+       "ourReading": "PART",
+       "secondReader": "PART"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Dung dịch đệm rửa được pha với lượng nước bằng một nửa yêu cầu có thể gây bất thường tại trạm rửa; nhãn bình thiếu thông tin tỷ lệ pha.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0031",
+     "recordedBranch": "Material",
+     "recordedCause": "Loại ống mẫu mới được đưa vào dùng mà không đánh giá tương thích với máy",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu danh sách loại ống được máy chấp nhận và không đánh giá khi đổi ống đã để ống cao vượt giới hạn được đưa vào sử dụng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc kiểm soát loại ống mẫu khi thay đổi chưa đầy đủ, thể hiện ở việc thiếu danh sách ống được máy chấp nhận và không đánh giá khi đổi loại ống.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc đổi loại ống mẫu không được đánh giá và thiếu danh sách loại ống máy chấp nhận đã để ống vượt giới hạn chiều cao được đưa vào sử dụng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0032",
+     "recordedBranch": "Method",
+     "recordedCause": "Quy trình bổ sung xét nghiệm không có bước cập nhật và thử ánh xạ giao tiếp",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Phiếu bổ sung xét nghiệm thiếu bước cập nhật và thử ánh xạ, góp phần khiến mã xét nghiệm mới chưa được khai báo trên phần mềm trung gian.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Phiếu bổ sung xét nghiệm thiếu bước cập nhật và thử ánh xạ, dẫn đến mã xét nghiệm mới chưa được khai báo trên phần mềm trung gian.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": null,
+       "aiCause": "Việc bổ sung xét nghiệm chưa được kiểm soát đầy đủ về cập nhật và thử ánh xạ trên phần mềm trung gian.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0033",
+     "recordedBranch": "Machine",
+     "recordedCause": "Lẫy chốt nắp mòn do cơ cấu khóa không được kiểm tra trong bảo trì",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bảo trì năm không kiểm tra cơ cấu khóa nắp, có thể khiến tình trạng mòn lẫy chốt không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bảo trì năm không kiểm tra cơ cấu khóa nắp, có thể khiến tình trạng mòn của lẫy chốt không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Bảo trì năm không kiểm tra cơ cấu khóa nắp, có thể khiến tình trạng lẫy chốt mòn không được phát hiện.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0034",
+     "recordedBranch": "Machine",
+     "recordedCause": "Chổi than mòn hết vì không theo dõi số giờ chạy để thay",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu ghi nhận giờ chạy và mốc thay chổi than trong hồ sơ sửa chữa có thể khiến chổi than mòn hết không được phát hiện kịp thời.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc thiếu ghi nhận số giờ chạy và mốc thay chổi than trong hồ sơ sửa chữa có thể đã khiến bảo trì không phát hiện kịp tình trạng chổi than mòn hết.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc theo dõi bảo trì và thay chổi than chưa đầy đủ có thể góp phần khiến chổi than mòn hết mà không được thay kịp.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0035",
+     "recordedBranch": "Environment",
+     "recordedCause": "Tủ xếp quá tải che khe gió vì không có giới hạn xếp",
+     "answers": [
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Việc kiểm soát cách xếp và dung tích bảo quản hóa chất chưa đầy đủ có thể đã dẫn đến hộp che khe gió, góp phần làm nhiệt độ tủ vượt giới hạn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": "Method",
+       "aiCause": "Việc kiểm soát dung tích và bố trí hóa chất trong tủ chưa đầy đủ có thể đã góp phần để hộp che kín khe gió, liên quan đến nhiệt độ tăng.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Material",
+       "aiSecondBranch": null,
+       "aiCause": "Việc kiểm soát dung tích và cách xếp hóa chất chưa đầy đủ có thể đã để hộp che kín khe gió, góp phần làm nhiệt độ trong tủ vượt giới hạn.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    },
+    {
+     "incidentId": "INC-2025-0036",
+     "recordedBranch": "Method",
+     "recordedCause": "Phiếu vệ sinh hằng ngày không có hạng mục đầu đọc quang",
+     "answers": [
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Phiếu vệ sinh hằng ngày không bao gồm đầu đọc quang có thể khiến cặn tích tụ và góp phần làm nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Material",
+       "aiCause": "Phiếu vệ sinh hằng ngày không bao gồm đầu đọc quang, có thể khiến cặn tích tụ và góp phần làm nội kiểm không đạt.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      },
+      {
+       "aiBranch": "Method",
+       "aiSecondBranch": "Machine",
+       "aiCause": "Đầu đọc quang chưa được đưa vào phiếu vệ sinh hằng ngày, có thể góp phần để cặn tích tụ và ảnh hưởng nội kiểm.",
+       "ourReading": "SAME",
+       "secondReader": "SAME"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

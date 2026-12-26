@@ -1,0 +1,347 @@
+{
+ "measuredOn": "2026-12-26",
+ "model": "gpt-6.1-terra",
+ "data": "synthetic only",
+ "how": "The model graded all 36 closed cases for each of 14 incidents, 3 times in shuffled order, without the score or rank of the system. Relevant = grade 2 in at least 2 of 3 rounds. Ranking uses the default criteria without embeddings.",
+ "summary": {
+  "incidents": 14,
+  "withARelevantCase": 12,
+  "recallAt3": 1.0,
+  "noRelevantCaseAndSystemSilent": [
+   "INC-2026-0003"
+  ],
+  "noRelevantCaseButSystemShowsSome": [
+   "INC-2026-0012"
+  ]
+ },
+ "limit": "The library was written with cases similar to the demo incidents, so this set is easy.",
+ "rows": [
+  {
+   "incidentId": "INC-2026-0001",
+   "relevantCases": [
+    "INC-2025-0003",
+    "INC-2025-0018",
+    "INC-2025-0028"
+   ],
+   "votes": {
+    "INC-2025-0003": 3,
+    "INC-2025-0018": 3,
+    "INC-2025-0028": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0028",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0018",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0003",
+     "score": 14
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0002",
+   "relevantCases": [
+    "INC-2025-0003",
+    "INC-2025-0012",
+    "INC-2025-0018",
+    "INC-2025-0028"
+   ],
+   "votes": {
+    "INC-2025-0003": 3,
+    "INC-2025-0012": 3,
+    "INC-2025-0018": 3,
+    "INC-2025-0028": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0028",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0018",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0003",
+     "score": 14
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0003",
+   "relevantCases": [],
+   "votes": {},
+   "systemTop3": [],
+   "recallAt3": null
+  },
+  {
+   "incidentId": "INC-2026-0004",
+   "relevantCases": [
+    "INC-2025-0009"
+   ],
+   "votes": {
+    "INC-2025-0009": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0009",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0026",
+     "score": 10
+    },
+    {
+     "id": "INC-2025-0004",
+     "score": 9
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0005",
+   "relevantCases": [
+    "INC-2025-0027",
+    "INC-2025-0035"
+   ],
+   "votes": {
+    "INC-2025-0027": 3,
+    "INC-2025-0035": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0027",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0002",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0035",
+     "score": 11
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0006",
+   "relevantCases": [
+    "INC-2025-0008",
+    "INC-2025-0030"
+   ],
+   "votes": {
+    "INC-2025-0008": 3,
+    "INC-2025-0030": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0030",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0008",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0025",
+     "score": 8
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0007",
+   "relevantCases": [
+    "INC-2025-0005",
+    "INC-2025-0024"
+   ],
+   "votes": {
+    "INC-2025-0005": 3,
+    "INC-2025-0024": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0024",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0005",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0031",
+     "score": 8
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0008",
+   "relevantCases": [
+    "INC-2025-0010"
+   ],
+   "votes": {
+    "INC-2025-0010": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0010",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0033",
+     "score": 9
+    },
+    {
+     "id": "INC-2025-0034",
+     "score": 7
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0009",
+   "relevantCases": [
+    "INC-2025-0006"
+   ],
+   "votes": {
+    "INC-2025-0006": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0006",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0029",
+     "score": 8
+    },
+    {
+     "id": "INC-2025-0014",
+     "score": 8
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0010",
+   "relevantCases": [
+    "INC-2025-0013"
+   ],
+   "votes": {
+    "INC-2025-0013": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0013",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0025",
+     "score": 9
+    },
+    {
+     "id": "INC-2025-0026",
+     "score": 8
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0011",
+   "relevantCases": [
+    "INC-2025-0023"
+   ],
+   "votes": {
+    "INC-2025-0023": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0023",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0036",
+     "score": 8
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0012",
+   "relevantCases": [],
+   "votes": {},
+   "systemTop3": [
+    {
+     "id": "INC-2025-0017",
+     "score": 10
+    },
+    {
+     "id": "INC-2025-0030",
+     "score": 8
+    },
+    {
+     "id": "INC-2025-0025",
+     "score": 8
+    }
+   ],
+   "recallAt3": null
+  },
+  {
+   "incidentId": "INC-2026-0013",
+   "relevantCases": [
+    "INC-2025-0021"
+   ],
+   "votes": {
+    "INC-2025-0021": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0021",
+     "score": 11
+    },
+    {
+     "id": "INC-2025-0035",
+     "score": 9
+    },
+    {
+     "id": "INC-2025-0027",
+     "score": 9
+    }
+   ],
+   "recallAt3": 1.0
+  },
+  {
+   "incidentId": "INC-2026-0014",
+   "relevantCases": [
+    "INC-2025-0019"
+   ],
+   "votes": {
+    "INC-2025-0019": 3
+   },
+   "systemTop3": [
+    {
+     "id": "INC-2025-0019",
+     "score": 14
+    },
+    {
+     "id": "INC-2025-0033",
+     "score": 7
+    },
+    {
+     "id": "INC-2025-0010",
+     "score": 7
+    }
+   ],
+   "recallAt3": 1.0
+  }
+ ]
+}
