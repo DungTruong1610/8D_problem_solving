@@ -2,7 +2,7 @@
 
 ## Ở đâu
 
-- Worktree `E:\8D_problem_solving-healthcare-vnpt`, nhánh `claude/8d-healthcare-vnpt`, tách từ `main` `0b6f66e`. Chưa push, chưa merge.
+- Worktree `E:\8D_problem_solving-healthcare-vnpt`, nhánh `claude/8d-healthcare-vnpt`, tách từ `main` `0b6f66e`. Đã push lên `origin` ngày 26/12/2026 (kho công khai), chưa merge.
 - Proposal vòng 1: `docs/vnpt-healthcare/proposal/`.
 - Prompt cho người làm video và slide: `docs/vnpt-healthcare/19-VIDEO-SLIDE-HANDOFF.md`.
 

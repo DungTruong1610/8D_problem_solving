@@ -1,6 +1,6 @@
 # 19 — Prompt bàn giao: làm lại video và slide
 
-Dán toàn bộ phần dưới đường kẻ cho người (hoặc AI) làm video và slide. Gửi kèm các tệp ở mục 10, vì nhánh này chưa có trên GitHub.
+Dán toàn bộ phần dưới đường kẻ cho người (hoặc AI) làm video và slide. Các tệp ở mục 10 lấy từ nhánh `claude/8d-healthcare-vnpt` của https://github.com/DungTruong1610/8D_problem_solving, không phải `main`.
 
 ---
 
@@ -193,6 +193,8 @@ Nếu dùng lại slide cũ của bản nhà máy:
 Slide mới sinh ra từ `content.py` bằng `build_submission.py`. Sửa tay trong PowerPoint thì lưu thành **tên tệp khác**, vì chạy lại lệnh đó sẽ ghi đè.
 
 ## 10. Tệp cần có
+
+Lấy từ nhánh `claude/8d-healthcare-vnpt` của https://github.com/DungTruong1610/8D_problem_solving (nhánh `main` là bản nhà máy).
 
 Đường dẫn tính từ `docs/vnpt-healthcare/`:
 
