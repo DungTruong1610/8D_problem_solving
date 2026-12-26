@@ -16,6 +16,20 @@ Hỏi về chuyện đã xảy ra, đừng hỏi "anh/chị có thích không".
 4. Ai viết báo cáo nguyên nhân, mất khoảng mấy giờ công, theo mẫu nào?
 5. Đã có lỗi nào sửa rồi vẫn lặp lại chưa? Sau khắc phục có ai kiểm tra hiệu quả không, bằng cách nào?
 
+## Tài liệu đã trả lời được gì
+
+Đọc ngày 26/12/2026, chỉ tài liệu đã công bố. Đây **không phải phỏng vấn**: không ghi vào `interviews.json`.
+
+| Câu | Tài liệu cho biết | Còn phải hỏi |
+|---|---|---|
+| 1. Dừng bao lâu | [BVĐK tỉnh Đồng Nai, 2016](https://tapchiyhcd.vn/index.php/yhcd/en/article/view/1484): 2/30 thiết bị chẩn đoán sửa trên 10 ngày vì chờ linh kiện nhập, còn lại dưới 5 ngày | Thời gian dừng từng lần của máy xét nghiệm |
+| 2. Mấy lần mỗi tháng | [BVĐK tỉnh Bắc Giang, 2023](https://tapchiyhcd.vn/index.php/yhcd/article/download/1693/1117/1319): 81/223 sự cố được báo cáo là thiết bị y tế, gần 7 mỗi tháng toàn viện. [CDC Tiền Giang, 2022](https://tapchiyhocvietnam.vn/index.php/vmj/article/view/5105): 17/110 thiết bị chẩn đoán hỏng và đang sửa | Số lần của riêng khoa xét nghiệm |
+| 3. Ghi ở đâu, có lệch không | [Biểu mẫu theo tiêu chí 2429](https://chatluongxetnghiem.com/huong-dan-ghi-chep-cac-bieu-mau-cua-ho-so-quan-ly-trang-thiet-bi-theo-2429/): sự cố ghi ở nhật ký sử dụng, lần sửa ghi ở lý lịch thiết bị. [BVĐKKV Tiểu Cần, 2020](https://jhds.edu.vn/uploads/article/4__SKPT_21_005.pdf): hồ sơ chủ yếu thiếu nhật ký vận hành | Có lệch nhau không, xử lý thế nào |
+| 4. Mấy giờ công | Không tìm thấy. [BVĐK Mê Linh, 2025](https://tapchidieuduong.vn/kien-thuc-thai-do-va-thuc-trang-ve-bao-cao-su-co-y-khoa-cua-nhan-vien-y-te-benh-vien-da-khoa-me-linh-nam-2025-7086.html): 33,2% không có thời gian báo cáo, 12,5% thấy phiếu quá dài, 52,6% e ngại | Giờ công cho một báo cáo nguyên nhân |
+| 5. Có lặp lại, có kiểm hiệu quả không | [BVĐKKV Tiểu Cần, 2020](https://jhds.edu.vn/uploads/article/4__SKPT_21_005.pdf): kiểm định sau sửa chữa chưa được thực hiện | Lỗi có lặp lại không, ai xác nhận đã hết |
+
+Không thể phủ hết bệnh viện Việt Nam: phần lớn số liệu này không được công bố.
+
 ## Nếu còn thời gian
 
 6. Lần đó mẫu và kết quả bị chậm bao lâu?

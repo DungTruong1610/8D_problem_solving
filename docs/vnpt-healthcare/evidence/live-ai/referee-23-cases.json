@@ -1,0 +1,489 @@
+{
+  "measuredOn": "2026-12-26",
+  "model": "gpt-6.1-terra",
+  "prompt": "before commit 0d22f99",
+  "how": "npx tsx scripts/eval-referee.ts; synthetic closed cases; effectiveness records removed; INC-2025-0018 and INC-2025-0028 left out because their evidence repeats the answer",
+  "reading": "Each pair recordedCause / aiCause was read and labelled on our side, by one reader. Check the labels yourself.",
+  "summary": {
+    "cases": 23,
+    "sameBranch": 11,
+    "alwaysGuessingTheCommonestBranch": 5,
+    "sameCauseByReading": 12,
+    "stopsAtThePartOrSymptom": 11,
+    "ofWhichListTheProcessGapToCheck": 9,
+    "pointsToAnotherCause": 0,
+    "abstained": 0,
+    "invalidJson": 0,
+    "sameCauseButOtherBranch": 8,
+    "secondsMedian": 8.9,
+    "secondsP95": 12.0,
+    "secondsMax": 12.3,
+    "usdPerCheck": 0.007
+  },
+  "rows": [
+    {
+      "incidentId": "INC-2025-0001",
+      "recordedBranch": "Method",
+      "recordedCause": "Quy trình thay can dung dịch không quy định thời gian để ổn định và bước mồi đường ống",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Quy trình thay can thiếu bước mồi đường dung dịch có thể liên quan đến cảnh báo bọt khí.",
+      "aiConfidence": 0.55,
+      "aiStillToCheck": [
+        "Hướng dẫn thay can của nhà sản xuất và yêu cầu mồi đường dung dịch.",
+        "Các bước thực tế đã thực hiện khi thay can, bao gồm việc mồi đường dung dịch.",
+        "Kết quả kiểm tra các nguồn khí lọt vào và các bộ phận liên quan của đường dung dịch.",
+        "Kết quả kiểm tra dung dịch và số hạt nền trước, sau xử lý để làm rõ bất thường."
+      ],
+      "sameBranch": true,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 7.2,
+      "promptTokens": 3742,
+      "outputTokens": 511
+    },
+    {
+      "incidentId": "INC-2025-0002",
+      "recordedBranch": "Method",
+      "recordedCause": "Kế hoạch bảo trì định kỳ không có hạng mục kiểm tra gioăng cửa nên hư hỏng không được phát hiện",
+      "aiBranch": "Machine",
+      "aiCause": "Giả thuyết (chưa xác minh): Gioăng cửa bị rách, không ép kín có thể góp phần làm nhiệt độ tủ tăng vượt ngưỡng.",
+      "aiConfidence": 0.65,
+      "aiStillToCheck": [
+        "Kết quả kiểm tra độ kín và nhiệt độ sau thay gioăng trong điều kiện vận hành có tải.",
+        "Kiểm tra hệ thống làm lạnh, điều khiển và cảm biến nhiệt độ.",
+        "Lịch sử tình trạng gioăng, bảo trì và các lần kiểm tra cửa trước sự cố.",
+        "Dữ liệu xác định mức độ ảnh hưởng của khe hở gioăng đến nhiệt độ tủ."
+      ],
+      "sameBranch": false,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 7.6,
+      "promptTokens": 3751,
+      "outputTokens": 562
+    },
+    {
+      "incidentId": "INC-2025-0003",
+      "recordedBranch": "Method",
+      "recordedCause": "Danh mục bảo trì định kỳ không có hạng mục thay bộ lọc đầu vào đường rửa",
+      "aiBranch": "Machine",
+      "aiCause": "Giả thuyết (chưa xác minh): Bộ lọc đầu vào đường rửa bị cản trở có thể góp phần gây áp suất bơm rửa thấp.",
+      "aiConfidence": 0.75,
+      "aiStillToCheck": [
+        "Kiểm tra bộ lọc đã tháo và xác minh mức độ cản trở dòng chảy.",
+        "Thu thập kết quả đo chênh áp qua lọc sau thay và kiểm tra các thành phần khác của đường rửa.",
+        "Xác minh nguồn gốc cặn và lịch sử kiểm tra, thay lọc; S3 không có ngày thay gần nhất.",
+        "Đối chiếu yêu cầu bảo trì áp dụng với danh mục bảo trì tháng, vốn không có mục kiểm tra hoặc thay lọc đầu vào."
+      ],
+      "sameBranch": false,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 8.9,
+      "promptTokens": 3785,
+      "outputTokens": 653
+    },
+    {
+      "incidentId": "INC-2025-0004",
+      "recordedBranch": "Method",
+      "recordedCause": "Máy chủ phần mềm trung gian không có chính sách xoay vòng log và cảnh báo dung lượng",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Việc quản lý log trên máy chủ trung gian chưa đầy đủ có thể góp phần làm gián đoạn truyền kết quả.",
+      "aiConfidence": 0.6,
+      "aiStillToCheck": [
+        "Nhật ký máy chủ trung gian và hệ thống thông tin xét nghiệm để kiểm chứng cơ chế mất xác nhận.",
+        "Lịch sử dung lượng đĩa và bằng chứng liên hệ giữa dung lượng thấp với việc ngừng truyền.",
+        "Hồ sơ cấu hình, quản lý log và cảnh báo dung lượng tại thời điểm sự cố.",
+        "Kết quả kiểm tra các thành phần kết nối khác và đối chiếu sau khi xử lý."
+      ],
+      "sameBranch": true,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 9.5,
+      "promptTokens": 3633,
+      "outputTokens": 719
+    },
+    {
+      "incidentId": "INC-2025-0005",
+      "recordedBranch": "Environment",
+      "recordedCause": "Phòng máy vượt nhiệt độ do điều hòa không được vệ sinh định kỳ và không có đơn vị phụ trách",
+      "aiBranch": "Environment",
+      "aiCause": "Giả thuyết (chưa xác minh): Nhiệt độ phòng vượt giới hạn có thể góp phần làm nhiệt độ bên trong máy tăng và máy tự dừng.",
+      "aiConfidence": 0.75,
+      "aiStillToCheck": [
+        "Số đo và giới hạn nhiệt độ bên trong máy tại thời điểm dừng.",
+        "Dữ liệu nhiệt độ phòng và trạng thái điều hòa tương ứng với thời điểm máy dừng.",
+        "Kết quả kiểm tra hệ thống làm mát và cảm biến nhiệt độ của máy.",
+        "Kết quả kiểm tra hiệu quả điều hòa và nguyên nhân lưới lọc bít bụi.",
+        "Hồ sơ phân công và thực hiện bảo trì điều hòa phòng máy."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 7.5,
+      "promptTokens": 3700,
+      "outputTokens": 529
+    },
+    {
+      "incidentId": "INC-2025-0006",
+      "recordedBranch": "Method",
+      "recordedCause": "Không có tiêu chí thay cột trao đổi ion theo xu hướng độ dẫn điện và không theo dõi hằng ngày",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Việc không theo dõi độ dẫn hằng ngày và chỉ thay cột khi hệ thống khóa có thể góp phần khiến bất thường không được xử lý trước khi ngừng cấp.",
+      "aiConfidence": 0.5,
+      "aiStillToCheck": [
+        "Lịch sử độ dẫn và cảnh báo trước sự cố để kiểm tra khả năng phát hiện sớm.",
+        "Quy trình, tiêu chí theo dõi và thay cột áp dụng cho thiết bị.",
+        "Kết quả kiểm tra tình trạng cột trao đổi ion và chất lượng nước đầu vào.",
+        "Kiểm tra hiệu chuẩn cảm biến độ dẫn và các can thiệp khác quanh lần thay cột."
+      ],
+      "sameBranch": true,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 11.0,
+      "promptTokens": 3630,
+      "outputTokens": 866
+    },
+    {
+      "incidentId": "INC-2025-0007",
+      "recordedBranch": "Material",
+      "recordedCause": "Hóa chất enzyme để trên khay không làm lạnh qua đêm vượt độ ổn định sau mở",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Việc để hóa chất enzyme trên máy qua đêm khi ngăn làm lạnh tắt theo chế độ tiết kiệm có thể góp phần làm nội kiểm không đạt.",
+      "aiConfidence": 0.5,
+      "aiStillToCheck": [
+        "Giới hạn nhiệt độ và thời gian ổn định trên máy của hóa chất enzyme theo hướng dẫn liên quan.",
+        "Giờ nạp hộp hóa chất và thời gian thực tế hóa chất ở ngoài điều kiện quy định.",
+        "Hồ sơ nhiệt độ khay và tình trạng hoạt động của ngăn làm lạnh trong thời gian để hóa chất trên máy.",
+        "Kết quả kiểm tra hộp hóa chất cũ và dữ liệu giúp phân biệt tác động của thay hóa chất với hiệu chuẩn lại.",
+        "Quy trình sử dụng chế độ tiết kiệm và bảo quản hóa chất trên máy."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 8.3,
+      "promptTokens": 3605,
+      "outputTokens": 622
+    },
+    {
+      "incidentId": "INC-2025-0010",
+      "recordedBranch": "Material",
+      "recordedCause": "Đệm và giá đỡ ly tâm khác loại bị ghép lẫn vì không có ký hiệu cặp",
+      "aiBranch": "Material",
+      "aiCause": "Giả thuyết (chưa xác minh): Cặp giá đỡ đối diện lệch khối lượng có thể góp phần gây mất cân bằng và làm máy dừng.",
+      "aiConfidence": 0.75,
+      "aiStillToCheck": [
+        "Điều kiện đo và tình trạng hiệu chuẩn dụng cụ cân.",
+        "Khối lượng ống và mẫu đối diện trong lần xảy ra sự cố.",
+        "Chi tiết thử nghiệm để xác định ảnh hưởng của cặp giá đỡ đến hiện tượng dừng.",
+        "Quy trình nhận diện, ghép cặp và lưu giữ giá đỡ sau vệ sinh."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 8.7,
+      "promptTokens": 3623,
+      "outputTokens": 653
+    },
+    {
+      "incidentId": "INC-2025-0011",
+      "recordedBranch": "Environment",
+      "recordedCause": "Ổ điện dự phòng không được nhận diện nên tủ được cắm vào ổ thường sau khi kê lại phòng",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Việc nhận diện ổ cắm dự phòng chưa rõ ràng sau khi kê lại phòng có thể đã dẫn đến cắm RF02 vào ổ thường, khiến tủ mất nguồn khi mất điện lưới.",
+      "aiConfidence": 0.55,
+      "aiStillToCheck": [
+        "Sơ đồ cấp điện và kết quả kiểm tra đường điện từ máy phát đến các ổ cắm liên quan.",
+        "Quy trình bố trí, nhận diện và kiểm tra ổ dự phòng sau khi kê lại phòng.",
+        "Thông tin về cách lựa chọn ổ cắm cho RF02 sau khi kê lại phòng.",
+        "Kết quả kiểm tra tình trạng ổ cắm, dây dẫn và nguồn cấp liên quan."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 10.2,
+      "promptTokens": 3630,
+      "outputTokens": 774
+    },
+    {
+      "incidentId": "INC-2025-0014",
+      "recordedBranch": "Material",
+      "recordedCause": "Nước cấp không đạt do màng tiền lọc bão hòa",
+      "aiBranch": "Machine",
+      "aiCause": "Giả thuyết (chưa xác minh): Bất thường hệ thống nước cấp, gồm tiền lọc bão hòa, có thể góp phần làm nội kiểm điện giải không đạt.",
+      "aiConfidence": 0.5,
+      "aiStillToCheck": [
+        "Số đo độ dẫn và chênh áp sau can thiệp.",
+        "Bằng chứng xác định tiền lọc bão hòa hoặc chất lượng nước gây lệch nội kiểm.",
+        "Hồ sơ theo dõi chênh áp, tiêu chí thay và lịch bảo trì tiền lọc.",
+        "Kiểm tra các khả năng khác liên quan đến máy, hóa chất, hiệu chuẩn và quy trình nội kiểm."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 9.4,
+      "promptTokens": 3677,
+      "outputTokens": 679
+    },
+    {
+      "incidentId": "INC-2025-0015",
+      "recordedBranch": "Measurement",
+      "recordedCause": "Cảnh báo nhiệt độ ngoài giờ không tới được người trực vì chỉ gửi email hộp thư chung",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Cảnh báo chỉ gửi vào hộp thư chung, không có kênh báo trực tiếp cho ca trực, góp phần làm chậm phát hiện nhiệt độ vượt ngưỡng.",
+      "aiConfidence": 0.65,
+      "aiStillToCheck": [
+        "Nhật ký gửi, nhận và theo dõi email cảnh báo.",
+        "Quy trình theo dõi hộp thư chung và bàn giao cảnh báo cho ca trực.",
+        "Kiểm tra ảnh hưởng của việc cửa đóng chưa khít do hộp hóa chất nhô ra đối với nhiệt độ tủ.",
+        "Kết quả kiểm tra các nguyên nhân khác có thể làm nhiệt độ tăng."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 12.3,
+      "promptTokens": 3659,
+      "outputTokens": 971
+    },
+    {
+      "incidentId": "INC-2025-0016",
+      "recordedBranch": "Environment",
+      "recordedCause": "Phòng máy không được kiểm soát độ ẩm làm cóng và hóa chất đã mở hút ẩm",
+      "aiBranch": "Environment",
+      "aiCause": "Giả thuyết (chưa xác minh): Độ ẩm phòng cao có thể liên quan đến nội kiểm đông máu không đạt.",
+      "aiConfidence": 0.55,
+      "aiStillToCheck": [
+        "Kiểm tra ảnh hưởng của độ ẩm đến máy, cóng và hóa chất theo thông số áp dụng.",
+        "Kiểm tra riêng tình trạng cóng, hóa chất và máy để phân biệt ảnh hưởng của các yếu tố.",
+        "Thu thập kết quả kiểm tra sau từng biện pháp; các biện pháp trong S2 được thực hiện cùng nhau nên chưa tách được tác động.",
+        "Làm rõ tình trạng máy hút ẩm: S3 ghi phòng không có máy hút ẩm, trong khi S2 ghi đã bật máy hút ẩm."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": false,
+      "seconds": 8.2,
+      "promptTokens": 3607,
+      "outputTokens": 595
+    },
+    {
+      "incidentId": "INC-2025-0017",
+      "recordedBranch": "Man",
+      "recordedCause": "Khoa không có đánh giá năng lực trước khi giao thao tác nạp hóa chất cho người mới",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Việc chuẩn bị hộp hóa chất chưa bảo đảm trộn đều có thể góp phần làm nội kiểm dao động.",
+      "aiConfidence": 0.55,
+      "aiStillToCheck": [
+        "Hướng dẫn chuẩn bị, trộn và ổn định nhiệt của hộp hóa chất trước khi nạp.",
+        "Ghi nhận các bước thực tế đã thực hiện trước khi nạp hộp và tình trạng hạt từ tại thời điểm đó.",
+        "Kết quả kiểm tra riêng tác động của việc trộn, ổn định nhiệt và hiệu chuẩn lại.",
+        "Thông tin kiểm tra lô hóa chất, hệ thống trộn và các yếu tố khác có thể ảnh hưởng nội kiểm."
+      ],
+      "sameBranch": false,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": false,
+      "seconds": 9.3,
+      "promptTokens": 3602,
+      "outputTokens": 659
+    },
+    {
+      "incidentId": "INC-2025-0019",
+      "recordedBranch": "Measurement",
+      "recordedCause": "Lịch hiệu chuẩn không liên kết với danh mục tài sản nên máy chuyển khoa bị bỏ sót",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Lịch hiệu chuẩn không được cập nhật khi chuyển khoa có thể liên quan đến việc máy quá hạn hiệu chuẩn; nguyên nhân lệch tốc độ chưa được xác định.",
+      "aiConfidence": 0.55,
+      "aiStillToCheck": [
+        "Lịch sử chuyển khoa, cập nhật lịch và nhắc hiệu chuẩn của máy.",
+        "Hồ sơ kiểm tra và nội dung điều chỉnh của đơn vị hiệu chuẩn.",
+        "Tình trạng bộ điều khiển tốc độ, cảm biến và cơ cấu truyền động.",
+        "Thông tin kiểm định tốc kế và điều kiện đo trước, sau điều chỉnh.",
+        "Bằng chứng liên hệ giữa việc quá hạn hiệu chuẩn và tình trạng lệch tốc độ."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 8.5,
+      "promptTokens": 3652,
+      "outputTokens": 631
+    },
+    {
+      "incidentId": "INC-2025-0020",
+      "recordedBranch": "Man",
+      "recordedCause": "Mẫu bàn giao ca không có mục cảnh báo thiết bị đang mở nên thông tin không được chuyển giữa các ca",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Quy trình theo dõi hóa chất và bàn giao cảnh báo có thể chưa bảo đảm xử lý kịp thời tình trạng hóa chất sắp hết.",
+      "aiConfidence": 0.6,
+      "aiStillToCheck": [
+        "Quy trình hiện hành về theo dõi mức hóa chất, xử lý cảnh báo và bàn giao ca.",
+        "Bằng chứng về việc cảnh báo có được truyền đạt hoặc xử lý qua kênh khác hay không.",
+        "Tình trạng và khả năng bổ sung hóa chất tại thời điểm có cảnh báo.",
+        "Thời điểm thực hiện kiểm tra số hộp dự phòng và lịch sử tồn hóa chất."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 8.2,
+      "promptTokens": 3616,
+      "outputTokens": 582
+    },
+    {
+      "incidentId": "INC-2025-0021",
+      "recordedBranch": "Measurement",
+      "recordedCause": "Biểu mẫu theo dõi chỉ ghi số hiển thị của tủ nên đầu dò trôi không bị phát hiện",
+      "aiBranch": "Measurement",
+      "aiCause": "Giả thuyết (chưa xác minh): Đầu dò nhiệt bị trôi, góp phần gây chênh lệch giữa nhiệt độ hiển thị và nhiệt kế đối chiếu.",
+      "aiConfidence": 0.65,
+      "aiStillToCheck": [
+        "Kết quả kiểm tra độc lập đầu dò cũ và bằng chứng xác định mức trôi.",
+        "Số đo trước và sau từng biện pháp riêng biệt để phân biệt ảnh hưởng của thay đầu dò và hiệu chuẩn.",
+        "Hồ sơ hiệu chuẩn và độ tin cậy của nhiệt kế đối chiếu.",
+        "Chi tiết quy trình và bản ghi đối chiếu trước sự cố."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 8.0,
+      "promptTokens": 3662,
+      "outputTokens": 572
+    },
+    {
+      "incidentId": "INC-2025-0022",
+      "recordedBranch": "Material",
+      "recordedCause": "Không quy định mức tồn tối thiểu và điểm đặt lĩnh cho hóa chất huyết học",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Việc lĩnh hóa chất theo ước lượng và thiếu mức tồn tối thiểu trong sổ theo dõi có thể đã góp phần làm hết dung dịch dự trữ.",
+      "aiConfidence": 0.7,
+      "aiStillToCheck": [
+        "Quy định tồn kho chính thức và cơ sở của giới hạn kiểm tra tối thiểu 2 can.",
+        "Sổ nhập, xuất, tồn và mức tiêu thụ dung dịch trước sự cố.",
+        "Quy trình theo dõi tồn kho, đặt lĩnh và xử lý cảnh báo; bằng chứng thực hiện.",
+        "Dữ liệu số mẫu và các yếu tố khác có thể ảnh hưởng lượng dung dịch tiêu thụ."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 9.5,
+      "promptTokens": 3620,
+      "outputTokens": 598
+    },
+    {
+      "incidentId": "INC-2025-0023",
+      "recordedBranch": "Material",
+      "recordedCause": "Que thử bị hút ẩm vì không có quy định bảo quản hộp đã mở",
+      "aiBranch": "Method",
+      "aiCause": "Giả thuyết (chưa xác minh): Thiếu quy định bảo quản hộp que sau khi mở có thể góp phần làm que đổi màu và bị máy loại.",
+      "aiConfidence": 0.6,
+      "aiStillToCheck": [
+        "Hướng dẫn của nhà sản xuất về bảo quản que sau khi mở hộp.",
+        "Điều kiện bảo quản thực tế trong hộp và thời gian hộp đã mở.",
+        "Thông tin lô, hạn dùng và kết quả kiểm tra bổ sung của hộp que đã mở.",
+        "Kết quả kiểm tra chức năng kiểm tra nền của máy.",
+        "Xác minh phạm vi và nội dung quy trình bảo quản vật tư hiện hành."
+      ],
+      "sameBranch": false,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 10.2,
+      "promptTokens": 3590,
+      "outputTokens": 755
+    },
+    {
+      "incidentId": "INC-2025-0024",
+      "recordedBranch": "Environment",
+      "recordedCause": "Phòng máy chưa được khai là khu vực điều hòa liên tục nên bị tắt theo lịch hành chính",
+      "aiBranch": "Environment",
+      "aiCause": "Giả thuyết (chưa xác minh): Nhiệt độ phòng vượt giới hạn, có thể liên quan lịch tắt điều hòa chung, góp phần làm máy dừng do quá nhiệt.",
+      "aiConfidence": 0.75,
+      "aiStillToCheck": [
+        "Dữ liệu nhiệt độ phòng và nhiệt độ bên trong máy theo thời gian, cùng giới hạn nhiệt độ bên trong áp dụng.",
+        "Nhật ký và cấu hình điều hòa để kiểm chứng việc tắt theo lịch và diễn biến nhiệt độ.",
+        "Kiểm tra hệ thống làm mát và cảm biến nhiệt độ của máy.",
+        "Hồ sơ quy định và phối hợp thiết lập lịch điều hòa cho phòng máy."
+      ],
+      "sameBranch": true,
+      "reading": "cùng nguyên nhân",
+      "listsTheRecordedProcessGapToCheck": null,
+      "seconds": 9.5,
+      "promptTokens": 3623,
+      "outputTokens": 701
+    },
+    {
+      "incidentId": "INC-2025-0026",
+      "recordedBranch": "Measurement",
+      "recordedCause": "Thiết bị phân tích không được đồng bộ thời gian nên mốc thời gian kết quả sai",
+      "aiBranch": "Machine",
+      "aiCause": "Giả thuyết (chưa xác minh): Đồng hồ thiết bị bị lệch có thể góp phần làm sai mốc thời gian kết quả và khiến hệ thống từ chối ghép.",
+      "aiConfidence": 0.65,
+      "aiStillToCheck": [
+        "Đối chiếu dấu thời gian trong bản tin kết quả, giờ nhận mẫu và đồng hồ máy chủ để kiểm chứng mối liên hệ.",
+        "Kiểm tra cấu hình, nhật ký đồng bộ và nguyên nhân đồng hồ thiết bị bị lệch.",
+        "Kiểm tra quy trình đối chiếu đồng hồ và trách nhiệm cấu hình đồng bộ; S3 ghi không có hạng mục đối chiếu và không đồng bộ tự động.",
+        "Làm rõ thời điểm ngừng: S2 ghi 09:10; S1 ghi 09:40 tại mục ngừng, nhưng timeline phân loại giá trị này là giờ báo cáo."
+      ],
+      "sameBranch": false,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 12.0,
+      "promptTokens": 3702,
+      "outputTokens": 905
+    },
+    {
+      "incidentId": "INC-2025-0029",
+      "recordedBranch": "Environment",
+      "recordedCause": "Gián đoạn nước từ bên ngoài không có đệm vì bồn dự trữ bị khóa và thông báo không tới khoa",
+      "aiBranch": "Environment",
+      "aiCause": "Giả thuyết (chưa xác minh): Áp suất nguồn nước bên ngoài giảm liên quan đến việc sửa đường ống, góp phần làm hệ thống ngừng.",
+      "aiConfidence": 0.65,
+      "aiStillToCheck": [
+        "Xác nhận từ đơn vị cấp nước về việc sửa đường ống và ảnh hưởng đến áp suất cấp.",
+        "Số đo áp suất tại các điểm cấp nước để đối chiếu với số đo đầu vào thiết bị.",
+        "Kiểm tra tình trạng và ảnh hưởng của van bồn dự trữ đang khóa đối với nguồn cấp.",
+        "Làm rõ quy trình chuyển thông báo cắt nước và quản lý trạng thái van sau sửa chữa.",
+        "Kiểm tra cảm biến áp suất và cơ chế bảo vệ của bơm."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 9.7,
+      "promptTokens": 3625,
+      "outputTokens": 748
+    },
+    {
+      "incidentId": "INC-2025-0033",
+      "recordedBranch": "Machine",
+      "recordedCause": "Lẫy chốt nắp mòn do cơ cấu khóa không được kiểm tra trong bảo trì",
+      "aiBranch": "Machine",
+      "aiCause": "Giả thuyết (chưa xác minh): Lẫy chốt nắp bị mòn, không ăn khớp có thể khiến máy không xác nhận khóa nắp.",
+      "aiConfidence": 0.8,
+      "aiStillToCheck": [
+        "Kết quả kiểm tra cụm chốt và tín hiệu xác nhận khóa trước và sau khi thay.",
+        "Hồ sơ kiểm tra, bảo trì cơ cấu khóa nắp trước sự cố.",
+        "Thông tin về mức độ và nguyên nhân mòn của lẫy chốt."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 8.4,
+      "promptTokens": 3617,
+      "outputTokens": 636
+    },
+    {
+      "incidentId": "INC-2025-0034",
+      "recordedBranch": "Machine",
+      "recordedCause": "Chổi than mòn hết vì không theo dõi số giờ chạy để thay",
+      "aiBranch": "Machine",
+      "aiCause": "Giả thuyết (chưa xác minh): Chổi than động cơ mòn hết có thể góp phần khiến máy không đạt tốc độ và dừng.",
+      "aiConfidence": 0.7,
+      "aiStillToCheck": [
+        "Số giờ chạy và mốc thay chổi than không được ghi trong hồ sơ sửa chữa.",
+        "Số đo tốc độ và điều kiện chạy thử sau thay chổi than.",
+        "Kết quả kiểm tra các bộ phận động cơ và hệ thống điều khiển liên quan.",
+        "Lịch sử bảo trì và tiêu chí kiểm tra, thay chổi than."
+      ],
+      "sameBranch": true,
+      "reading": "dừng ở bộ phận hỏng hoặc hiện tượng",
+      "listsTheRecordedProcessGapToCheck": true,
+      "seconds": 8.0,
+      "promptTokens": 3583,
+      "outputTokens": 566
+    }
+  ]
+}

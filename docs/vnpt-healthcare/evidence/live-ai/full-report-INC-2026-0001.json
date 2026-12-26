@@ -1,0 +1,304 @@
+{
+  "measuredOn": "2026-12-26",
+  "model": "gpt-6.1-terra",
+  "incident": "INC-2026-0001 (synthetic, demo A)",
+  "price": "1 USD per million input tokens, 5 USD per million output tokens (developers.openai.com, 26/12/2026); 26,100 VND per USD",
+  "totals": {
+    "modelCalls": 10,
+    "promptTokens": 82804,
+    "outputTokens": 10411,
+    "usd": 0.1349,
+    "vnd": 3500.0,
+    "modelSecondsWithParallelSteps": 97.8,
+    "wallSecondsOnThisRateLimitedAccount": 401,
+    "numbersWritten": 75,
+    "codesWritten": 25,
+    "numbersOrCodesNotInTheInput": 0,
+    "citationsWritten": 63,
+    "citationsRemovedByTheServer": 11,
+    "citationsPointingToNothing": 0,
+    "fieldRuleViolations": 0
+  },
+  "steps": [
+    {
+      "step": "referee",
+      "seconds": 13.8,
+      "promptTokens": 5633,
+      "outputTokens": 989,
+      "reasoningTokens": 496,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D1",
+      "seconds": 15.3,
+      "promptTokens": 8650,
+      "outputTokens": 1181,
+      "reasoningTokens": 115,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D2",
+      "seconds": 20.4,
+      "promptTokens": 8192,
+      "outputTokens": 1687,
+      "reasoningTokens": 480,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D3",
+      "seconds": 12.8,
+      "promptTokens": 8400,
+      "outputTokens": 987,
+      "reasoningTokens": 394,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D4",
+      "seconds": 19.1,
+      "promptTokens": 9034,
+      "outputTokens": 1560,
+      "reasoningTokens": 389,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D5",
+      "seconds": 15.0,
+      "promptTokens": 9082,
+      "outputTokens": 1206,
+      "reasoningTokens": 389,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D6",
+      "seconds": 11.0,
+      "promptTokens": 9385,
+      "outputTokens": 820,
+      "reasoningTokens": 237,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D7",
+      "seconds": 13.8,
+      "promptTokens": 9707,
+      "outputTokens": 995,
+      "reasoningTokens": 230,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "D8",
+      "seconds": 12.0,
+      "promptTokens": 9679,
+      "outputTokens": 795,
+      "reasoningTokens": 282,
+      "finish": "stop",
+      "secondAttempt": false
+    },
+    {
+      "step": "summary",
+      "seconds": 3.7,
+      "promptTokens": 5042,
+      "outputTokens": 191,
+      "reasoningTokens": 0,
+      "finish": "stop",
+      "secondAttempt": false
+    }
+  ],
+  "referee": {
+    "rootCauseCategory": "Machine",
+    "rootCauseStatement": "Giả thuyết (chưa xác minh): Bộ lọc đầu vào đường rửa bám cặn có thể làm cản trở dòng rửa và góp phần gây áp suất bơm thấp.",
+    "supportingEvidence": [
+      "Áp suất bơm rửa đo được 0,8 bar, dưới giới hạn 1,2–1,6 bar.",
+      "Chênh áp qua lọc đường rửa đo được 0,6 bar, vượt mức tối đa 0,2 bar.",
+      "Nhật ký S2 ghi nhận lọc đầu vào đường rửa bám cặn.",
+      "Nhật ký S2 ghi nhận sau khi lắp lọc mới, áp suất bơm rửa là 1,4 bar."
+    ],
+    "contradictingEvidence": [
+      "Một bản kiểm tra lịch sử của LAB-A01 ghi áp suất bơm 1,17 bar và chênh áp qua lọc 0,25 bar, đều không đạt."
+    ],
+    "derivedFiveWhy": [
+      {
+        "stepNo": 1,
+        "question": "Vì sao áp suất bơm rửa có thể thấp?",
+        "answer": "Lọc đầu vào bám cặn có thể cản trở dòng rửa; mối liên hệ này chưa được xác minh.",
+        "evidence": "S2 ghi lọc bám cặn; chênh áp qua lọc đo được 0,6 bar, vượt mức tối đa 0,2 bar."
+      }
+    ],
+    "ruledOut": [],
+    "runnerUpCategory": null,
+    "runnerUpReason": null,
+    "confidence": 0.7,
+    "evidenceGaps": [
+      "Kết quả kiểm tra tình trạng bộ lọc và đường rửa để xác minh mức cản trở.",
+      "Kết quả kiểm tra bơm và các bộ phận khác của đường rửa.",
+      "Điều kiện và độ tin cậy của các phép đo, đặc biệt các kết quả lịch sử không đạt.",
+      "Quy trình theo dõi, xử lý cảnh báo và hồ sơ thay bộ lọc."
+    ]
+  },
+  "summary": "Máy sinh hóa LAB-A01 dừng hút mẫu, báo áp suất bơm rửa thấp và ảnh hưởng 18 mẫu. Timeline ghi thời gian ngừng 42 phút, chưa được xác nhận. Lọc đường rửa bám cặn là giả thuyết cần kiểm chứng, chưa có nguyên nhân gốc được người có thẩm quyền ghi nhận. Phiếu ghi nhận mẫu được chuyển sang máy khác và nhật ký ghi đã lắp lọc mới; danh mục biện pháp tạm thời và hành động khắc phục trong hồ sơ còn trống. Đề xuất kiểm tra lọc, đường rửa, bơm và điều kiện đo, đồng thời rà soát bảo trì, cảnh báo và bàn giao. Còn thiếu nhóm điều tra, kết quả kiểm chứng nguyên nhân và hiệu quả, hành động phòng ngừa cùng phân công thực hiện.",
+  "disciplines": [
+    {
+      "code": "D1",
+      "summary": "Đề xuất ba thành viên từ các sự cố tiền lệ để người có thẩm quyền xem xét phân công.",
+      "content": "- Kỹ sư thiết bị 1: đề xuất điều phối và xem xét kỹ thuật máy sinh hóa báo áp suất bơm rửa thấp.\n- KTV Hóa sinh 1: đề xuất cung cấp thông tin vận hành và bàn giao của khoa sử dụng.\n- Chuyên viên QLCL 1: đề xuất hỗ trợ phương pháp 8D và theo dõi hồ sơ chất lượng.\n- Các nhân sự trên từng tham gia tiền lệ; chưa được ghi nhận là nhóm của sự cố này.",
+      "confidence": 0.6,
+      "dataBacked": false,
+      "sources": [
+        "team.leader",
+        "team.members",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+      ],
+      "sourcesRemovedByTheServer": [
+        "header.symptomShortText",
+        "asset.departmentName",
+        "gaps#5"
+      ],
+      "removedBecause": "a filter in the code was stricter than the configured rule; fixed in commit a216a46"
+    },
+    {
+      "code": "D2",
+      "summary": "Máy sinh hóa LAB-A01 ngừng ngoài kế hoạch, báo áp suất bơm rửa thấp và ảnh hưởng 18 mẫu.",
+      "content": "- Máy sinh hóa LAB-A01 tại Khoa Hóa sinh dừng hút mẫu và báo lỗi E-PMP-12; hồ sơ ghi nhận chậm trả kết quả sinh hóa.\n\n| 5W2H | Mô tả |\n|---|---|\n| Cái gì | Ngừng hoạt động ngoài kế hoạch, báo áp suất bơm rửa thấp. |\n| Ở đâu | Khoa Hóa sinh, máy LAB-A01. |\n| Khi nào | Ngừng lúc 08:05 ngày 12/12/2026 theo phiếu và nhật ký; thời gian ngừng 42 phút theo timeline, chưa được xác nhận. |\n| Ai | KTV Hóa sinh 1 báo theo phiếu, chưa xác minh. |\n| Vì sao | Chưa xác định. |\n| Bằng cách nào | Phiếu báo sự cố và nhật ký máy ghi nhận máy dừng, báo lỗi. |\n| Bao nhiêu | 18 mẫu; phiếu ghi các mẫu đang chờ được chuyển sang máy khác. |\n\n- Kiểm tra: áp suất bơm rửa 0.8 bar, giới hạn 1.2 – 1.6 bar, không đạt; chênh áp qua lọc 0.6 bar, tối đa 0.2 bar, không đạt; độ dẫn điện 0.7 µS/cm, tối đa 1 µS/cm, đạt; điện áp 221 V, giới hạn 209 – 231 V, đạt.",
+      "confidence": 0.8,
+      "dataBacked": false,
+      "sources": [
+        "header",
+        "asset",
+        "sources.S1",
+        "sources.S2",
+        "timeline",
+        "checks#1",
+        "checks#2",
+        "checks#3",
+        "checks#4",
+        "gaps#1"
+      ],
+      "sourcesRemovedByTheServer": [],
+      "removedBecause": null
+    },
+    {
+      "code": "D3",
+      "summary": "Phiếu sự cố ghi nhận chuyển mẫu sang máy khác; các biện pháp che chắn bổ sung được đề xuất chờ xem xét.",
+      "content": "- Phiếu S1 ghi 18 mẫu đang chờ đã được chuyển sang LAB-A02; việc chuyển mẫu chưa có xác nhận độc lập.\n- Đề xuất treo nhãn tạm ngừng LAB-A01, rà soát công việc bị ảnh hưởng và thông báo kỹ sư thiết bị; các đề xuất chờ người có thẩm quyền xem xét.",
+      "confidence": 0.6,
+      "dataBacked": false,
+      "sources": [
+        "sources.S1",
+        "header.description",
+        "header.symptomShortText",
+        "header.operationalImpact",
+        "asset.equipmentId",
+        "gaps#2"
+      ],
+      "sourcesRemovedByTheServer": [],
+      "removedBecause": null
+    },
+    {
+      "code": "D4",
+      "summary": "Lọc đường rửa bám cặn là giả thuyết cần kiểm chứng, chưa phải nguyên nhân gốc được ghi nhận.",
+      "content": "- Ủng hộ giả thuyết: áp suất bơm rửa 0,8 bar, dưới giới hạn 1,2–1,6 bar; chênh áp qua lọc 0,6 bar, vượt mức tối đa 0,2 bar. S2 ghi lọc bám cặn và áp suất 1,4 bar sau khi lắp lọc mới; trình tự này chưa chứng minh quan hệ nhân quả.\n- Trái chiều: chưa có bằng chứng bác bỏ trực tiếp. Kiểm tra độc lập nêu một bản ghi lịch sử có cả áp suất bơm và chênh áp không đạt; kết quả này cần được xem xét, nhưng không tự bác bỏ giả thuyết lọc bám cặn.\n- Tiền lệ là sự cố khác: INC-2025-0003 gợi ý kiểm tra danh mục và hồ sơ thay lọc; INC-2025-0018 gợi ý kiểm tra đầu nối và rò; INC-2025-0028 gợi ý kiểm tra bồn chứa nước cấp. Kết quả các kiểm tra có thể ủng hộ hoặc bác bỏ từng hướng liên quan trong sự cố này.\n- Đề xuất kiểm tra lọc, đường rửa, bơm và điều kiện đo; đối chiếu hồ sơ bảo trì, cảnh báo và các hướng từ tiền lệ, chờ người có thẩm quyền xem xét.\n- Kiểm tra độc lập trùng với giả thuyết lọc bám cặn; chưa đủ để so với nguyên nhân gốc đã ghi nhận.",
+      "confidence": 0.6,
+      "dataBacked": false,
+      "sources": [
+        "checks#1",
+        "checks#2",
+        "checks#3",
+        "checks#4",
+        "sources.S2",
+        "sources.S4",
+        "independent",
+        "precedents#1",
+        "precedents#2",
+        "precedents#3"
+      ],
+      "sourcesRemovedByTheServer": [
+        "gaps#1"
+      ],
+      "removedBecause": "the model gave two source lists for the step and only the second one is kept"
+    },
+    {
+      "code": "D5",
+      "summary": "Cần kiểm chứng giả thuyết lọc bám cặn gây cản trở đường rửa trước khi đề xuất thay đổi bảo trì.",
+      "content": "- Giả thuyết D4 chưa xác minh: lọc bám cặn có thể cản trở dòng rửa và góp phần làm áp suất bơm thấp. S2 ghi lọc bám cặn; áp suất bơm và chênh áp qua lọc đều không đạt. Bản kiểm tra lịch sử cũng ghi cả hai chỉ số không đạt, cần xem xét khi kiểm chứng.\n- S2 ghi đã lắp lọc mới; đây là hành động được nhật ký ghi, chưa xác nhận là đã xử lý nguyên nhân. Danh mục hành động khắc phục trong hồ sơ vẫn để trống.\n- Đề xuất kiểm tra lọc, đường rửa, bơm và độ tin cậy phép đo để kiểm chứng bước cản trở dòng rửa trong D4. Chỉ khi giả thuyết được xác nhận mới rà soát bảo trì lọc; thay đổi quy trình phải trình người có thẩm quyền phê duyệt.\n- Còn thiếu: kết quả kiểm chứng quan hệ nhân quả và các khả năng khác, hồ sơ thay lọc, nguyên nhân gốc được ghi nhận và phân công thực hiện.",
+      "confidence": 0.6,
+      "dataBacked": false,
+      "sources": [
+        "checks#1",
+        "checks#2",
+        "sources.S2",
+        "sources.S4",
+        "independent",
+        "gaps#1",
+        "gaps#3",
+        "precedents#1"
+      ],
+      "sourcesRemovedByTheServer": [],
+      "removedBecause": null
+    },
+    {
+      "code": "D6",
+      "summary": "Đề xuất theo dõi áp suất bơm và chênh áp qua lọc sau khi lắp lọc mới; chưa xác nhận hiệu quả.",
+      "content": "- Nhật ký S2 ghi đã lắp lọc mới và áp suất sau đó là 1,4 bar; kết quả này chưa xác nhận hiệu quả của hành động.\n- Đề xuất đo áp suất bơm rửa và chênh áp qua lọc theo kế hoạch, ghi kết quả để người có thẩm quyền xem xét.\n- Còn thiếu bằng chứng xác minh hiệu quả, cỡ mẫu, thời gian theo dõi và phân công vai trò ký.",
+      "confidence": 0.3,
+      "dataBacked": false,
+      "sources": [
+        "checks#1",
+        "checks#2",
+        "sources.S2",
+        "actions.corrective"
+      ],
+      "sourcesRemovedByTheServer": [
+        "responsibility.departmentRep"
+      ],
+      "removedBecause": "outside the sources configured for the step"
+    },
+    {
+      "code": "D7",
+      "summary": "Đề xuất rà soát bảo trì, theo dõi cảnh báo và bàn giao để phòng ngừa tái diễn, chờ người có thẩm quyền xem xét.",
+      "content": "- Nhật ký S2 ghi nhận lọc đường rửa bám cặn; hồ sơ bảo trì S4 không ghi ngày thay lọc trong sáu tháng gần nhất. Các ghi nhận này chưa xác nhận nguyên nhân gốc.\n- Các hành động trong thẻ là đề xuất cho sự cố này, có tham khảo tiền lệ là các sự cố khác; không mặc định đã thực hiện hoặc phê duyệt.\n- Mọi thay đổi tài liệu kiểm soát cần được người có thẩm quyền phê duyệt. Nội dung cập nhật sổ rủi ro cần được xem xét sau điều tra.\n- Còn thiếu: nguyên nhân gốc được ghi nhận, hành động phòng ngừa trong hồ sơ, người được phân công và mức đánh giá rủi ro hiện tại, đề xuất.",
+      "confidence": 0.5,
+      "dataBacked": false,
+      "sources": [
+        "risk",
+        "gaps#1",
+        "gaps#4",
+        "precedents#1",
+        "precedents#2"
+      ],
+      "sourcesRemovedByTheServer": [
+        "sources.S2",
+        "sources.S4"
+      ],
+      "removedBecause": "outside the sources configured for the step"
+    },
+    {
+      "code": "D8",
+      "summary": "Hồ sơ đang xử lý và còn các việc mở cần người có thẩm quyền xem xét.",
+      "content": "- Phiếu sự cố ghi nhận mẫu được chuyển sang máy khác; nhật ký máy ghi nhận đã lắp lọc mới.\n- Hồ sơ ghi nhận chậm trả kết quả sinh hóa; chưa xác định yếu tố gây chậm.\n- Các việc còn mở được liệt kê trong dữ liệu đóng hồ sơ.\n- Đóng hồ sơ 8D không đồng nghĩa với cho phép đưa thiết bị vào sử dụng.",
+      "confidence": 0.7,
+      "dataBacked": false,
+      "sources": [
+        "actions",
+        "team",
+        "gaps",
+        "timeline.downtimeConfirmed"
+      ],
+      "sourcesRemovedByTheServer": [
+        "header.recordStatus",
+        "header.operationalImpact",
+        "sources.S1",
+        "sources.S2"
+      ],
+      "removedBecause": "outside the sources configured for the step"
+    }
+  ]
+}

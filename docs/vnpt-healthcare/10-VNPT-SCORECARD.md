@@ -46,14 +46,28 @@ Thêm: bảng đối chiếu tiêu chí, quy định và nghiên cứu có ngu�
 
 Khoảng hợp lý 72–85. **Chưa đạt mục tiêu 90–95**: phần còn thiếu là bằng chứng từ bên ngoài (người dùng, mô hình thật), viết thêm không bù được.
 
+### Sau khi đo với mô hình thật và đọc tài liệu của bệnh viện Việt Nam (26/12, `17-LIVE-AI-EVALUATION.md`)
+
+| Tiêu chí (tối đa) | Tự chấm | Vì sao | Cần gì để lên cao hơn |
+|---|---:|---|---|
+| Phù hợp đề bài (20) | 17 | Số liệu đã công bố của năm bệnh viện Việt Nam trả lời một phần năm câu hỏi chính | Phỏng vấn người dùng thật |
+| Giá trị, tiềm năng (15) | 11 | Có chi phí mô hình đo được, chưa có thời gian tiết kiệm | Số đo tác động; giá được người mua xác nhận |
+| Đổi mới (15) | 12 | Không đổi | Dùng thử giải pháp đối chiếu |
+| Phương pháp AI (25) | 21 | Có số đo so với ngưỡng đặt trước, nêu cả chỉ số chưa đạt và việc đã sửa | Đo trên mô hình BTC cấp, đáp án do người ngoài viết |
+| Thiết kế, kiến trúc (15) | 13 | Không đổi | Gói triển khai chạy được |
+| Khả thi, rủi ro (10) | 8 | Không đổi | Gọi được API VNPT |
+| **Tổng (100)** | **82** | | |
+
+Khoảng hợp lý 75–87, vẫn do chính bên làm chấm. **Mục tiêu 90–95 chưa đạt được bằng cách viết thêm**: còn thiếu người dùng thật và số đo tác động.
+
 ## Vòng 2
 
 | Tiêu chí (tối đa) | Trước | Sau | Bằng chứng | Điểm yếu | Cách nâng |
 |---|---:|---:|---|---|---|
-| Năng lực AI (25) | 8 | 10 | Bộ nối VNPT, chế độ rõ ràng, lọc đầu ra | VNPT chưa gọi thật; chưa đo chất lượng | Khóa VNPT, bộ đánh giá |
+| Năng lực AI (25) | 8 | 12 | Bộ nối VNPT, chế độ rõ ràng, lọc đầu ra; lần đo đầu với mô hình thật (17) | VNPT chưa gọi thật; hai ngưỡng chưa đạt | Khóa VNPT, đo lại trên mô hình được cấp |
 | Hoàn thiện MVP (30) | 12 | 22 | 127+ E2E, demo trên trình duyệt | OCR/giọng nói mock | Chạy dịch vụ thật |
 | Triển khai, mở rộng (20) | 8 | 6 | Build đạt | Chưa có đường triển khai cho bản y tế | SSO, PostgreSQL, đóng gói |
 | Tiếp cận thị trường (25) | 3 | 8 | Đối tượng xác định | Chưa có bệnh viện thí điểm, chưa kiểm giá | Thư quan tâm, mô hình giá |
-| **Tổng (100)** | **31** | **46** | | | |
+| **Tổng (100)** | **31** | **48** | | | |
 
 "Triển khai" giảm so với trước vì cấu hình Vercel/Render của bản cũ đã bị gỡ khỏi bản y tế và chưa có gì thay.

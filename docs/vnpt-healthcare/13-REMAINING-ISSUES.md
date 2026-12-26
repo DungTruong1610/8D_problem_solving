@@ -11,7 +11,7 @@
 ## Chưa kiểm chứng
 
 - VNPT SmartReader, SmartVoice: chưa gọi thật. SmartBot: chưa tích hợp.
-- Mô hình ngôn ngữ thật và embedding trên dữ liệu y tế.
+- Chất lượng AI trên hồ sơ thật và với mô hình trong nước; embedding. Lần đo đầu trên dữ liệu giả lập ở `17-LIVE-AI-EVALUATION.md`: nhóm 6M trùng 48% (ngưỡng 70%), phải lọc 17% trích dẫn (ngưỡng 10%).
 - PostgreSQL, SAP BTP, triển khai bất kỳ.
 - Cài từ bản clone sạch.
 - Chuyên gia thiết bị y tế/xét nghiệm đánh giá quy trình và dữ liệu giả lập.
@@ -19,6 +19,10 @@
 ## Giới hạn đã biết
 
 - Bộ lọc đầu ra AI và luật vượt thẩm quyền dựa trên mẫu câu tiếng Việt; diễn đạt khác có thể lọt.
+- AI hay dừng ở bộ phận hỏng thay vì khâu quy trình phía sau (11/23 ca khi đo). Prompt đã sửa, chưa đủ ca mới để kết luận.
+- D7 và D8 không được trích phiếu và nhật ký theo luật cấu hình, dù mô hình trích đúng dữ kiện có thật; cần người phụ trách chất lượng quyết định luật.
+- Khi mô hình trả lỗi 429 hoặc hết thời gian, `eightDAnalyzer.ts` coi như bị từ chối schema và gọi lại ngay với khung phẳng, tốn thêm một lượt lúc đang bị giới hạn.
+- CSDL đã khởi tạo giữ prompt cũ của các bước; prompt mới chỉ có ở CSDL khởi tạo mới.
 - Trước khi mở 8D, sửa một số đo không mâu thuẫn không lưu lịch sử giá trị cũ (chỉ có người và giờ sửa cuối).
 - Sự cố đã có 8D không sửa được dữ kiện ngoài mốc thời gian.
 - Phân tích lại giữ việc người đã ghi nhưng thay phần văn bản; không chạy được khi còn bước đã duyệt.

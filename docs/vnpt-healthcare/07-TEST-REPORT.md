@@ -5,16 +5,17 @@
 | Kiểm tra | Kết quả | Tệp |
 |---|---|---|
 | Typecheck | 0 lỗi | `evidence/typecheck.txt` |
-| Unit/integration (Jest) | 879 pass, 49 suite, 0 fail | `evidence/unit-tests.txt` |
+| Unit/integration (Jest) | 884 pass, 50 suite, 0 fail | `evidence/unit-tests.txt` |
 | E2E qua API (DB mới) | 127 pass, 0 fail | `evidence/e2e.txt` |
 | Dữ liệu | PASS | `evidence/dataset-check.txt` |
 | Build backend, build UI | Đạt | `evidence/build-*.txt` |
+| Mô hình thật (GPT-6.1 Terra) | Đo riêng, có chỉ số chưa đạt | `17-LIVE-AI-EVALUATION.md` |
 | `npm audit` production | Backend 0; UI 2 (1 cao, 1 vừa) | `evidence/audit-*.txt` |
 | Kịch bản trên trình duyệt | A, B, C, nhập liệu đạt (chạy ở `0de5174`; sau đó chỉ siết hai phép kiểm ở server, có unit test) | `evidence/browser-demos.txt` |
 
 ## So với bản gốc
 
-`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 879. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
+`main`: 1.468 test (1.446 pass, 22 skip). Bản y tế: 884. Phần chênh chủ yếu vì mô-đun bị bỏ cùng test của chúng (engine graph, benchmark đánh giá, danh mục lỗi sản xuất), một phần được viết lại cho miền mới. **Số test ít hơn; đừng đọc là phủ rộng hơn.** Chưa đo độ phủ dòng.
 
 ## E2E phủ gì
 
@@ -28,7 +29,8 @@ Khởi động lại backend giữ nguyên dữ liệu; 5 khổ màn hình; nh�
 
 ## Chưa kiểm
 
-- Dịch vụ VNPT và mô hình thật.
+- Dịch vụ VNPT. Mô hình thật mới đo trên dữ liệu giả lập (17).
+- `npm run lint`: không chạy được vì `eslint` không nằm trong gói cài đặt.
 - Tải đồng thời, hiệu năng, phục hồi sau mất điện giữa giao dịch.
 - Kiểm thử xâm nhập với xác thực thật.
 - Trợ năng bằng công cụ; trình duyệt ngoài Chrome.
