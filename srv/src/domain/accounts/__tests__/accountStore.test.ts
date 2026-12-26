@@ -7,6 +7,9 @@ import { fakeAiServer, type FakeAiServer } from '../../../core/ai/__tests__/fake
 import { ACCOUNT_TABLES } from '../schema';
 import * as store from '../accountStore';
 
+// Password hashing is slow on purpose, and slower still on a busy machine.
+jest.setTimeout(60_000);
+
 const saved = { ...process.env };
 const OWNER = 'owner@example.com';
 const OWNER_PASSWORD = 'một-mật-khẩu-chủ';

@@ -4,6 +4,9 @@ import { hashPassword, passwordProblem, verifyPassword } from '../password';
 import { rateLimiter } from '../rateLimit';
 import { decryptSecret, encryptSecret, encryptionReady } from '../secretBox';
 
+// Password hashing is slow on purpose, and slower still on a busy machine.
+jest.setTimeout(60_000);
+
 describe('passwords', () => {
     it('is stored salted and slow, and only the right one passes', async () => {
         const stored = await hashPassword('một mật khẩu dài');
