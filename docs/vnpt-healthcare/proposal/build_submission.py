@@ -35,6 +35,7 @@ SHOTS = os.path.join(HERE, '..', 'screenshots', 'after')
 SHOT_CONFLICT = ('demo-b-conflict.png', (248, 232, 1358, 712))
 SHOT_GATE = ('15-demo-c-stops-1366x768.png', (258, 208, 1045, 678))
 SHOT_SIMILAR = ('09-8d-similar-1366x768.png', (258, 176, 1045, 646))
+SHOT_LIVE = ('17-live-model-referee.png', (0, 0, 1094, 496))
 
 NAVY, TEAL = RGBColor(0x0B, 0x2E, 0x59), RGBColor(0x0F, 0x76, 0x6E)
 LEVEL_FILL = {'Cao': 'FDE2E2', 'High': 'FDE2E2', 'Trung bình': 'FFF1D6', 'Medium': 'FFF1D6', 'Thấp': 'E3F5E9', 'Low': 'E3F5E9'}
@@ -329,8 +330,10 @@ def docx_part(doc, lang):
     para(doc, c['gap_h'], bold=True, keep=True)
     para(doc, c['gap'])
     para(doc, c['scene'])
-    figure(doc, cropped(SHOT_CONFLICT), c['fig1'], 14.0)
+    figure(doc, cropped(SHOT_CONFLICT), c['fig_conflict'], 14.0)
     head(doc, c['s14'], 2)
+    para(doc, c['desk_intro'], keep=True)
+    dtable(doc, c['desk'], [3.8, 9.4, 4.6])
     lead, rows = validation(c, lang)
     para(doc, lead)
     if rows:
@@ -376,10 +379,12 @@ def docx_part(doc, lang):
     head(doc, c['s45'], 2)
     para(doc, c['sovereignty'])
     head(doc, c['s46'], 2)
+    para(doc, c['measured'])
+    dtable(doc, c['metrics'], [7.0, 4.6, 6.2])
+    figure(doc, cropped(SHOT_LIVE), c['fig_live'], 15.6)
+    para(doc, c['lesson'])
     para(doc, c['eval_sets'])
     para(doc, c['ablation'])
-    dtable(doc, c['metrics'], [10.6, 7.2])
-    para(doc, c['measured'])
 
     head(doc, c['s5'])
     head(doc, c['s51'], 2)
@@ -390,7 +395,7 @@ def docx_part(doc, lang):
     para(doc, c['deploy'])
     head(doc, c['s53'], 2)
     dtable(doc, c['scope'], [2.6, 11.4, 3.8])
-    two_figures(doc, [(cropped(SHOT_GATE), c['fig2']), (cropped(SHOT_SIMILAR), c['fig3'])])
+    two_figures(doc, [(cropped(SHOT_GATE), c['fig_gate']), (cropped(SHOT_SIMILAR), c['fig_similar'])])
 
     head(doc, c['s6'])
     head(doc, c['s61'], 2)
@@ -531,6 +536,14 @@ def picture(slide, path, x, y, w=None, h=None):
     slide.shapes.add_picture(path, Inches(x), Inches(y), width=Inches(w) if w else None, height=Inches(h) if h else None)
 
 
+def cards(slide, items, y, h, big_size, size):
+    for i, (big, body) in enumerate(items):
+        x = 0.45 + i * 3.14
+        rect(slide, x, y, 3.0, h, P_PALE, MSO_SHAPE.ROUNDED_RECTANGLE)
+        text(slide, x + 0.08, y + 0.05 * h, 2.84, 0.3 * h, big, size=big_size, color=P_TEAL, bold=True, align=PP_ALIGN.CENTER)
+        text(slide, x + 0.14, y + 0.39 * h, 2.72, 0.58 * h, body, size=size, color=P_NAVY, align=PP_ALIGN.CENTER)
+
+
 def build_pptx(lang):
     c = T[lang]
     prs = Presentation()
@@ -544,16 +557,16 @@ def build_pptx(lang):
     text(s, 0.9, 5.7, 11.5, 0.5, f"{c['team_label']}: {TEAM.get('team') or c['team_blank']}", size=16, color=P_WHITE, bold=True)
 
     s = new_slide(prs, c['sl_problem'])
-    for i, (big, body) in enumerate(c['cards']):
-        x = 0.45 + i * 3.14
-        rect(s, x, 1.35, 3.0, 2.8, P_PALE, MSO_SHAPE.ROUNDED_RECTANGLE)
-        text(s, x + 0.08, 1.5, 2.84, 0.9, big, size=30, color=P_TEAL, bold=True, align=PP_ALIGN.CENTER)
-        text(s, x + 0.14, 2.45, 2.72, 1.6, body, size=14, color=P_NAVY, align=PP_ALIGN.CENTER)
+    cards(s, c['cards'], 1.35, 2.8, 30, 14)
     text(s, 0.45, 4.5, 12.4, 2.0, c['scene'], size=17)
     text(s, 0.45, 6.55, 12.4, 0.45, c['weak_note'], size=11)
 
     s = new_slide(prs, c['sl_reg'])
     ptable(s, 0.45, 1.25, [3.5, 8.9], c['regs'], size=13, row_h=0.72)
+
+    s = new_slide(prs, c['sl_desk'])
+    ptable(s, 0.45, 1.25, [2.7, 6.5, 3.2], c['desk'], size=13, row_h=0.85)
+    text(s, 0.45, 6.5, 12.4, 0.5, c['desk_intro'], size=11, color=P_TEAL)
 
     s = new_slide(prs, c['sl_users'])
     ptable(s, 0.45, 1.35, [3.0, 4.2, 5.2], c['users'], size=15, row_h=0.72)
@@ -565,13 +578,18 @@ def build_pptx(lang):
 
     s = new_slide(prs, c['sl_conflict'])
     picture(s, cropped(SHOT_CONFLICT), 0.45, 1.15, w=12.4)
-    text(s, 0.45, 6.6, 12.4, 0.4, c['fig1'], size=13)
+    text(s, 0.45, 6.6, 12.4, 0.4, c['fig_conflict'], size=13)
+
+    s = new_slide(prs, c['sl_live'])
+    picture(s, cropped(SHOT_LIVE), 1.85, 1.1, h=4.2)
+    text(s, 0.45, 5.35, 12.4, 0.35, c['fig_live'], size=11)
+    cards(s, c['live_cards'], 5.72, 1.32, 19, 10.5)
 
     s = new_slide(prs, c['sl_gate'])
     picture(s, cropped(SHOT_GATE), 0.4, 1.3, w=6.2)
     picture(s, cropped(SHOT_SIMILAR), 6.75, 1.3, w=6.2)
-    text(s, 0.4, 5.7, 6.2, 1.0, c['fig2'], size=14)
-    text(s, 6.75, 5.7, 6.2, 1.0, c['fig3'], size=14)
+    text(s, 0.4, 5.7, 6.2, 1.0, c['fig_gate'], size=14)
+    text(s, 6.75, 5.7, 6.2, 1.0, c['fig_similar'], size=14)
 
     s = new_slide(prs, c['sl_ai'])
     picture(s, png('ai', lang), 1.7, 1.1, h=5.9)
@@ -584,9 +602,8 @@ def build_pptx(lang):
     text(s, 0.45, 6.35, 12.4, 0.6, c['chatbot'], size=12)
 
     s = new_slide(prs, c['sl_eval'])
-    ptable(s, 0.45, 1.25, [5.2, 3.4], c['metrics'], size=13, row_h=0.46)
-    text(s, 9.3, 1.25, 3.7, 5.6, [c['eval_sets'], c['ablation']], size=12.5)
-    text(s, 0.45, 5.35, 8.6, 1.6, c['measured'], size=13, color=P_NAVY)
+    ptable(s, 0.45, 1.15, [5.2, 3.0, 4.2], c['metrics'], size=11.5, row_h=0.35)
+    text(s, 0.45, 5.1, 12.4, 1.9, [c['measured'], c['lesson']], size=11)
 
     s = new_slide(prs, c['sl_diff'])
     rows = [c['matrix_head']] + [[f] + list(m) for f, m in zip(c['features'], MATRIX)]
@@ -615,15 +632,27 @@ def build_pptx(lang):
     ptable(s, 0.45, 1.25, [3.9, 1.3, 1.2, 6.0], c['risks'], size=12, center=(1, 2), row_h=0.55, levels=(1, 2))
 
     s = new_slide(prs, c['sl_status'])
-    ptable(s, 0.45, 1.25, [2.6, 9.8], c['status'], size=12, row_h=0.5)
-    ptable(s, 0.45, 3.45, [2.6, 4.4], c['roadmap'], size=11.5, row_h=0.4)
-    ptable(s, 7.65, 3.45, [2.0, 1.3, 1.9], team_rows(c), size=11.5, row_h=0.4)
+    ptable(s, 0.45, 1.2, [2.6, 9.8], c['status'], size=11.5, row_h=0.46)
+    ptable(s, 0.45, 3.75, [2.6, 4.4], c['roadmap'], size=11, row_h=0.37)
+    ptable(s, 7.65, 3.75, [2.0, 1.3, 1.9], team_rows(c), size=11, row_h=0.37)
     lead, rows = validation(c, lang)
-    text(s, 0.45, 6.15, 12.4, 0.85, lead, size=10.5)
+    text(s, 0.45, 6.25, 12.4, 0.8, lead, size=10.5)
 
     if rows:
         s = new_slide(prs, c['s14'])
         ptable(s, 0.45, 1.35, [3.6, 8.8], rows, size=14, row_h=0.7)
+
+    s = new_slide(prs, c['refs'])
+    half = (len(SOURCES) + 1) // 2
+    for i, (title, url) in enumerate(SOURCES.values()):
+        column, row = divmod(i, half)
+        box_ = s.shapes.add_textbox(Inches(0.45 + column * 6.3), Inches(1.12 + row * 0.345), Inches(6.2), Inches(0.33)).text_frame
+        box_.word_wrap = True
+        box_.margin_top = box_.margin_bottom = 0
+        r = box_.paragraphs[0].add_run()
+        r.text = f'[S{i + 1}] {title}'
+        r.font.size = PPt(8)
+        r.hyperlink.address = url
 
     out = os.path.join(HERE, f'8D-Healthcare-Copilot_Slides_{lang.upper()}.pptx')
     stamp(prs)
