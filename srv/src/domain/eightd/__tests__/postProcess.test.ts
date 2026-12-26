@@ -3,6 +3,7 @@
 import { mapCase } from '../caseMapper';
 import { normalizeFinding } from '../independentAnalysis';
 import { postProcess, REMOVED_CLAIM, UNASSIGNED } from '../postProcess';
+import { DEFAULT_STEP_PROMPTS } from '../precedent/defaults';
 import { NO_TEAM_SUGGESTION, NOT_ASSESSED } from '../prompts';
 import { DISCIPLINE_CODES, type CaseContext, type DisciplineCode, type DisciplineDraft } from '../types';
 import { conflictIncident, investigatedIncident, openIncident, sparseIncident } from './healthcareFixtures';
@@ -97,6 +98,12 @@ describe('nguồn trích dẫn', () => {
         const { step, data } = one(draft('D3', { sources: ['sources.S1', 'header'], data: { sources: ['header', 'sources.S2'] } }), open, { constraints });
         expect(step.sources).toEqual(['sources.S1']);
         expect(data.sources).toEqual(['sources.S2']);
+    });
+
+    it('D1 chỉ bỏ nguồn ngoài mẫu đã cấu hình, không theo một mẫu khác trong mã', () => {
+        const d1 = DEFAULT_STEP_PROMPTS.find((prompt) => prompt.stepCode === 'D1')!;
+        const { step } = one(draft('D1', { sources: ['team.leader', 'asset.departmentName', 'timeline'] }), closed, { constraints: { D1: d1.constraintsJson } });
+        expect(step.sources).toEqual(['team.leader', 'asset.departmentName']);
     });
 });
 

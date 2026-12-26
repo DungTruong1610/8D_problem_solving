@@ -19,6 +19,7 @@ import {
     REVIEW_STATUS, SEVERITY, STEP_TITLE, TASK_STATUS,
 } from '@/lib/labels';
 import type { CaseStop, CaseTimeline, Report, TaskEvidence } from '@/lib/types';
+import { Gaps } from './bodies';
 import { asText, contextOf, downloadEvidence, getPath, useWrite, type Data } from './model';
 
 // ── Timeline ────────────────────────────────────────────────────────────────
@@ -234,7 +235,7 @@ export function RefereeTab({ report }: { report: Report }) {
                     </div>
                 )}
                 {finding.runnerUpCategory && <p>Khả năng tiếp theo: {label(ISHIKAWA, finding.runnerUpCategory)}. {finding.runnerUpReason}</p>}
-                {!!finding.evidenceGaps?.length && <Notice tone="warning">Còn thiếu: {finding.evidenceGaps.join('; ')}</Notice>}
+                <Gaps title="Còn thiếu" items={finding.evidenceGaps ?? []} />
                 {!!leaks?.length && <Notice tone="danger">Kiểm tra độc lập có thể đã nhìn thấy đáp án: {leaks.join('; ')}</Notice>}
             </div>
         </Section>

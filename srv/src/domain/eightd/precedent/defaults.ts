@@ -169,7 +169,7 @@ const D1_FORM_SCHEMA = JSON.stringify({ fields: [
     structuredField('team.uncoveredCapabilities', 'Chức năng còn thiếu', 'warning-list', 'array', 6, {}, stringList),
     structuredField('team.sourceSummary', 'Đề xuất nhóm dựa trên đâu', 'markdown', 'string', 6, { required: true, minLength: 30, maxLength: 500 }),
     structuredField('team.suggestionStatus', 'Trạng thái đề xuất', 'callout', 'string', 12, {}),
-    sourcesField({ pattern: '^(team\\.|precedents#)' }),
+    sourcesField(),
 ], groups: [group('d1-decision-table', 'Nhóm 8D', ['team.assignedRoster', 'team.suggestionStatus'])] }, null, 2);
 
 const D2_FORM_SCHEMA = JSON.stringify({ fields: [

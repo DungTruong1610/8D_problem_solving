@@ -565,17 +565,9 @@ export function postProcess(
     for (const discipline of disciplines) {
         const json = constraints[discipline.code];
         if (!json) continue;
-        if (discipline.code === 'D1') {
-            const grounded = discipline.sources.filter((source) => /^(team\.|precedents#)/.test(source));
-            if (grounded.length !== discipline.sources.length) {
-                repairs.push('D1: bỏ nguồn về nhóm không thuộc team.* hay precedents#N.');
-                discipline.sources = grounded;
-                if (!grounded.length) discipline.dataBacked = false;
-            }
-            if (!teamNames(context).length && !precedentNames(precedents).length && discipline.dataBacked) {
-                repairs.push('D1: dataBacked=true nhưng không có nhóm của sự cố hay tiền lệ; hạ xuống false.');
-                discipline.dataBacked = false;
-            }
+        if (discipline.code === 'D1' && discipline.dataBacked && !teamNames(context).length && !precedentNames(precedents).length) {
+            repairs.push('D1: dataBacked=true nhưng không có nhóm của sự cố hay tiền lệ; hạ xuống false.');
+            discipline.dataBacked = false;
         }
         try {
             const config = JSON.parse(json) as { rules?: Array<{ type?: string; enabled?: boolean; pattern?: string; message?: string }> };
