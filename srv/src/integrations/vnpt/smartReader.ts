@@ -40,6 +40,7 @@ export async function readDocument(
     }, options);
     const lines = scanned.object.lines;
     if (!Array.isArray(lines)) throw new VnptError('VNPT SmartReader không trả về dòng văn bản.', 502);
-    const text = lines.filter((l) => typeof l === 'string').join('\n');
+    // The live service returns one list of lines per page.
+    const text = lines.flat().filter((l) => typeof l === 'string').join('\n');
     return { mode, provider: PROVIDER, text, message: text ? null : 'Không đọc được chữ nào trong tệp.' };
 }

@@ -19,8 +19,8 @@ const TIME_WORDS: [ObservedField, RegExp][] = [
     ['detectedAt', /phát hiện/],
     ['stoppedAt', /ngừng|dừng/],
 ];
-/** E-PMP-12, CT-IMB-04, PWR-UPS-01. Equipment codes (LAB-A01) do not have this shape. */
-const ERROR_CODE = /\b[A-Z]{1,3}-[A-Z]{2,4}-\d{2}\b/gi;
+/** E-PMP-12, CT-IMB-04, PWR-UPS-01; OCR may put a space after a hyphen. Equipment codes (LAB-A01) do not have this shape. */
+const ERROR_CODE = /\b[A-Z]{1,3}-\s?[A-Z]{2,4}-\s?\d{2}\b/gi;
 const CLOCK = /\b([01]?\d|2[0-3])\s*(?::|h|giờ)\s*([0-5]\d)\b/i;
 const SYMPTOM = /^\s*(?:hiện tượng|mô tả sự cố)\s*[:\-]\s*(.+)$/i;
 
@@ -50,7 +50,7 @@ export function extractFields(text: string, equipmentIds: readonly string[] = []
                 add('equipment.equipmentId', id, index, FIELD_LABEL.equipmentId);
             }
         }
-        for (const [code] of line.matchAll(ERROR_CODE)) add('errorCode', code.toUpperCase(), index, 'Mã lỗi');
+        for (const [code] of line.matchAll(ERROR_CODE)) add('errorCode', code.replace(/\s/g, '').toUpperCase(), index, 'Mã lỗi');
 
         const symptom = line.match(SYMPTOM);
         if (symptom) add('symptomShortText', symptom[1].trim().slice(0, 255), index, 'Hiện tượng');

@@ -65,6 +65,16 @@ describe('gọi thật', () => {
         expect(fetchMock.mock.calls[0][1].headers).toMatchObject({ 'Token-id': 'token-id-value' });
     });
 
+    it('dịch vụ thật trả dòng theo từng trang: đọc đủ mọi trang', async () => {
+        fetchMock
+            .mockResolvedValueOnce(answer(200, { object: { hash: 'h1' } }))
+            .mockResolvedValueOnce(answer(200, { object: { num_of_pages: 2, lines: [['Mã lỗi: E-PMP-12', 'Dòng 2'], ['Trang hai']] } }));
+
+        const result = await readDocument('a.pdf', 'application/pdf', PDF, { env: KEYS });
+
+        expect(result).toEqual(expect.objectContaining({ mode: 'live', message: null, text: 'Mã lỗi: E-PMP-12\nDòng 2\nTrang hai' }));
+    });
+
     it('lỗi 401 là lỗi, không thử lại, không rơi về mock, không lộ khóa', async () => {
         fetchMock.mockResolvedValue(answer(401, { message: 'token-key-value rejected' }));
 
