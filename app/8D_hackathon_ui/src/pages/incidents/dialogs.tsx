@@ -3,25 +3,21 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
-import { Button, Input, Textarea } from '@cnma/react-ui';
+import { Button, cn, Input, Textarea } from '@cnma/react-ui';
 import { computeTimeline, FIELD_LABEL } from '../../../../../shared/incident-timeline';
 import type { IncidentPayload } from '../../../../../srv/src/domain/eightd/types';
-import { Facts, Field, FileButton, Modal, Notice, Pill, Select, SeverityPill } from '@/components/ui';
+import { Code, ErrorState, Facts, Field, FileButton, Loading, Modal, Notice, Pill, Select, SeverityPill } from '@/components/ui';
 import { callAction, EIGHTD, errorMessage, list, odataString } from '@/lib/api';
 import { fmtMinutes, today } from '@/lib/format';
 import { parsePayload, type SampleEntry } from '@/lib/incident';
+import { SEVERITY } from '@/lib/labels';
 import type { Incident } from '@/lib/types';
 
-/** "Bắt đầu điều tra 8D" for a recorded incident. */
-export function StartEightDDialog({ incident, onClose }: { incident: Incident; onClose: () => void }) {
+function useStartEightD() {
     const navigate = useNavigate();
     const client = useQueryClient();
-    const [title, setTitle] = useState(incident.symptomShortText ?? '');
-    const [dueDate, setDueDate] = useState('');
-    const [coordinator, setCoordinator] = useState(incident.coordinator ?? '');
-    const past = Boolean(dueDate) && dueDate < today();
-    const start = useMutation({
-        mutationFn: () => callAction<string>('startEightD', { incidentKey: incident.ID, title, dueDate, coordinator }),
+    return useMutation({
+        mutationFn: (input: { incidentKey: string; title: string; dueDate: string; coordinator: string }) => callAction<string>('startEightD', input),
         onSuccess: (reportID) => {
             void client.invalidateQueries();
             toast.success('Đã mở hồ sơ điều tra 8D.');
@@ -29,6 +25,116 @@ export function StartEightDDialog({ incident, onClose }: { incident: Incident; o
         },
         onError: (e) => toast.error(errorMessage(e)),
     });
+}
+
+const SEVERITY_CHIP: Record<string, string> = {
+    Critical: 'border-red-200 bg-red-50 text-red-700', High: 'border-amber-200 bg-amber-50 text-amber-800',
+    Medium: 'border-blue-200 bg-blue-50 text-blue-700', Low: 'border-border bg-muted text-muted-foreground',
+};
+
+/** Worklist entry: pick a recorded incident that has no report yet. */
+export function CreateEightDDialog({ onClose }: { onClose: () => void }) {
+    const navigate = useNavigate();
+    const start = useStartEightD();
+    const [term, setTerm] = useState('');
+    const [severity, setSeverity] = useState('');
+    const [picked, setPicked] = useState<Incident | null>(null);
+    const [dueDate, setDueDate] = useState('');
+    const [importing, setImporting] = useState(false);
+    const query = useQuery({
+        queryKey: ['incidents', 'without-report'],
+        queryFn: async () => {
+            const [incidents, reports] = await Promise.all([
+                list<Incident>(`${EIGHTD}/Incidents`, { filter: "status ne 'Completed'", orderby: 'foundDate desc,incidentId desc', top: 500 }),
+                list<{ sourceIncidentId: string | null }>(`${EIGHTD}/Reports`, { select: 'ID,sourceIncidentId', top: 1000 }),
+            ]);
+            const taken = new Set(reports.rows.map((r) => r.sourceIncidentId));
+            return incidents.rows.filter((i) => !taken.has(i.incidentId));
+        },
+    });
+    if (importing) return <ImportDialog onClose={onClose} />;
+
+    const all = query.data ?? [];
+    const needle = term.trim().toLowerCase();
+    const rows = all.filter((i) => (!severity || i.severity === severity)
+        && (!needle || [i.incidentId, i.symptomShortText, i.equipmentId, i.equipmentName].some((v) => v?.toLowerCase().includes(needle))));
+    const past = Boolean(dueDate) && dueDate < today();
+
+    return (
+        <Modal
+            open
+            onClose={onClose}
+            title="Tạo báo cáo 8D"
+            description="Chọn sự cố cần điều tra. Mỗi sự cố chỉ có một hồ sơ 8D."
+            footer={
+                <>
+                    <Button type="button" variant="outline" onClick={onClose}>Hủy</Button>
+                    <Button
+                        type="button"
+                        disabled={!picked || past || start.isPending}
+                        onClick={() => picked && start.mutate({ incidentKey: picked.ID, title: picked.symptomShortText ?? '', dueDate, coordinator: picked.coordinator ?? '' })}
+                    >
+                        {start.isPending ? 'Đang mở hồ sơ…' : 'Tạo và phân tích'}
+                    </Button>
+                </>
+            }
+        >
+            <div className="space-y-3">
+                <Input type="search" aria-label="Tìm sự cố" placeholder="Tìm mã, mô tả hoặc thiết bị…" value={term} onChange={(e) => setTerm(e.target.value)} />
+                <div role="group" aria-label="Lọc theo mức độ" className="flex flex-wrap gap-1.5">
+                    {[['', 'Tất cả'], ...Object.entries(SEVERITY).reverse()].map(([key, text]) => {
+                        const count = key ? all.filter((i) => i.severity === key).length : all.length;
+                        return (
+                            <button
+                                key={key}
+                                type="button"
+                                aria-pressed={severity === key}
+                                onClick={() => setSeverity(key)}
+                                className={cn('cursor-pointer rounded-full border px-3 py-1 text-sm font-semibold', severity === key ? 'border-primary bg-primary text-primary-foreground' : SEVERITY_CHIP[key] ?? 'border-border')}
+                            >
+                                {text} ({count})
+                            </button>
+                        );
+                    })}
+                </div>
+                <div className="max-h-72 space-y-1.5 overflow-y-auto rounded-xl border border-border p-1.5">
+                    {query.isLoading ? <Loading /> : query.isError ? <ErrorState error={query.error} retry={() => void query.refetch()} />
+                        : !rows.length ? <p className="p-4 text-center text-sm text-muted-foreground">{all.length ? 'Không có sự cố khớp.' : 'Mọi sự cố đang mở đều đã có hồ sơ 8D.'}</p>
+                            : rows.map((i) => (
+                                <button
+                                    key={i.ID}
+                                    type="button"
+                                    aria-pressed={picked?.ID === i.ID}
+                                    onClick={() => setPicked(i)}
+                                    className={cn('flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-2.5 py-2 text-left text-sm', picked?.ID === i.ID ? 'border-primary bg-primary/[0.06]' : 'border-border/60 hover:bg-muted/60')}
+                                >
+                                    <SeverityPill value={i.severity} />
+                                    <Code>{i.incidentId}</Code>
+                                    <span className="min-w-0 flex-1 basis-48">{i.symptomShortText}</span>
+                                </button>
+                            ))}
+                </div>
+                {picked && (
+                    <Field label="Hạn hoàn tất" hint="Để trống nếu chưa cam kết." error={past ? 'Hạn không được ở quá khứ.' : undefined}>
+                        <Input type="date" min={today()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                    </Field>
+                )}
+                <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    <button type="button" className="cursor-pointer font-medium text-primary hover:underline" onClick={() => navigate('/incidents/new')}>Ghi nhận sự cố mới</button>
+                    <button type="button" className="cursor-pointer font-medium text-primary hover:underline" onClick={() => setImporting(true)}>Nhập từ JSON</button>
+                </p>
+            </div>
+        </Modal>
+    );
+}
+
+/** "Bắt đầu điều tra 8D" for a recorded incident. */
+export function StartEightDDialog({ incident, onClose }: { incident: Incident; onClose: () => void }) {
+    const start = useStartEightD();
+    const [title, setTitle] = useState(incident.symptomShortText ?? '');
+    const [dueDate, setDueDate] = useState('');
+    const [coordinator, setCoordinator] = useState(incident.coordinator ?? '');
+    const past = Boolean(dueDate) && dueDate < today();
 
     return (
         <Modal
@@ -39,7 +145,7 @@ export function StartEightDDialog({ incident, onClose }: { incident: Incident; o
             footer={
                 <>
                     <Button type="button" variant="outline" onClick={onClose}>Hủy</Button>
-                    <Button type="button" disabled={start.isPending || past} onClick={() => start.mutate()}>
+                    <Button type="button" disabled={start.isPending || past} onClick={() => start.mutate({ incidentKey: incident.ID, title, dueDate, coordinator })}>
                         {start.isPending ? 'Đang mở hồ sơ…' : 'Bắt đầu điều tra'}
                     </Button>
                 </>

@@ -1,31 +1,49 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useId, useState, type KeyboardEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
-import { Link } from 'react-router-dom';
+import { useId, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge, Button, cn, Dialog, DialogContent, DialogDescription, DialogTitle, Textarea } from '@cnma/react-ui';
-import { AlertTriangle, Inbox, Info, Loader2, Upload, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronRight, Inbox, Info, Loader2, Upload, X, type LucideIcon } from 'lucide-react';
 import { errorMessage } from '@/lib/api';
 import { INCIDENT_STATUS, label, REPORT_STATUS, SEVERITY } from '@/lib/labels';
 import type { ServiceMode } from '@/lib/types';
 
-export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'teal';
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 /** One status colour vocabulary for the whole product. */
 const TONE: Record<Tone, string> = {
-    neutral: 'border-border bg-muted text-muted-foreground',
-    info: 'border-info/30 bg-info-bg text-info',
-    success: 'border-success/30 bg-success-bg text-success',
-    warning: 'border-warning/30 bg-warning-bg text-warning',
-    danger: 'border-destructive/30 bg-error-bg text-destructive',
-    teal: 'border-teal-700/30 bg-teal-50 text-teal-800',
+    neutral: 'bg-muted text-muted-foreground',
+    info: 'bg-info/10 text-info',
+    success: 'bg-success/10 text-success',
+    warning: 'bg-warning/10 text-warning',
+    danger: 'bg-destructive/10 text-destructive',
 };
 
 export function Pill({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
     return (
-        <Badge variant="outline" className={cn('border font-semibold', TONE[tone], className)}>
+        <Badge variant="outline" className={cn('rounded-full border-transparent px-2.5 py-0.5 font-semibold', TONE[tone], className)}>
             {children}
         </Badge>
     );
 }
+
+/** Where a value was recorded: the small red tag of the evidence screens. */
+export const SourceTag = ({ children }: { children: ReactNode }) => (
+    <span className="inline-block max-w-full rounded border border-primary/25 bg-primary/5 px-1.5 py-0.5 font-mono text-xs break-words text-primary">{children}</span>
+);
+
+/** Small square behind a title icon. */
+export function IconTile({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
+    return (
+        <span className={cn('flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary', className)}>
+            <Icon className="h-3.5 w-3.5" aria-hidden />
+        </span>
+    );
+}
+
+/** Record numbers are set in bold monospace everywhere. */
+export const Code = ({ children, className }: { children: ReactNode; className?: string }) => (
+    <span className={cn('font-mono text-sm font-semibold whitespace-nowrap', className)}>{children}</span>
+);
 
 const SEVERITY_TONE: Record<string, Tone> = { Low: 'neutral', Medium: 'info', High: 'warning', Critical: 'danger' };
 export const SeverityPill = ({ value }: { value: string | null | undefined }) =>
@@ -55,40 +73,59 @@ export function AiPill({ ai }: { ai: { mode: string; label: string } }) {
     return <Pill tone="success">AI: {ai.label}</Pill>;
 }
 
-export function PageHeader({ title, description, actions, back }: {
-    title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: { to: string; label: string };
+export function PageHeader({ title, description, actions, back, icon: Icon }: {
+    title: ReactNode; description?: ReactNode; actions?: ReactNode; back?: { to: string; label: string }; icon?: LucideIcon;
 }) {
     return (
-        <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 flex-1 basis-64">
-                {back && (
-                    <Link to={back.to} className="mb-1 inline-block text-sm font-medium text-primary hover:underline">
-                        ← {back.label}
-                    </Link>
+        <header className="mb-6 flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
+                {Icon && (
+                    <span className="shrink-0 rounded-xl bg-primary/10 p-2.5 text-primary">
+                        <Icon className="h-6 w-6" aria-hidden />
+                    </span>
                 )}
-                <h1 className="text-2xl font-bold tracking-tight break-words text-foreground">{title}</h1>
-                {description && <div className="mt-1 text-sm text-muted-foreground">{description}</div>}
+                <div className="min-w-0">
+                    {back && (
+                        <Link to={back.to} className="mb-1.5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground hover:text-primary">
+                            <ArrowLeft className="h-4 w-4" aria-hidden /> {back.label}
+                        </Link>
+                    )}
+                    <h1 className="text-xl font-bold break-words text-foreground">{title}</h1>
+                    {description && <div className="mt-0.5 text-sm text-muted-foreground">{description}</div>}
+                </div>
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
     );
 }
 
-export function Section({ title, description, actions, children, className }: {
+/** Rounded card. `ai` tints it to mark a suggestion of the model; `flush` lets a table fill it. */
+export function Section({ title, description, actions, children, className, icon, ai, flush }: {
     title?: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string;
+    icon?: LucideIcon; ai?: boolean; flush?: boolean;
 }) {
     return (
-        <section className={cn('min-w-0 rounded-lg border border-border bg-card', className)}>
+        <section
+            className={cn(
+                'min-w-0 rounded-xl border shadow-sm',
+                ai ? 'border-primary/25 bg-primary/[0.04]' : 'border-border bg-card',
+                flush && 'overflow-hidden border-2',
+                className,
+            )}
+        >
             {(title || actions) && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-                    <div className="min-w-0">
-                        <h2 className="text-base font-semibold text-foreground">{title}</h2>
-                        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+                <div className={cn('mx-4 mt-4 flex flex-wrap items-center justify-between gap-2 border-b pb-3', ai ? 'border-primary/15' : 'border-border')}>
+                    <div className="flex min-w-0 items-start gap-2">
+                        {icon && <IconTile icon={icon} className={cn(ai && 'rounded-full')} />}
+                        <div className="min-w-0">
+                            <h2 className="text-base leading-6 font-semibold text-foreground">{title}</h2>
+                            {description && <p className="text-sm text-muted-foreground">{description}</p>}
+                        </div>
                     </div>
                     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
                 </div>
             )}
-            <div className="p-4">{children}</div>
+            {flush ? children : <div className="p-4">{children}</div>}
         </section>
     );
 }
@@ -99,8 +136,8 @@ export function Facts({ items, className }: { items: [string, ReactNode][]; clas
         <dl className={cn('grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3', className)}>
             {items.map(([name, value]) => (
                 <div key={name} className="min-w-0">
-                    <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{name}</dt>
-                    <dd className="mt-0.5 text-sm break-words text-foreground">
+                    <dt className="text-sm text-muted-foreground">{name}</dt>
+                    <dd className="mt-0.5 text-sm font-medium break-words text-foreground">
                         {value === null || value === undefined || value === '' ? '—' : value}
                     </dd>
                 </div>
@@ -142,11 +179,19 @@ export function Empty({ title, hint, action }: { title: string; hint?: string; a
     );
 }
 
-export function Notice({ tone = 'info', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
+const NOTICE: Record<Tone, [box: string, icon: string]> = {
+    neutral: ['border-border/60 bg-muted/40', 'text-primary'],
+    info: ['border-info/25 bg-info/5', 'text-info'],
+    success: ['border-success/25 bg-success/5', 'text-success'],
+    warning: ['border-warning/30 bg-warning/5', 'text-warning'],
+    danger: ['border-destructive/30 bg-destructive/5', 'text-destructive'],
+};
+
+export function Notice({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
     const Icon = tone === 'warning' || tone === 'danger' ? AlertTriangle : Info;
     return (
-        <div role={tone === 'danger' ? 'alert' : undefined} className={cn('flex gap-2 rounded-lg border p-3 text-sm', TONE[tone], className)}>
-            <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        <div role={tone === 'danger' ? 'alert' : undefined} className={cn('flex gap-2.5 rounded-xl border px-4 py-3 text-sm text-foreground', NOTICE[tone][0], className)}>
+            <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', NOTICE[tone][1])} aria-hidden />
             <div className="min-w-0 break-words">{children}</div>
         </div>
     );
@@ -175,8 +220,8 @@ export function FileButton({ label: name, accept, onFile, disabled }: {
     return (
         <label
             className={cn(
-                'inline-flex max-w-full items-center gap-2 rounded-lg border border-input bg-card px-3 py-2 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
-                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary',
+                'inline-flex max-w-full items-center gap-2 rounded-xl border border-primary bg-card px-3 py-1.5 text-sm font-medium text-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
+                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-primary/5',
             )}
         >
             <Upload className="h-4 w-4 shrink-0" aria-hidden />
@@ -225,11 +270,11 @@ export function Modal({ open, onClose, title, description, children, footer, wid
             <DialogContent
                 className={cn(
                     // The library's built-in close button carries an English label; ours replaces it.
-                    'flex max-h-[92dvh] flex-col gap-0 bg-card p-0 [&>button]:hidden',
+                    'flex max-h-[92dvh] flex-col gap-0 rounded-xl bg-card p-0 [&>button]:hidden',
                     wide ? 'sm:max-w-4xl' : 'sm:max-w-lg',
                 )}
             >
-                <div className="flex items-start justify-between gap-3 border-b border-border p-4">
+                <div className="flex items-start justify-between gap-3 p-6 pb-3">
                     <div className="min-w-0">
                         <DialogTitle className="text-lg font-semibold">{title}</DialogTitle>
                         <DialogDescription className={cn('mt-1 text-sm text-muted-foreground', !description && 'sr-only')}>
@@ -240,8 +285,8 @@ export function Modal({ open, onClose, title, description, children, footer, wid
                         <X className="h-4 w-4" aria-hidden />
                     </Button>
                 </div>
-                <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
-                {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border p-4">{footer}</div>}
+                <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-1 pb-6">{children}</div>
+                {footer && <div className="flex flex-wrap justify-end gap-2 px-6 pb-6">{footer}</div>}
             </DialogContent>
         </Dialog>
     );
@@ -282,42 +327,50 @@ export interface Column<T> {
     className?: string;
 }
 
-/** A table from `md` up, stacked cards below it, so a phone never scrolls sideways. */
+/** A table from `md` up, stacked cards below it, so a phone never scrolls sideways. A row with `href` opens on click. */
 export function DataTable<T>({ columns, rows, rowKey, href, caption, empty }: {
     columns: Column<T>[]; rows: T[]; rowKey: (row: T) => string; href?: (row: T) => string; caption: string; empty?: ReactNode;
 }) {
+    const navigate = useNavigate();
     if (!rows.length) return <>{empty ?? <Empty title="Chưa có dữ liệu" />}</>;
     const first = (row: T) =>
         href ? (
-            <Link to={href(row)} className="font-semibold text-primary underline-offset-2 hover:underline">
+            <Link to={href(row)} className="font-semibold text-foreground underline-offset-2 hover:text-primary hover:underline">
                 {columns[0].render(row)}
             </Link>
         ) : (
             columns[0].render(row)
         );
+    const open = (row: T) => (e: MouseEvent) => {
+        // Links and controls inside the row keep their own click; selecting text is not a click.
+        if (!href || (e.target as HTMLElement).closest('a,button,input,select,label') || window.getSelection()?.toString()) return;
+        navigate(href(row));
+    };
     return (
         <>
             <div className="hidden overflow-x-auto md:block">
                 {/* Wide tables scroll inside their card instead of squeezing text to one word a line. */}
-                <table className={cn('w-full text-left text-sm', columns.length > 5 && 'min-w-[52rem]')}>
+                <table className={cn('w-full text-left text-sm', columns.length > 5 && 'min-w-[56rem]')}>
                     <caption className="sr-only">{caption}</caption>
-                    <thead className="border-b border-border bg-muted/60">
+                    <thead className="border-b border-border bg-muted">
                         <tr>
                             {columns.map((c) => (
-                                <th key={c.header} scope="col" className={cn('px-2 py-2 font-semibold whitespace-nowrap text-muted-foreground', c.className)}>
+                                <th key={c.header} scope="col" className={cn('px-3 py-3 font-medium whitespace-nowrap text-foreground first:pl-4', c.className)}>
                                     {c.header}
                                 </th>
                             ))}
+                            {href && <th aria-hidden className="w-8" />}
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-border">
                         {rows.map((row) => (
-                            <tr key={rowKey(row)} className="hover:bg-muted/40">
+                            <tr key={rowKey(row)} className={cn('transition-colors hover:bg-muted/50', href && 'cursor-pointer')} onClick={open(row)}>
                                 {columns.map((c, i) => (
-                                    <td key={c.header} className={cn('px-2 py-2.5 align-top', c.className)}>
+                                    <td key={c.header} className={cn('px-3 py-3 align-middle first:pl-4', c.className)}>
                                         {i === 0 ? first(row) : c.render(row)}
                                     </td>
                                 ))}
+                                {href && <td aria-hidden className="pr-3 text-muted-foreground"><ChevronRight className="h-4 w-4" /></td>}
                             </tr>
                         ))}
                     </tbody>
@@ -325,7 +378,7 @@ export function DataTable<T>({ columns, rows, rowKey, href, caption, empty }: {
             </div>
             <ul className="divide-y divide-border md:hidden" aria-label={caption}>
                 {rows.map((row) => (
-                    <li key={rowKey(row)} className="py-3">
+                    <li key={rowKey(row)} className="px-4 py-3">
                         <div className="mb-1">{first(row)}</div>
                         <dl className="grid grid-cols-[minmax(6rem,35%)_1fr] gap-x-2 gap-y-1 text-sm">
                             {columns.slice(1).map((c) => (
@@ -342,9 +395,16 @@ export function DataTable<T>({ columns, rows, rowKey, href, caption, empty }: {
     );
 }
 
-/** Wrapping tab list (never clipped), arrow keys move between tabs. */
-export function Tabs({ tabs, value, onChange, label: name, children }: {
-    tabs: [string, ReactNode][]; value: string; onChange: (id: string) => void; label: string; children: ReactNode;
+export const TAB_STRIP = 'mb-5 flex max-w-full flex-wrap gap-1 rounded-xl border border-border/80 bg-muted/60 p-1';
+export const tabClass = (active: boolean) => cn(
+    'inline-flex flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors',
+    active ? 'bg-background text-foreground shadow-[0_1px_2px_rgb(0_0_0/0.08),inset_0_-2px_0_var(--primary)]' : 'text-muted-foreground hover:text-foreground',
+);
+
+/** Segmented strip that wraps instead of being clipped; arrow keys move between tabs. */
+export function Tabs({ tabs, value, onChange, label: name, children, className }: {
+    tabs: [id: string, text: ReactNode, icon?: LucideIcon][]; value: string; onChange: (id: string) => void; label: string;
+    children: ReactNode; className?: string;
 }) {
     const id = useId();
     const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -357,8 +417,8 @@ export function Tabs({ tabs, value, onChange, label: name, children }: {
     };
     return (
         <div>
-            <div role="tablist" aria-label={name} onKeyDown={onKey} className="mb-4 flex flex-wrap gap-x-1 border-b border-border">
-                {tabs.map(([tab, text]) => (
+            <div role="tablist" aria-label={name} onKeyDown={onKey} className={cn(TAB_STRIP, className)}>
+                {tabs.map(([tab, text, Icon]) => (
                     <button
                         key={tab}
                         id={`${id}-${tab}`}
@@ -368,11 +428,9 @@ export function Tabs({ tabs, value, onChange, label: name, children }: {
                         aria-controls={`${id}-panel`}
                         tabIndex={tab === value ? 0 : -1}
                         onClick={() => onChange(tab)}
-                        className={cn(
-                            '-mb-px cursor-pointer border-b-2 px-3 py-2 text-sm font-medium',
-                            tab === value ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground',
-                        )}
+                        className={tabClass(tab === value)}
                     >
+                        {Icon && <Icon className="h-4 w-4 shrink-0" aria-hidden />}
                         {text}
                     </button>
                 ))}

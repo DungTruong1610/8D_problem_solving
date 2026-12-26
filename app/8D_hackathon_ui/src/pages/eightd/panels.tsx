@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@cnma/react-ui';
-import { Download } from 'lucide-react';
+import { Database, Download, FileText, Gauge, History, Link2, Paperclip } from 'lucide-react';
 import { resolveEvidencePath } from '../../../../../shared/evidence-path';
 import { FIELD_LABEL } from '../../../../../shared/incident-timeline';
 import { parseStoredPrecedents, normalizePrecedents } from '../../../../../shared/precedent-shape';
 import type { Resolution } from '../../../../../shared/incident-timeline';
 import { ChecksTable } from '@/components/checks-table';
 import { TimelineView, type ResolveInput } from '@/components/timeline-view';
-import { Empty, ErrorState, Facts, Loading, Notice, Pill, ReasonModal, Section, SeverityPill } from '@/components/ui';
+import { Empty, ErrorState, Facts, Loading, Notice, Pill, ReasonModal, Section, SeverityPill, SourceTag } from '@/components/ui';
 import { callAction, callFunction, errorMessage } from '@/lib/api';
 import { deniedReason, ROLE_LABEL, useAuth } from '@/lib/auth';
 import { fmtDate, fmtDateTime, parseJson } from '@/lib/format';
@@ -53,7 +53,7 @@ export function TimelineTab({ report }: { report: Report }) {
                 busy={resolve.isPending}
                 onResolve={mayResolve ? (input) => resolve.mutateAsync(input) : undefined}
             />
-            <Section title="Lịch sử quyết định">
+            <Section title="Lịch sử quyết định" icon={History}>
                 {!history.length ? <p className="text-sm text-muted-foreground">Chưa có quyết định nào.</p> : (
                     <ol className="space-y-2 text-sm">
                         {history.map((h, i) => (
@@ -110,7 +110,7 @@ export function EvidenceTab({ report, evidence }: { report: Report; evidence: Ta
 
     return (
         <div className="space-y-4">
-            <Section title="Dữ kiện đã ghi nhận">
+            <Section title="Dữ kiện đã ghi nhận" icon={Database}>
                 <Facts
                     items={[
                         ['Thiết bị', [asset?.equipmentId, asset?.equipmentName].filter(Boolean).join(' · ')],
@@ -122,8 +122,8 @@ export function EvidenceTab({ report, evidence }: { report: Report; evidence: Ta
                     ]}
                 />
             </Section>
-            <Section title="Kết quả kiểm tra"><ChecksTable checks={context.checks ?? []} /></Section>
-            <Section title="Văn bản nguồn">
+            <Section title="Kết quả kiểm tra" icon={Gauge}><ChecksTable checks={context.checks ?? []} /></Section>
+            <Section title="Văn bản nguồn" icon={FileText}>
                 {!context.sources?.length && <p className="text-sm text-muted-foreground">Không có văn bản nguồn.</p>}
                 <div className="space-y-2">
                     {context.sources?.map((s) => (
@@ -134,21 +134,26 @@ export function EvidenceTab({ report, evidence }: { report: Report; evidence: Ta
                     ))}
                 </div>
             </Section>
-            <Section title="Trích dẫn của từng bước" description="Đường dẫn được đối chiếu lại với dữ kiện đã ghi nhận.">
+            <Section icon={Link2} title="Trích dẫn của từng bước" description="Đường dẫn được đối chiếu lại với dữ kiện đã ghi nhận.">
                 {!cited.length && <p className="text-sm text-muted-foreground">Chưa có trích dẫn.</p>}
                 <div className="space-y-3">
                     {cited.map((d) => (
-                        <div key={d.code}>
-                            <h3 className="text-sm font-semibold">{d.code} · {STEP_TITLE[d.code]}</h3>
-                            <ul className="mt-1 space-y-1 text-sm">
+                        <div key={d.code} className="overflow-hidden rounded-xl border border-border">
+                            <h3 className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-2 text-sm font-semibold">
+                                <span><span className="font-mono">{d.code}</span> {STEP_TITLE[d.code]}</span>
+                                <span className="font-normal text-muted-foreground">{d.paths.length} nguồn</span>
+                            </h3>
+                            <ul className="divide-y divide-border text-sm">
                                 {d.paths.map((path) => {
                                     const found = resolveEvidencePath(context, path);
                                     return (
-                                        <li key={path} className="break-words">
-                                            <code className="rounded bg-muted px-1">{path}</code>{' '}
-                                            {found.found ? describe(found.value, path.split(/[.#]/).pop())
-                                                : path.startsWith('precedents#') ? 'Hồ sơ tương tự (tab Sự cố tương tự)'
-                                                    : <span className="text-warning">Không tìm thấy trong dữ kiện</span>}
+                                        <li key={path} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                                            <span className="min-w-0 flex-1 basis-60 break-words">
+                                                {found.found ? describe(found.value, path.split(/[.#]/).pop())
+                                                    : path.startsWith('precedents#') ? 'Hồ sơ tương tự (tab Sự cố tương tự)'
+                                                        : <span className="text-warning">Không tìm thấy trong dữ kiện</span>}
+                                            </span>
+                                            <SourceTag>{path}</SourceTag>
                                         </li>
                                     );
                                 })}
@@ -157,7 +162,7 @@ export function EvidenceTab({ report, evidence }: { report: Report; evidence: Ta
                     ))}
                 </div>
             </Section>
-            <Section title="Tệp bằng chứng hoàn thành">
+            <Section title="Tệp bằng chứng hoàn thành" icon={Paperclip}>
                 {!evidence.length ? <Empty title="Chưa có tệp bằng chứng" hint="Tải PDF tại công việc của bước D3, D5 hoặc D7." /> : (
                     <ul className="space-y-1 text-sm">
                         {evidence.map((e) => (
@@ -201,11 +206,7 @@ export function RefereeTab({ report }: { report: Report }) {
     // No category means the check could not judge: say so instead of showing a verdict or 0%.
     const assessed = Boolean(finding.rootCauseCategory);
     return (
-        <Section
-            title="AI Referee: kiểm tra độc lập"
-            description="Phân tích lại mà không được xem kết luận đã ghi, để phát hiện kết luận thiếu căn cứ. Đây là ý kiến tham khảo, không phải phê duyệt."
-        >
-            <div className="space-y-3 text-sm">
+            <div className="space-y-4 text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                     {report.aiProvider === 'mock' && <Pill tone="warning">MOCK</Pill>}
                     {!assessed ? <Pill>{NOT_ASSESSED}</Pill>
@@ -220,7 +221,7 @@ export function RefereeTab({ report }: { report: Report }) {
                         ['Bằng chứng ủng hộ', finding.supportingEvidence, ''],
                         ['Bằng chứng trái chiều', finding.contradictingEvidence, finding.contradictionCheck],
                     ] as const).map(([title, items, checked]) => (
-                        <div key={title} className="rounded-md border border-border p-2">
+                        <div key={title} className="rounded-xl border border-border p-3">
                             <h3 className="font-semibold">{title}</h3>
                             {items?.length ? <ul className="list-disc pl-5">{items.map((item, i) => <li key={i} className="break-words">{item}</li>)}</ul>
                                 : <p className="text-muted-foreground">{checked ? `Không thấy dữ kiện trái chiều. ${checked}` : 'Chưa ghi nhận.'}</p>}
@@ -242,7 +243,6 @@ export function RefereeTab({ report }: { report: Report }) {
                 <Gaps title="Còn thiếu" items={finding.evidenceGaps ?? []} />
                 {!!leaks?.length && <Notice tone="danger">Kiểm tra độc lập có thể đã nhìn thấy đáp án: {leaks.join('; ')}</Notice>}
             </div>
-        </Section>
     );
 }
 
@@ -336,16 +336,16 @@ export function StopList({ reportID, stops }: { reportID: string; stops: CaseSto
     return (
         <ul className="space-y-2">
             {stops.map((s) => (
-                <li key={s.id} className={`rounded-lg border p-3 text-sm ${s.status === 'open' ? (s.blocking ? 'border-destructive/40 bg-error-bg' : 'border-warning/40 bg-warning-bg') : 'border-border'}`}>
+                <li key={s.id} className={`rounded-r-lg border-l-4 py-2.5 pr-3 pl-3 text-sm ${s.status === 'open' ? (s.blocking ? 'border-destructive bg-destructive/5' : 'border-warning bg-warning/5') : 'border-border bg-muted/40'}`}>
                     <div className="flex flex-wrap items-center gap-2">
                         <Pill tone={s.status !== 'open' ? 'success' : s.blocking ? 'danger' : 'warning'}>
                             {s.status !== 'open' ? 'Đã xử lý' : s.blocking ? 'Dừng: chặn duyệt' : 'Cảnh báo'}
                         </Pill>
-                        <span className="font-semibold">{s.step}</span>
+                        <span className="rounded border border-border bg-card px-1.5 font-mono font-semibold">{s.step}</span>
                         <span className="text-muted-foreground">Người có thẩm quyền: {label(ROLE_LABEL, s.requiredRole)}</span>
                     </div>
                     <p className="mt-1 break-words">{s.reason}</p>
-                    <p className="font-medium break-words">{s.questionForHuman}</p>
+                    <p className="mt-0.5 break-words"><span className="text-muted-foreground">Câu hỏi cho người: </span><span className="font-medium">{s.questionForHuman}</span></p>
                     {s.facts?.length > 0 && <ul className="list-disc pl-5 text-muted-foreground">{s.facts.map((f, i) => <li key={i} className="break-words">{f}</li>)}</ul>}
                     {s.resolution && <p>Cách xử lý: {s.resolution} ({s.resolvedBy}, {fmtDateTime(s.resolvedAt)})</p>}
                     {s.status === 'open' && (
@@ -393,7 +393,6 @@ export function AuditTab({ reportID }: { reportID: string }) {
     const trail = query.data?.trail ?? [];
     if (!trail.length) return <Empty title="Chưa có sự kiện nào trong nhật ký" />;
     return (
-        <Section title="Nhật ký" description="Chỉ ghi thêm, không sửa, không xóa. Mới nhất trước.">
             <ol className="space-y-3 text-sm">
                 {trail.map((e) => {
                     const snapshot = parseJson<Data>(e.inputSnapshotJson, {});
@@ -411,6 +410,5 @@ export function AuditTab({ reportID }: { reportID: string }) {
                     );
                 })}
             </ol>
-        </Section>
     );
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button, Input } from '@cnma/react-ui';
-import { DataTable, Empty, ErrorState, Field, Loading, Notice, PageHeader, Pill, Section } from '@/components/ui';
+import { Building2, ClipboardList, LayoutDashboard, Microscope, TrendingUp } from 'lucide-react';
+import { Code, DataTable, Empty, ErrorState, Field, Loading, Notice, PageHeader, Pill, Section } from '@/components/ui';
 import { callFunction } from '@/lib/api';
 import { fmtDate, fmtMinutes, fmtNumber, today } from '@/lib/format';
 import { EQUIPMENT_CLASS, label, STEP_TITLE, TASK_STATUS } from '@/lib/labels';
@@ -70,7 +71,7 @@ export default function DashboardPage() {
 
     return (
         <>
-            <PageHeader title="Tổng quan" description="Số liệu tính trực tiếp từ sự cố và hồ sơ 8D đang lưu." />
+            <PageHeader icon={LayoutDashboard} title="Tổng quan" description="Số liệu tính trực tiếp từ sự cố và hồ sơ 8D đang lưu." />
 
             <div className="mb-4 flex flex-wrap items-end gap-3">
                 <Field label="Từ ngày" className="w-40">
@@ -93,7 +94,7 @@ export default function DashboardPage() {
                 <div className="space-y-4">
                     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                         {KPIS.map(([key, name, fallback]) => (
-                            <div key={key} className="rounded-lg border border-border bg-card p-4">
+                            <div key={key} className="rounded-xl border border-border bg-card p-4 shadow-sm">
                                 <dt className="text-sm font-semibold text-muted-foreground">{name}</dt>
                                 <dd className="mt-1 text-3xl font-bold tabular-nums">
                                     {key === 'totalDowntimeMinutes'
@@ -112,19 +113,19 @@ export default function DashboardPage() {
                     </Notice>
 
                     <div className="grid gap-4 xl:grid-cols-2">
-                        <Section title="Theo khoa/phòng">
+                        <Section title="Theo khoa/phòng" icon={Building2}>
                             <Bars caption="Số sự cố theo khoa" rows={data.byDepartment.map((r) => ({ ...r, name: r.departmentName || r.departmentId || 'Chưa ghi khoa' }))} />
                         </Section>
-                        <Section title="Theo loại thiết bị">
+                        <Section title="Theo loại thiết bị" icon={Microscope}>
                             <Bars caption="Số sự cố theo loại thiết bị" rows={data.byEquipmentClass.map((r) => ({ ...r, name: r.equipmentClass ? label(EQUIPMENT_CLASS, r.equipmentClass) : 'Chưa ghi loại' }))} />
                         </Section>
                     </div>
 
-                    <Section title="Xu hướng theo tháng" description="Theo ngày phát hiện sự cố.">
+                    <Section icon={TrendingUp} title="Xu hướng theo tháng" description="Theo ngày phát hiện sự cố.">
                         <Bars caption="Số sự cố theo tháng" rows={data.trend.map((r) => ({ ...r, name: `Tháng ${r.month.slice(5)}/${r.month.slice(0, 4)}` }))} />
                     </Section>
 
-                    <Section title="Hành động đang chờ">
+                    <Section title="Hành động đang chờ" icon={ClipboardList}>
                         <DataTable
                             caption="Hành động đang chờ"
                             rows={data.pendingActions}
@@ -133,7 +134,7 @@ export default function DashboardPage() {
                             empty={<Empty title="Không có hành động nào đang chờ" />}
                             columns={[
                                 { header: 'Công việc', render: (r) => r.taskName },
-                                { header: 'Sự cố', render: (r) => <span className="whitespace-nowrap">{r.incidentId}</span> },
+                                { header: 'Sự cố', render: (r) => <Code>{r.incidentId}</Code> },
                                 { header: 'Bước', render: (r) => `${r.step} · ${STEP_TITLE[r.step] ?? ''}` },
                                 { header: 'Phụ trách', render: (r) => r.assignee || 'Chưa giao' },
                                 {

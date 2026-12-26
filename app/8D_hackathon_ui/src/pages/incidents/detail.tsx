@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@cnma/react-ui';
+import { Clock, Gauge, Info, Sparkles } from 'lucide-react';
 import { computeTimeline } from '../../../../../shared/incident-timeline';
 import { ChecksTable } from '@/components/checks-table';
 import { TimelineView } from '@/components/timeline-view';
 import {
-    ErrorState, Facts, IncidentStatusPill, Loading, Notice, PageHeader, Section, SeverityPill,
+    Code, ErrorState, Facts, IncidentStatusPill, Loading, Notice, PageHeader, Section, SeverityPill,
 } from '@/components/ui';
 import { EIGHTD, http, list, odataString } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
@@ -46,7 +47,7 @@ export default function IncidentDetailPage() {
                 title={incident.symptomShortText || incident.incidentId}
                 description={
                     <span className="flex flex-wrap items-center gap-2">
-                        {incident.incidentId} <SeverityPill value={incident.severity} /> <IncidentStatusPill value={incident.status} />
+                        <Code className="text-foreground">{incident.incidentId}</Code> <SeverityPill value={incident.severity} /> <IncidentStatusPill value={incident.status} />
                     </span>
                 }
                 actions={
@@ -59,7 +60,7 @@ export default function IncidentDetailPage() {
                             title={can('investigate') ? undefined : deniedReason('investigate')}
                             onClick={() => setStarting(true)}
                         >
-                            Bắt đầu điều tra 8D
+                            <Sparkles className="h-4 w-4" aria-hidden /> Bắt đầu điều tra 8D
                         </Button>
                     )
                 }
@@ -68,7 +69,7 @@ export default function IncidentDetailPage() {
                 {report.data === null && incident.status === 'Completed' && <Notice>Sự cố đã hoàn tất và không có hồ sơ 8D.</Notice>}
                 {report.data === null && incident.status !== 'Completed' && !can('investigate') && <Notice>Sự cố chưa được điều tra. {deniedReason('investigate')}</Notice>}
                 {report.isError && <ErrorState error={report.error} retry={() => void report.refetch()} />}
-                <Section title="Thông tin sự cố">
+                <Section title="Thông tin sự cố" icon={Info}>
                     <Facts
                         items={[
                             ['Loại sự cố', incident.incidentTypeCode ? label(INCIDENT_TYPE, incident.incidentTypeCode) : incident.incidentTypeText],
@@ -87,10 +88,10 @@ export default function IncidentDetailPage() {
                     />
                     {incident.description && <p className="mt-3 text-sm break-words whitespace-pre-wrap">{incident.description}</p>}
                 </Section>
-                <Section title="Dòng thời gian và nguồn" description={report.data ? 'Mâu thuẫn được xử lý trong hồ sơ 8D để có nhật ký.' : undefined}>
+                <Section icon={Clock} title="Dòng thời gian và nguồn" description={report.data ? 'Mâu thuẫn được xử lý trong hồ sơ 8D để có nhật ký.' : undefined}>
                     <TimelineView timeline={computeTimeline(observations)} sources={sources} observations={observations} />
                 </Section>
-                <Section title="Kiểm tra thiết bị">
+                <Section title="Kiểm tra thiết bị" icon={Gauge}>
                     <ChecksTable checks={incident.checks ?? []} />
                 </Section>
             </div>

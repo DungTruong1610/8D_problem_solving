@@ -3,9 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button, Input } from '@cnma/react-ui';
-import { Trash2 } from 'lucide-react';
+import { ClipboardList, Gauge, Microscope, Trash2, Wrench } from 'lucide-react';
+import { MasterDataHeader } from '@/components/master-data';
 import {
-    DataTable, Empty, ErrorState, Facts, Field, IncidentStatusPill, Loading, Modal, PageHeader, Pill, Section, Select,
+    Code, DataTable, Empty, ErrorState, Facts, Field, IncidentStatusPill, Loading, Modal, Pill, Section, Select,
 } from '@/components/ui';
 import { callFunction, EIGHTD, errorMessage, http, list, odataString } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
@@ -72,7 +73,7 @@ function CheckRecords({ item }: { item: Equipment }) {
     };
 
     return (
-        <Section title="Kiểm tra định kỳ" description="Dữ liệu so sánh cho phân tích Is / Is-Not.">
+        <Section icon={Gauge} title="Kiểm tra định kỳ" description="Dữ liệu so sánh cho phân tích Is / Is-Not.">
             {query.isLoading ? <Loading /> : query.isError ? <ErrorState error={query.error} /> : (
                 <DataTable
                     caption="Kết quả kiểm tra định kỳ"
@@ -138,7 +139,7 @@ function EquipmentDetail({ item, departmentName }: { item: Equipment; department
 
     return (
         <div className="min-w-0 space-y-4">
-            <Section title={`${item.equipmentId} · ${item.name ?? ''}`}>
+            <Section icon={Microscope} title={`${item.equipmentId} · ${item.name ?? ''}`}>
                 <Facts
                     items={[
                         ['Loại', label(EQUIPMENT_CLASS, item.equipmentClass)],
@@ -150,7 +151,7 @@ function EquipmentDetail({ item, departmentName }: { item: Equipment; department
                     ]}
                 />
             </Section>
-            <Section title="Lịch sử sự cố">
+            <Section title="Lịch sử sự cố" icon={ClipboardList}>
                 {incidents.isLoading ? <Loading /> : incidents.isError ? <ErrorState error={incidents.error} /> : (
                     <DataTable
                         caption="Lịch sử sự cố của thiết bị"
@@ -159,7 +160,7 @@ function EquipmentDetail({ item, departmentName }: { item: Equipment; department
                         href={(r) => `/incidents/${r.ID}`}
                         empty={<Empty title="Chưa ghi nhận sự cố" />}
                         columns={[
-                            { header: 'Mã sự cố', render: (r) => r.incidentId },
+                            { header: 'Mã sự cố', render: (r) => <Code>{r.incidentId}</Code> },
                             { header: 'Phát hiện', render: (r) => fmtDate(r.foundDate) },
                             { header: 'Mô tả', render: (r) => r.symptomShortText },
                             { header: 'Ngừng máy', render: (r) => fmtMinutes(r.downtimeMinutes) },
@@ -169,7 +170,7 @@ function EquipmentDetail({ item, departmentName }: { item: Equipment; department
                 )}
             </Section>
             <CheckRecords item={item} />
-            <Section title="Lịch sử đề xuất bảo trì" description="Đề xuất đã duyệt cho cùng loại thiết bị.">
+            <Section icon={Wrench} title="Lịch sử đề xuất bảo trì" description="Đề xuất đã duyệt cho cùng loại thiết bị.">
                 {maintenance.isLoading ? <Loading /> : maintenance.isError ? <ErrorState error={maintenance.error} /> : !groups.length ? (
                     <Empty title="Chưa có đề xuất bảo trì được duyệt" />
                 ) : (
@@ -206,7 +207,7 @@ export default function EquipmentPage() {
 
     return (
         <>
-            <PageHeader title="Thiết bị & bảo trì" description="Danh mục thiết bị, lịch sử sự cố, kiểm tra và đề xuất bảo trì." />
+            <MasterDataHeader note="Danh mục thiết bị, lịch sử sự cố, kết quả kiểm tra định kỳ (dùng cho phân tích Is / Is-Not ở D2) và đề xuất bảo trì." />
             {equipment.isLoading ? <Loading /> : equipment.isError ? <ErrorState error={equipment.error} retry={() => void equipment.refetch()} /> : (
                 <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]">
                     <Section title={`Thiết bị (${rows.length})`}>
@@ -221,9 +222,9 @@ export default function EquipmentPage() {
                                         type="button"
                                         aria-current={selected?.equipmentId === e.equipmentId ? 'true' : undefined}
                                         onClick={() => setParams({ id: e.equipmentId }, { replace: true })}
-                                        className={`w-full cursor-pointer rounded-lg border p-2 text-left text-sm ${selected?.equipmentId === e.equipmentId ? 'border-primary bg-info-bg' : 'border-border'}`}
+                                        className={`w-full cursor-pointer rounded-lg border p-2 text-left text-sm ${selected?.equipmentId === e.equipmentId ? 'border-primary bg-primary/[0.06]' : 'border-border hover:bg-muted/60'}`}
                                     >
-                                        <span className="block font-semibold">{e.equipmentId}</span>
+                                        <span className="block font-mono font-semibold">{e.equipmentId}</span>
                                         <span className="block text-muted-foreground">{e.name}</span>
                                     </button>
                                 </li>

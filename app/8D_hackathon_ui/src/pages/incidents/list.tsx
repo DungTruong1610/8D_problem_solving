@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button, Input } from '@cnma/react-ui';
 import { FileJson, Plus } from 'lucide-react';
+import { MasterDataHeader } from '@/components/master-data';
 import {
-    DataTable, Empty, ErrorState, Field, IncidentStatusPill, Loading, Notice, PageHeader, Pill, Section, Select, SeverityPill,
+    Code, DataTable, Empty, ErrorState, Field, IncidentStatusPill, Loading, Notice, Pill, Section, Select, SeverityPill,
 } from '@/components/ui';
 import { EIGHTD, list, odataString } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
@@ -65,9 +66,8 @@ export default function IncidentListPage() {
 
     return (
         <>
-            <PageHeader
-                title="Sự cố"
-                description="Sự cố thiết bị và chất lượng đã ghi nhận."
+            <MasterDataHeader
+                note="Mỗi dòng là một sự cố thiết bị đã ghi nhận. Ghi nhận sự cố không tự mở hồ sơ 8D; mỗi sự cố có tối đa một hồ sơ."
                 actions={
                     <>
                         <Button type="button" variant="outline" disabled={!can('investigate')} title={can('investigate') ? undefined : deniedReason('investigate')} onClick={() => setImporting(true)}>
@@ -99,7 +99,7 @@ export default function IncidentListPage() {
                 </Field>
             </div>
 
-            <Section>
+            <Section flush={Boolean(incidents.data)}>
                 {incidents.isLoading ? <Loading /> : incidents.isError ? <ErrorState error={incidents.error} retry={() => void incidents.refetch()} /> : (
                     <>
                         <DataTable
@@ -109,7 +109,7 @@ export default function IncidentListPage() {
                             href={(r) => `/incidents/${r.ID}`}
                             empty={<Empty title={filtered ? 'Không có sự cố khớp bộ lọc' : 'Chưa có sự cố nào'} hint={filtered ? 'Thử bỏ bớt điều kiện lọc.' : 'Ghi nhận sự cố đầu tiên để bắt đầu.'} />}
                             columns={[
-                                { header: 'Mã sự cố', render: (r) => <span className="whitespace-nowrap">{r.incidentId}</span> },
+                                { header: 'Mã sự cố', render: (r) => <Code>{r.incidentId}</Code> },
                                 { header: 'Mô tả', className: 'min-w-44', render: (r) => r.symptomShortText || '—' },
                                 { header: 'Thiết bị', className: 'min-w-36', render: (r) => <>{r.equipmentName || '—'}<span className="block text-xs text-muted-foreground">{[r.equipmentId, r.departmentName].filter(Boolean).join(' · ')}</span></> },
                                 { header: 'Mức độ', render: (r) => <SeverityPill value={r.severity} /> },
@@ -129,7 +129,7 @@ export default function IncidentListPage() {
                             ]}
                         />
                         {(incidents.data?.count ?? 0) > PAGE && (
-                            <nav aria-label="Phân trang" className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3 text-sm">
                                 <span className="text-muted-foreground">Trang {page}/{pages} · {incidents.data?.count} sự cố</span>
                                 <span className="flex gap-2">
                                     <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => set('page', String(page - 1))}>Trước</Button>

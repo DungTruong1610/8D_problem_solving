@@ -95,6 +95,8 @@ export interface Report {
     caseContext?: string | null;
     precedentsJson?: string | null;
     createdAt?: string;
+    createdBy?: string | null;
+    closedAt?: string | null;
     disciplines?: Discipline[];
 }
 

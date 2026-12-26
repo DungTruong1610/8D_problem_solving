@@ -4,6 +4,7 @@ import { Toaster } from 'sonner';
 import { Button } from '@cnma/react-ui';
 import { Layout } from '@/components/layout';
 import { Loading } from '@/components/ui';
+import { WalkthroughProvider } from '@/components/walkthrough';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { getInitialFLPRoute, useFLPSyncDirect } from '@/lib/flpsync';
 import { LoginPage } from '@/pages/login';
@@ -58,7 +59,7 @@ function Protected() {
     const { user } = useAuth();
     const { pathname, search } = useLocation();
     if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
-    return <Layout />;
+    return <WalkthroughProvider><Layout /></WalkthroughProvider>;
 }
 
 export default function App() {
@@ -71,7 +72,8 @@ export default function App() {
                         <Routes>
                             <Route path="/login" element={<LoginPage />} />
                             <Route element={<Protected />}>
-                                <Route path="/" element={<Dashboard />} />
+                                <Route path="/" element={<Navigate to="/8d" replace />} />
+                                <Route path="/dashboard" element={<Dashboard />} />
                                 <Route path="/incidents" element={<IncidentList />} />
                                 <Route path="/incidents/new" element={<IncidentNew />} />
                                 <Route path="/incidents/:id" element={<IncidentDetail />} />

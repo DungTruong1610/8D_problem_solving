@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button, Input } from '@cnma/react-ui';
+import { MasterDataHeader } from '@/components/master-data';
 import {
-    DataTable, Empty, ErrorState, Facts, Field, Loading, Modal, ModeBadge, Notice, PageHeader, Section, Select, SeverityPill,
+    Code, DataTable, Empty, ErrorState, Facts, Field, Loading, Modal, ModeBadge, Notice, Section, Select, SeverityPill,
 } from '@/components/ui';
 import { callAction, EIGHTD, errorMessage, list } from '@/lib/api';
 import { fmtDate, fmtMinutes } from '@/lib/format';
@@ -86,7 +87,7 @@ export default function LibraryPage() {
 
     return (
         <>
-            <PageHeader title="Kho tri thức" description="Hồ sơ đã đóng và đã xác minh, dùng làm tiền lệ tham khảo." />
+            <MasterDataHeader note="Hồ sơ đã đóng và đã xác minh. AI chỉ trích dẫn tiền lệ từ kho này; tiền lệ là gợi ý để kiểm tra, không phải kết luận." />
             <div className="space-y-4">
                 <div className="flex flex-wrap gap-3">
                     <Field label="Tìm kiếm" className="min-w-0 flex-1 basis-60">
@@ -96,7 +97,7 @@ export default function LibraryPage() {
                         <Select value={equipmentClass} placeholder="Tất cả" options={EQUIPMENT_CLASS} onChange={(e) => setEquipmentClass(e.target.value)} />
                     </Field>
                 </div>
-                <Section>
+                <Section flush={Boolean(query.data)}>
                     {query.isLoading ? <Loading /> : query.isError ? <ErrorState error={query.error} retry={() => void query.refetch()} /> : (
                         <DataTable
                             caption="Hồ sơ trong kho tri thức"
@@ -104,7 +105,7 @@ export default function LibraryPage() {
                             rowKey={(r) => r.ID}
                             empty={<Empty title={query.data?.length ? 'Không có hồ sơ khớp tìm kiếm' : 'Kho chưa có hồ sơ'} />}
                             columns={[
-                                { header: 'Mã sự cố', render: (r) => <span className="whitespace-nowrap">{r.incidentId}</span> },
+                                { header: 'Mã sự cố', render: (r) => <Code>{r.incidentId}</Code> },
                                 { header: 'Mô tả', className: 'min-w-44', render: (r) => r.symptomShortText },
                                 { header: 'Thiết bị', className: 'min-w-36', render: (r) => r.equipmentName || r.equipmentId || '—' },
                                 { header: 'Nguyên nhân', render: (r) => label(ISHIKAWA, r.rootCauseCategory) },

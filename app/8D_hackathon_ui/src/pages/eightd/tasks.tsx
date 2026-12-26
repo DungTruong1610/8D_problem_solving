@@ -1,9 +1,9 @@
 import { useState, type ChangeEvent } from 'react';
 import { toast } from 'sonner';
 import { Button, Input, Textarea } from '@cnma/react-ui';
-import { Download, Plus, Trash2, Upload } from 'lucide-react';
+import { Download, ListChecks, Plus, Sparkles, Trash2, Upload } from 'lucide-react';
 import { actionLabel, isAccepted, normalizeActionStatus, taskFromAction } from '../../../../../shared/action-task';
-import { Empty, Field, Modal, Pill, Select, type Tone } from '@/components/ui';
+import { Empty, Field, Modal, Pill, Section, Select, type Tone } from '@/components/ui';
 import { errorMessage, EIGHTD, http } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
 import { fmtDate, today } from '@/lib/format';
@@ -79,10 +79,9 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
     };
 
     return (
-        <div className="space-y-3">
+        <div className="space-y-4">
             {mayPlan && suggestions.length > 0 && (
-                <div className="rounded-lg border border-border p-3">
-                    <h4 className="mb-2 text-sm font-semibold">Đề xuất (chưa phải việc đã giao)</h4>
+                <Section ai icon={Sparkles} title="Hành động AI đề xuất" description="Chưa phải việc đã giao.">
                     <ul className="space-y-2">
                         {suggestions.map((s, i) => (
                             <li key={i} className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -98,17 +97,18 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                             </li>
                         ))}
                     </ul>
-                </div>
+                </Section>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-semibold">Công việc đã giao ({tasks.length})</h4>
-                {mayPlan && editable && (
+            <Section
+                icon={ListChecks}
+                title={`Công việc đã giao (${tasks.length})`}
+                actions={mayPlan && editable && (
                     <Button type="button" size="sm" variant="outline" onClick={() => setEditing({ ...taskFromAction({ action: '' }, `${Date.now()}`), origin: 'User added' })}>
                         <Plus className="h-4 w-4" aria-hidden /> Thêm công việc
                     </Button>
                 )}
-            </div>
+            >
             {!tasks.length && <Empty title="Chưa có công việc nào" />}
             <ul className="space-y-2">
                 {tasks.map((task) => {
@@ -116,7 +116,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                     const files = evidence.filter((e) => e.taskId === task.id);
                     const late = status !== 'Done' && task.plannedEndDate && task.plannedEndDate < today();
                     return (
-                        <li key={task.id} className="rounded-lg border border-border p-3 text-sm">
+                        <li key={task.id} className="rounded-xl border border-border p-3 text-sm">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <p className="min-w-0 flex-1 basis-52 font-semibold break-words">{task.name}</p>
                                 <span className="flex flex-wrap items-center gap-1">
@@ -165,6 +165,7 @@ export function TaskList({ reportID, discipline, editable, fixed, evidence }: {
                     );
                 })}
             </ul>
+            </Section>
             {editing && (
                 <TaskModal
                     task={editing}

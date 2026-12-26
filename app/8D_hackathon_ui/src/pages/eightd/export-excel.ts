@@ -98,3 +98,21 @@ export async function exportReport(report: Report) {
 
     XLSX.writeFile(book, `8D-${report.incidentId}.xlsx`);
 }
+
+/** The worklist as it is filtered on screen. */
+export async function exportWorklist(reports: Report[]) {
+    const XLSX = await import('xlsx');
+    const ws = XLSX.utils.aoa_to_sheet([
+        ['Mã sự cố', 'Mô tả', 'Mức độ', 'Trạng thái', 'Bước đã duyệt', 'Khoa/phòng', 'Mã thiết bị', 'Thiết bị', 'Phụ trách', 'Hạn hoàn tất', 'Ngày phát hiện', 'Mở hồ sơ', 'Nguyên nhân gốc', 'Nguồn AI'],
+        ...reports.map((r) => [
+            r.incidentId, r.symptomShortText ?? '', label(SEVERITY, r.severity), label(REPORT_STATUS, r.status),
+            `${(r.disciplines ?? []).filter(isApproved).length}/8`, r.departmentName ?? '', r.equipmentId ?? '', r.equipmentName ?? '',
+            r.teamLeader || r.coordinator || '', fmtDate(r.dueDate), fmtDate(r.foundDate), fmtDateTime(r.createdAt), label(ISHIKAWA, r.rootCauseCategory),
+            r.aiProvider === 'mock' ? 'MOCK (dữ liệu giả lập)' : r.aiProvider ?? '',
+        ]),
+    ]);
+    ws['!cols'] = [16, 60, 14, 18, 14, 24, 16, 30, 24, 14, 14, 18, 26, 22].map((wch) => ({ wch }));
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, ws, 'Báo cáo 8D');
+    XLSX.writeFile(book, 'Danh-sach-8D.xlsx');
+}

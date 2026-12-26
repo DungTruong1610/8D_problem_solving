@@ -3,7 +3,7 @@ import { Button, cn, Textarea } from '@cnma/react-ui';
 import {
     FIELD_LABEL, OBSERVED_FIELDS, TIME_FIELDS, type ObservedField, type Resolution,
 } from '../../../../shared/incident-timeline';
-import { Empty, Field, Modal, Notice, Pill, Select, type Tone } from '@/components/ui';
+import { Empty, Field, Modal, Notice, Pill, Select, SourceTag, type Tone } from '@/components/ui';
 import { fmtDateTime, fmtMinutes } from '@/lib/format';
 import { DOWNTIME_REASON, label, ORIGIN, SOURCE_KIND } from '@/lib/labels';
 import type { IncidentSource, Observation, Timeline } from '@/lib/types';
@@ -61,7 +61,7 @@ function ResolveDialog({ field, timeline, sources, busy, onClose, onResolve }: {
             <fieldset className="space-y-2">
                 <legend className="mb-1 text-sm font-medium">Giá trị được chấp nhận</legend>
                 {candidates.map((o) => (
-                    <div key={o.observationId} className={cn('rounded-lg border p-3', chosen === o.observationId ? 'border-primary bg-info-bg' : 'border-border')}>
+                    <div key={o.observationId} className={cn('rounded-lg border p-3', chosen === o.observationId ? 'border-primary bg-primary/5' : 'border-border')}>
                         <label className="flex cursor-pointer items-start gap-2 text-sm">
                             <input type="radio" name="chosen" className="mt-1" checked={chosen === o.observationId} onChange={() => setChosen(o.observationId)} />
                             <span className="min-w-0">
@@ -133,7 +133,7 @@ export function TimelineView({ timeline, sources, observations, onResolve, busy 
                         </div>
                     );
                 })}
-                <div className="rounded-lg border border-border bg-info-bg p-3">
+                <div className="rounded-lg border border-primary/25 bg-primary/5 p-3">
                     <dt className="text-sm font-semibold text-muted-foreground">Thời gian ngừng</dt>
                     <dd className="mt-1 text-lg font-bold tabular-nums">{fmtMinutes(timeline.downtimeMinutes)}</dd>
                     <dd className="mt-1 text-sm text-muted-foreground">
@@ -151,7 +151,7 @@ export function TimelineView({ timeline, sources, observations, onResolve, busy 
                     {sources.map((s) => (
                         <article key={s.sourceId} className="min-w-0 rounded-lg border border-border bg-card p-3">
                             <div className="mb-2 flex flex-wrap items-center gap-2">
-                                <Pill tone="teal">{s.sourceId}</Pill>
+                                <SourceTag>{s.sourceId}</SourceTag>
                                 <h4 className="min-w-0 flex-1 text-sm font-semibold break-words">{s.title}</h4>
                             </div>
                             <p className="mb-2 text-xs text-muted-foreground">

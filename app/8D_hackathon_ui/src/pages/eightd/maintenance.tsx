@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button, Textarea } from '@cnma/react-ui';
-import { Field, Modal, Notice, Pill, type Tone } from '@/components/ui';
+import { Wrench } from 'lucide-react';
+import { Field, Modal, Notice, Pill, Section, type Tone } from '@/components/ui';
 import { callAction } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
 import { fmtDateTime, fmtNumber } from '@/lib/format';
@@ -63,15 +64,15 @@ export function MaintenancePlan({ reportID, discipline, editable }: { reportID: 
         callAction('decideMaintenanceProposal', { reportID, proposalId: input.id, decision: input.decision, note: note.trim() }), 'Đã ghi quyết định.');
 
     return (
-        <div className="rounded-lg border border-border p-3">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-sm font-semibold">Đề xuất bảo trì phòng ngừa</h4>
-                {editable && (
+        <Section
+            icon={Wrench}
+            title="Đề xuất bảo trì phòng ngừa"
+            actions={editable && (
                     <Button type="button" size="sm" variant="outline" disabled={propose.isPending} onClick={() => propose.mutate()}>
                         {propose.isPending ? 'Đang lập…' : plan ? 'Lập lại đề xuất' : 'Lập đề xuất'}
                     </Button>
-                )}
-            </div>
+            )}
+        >
             {!plan && <p className="text-sm text-muted-foreground">Chưa lập đề xuất.</p>}
             {plan?.refusal && <Notice tone="warning">{plan.refusal}</Notice>}
             <ul className="space-y-2">
@@ -105,6 +106,6 @@ export function MaintenancePlan({ reportID, discipline, editable }: { reportID: 
                     <Field label="Ghi chú (không bắt buộc)"><Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
                 </Modal>
             )}
-        </div>
+        </Section>
     );
 }

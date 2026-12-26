@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button, Textarea } from '@cnma/react-ui';
-import { CheckCircle2, Circle } from 'lucide-react';
-import { DataTable, Field, Notice, Pill, Select } from '@/components/ui';
+import { Award, BookMarked, CheckCircle2, Circle, ShieldCheck, Sparkles, StickyNote, ThumbsUp, TrendingUp, type LucideIcon } from 'lucide-react';
+import { DataTable, Field, Notice, Pill, Section, Select } from '@/components/ui';
 import { callAction } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
 import { fmtDateTime } from '@/lib/format';
@@ -31,14 +31,13 @@ export function VerificationBody({ report, discipline, all, editable, evidence }
     return (
         <div className="space-y-4">
             <section>
-                <h4 className="mb-2 text-sm font-semibold">1. Việc đã làm và bằng chứng (công việc của D5)</h4>
+                <h3 className="mb-2 text-base font-semibold">1. Việc đã làm và bằng chứng (công việc của D5)</h3>
                 {d5 ? <TaskList reportID={report.ID} discipline={d5} editable={editable} fixed evidence={evidence.filter((e) => e.disciplineCode === 'D5')} />
                     : <p className="text-sm text-muted-foreground">Chưa có bước D5.</p>}
             </section>
 
             {plan.length > 0 && (
-                <section className="rounded-lg border border-border p-3">
-                    <h4 className="mb-2 text-sm font-semibold">Kế hoạch xác minh được đề xuất</h4>
+                <Section ai icon={Sparkles} title="Kế hoạch xác minh AI đề xuất">
                     <DataTable
                         caption="Kế hoạch xác minh"
                         rows={plan.map((p, i) => ({ ...p, key: String(i) }) as Data & { key: string })}
@@ -51,12 +50,10 @@ export function VerificationBody({ report, discipline, all, editable, evidence }
                             { header: 'Người ký', render: (p) => asText(p.signOff) || '—' },
                         ]}
                     />
-                </section>
+                </Section>
             )}
 
-            <section className="rounded-lg border border-border p-3">
-                <h4 className="text-sm font-semibold">2. Kết luận hiệu quả (tách riêng với việc hoàn thành công việc)</h4>
-                <p className="mb-2 text-xs text-muted-foreground">Làm xong chưa có nghĩa là có hiệu quả. D6 chỉ duyệt được khi kết luận “Có hiệu quả”.</p>
+            <Section icon={ShieldCheck} title="2. Kết luận hiệu quả" description="Tách riêng với việc hoàn thành công việc: làm xong chưa có nghĩa là có hiệu quả. D6 chỉ duyệt được khi kết luận “Có hiệu quả”.">
                 {current ? (
                     <div className="mb-3 text-sm">
                         <Pill tone={current.result === 'effective' ? 'success' : 'danger'}>{current.result === 'effective' ? 'Có hiệu quả' : 'Chưa hiệu quả'}</Pill>
@@ -77,7 +74,7 @@ export function VerificationBody({ report, discipline, all, editable, evidence }
                         </div>
                     </div>
                 )}
-            </section>
+            </Section>
         </div>
     );
 }
@@ -93,10 +90,9 @@ export function PreventionBody({ report, discipline, editable, evidence }: BodyP
     const options = (risks.data ?? []).filter((r) => !equipmentClass || !r.equipmentClass || r.equipmentClass === equipmentClass || r.riskId === riskId);
 
     return (
-        <div className="space-y-3">
+        <div className="space-y-4">
             <TaskList reportID={report.ID} discipline={discipline} editable={editable} evidence={evidence} />
-            <div className="rounded-lg border border-border p-3">
-                <h4 className="mb-2 text-sm font-semibold">Sổ rủi ro thiết bị cần cập nhật</h4>
+            <Section icon={BookMarked} title="Sổ rủi ro thiết bị cần cập nhật">
                 <Field label="Mục rủi ro">
                     <Select
                         value={riskId}
@@ -112,16 +108,16 @@ export function PreventionBody({ report, discipline, editable, evidence }: BodyP
                 <div className="mt-2">
                     <Editable label="Nội dung cần bổ sung vào sổ rủi ro" value={asText(link.change)} editable={editable} busy={save.isPending} onSave={(v) => save.mutate(['preventive.fmea', { ...link, change: v }])} />
                 </div>
-            </div>
+            </Section>
             <MaintenancePlan reportID={report.ID} discipline={discipline} editable={editable} />
         </div>
     );
 }
 
 // ── D8 ──────────────────────────────────────────────────────────────────────
-const LESSONS: [string, string][] = [
-    ['lessonsWhatWorked', 'Điều đã làm tốt'], ['lessonsWhatDidNot', 'Điều cần cải thiện'],
-    ['teamRecognition', 'Ghi nhận đóng góp của nhóm'], ['notes', 'Ghi chú đóng hồ sơ'],
+const LESSONS: [key: string, name: string, icon: LucideIcon, tint: string][] = [
+    ['lessonsWhatWorked', 'Điều đã làm tốt', ThumbsUp, 'bg-emerald-500/10 text-emerald-600'], ['lessonsWhatDidNot', 'Điều cần cải thiện', TrendingUp, 'bg-orange-500/10 text-orange-600'],
+    ['teamRecognition', 'Ghi nhận đóng góp của nhóm', Award, 'bg-amber-500/10 text-amber-600'], ['notes', 'Ghi chú đóng hồ sơ', StickyNote, 'bg-blue-500/10 text-blue-600'],
 ];
 
 export function GateList({ all }: { all: Discipline[] }) {
@@ -141,15 +137,12 @@ export function ClosureBody({ report, discipline, all, editable }: { report: Rep
     const data = dataOf(discipline);
     const save = useSaveField(report.ID, discipline.ID);
     return (
-        <div className="space-y-3">
+        <div className="space-y-4">
             <Notice tone="warning"><strong>{CLOSURE_NOTICE}</strong></Notice>
-            <div className="rounded-lg border border-border p-3">
-                <h4 className="mb-2 text-sm font-semibold">Điều kiện đóng hồ sơ</h4>
-                <GateList all={all} />
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2">
-                {LESSONS.map(([key, name]) => (
-                    <Editable key={key} label={name} value={asText(getPath(data, `closure.${key}`))} editable={editable} busy={save.isPending} onSave={(v) => save.mutate([`closure.${key}`, v])} />
+            <Section icon={CheckCircle2} title="Điều kiện đóng hồ sơ"><GateList all={all} /></Section>
+            <div className="grid gap-3 sm:grid-cols-2">
+                {LESSONS.map(([key, name, icon, tint]) => (
+                    <Editable key={key} icon={icon} tint={tint} label={name} value={asText(getPath(data, `closure.${key}`))} editable={editable} busy={save.isPending} onSave={(v) => save.mutate([`closure.${key}`, v])} />
                 ))}
             </div>
             <Gaps title="Còn mở khi đóng" items={asStrings(getPath(data, 'closure.openItems'))} />

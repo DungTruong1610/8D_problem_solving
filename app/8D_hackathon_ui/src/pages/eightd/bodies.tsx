@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button, Input, Textarea } from '@cnma/react-ui';
-import { Plus, Trash2 } from 'lucide-react';
+import { Button, cn, Input, Textarea } from '@cnma/react-ui';
+import { Calendar, ClipboardList, Cpu, Gauge, GitCompareArrows, HelpCircle, Leaf, MapPin, Package, Plus, Ruler, Scale, Sparkles, Star, Trash2, User, Users, Wrench, type LucideIcon } from 'lucide-react';
 import { ISHIKAWA_CATEGORIES } from '../../../../../srv/src/domain/eightd/types';
-import { DataTable, Field, Notice, Pill, Select, type Tone } from '@/components/ui';
+import { DataTable, Field, IconTile, Notice, Pill, Section, Select } from '@/components/ui';
 import { ISHIKAWA, label, TEAM_ROLE } from '@/lib/labels';
 import { callAction } from '@/lib/api';
 import { parseJson } from '@/lib/format';
@@ -48,14 +48,13 @@ export function TeamBody({ report, discipline, editable }: BodyProps) {
         : rows.filter((r) => r.partnerRole === '8D Team Leader').length > 1 ? 'Chỉ được một trưởng nhóm.' : '';
 
     return (
-        <div className="space-y-3">
+        <div className="space-y-4">
             {asText(getPath(data, 'team.objective')) && <Notice>{asText(getPath(data, 'team.objective'))}</Notice>}
             <Gaps title="Năng lực còn thiếu" items={asStrings(getPath(data, 'team.uncoveredCapabilities'))} />
 
             {suggested.length > 0 && (
-                <div className="rounded-lg border border-border p-3">
-                    <h4 className="mb-2 text-sm font-semibold">Vai trò được đề xuất</h4>
-                    <ul className="space-y-2">
+                <Section ai icon={Sparkles} title="Nhóm điều tra AI đề xuất">
+                    <ul className="space-y-3">
                         {suggested.map((s, i) => {
                             // "Unassigned" is the token the pipeline checks; people read Vietnamese.
                             const raw = asText(s.name) || asText(s.partnerName);
@@ -80,11 +79,10 @@ export function TeamBody({ report, discipline, editable }: BodyProps) {
                             );
                         })}
                     </ul>
-                </div>
+                </Section>
             )}
 
-            <div className="rounded-lg border border-border p-3">
-                <h4 className="mb-2 text-sm font-semibold">Nhóm điều tra đã chốt</h4>
+            <Section icon={Users} title="Nhóm điều tra đã chốt">
                 {!rows.length && <p className="text-sm text-muted-foreground">Chưa chốt thành viên nào.</p>}
                 {editable ? (
                     <div className="space-y-2">
@@ -114,23 +112,24 @@ export function TeamBody({ report, discipline, editable }: BodyProps) {
                         {rows.map((r, i) => <li key={i}><strong>{r.partnerName}</strong>{r.functionTitle && ` · ${r.functionTitle}`} <Pill>{label(TEAM_ROLE, r.partnerRole)}</Pill></li>)}
                     </ul>
                 )}
-            </div>
+            </Section>
         </div>
     );
 }
 
 // ── D2 ──────────────────────────────────────────────────────────────────────
-const W2H: [string, string][] = [
-    ['what', 'Cái gì xảy ra'], ['where', 'Ở đâu'], ['when', 'Khi nào'],
-    ['who', 'Ai liên quan (vai trò)'], ['how', 'Phát hiện / diễn ra thế nào'], ['extent', 'Mức độ, số lượng'],
+const W2H: [key: string, name: string, icon: LucideIcon, tint: string][] = [
+    ['what', 'Cái gì xảy ra', HelpCircle, 'bg-blue-500/10 text-blue-600'], ['where', 'Ở đâu', MapPin, 'bg-emerald-500/10 text-emerald-600'],
+    ['when', 'Khi nào', Calendar, 'bg-amber-500/10 text-amber-600'], ['who', 'Ai liên quan (vai trò)', User, 'bg-pink-500/10 text-pink-600'],
+    ['how', 'Phát hiện / diễn ra thế nào', Wrench, 'bg-orange-500/10 text-orange-600'], ['extent', 'Mức độ, số lượng', Scale, 'bg-cyan-500/10 text-cyan-600'],
 ];
 
 export function ProblemBody({ report, discipline, editable }: BodyProps) {
     const data = dataOf(discipline);
     const save = useSaveField(report.ID, discipline.ID);
     const read = (key: string) => asText(getPath(data, `problem.${key}`));
-    const field = (key: string, name: string) => (
-        <Editable key={key} label={name} value={read(key)} editable={editable} busy={save.isPending} onSave={(v) => save.mutate([`problem.${key}`, v])} />
+    const field = (key: string, name: string, icon?: LucideIcon, tint?: string) => (
+        <Editable key={key} icon={icon} tint={tint} label={name} value={read(key)} editable={editable} busy={save.isPending} onSave={(v) => save.mutate([`problem.${key}`, v])} />
     );
     const measured = asRows(getPath(data, 'problem.measuredEvidence'));
 
@@ -144,12 +143,12 @@ export function ProblemBody({ report, discipline, editable }: BodyProps) {
                 onSave={(v) => save.mutate(['problem.statementOverride', v])}
             />
             <div>
-                <h4 className="mb-2 text-sm font-semibold">5W2H</h4>
-                <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{W2H.map(([key, name]) => field(key, name))}</div>
+                <h3 className="mb-2 text-base font-semibold">Phân tích 5W2H</h3>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{W2H.map(([key, name, icon, tint]) => field(key, name, icon, tint))}</div>
             </div>
             <div>
-                <h4 className="mb-2 text-sm font-semibold">Is / Is-Not (Có / Không xảy ra)</h4>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <h3 className="mb-2 text-base font-semibold">Is / Is-Not (Có / Không xảy ra)</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
                     {(['is', 'isNot'] as const).map((key) => (
                         <Editable
                             key={key}
@@ -166,8 +165,7 @@ export function ProblemBody({ report, discipline, editable }: BodyProps) {
                 <div className="mt-2">{field('isIsNotBasis', 'Căn cứ của Is / Is-Not')}</div>
             </div>
             {measured.length > 0 && (
-                <div className="rounded-lg border border-border p-3">
-                    <h4 className="mb-2 text-sm font-semibold">Số đo làm bằng chứng</h4>
+                <Section icon={Ruler} title="Số đo làm bằng chứng">
                     <DataTable
                         caption="Số đo làm bằng chứng"
                         rows={measured.map((m, i) => ({ ...m, key: String(i) }) as Data & { key: string })}
@@ -179,7 +177,7 @@ export function ProblemBody({ report, discipline, editable }: BodyProps) {
                             { header: 'Nhận xét', render: (m) => asText(m.assessment) },
                         ]}
                     />
-                </div>
+                </Section>
             )}
             <Gaps title="Dữ liệu còn thiếu" items={asStrings(getPath(data, 'problem.gaps'))} />
         </div>
@@ -208,13 +206,13 @@ function WhyChain({ report, discipline, editable }: BodyProps) {
     const renumber = (next: Why[]) => next.map((r, i) => ({ ...r, step: i + 1 }));
 
     return (
-        <div className="rounded-lg border border-border p-3">
-            <h4 className="text-sm font-semibold">5 Whys (hỏi tại sao)</h4>
-            <p className="mb-2 text-xs text-muted-foreground">Dừng ở nơi hết bằng chứng; không bắt buộc đủ năm câu.</p>
+        <div>
+            <h3 className="text-base font-semibold">5 Whys (hỏi tại sao)</h3>
+            <p className="mb-2 text-sm text-muted-foreground">Dừng ở nơi hết bằng chứng; không bắt buộc đủ năm câu.</p>
             {!rows.length && <p className="text-sm text-muted-foreground">Chưa đủ bằng chứng để lập chuỗi.</p>}
             <ol className="space-y-2">
                 {rows.map((w, i) => (
-                    <li key={i} className="rounded-md border border-border bg-muted/30 p-2 text-sm">
+                    <li key={i} className="rounded-xl border border-border bg-card p-3.5 text-sm shadow-xs">
                         {draft ? (
                             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
                                 <Field label={`Tại sao ${i + 1}`}><Textarea rows={2} value={w.why} onChange={(e) => patch(i, { why: e.target.value })} /></Field>
@@ -225,13 +223,16 @@ function WhyChain({ report, discipline, editable }: BodyProps) {
                                 </Button>
                             </div>
                         ) : (
-                            <>
-                                <p className="font-semibold">{i + 1}. {w.why}</p>
-                                <p>{w.answer || 'Chưa trả lời được.'}</p>
-                                <p className={w.evidence ? 'text-xs text-muted-foreground' : 'text-xs font-semibold text-warning'}>
-                                    {w.evidence ? `Bằng chứng: ${w.evidence}` : 'Chưa có bằng chứng'}
-                                </p>
-                            </>
+                            <div className="flex items-start gap-3">
+                                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">{i + 1}</span>
+                                <div className="min-w-0 space-y-1 break-words">
+                                    <p className="font-semibold">{w.why}</p>
+                                    <p>{w.answer || 'Chưa trả lời được.'}</p>
+                                    <p className={w.evidence ? 'text-muted-foreground' : 'font-semibold text-warning'}>
+                                        {w.evidence ? `Bằng chứng: ${w.evidence}` : 'Chưa có bằng chứng'}
+                                    </p>
+                                </div>
+                            </div>
                         )}
                     </li>
                 ))}
@@ -249,6 +250,26 @@ function WhyChain({ report, discipline, editable }: BodyProps) {
                     )}
                 </div>
             )}
+        </div>
+    );
+}
+
+const BRANCH: Record<string, [icon: LucideIcon, tint: string]> = {
+    Man: [User, 'bg-pink-500/10 text-pink-600'], Machine: [Cpu, 'bg-blue-500/10 text-blue-600'], Method: [ClipboardList, 'bg-amber-500/10 text-amber-600'],
+    Material: [Package, 'bg-orange-500/10 text-orange-600'], Measurement: [Gauge, 'bg-cyan-500/10 text-cyan-600'], Environment: [Leaf, 'bg-emerald-500/10 text-emerald-600'],
+};
+
+/** Sits right under the review box of D4; the full result opens in a dialog. */
+export function RefereeLine({ report, onOpen }: { report: Report; onOpen: () => void }) {
+    const { finding } = parseJson<Referee>(report.aiFinding, {});
+    return (
+        <div data-tour="case-referee" className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <Button type="button" variant="outline" size="sm" onClick={onOpen}><GitCompareArrows className="h-4 w-4" aria-hidden /> AI Referee</Button>
+            <span className="text-muted-foreground">
+                {!finding ? 'Chưa có kết quả kiểm tra độc lập.'
+                    : finding.rootCauseCategory ? <>Kiểm tra độc lập nghiêng về <strong className="text-foreground">{label(ISHIKAWA, finding.rootCauseCategory)}</strong>.</>
+                        : 'Kiểm tra độc lập chưa đủ căn cứ để kết luận.'}
+            </span>
         </div>
     );
 }
@@ -301,32 +322,36 @@ export function RootCauseBody({ report, discipline, editable }: BodyProps) {
             <Gaps title="Dữ liệu còn thiếu" items={asStrings(getPath(data, 'rootCause.evidenceGaps'))} />
 
             <div>
-                <h4 className="text-sm font-semibold">Giả thuyết theo Ishikawa: bằng chứng ủng hộ và phản bác</h4>
-                <p className="mb-2 text-xs text-muted-foreground">Ưu tiên nguyên nhân hệ thống và quy trình; không mặc định quy lỗi cho cá nhân. AI không đánh dấu nguyên nhân gốc: người điều tra đánh dấu khi bước D4 đang “Đang làm”.</p>
-                <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+                <h3 className="text-base font-semibold">Ishikawa</h3>
+                <p className="mb-2 text-sm text-muted-foreground">Ưu tiên nguyên nhân hệ thống và quy trình; không mặc định quy lỗi cho cá nhân. AI không đánh dấu nguyên nhân gốc: người điều tra đánh dấu khi bước D4 đang “Đang làm”.</p>
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {hypotheses.map(({ category, row, finding, recorded, against }) => {
                         const isRoot = rootCategory === category;
-                        const [tone, state]: [Tone, string] = isRoot ? ['danger', confirmed ? 'Nguyên nhân gốc (người xác nhận)' : 'Nguyên nhân gốc ghi trong hồ sơ']
-                            : against.length ? ['neutral', 'Kiểm tra độc lập đã loại']
-                                : finding || recorded.length ? ['info', 'Đang xem xét'] : ['neutral', 'Chưa đánh giá'];
+                        const [icon, tint] = BRANCH[category];
+                        const state = isRoot ? (confirmed ? 'Nguyên nhân gốc' : 'Nguyên nhân gốc ghi trong hồ sơ')
+                            : against.length ? 'Kiểm tra độc lập đã loại' : finding || recorded.length ? 'Đang xem xét' : 'Chưa đánh giá';
                         return (
-                            <article key={category} className={`rounded-lg border p-3 text-sm ${isRoot ? 'border-destructive bg-error-bg' : 'border-border'}`}>
-                                <h5 className="font-semibold">{ISHIKAWA[category]}</h5>
-                                <Pill tone={tone} className="my-1">{state}</Pill>
-                                <p className="mt-1 text-xs font-semibold text-muted-foreground uppercase">Ủng hộ</p>
-                                {finding || recorded.length ? (
-                                    <ul className="list-disc pl-4">
-                                        {finding && <li>{finding} <span className="text-muted-foreground">({row?.source === 'recorded' ? 'ghi trong hồ sơ' : 'AI đề xuất'})</span></li>}
-                                        {recorded.filter((r) => r.description !== finding).map((r, i) => <li key={i}>{r.description}{r.metricValue ? ` (${r.metricValue})` : ''}</li>)}
-                                    </ul>
-                                ) : <p className="text-muted-foreground">Chưa có.</p>}
-                                <p className="mt-1 text-xs font-semibold text-muted-foreground uppercase">Phản bác</p>
-                                {against.length ? <ul className="list-disc pl-4">{against.map((r, i) => <li key={i}>{r.reason}</li>)}</ul> : <p className="text-muted-foreground">Chưa ghi nhận.</p>}
-                                {editable && (
-                                    <Button type="button" size="sm" variant="outline" className="mt-2" disabled={mark.isPending} onClick={() => mark.mutate(confirmed === category ? '' : category)}>
-                                        {confirmed === category ? 'Bỏ đánh dấu' : 'Đánh dấu nguyên nhân gốc'}
-                                    </Button>
-                                )}
+                            <article key={category} className={cn('flex flex-col justify-between rounded-xl border p-3.5 text-sm shadow-xs', isRoot ? 'border-destructive bg-destructive/[0.05]' : 'border-border bg-card')}>
+                                <div className="space-y-1.5 break-words">
+                                    <h4 className="flex items-center gap-2 text-base leading-snug font-bold"><IconTile icon={icon} className={tint} /> {ISHIKAWA[category]}</h4>
+                                    {finding || recorded.length ? (
+                                        <ul className="space-y-1">
+                                            {finding && <li>{finding} <span className="text-muted-foreground">({row?.source === 'recorded' ? 'ghi trong hồ sơ' : 'AI đề xuất'})</span></li>}
+                                            {recorded.filter((r) => r.description !== finding).map((r, i) => <li key={i}>{r.description}{r.metricValue ? ` (${r.metricValue})` : ''}</li>)}
+                                        </ul>
+                                    ) : <p className="text-muted-foreground">Chưa có bằng chứng ủng hộ.</p>}
+                                    {against.map((r, i) => <p key={i} className="text-muted-foreground"><strong className="text-foreground">Phản bác:</strong> {r.reason}</p>)}
+                                </div>
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+                                    {isRoot
+                                        ? <span className="inline-flex items-center gap-1.5 font-bold text-destructive uppercase"><Star className="h-4 w-4 shrink-0 fill-current" aria-hidden /> {state}</span>
+                                        : <span className="text-muted-foreground italic">{state}</span>}
+                                    {editable && (
+                                        <button type="button" className="cursor-pointer font-medium text-primary hover:underline disabled:opacity-50" disabled={mark.isPending} onClick={() => mark.mutate(confirmed === category ? '' : category)}>
+                                            {confirmed === category ? 'Bỏ đánh dấu' : 'Đánh dấu nguyên nhân gốc'}
+                                        </button>
+                                    )}
+                                </div>
                             </article>
                         );
                     })}

@@ -4,15 +4,14 @@
         "description": "Điều tra chất lượng và sự cố thiết bị bệnh viện"
     },
     "nav": {
+        "investigations": "Báo cáo 8D",
+        "masterData": "Dữ liệu gốc",
         "dashboard": "Tổng quan",
-        "incidents": "Sự cố",
-        "investigations": "Điều tra 8D",
-        "library": "Kho tri thức",
-        "equipment": "Thiết bị & bảo trì",
         "workflow": "Cấu hình AI",
         "account": "Tài khoản & khóa API",
         "users": "Người dùng",
-        "guide": "Hướng dẫn",
+        "guide": "Hướng dẫn sử dụng",
+        "tour": "Hướng dẫn nhanh",
         "logOut": "Đăng xuất"
     }
 }

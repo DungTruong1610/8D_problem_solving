@@ -4,15 +4,14 @@
         "description": "Hospital quality and equipment incident investigation"
     },
     "nav": {
+        "investigations": "8D Reports",
+        "masterData": "Master Data",
         "dashboard": "Overview",
-        "incidents": "Incidents",
-        "investigations": "8D investigations",
-        "library": "Knowledge base",
-        "equipment": "Equipment & maintenance",
         "workflow": "AI Configuration",
         "account": "Account & API keys",
         "users": "Users",
-        "guide": "Guide",
+        "guide": "User Guide",
+        "tour": "Guided Tour",
         "logOut": "Log Out"
     }
 }

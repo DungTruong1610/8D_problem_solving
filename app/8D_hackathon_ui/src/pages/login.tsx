@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button, cn, Input } from '@cnma/react-ui';
-import { Field, Notice, Pill } from '@/components/ui';
+import { Field, Notice, Pill, TAB_STRIP, tabClass } from '@/components/ui';
 import { AUTH, callFunction, errorMessage } from '@/lib/api';
 import { ROLE_LABEL, useAuth } from '@/lib/auth';
 import type { AuthConfig } from '@/lib/types';
@@ -101,7 +101,7 @@ export function LoginPage() {
         <main className="h-full overflow-y-auto bg-background p-4">
             <div className="mx-auto my-2 w-full max-w-4xl sm:my-8">
                 <div className="mb-5 flex items-center gap-3">
-                    <img src="./favicon.svg" alt="" className="h-11 w-11" />
+                    <img src="./logo.png" alt="" className="h-16 w-16 object-contain drop-shadow-sm" />
                     <div>
                         <h1 className="text-xl font-bold">8D Healthcare Copilot</h1>
                         <p className="text-sm text-muted-foreground">Điều tra chất lượng và sự cố thiết bị bệnh viện</p>
@@ -112,15 +112,15 @@ export function LoginPage() {
                 {error && <Notice tone="danger" className="mb-4">{error}</Notice>}
 
                 <div className="grid items-start gap-4 md:grid-cols-2">
-                    <section className="rounded-lg border border-border bg-card p-5">
-                        <div role="group" aria-label="Chọn cách vào" className="mb-4 grid grid-cols-2 gap-1 rounded-lg bg-muted p-1 text-sm font-semibold">
+                    <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
+                        <div role="group" aria-label="Chọn cách vào" className={cn(TAB_STRIP, 'mb-4')}>
                             {(['login', 'register'] as const).map((mode) => (
                                 <button
                                     key={mode}
                                     type="button"
                                     aria-pressed={registering === (mode === 'register')}
                                     onClick={() => switchTo(mode)}
-                                    className={cn('rounded-md px-3 py-2', registering === (mode === 'register') ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground')}
+                                    className={tabClass(registering === (mode === 'register'))}
                                 >
                                     {mode === 'login' ? 'Đăng nhập' : 'Đăng ký'}
                                 </button>
@@ -164,7 +164,7 @@ export function LoginPage() {
                     </section>
 
                     {trialRoles.length > 0 && (
-                        <section className="rounded-lg border border-border bg-card p-5">
+                        <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
                             <h2 className="flex items-center gap-2 text-base font-semibold">Dùng thử, không cần tài khoản <Pill tone="warning">MOCK</Pill></h2>
                             <p className="mt-1 mb-3 text-sm text-muted-foreground">
                                 Đi hết quy trình với AI giả lập. Tài khoản dùng chung nên người khác thấy được dữ liệu bạn nhập.
@@ -176,7 +176,7 @@ export function LoginPage() {
                                             type="button"
                                             disabled={Boolean(busy)}
                                             onClick={() => void run(id, () => startTrial(id))}
-                                            className="w-full rounded-lg border border-border p-3 text-left text-sm hover:border-primary hover:bg-info-bg disabled:opacity-60"
+                                            className="w-full cursor-pointer rounded-xl border border-border p-3 text-left text-sm transition-colors hover:border-primary hover:bg-primary/5 disabled:opacity-60"
                                         >
                                             <span className="font-semibold">{ROLE_LABEL[TRIAL[id]?.role] ?? id}</span>
                                             {busy === id && <span className="text-muted-foreground"> đang mở…</span>}

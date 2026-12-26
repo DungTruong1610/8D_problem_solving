@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button, Input } from '@cnma/react-ui';
-import { KeyRound, Plus, Trash2 } from 'lucide-react';
+import { Cpu, KeyRound, Plus, Trash2, UserRound } from 'lucide-react';
 import { AiPill, Empty, ErrorState, Facts, Field, Loading, Modal, Notice, PageHeader, Pill, Section, Select } from '@/components/ui';
 import { AUTH, callAction, callFunction, errorMessage } from '@/lib/api';
 import { ROLE_LABEL, useMe, type Me } from '@/lib/auth';
@@ -138,6 +138,7 @@ function Keys({ me }: { me: Me }) {
 
     return (
         <Section
+            icon={KeyRound}
             title="Khóa API của bạn"
             description="DeepSeek, OpenAI, Gemini, Claude, FPT và mọi dịch vụ tương thích OpenAI. Mỗi lúc một khóa được bật."
             actions={<Button type="button" size="sm" disabled={!me.keyStorage || !config.data} onClick={() => setForm({ editing: null })}><Plus className="h-4 w-4" aria-hidden /> Gắn khóa</Button>}
@@ -224,9 +225,9 @@ export default function AccountPage() {
 
     return (
         <>
-            <PageHeader title="Tài khoản" description="Thông tin đăng nhập và mô hình AI của riêng bạn." />
+            <PageHeader icon={KeyRound} title="Tài khoản & khóa API" description="Thông tin đăng nhập và mô hình AI của riêng bạn." />
             <div className="space-y-4">
-                <Section title="AI đang dùng" actions={<AiPill ai={me.ai} />}>
+                <div data-tour="account-keys"><Section icon={Cpu} title="AI đang dùng" actions={<AiPill ai={me.ai} />}>
                     <p className="text-sm">
                         {AI_TEXT[me.ai.mode]}
                         {me.ai.mode === 'error' && ` ${me.ai.label}`}
@@ -235,7 +236,7 @@ export default function AccountPage() {
                     {me.owner && me.ai.mode === 'mock' && (
                         <Notice tone="warning" className="mt-3">Tệp .env của máy chủ chưa có khóa AI nào, hoặc đang đặt MOCK_LLM=true. Thêm khóa rồi khởi động lại máy chủ.</Notice>
                     )}
-                </Section>
+                </Section></div>
 
                 {me.trial ? (
                     <Section title="Bạn đang dùng thử">
@@ -244,7 +245,7 @@ export default function AccountPage() {
                     </Section>
                 ) : <Keys me={me} />}
 
-                <Section title="Thông tin">
+                <Section title="Thông tin" icon={UserRound}>
                     <Facts
                         items={[
                             ['Tên hiển thị', me.displayName],

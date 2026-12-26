@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Button, Input, Textarea } from '@cnma/react-ui';
-import { RefreshCw, Trash2 } from 'lucide-react';
+import { Button, cn, Input, Textarea } from '@cnma/react-ui';
+import { Activity, BookOpen, Boxes, Cpu, FileText, Layers, Network, RefreshCw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { EIGHTD_ACTIVITIES } from '../../../../shared/ai-activities';
 import {
     DataTable, Empty, ErrorState, Field, Loading, Modal, ModeBadge, Notice, PageHeader, Section, Select, Tabs,
@@ -33,6 +34,7 @@ function Status() {
     const status = useIntegrationStatus();
     return (
         <Section
+            icon={Activity}
             title="Trạng thái dịch vụ AI"
             description="Khóa truy cập chỉ nằm trên máy chủ. MOCK là dữ liệu giả lập, không phải kết quả của dịch vụ thật."
             actions={<Button type="button" variant="outline" size="sm" onClick={() => void status.refetch()}><RefreshCw className="h-4 w-4" aria-hidden /> Kiểm tra lại</Button>}
@@ -40,7 +42,7 @@ function Status() {
             {status.isLoading ? <Loading /> : status.isError ? <ErrorState error={status.error} /> : (
                 <ul className="grid gap-3 sm:grid-cols-2">
                     {status.data?.services.map((s) => (
-                        <li key={s.id} className="rounded-lg border border-border p-3 text-sm">
+                        <li key={s.id} className="rounded-xl border border-border p-4 text-sm">
                             <div className="flex items-center justify-between gap-2"><strong>{s.name}</strong><ModeBadge mode={s.mode} /></div>
                             <p className="mt-1 break-words text-muted-foreground">{s.detail}</p>
                         </li>
@@ -83,7 +85,7 @@ function Models() {
 
     return (
         <div className="space-y-4">
-            <Section title="Model cho từng tác vụ">
+            <Section title="Model cho từng tác vụ" icon={Cpu}>
                 {config.isLoading ? <Loading /> : config.isError ? <ErrorState error={config.error} /> : (
                     <div className="grid gap-3 sm:grid-cols-2">
                         <Field label="Model mặc định">
@@ -112,6 +114,7 @@ function Models() {
                 )}
             </Section>
             <Section
+                icon={Boxes}
                 title="Danh mục model"
                 actions={<Button type="button" variant="outline" size="sm" disabled={sync.isPending} onClick={() => sync.mutate()}><RefreshCw className="h-4 w-4" aria-hidden /> Đồng bộ</Button>}
             >
@@ -204,7 +207,7 @@ function Retrieval() {
 
     return (
         <div className="space-y-4">
-            <Section title="Bộ tiêu chí tìm sự cố tương tự" description={profile.description ?? undefined}>
+            <Section icon={Network} title="Bộ tiêu chí tìm sự cố tương tự" description={profile.description ?? undefined}>
                 <div className="mb-3 flex flex-wrap items-end gap-3">
                     <Field label="Bộ tiêu chí" className="w-full sm:w-64">
                         <Select value={profile.profileKey} options={(profiles.data ?? []).map((p) => [p.profileKey, p.label])} onChange={(e) => setKey(e.target.value)} />
@@ -235,7 +238,7 @@ function Retrieval() {
                     <Button type="button" variant="outline" disabled={!newField || add.isPending} onClick={() => add.mutate(newField)}>Thêm</Button>
                 </div>
             </Section>
-            <Section title="Bước 8D dùng bộ tiêu chí nào">
+            <Section title="Bước 8D dùng bộ tiêu chí nào" icon={Layers}>
                 <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     {(bindings.data ?? []).map((b) => (
                         <Field key={b.stepCode} label={`${b.stepCode} · ${STEP_TITLE[b.stepCode] ?? ''}`}>
@@ -320,16 +323,58 @@ function Prompts() {
     const [step, setStep] = useState('D1');
     const current = prompts.data?.find((p) => p.stepCode === step);
     return (
-        <Section title="Prompt từng bước D">
+        <Section title="Quy tắc và prompt từng bước 8D" icon={FileText}>
             {prompts.isLoading ? <Loading /> : prompts.isError ? <ErrorState error={prompts.error} /> : (
                 <div className="space-y-3">
-                    <Field label="Bước" className="w-full sm:w-80">
-                        <Select value={step} options={(prompts.data ?? []).map((p) => [p.stepCode, `${p.stepCode} · ${STEP_TITLE[p.stepCode] ?? ''}`])} onChange={(e) => setStep(e.target.value)} />
-                    </Field>
+                    <div role="group" aria-label="Chọn bước" className="grid grid-cols-2 gap-2 sm:grid-cols-4 2xl:grid-cols-8">
+                        {(prompts.data ?? []).map((p) => (
+                            <button
+                                key={p.stepCode}
+                                type="button"
+                                aria-pressed={step === p.stepCode}
+                                onClick={() => setStep(p.stepCode)}
+                                className={cn('cursor-pointer rounded-xl border p-3 text-center', step === p.stepCode ? 'border-primary bg-primary text-primary-foreground shadow-sm' : 'border-border bg-card hover:bg-accent')}
+                            >
+                                <span className="block font-mono text-sm font-bold">{p.stepCode}</span>
+                                <span className="mt-0.5 block text-xs leading-tight font-semibold">{STEP_TITLE[p.stepCode] ?? ''}</span>
+                            </button>
+                        ))}
+                    </div>
                     {current ? <PromptForm key={`${current.stepCode}-${current.version}`} prompt={current} /> : <Empty title="Chưa có cấu hình cho bước này" />}
                 </div>
             )}
         </Section>
+    );
+}
+
+const CHAIN: [text: string, hint: string, ai: boolean][] = [
+    ['Ghi nhận sự cố', 'Người báo nhập, hoặc xác nhận từng trường đọc từ phiếu và giọng nói', false],
+    ['Mở hồ sơ 8D', 'Người điều tra quyết định; mỗi sự cố có tối đa một hồ sơ', false],
+    ['Tìm tiền lệ', 'Chấm điểm theo bộ tiêu chí ở tab Tìm tương tự', true],
+    ['Soạn D1–D8', 'Model và prompt cấu hình ở trang này', true],
+    ['Kiểm tra độc lập', 'AI Referee phân tích lại mà không xem kết luận đã ghi', true],
+    ['Duyệt và đóng', 'Người có thẩm quyền quyết định', false],
+];
+
+function Chain() {
+    return (
+        <section data-tour="ai-chain" className="mb-5 space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+            <h2 className="text-base font-semibold tracking-tight">AI tham gia ở đâu</h2>
+            <ol className="flex flex-wrap items-center gap-2 text-sm">
+                {CHAIN.map(([text, hint, ai], i) => (
+                    <li key={text} className="flex items-center gap-2">
+                        <span title={hint} className={cn('inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-medium', ai ? 'border-primary/30 bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground')}>
+                            <span className="font-mono text-xs">{i + 1}</span> {text}
+                        </span>
+                        {i < CHAIN.length - 1 && <span aria-hidden className="text-muted-foreground">→</span>}
+                    </li>
+                ))}
+            </ol>
+            <p className="max-w-4xl text-sm leading-relaxed text-muted-foreground">
+                Ghi nhận sự cố không tự mở hồ sơ 8D. Mở hồ sơ từ <Link to="/incidents" className="underline underline-offset-2">danh sách sự cố</Link> hoặc
+                nút Tạo báo cáo 8D. Trang này chỉ cấu hình các bước tô đỏ; AI không duyệt và không đóng hồ sơ.
+            </p>
+        </section>
     );
 }
 
@@ -339,14 +384,20 @@ export default function AiConfigPage() {
     const admin = can('configure');
     return (
         <>
-            <PageHeader title="Cấu hình AI" description="Dịch vụ, model, cách tìm sự cố tương tự và prompt từng bước." />
+            <PageHeader
+                icon={SlidersHorizontal}
+                title="Cấu hình AI"
+                description="Dịch vụ, model, cách tìm sự cố tương tự và prompt từng bước."
+                actions={<Button asChild variant="outline" size="sm"><Link to="/guide"><BookOpen className="h-4 w-4" aria-hidden /> Hướng dẫn</Link></Button>}
+            />
+            <Chain />
             {!admin ? (
                 <div className="space-y-4">
                     <Notice>Model, tiêu chí tìm kiếm và prompt: {deniedReason('configure')}</Notice>
                     <Status />
                 </div>
             ) : (
-                <Tabs label="Nhóm cấu hình" value={tab} onChange={setTab} tabs={[['status', 'Trạng thái'], ['models', 'Model'], ['retrieval', 'Tìm tương tự'], ['prompts', 'Prompt D1–D8']]}>
+                <Tabs label="Nhóm cấu hình" className="max-w-4xl" value={tab} onChange={setTab} tabs={[['status', 'Trạng thái', Activity], ['models', 'Model', Boxes], ['retrieval', 'Tìm tương tự', Network], ['prompts', 'Prompt D1–D8', FileText]]}>
                     {tab === 'models' ? <Models /> : tab === 'retrieval' ? <Retrieval /> : tab === 'prompts' ? <Prompts /> : <Status />}
                 </Tabs>
             )}

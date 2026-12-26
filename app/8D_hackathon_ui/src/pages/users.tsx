@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@cnma/react-ui';
+import { UsersRound } from 'lucide-react';
 import { DataTable, ErrorState, Loading, Modal, Notice, PageHeader, Pill, Section } from '@/components/ui';
 import { AUTH, callAction, callFunction, errorMessage } from '@/lib/api';
 import { ROLE_LABEL, useAuth } from '@/lib/auth';
@@ -36,8 +37,8 @@ export default function UsersPage() {
     if (!user?.owner) return <Navigate to="/" replace />;
     return (
         <>
-            <PageHeader title="Người dùng" description="Người mới đăng ký có vai trò Người báo sự cố và Kỹ sư thiết bị. Quyền duyệt do bạn cấp." />
-            <Section>
+            <PageHeader icon={UsersRound} title="Người dùng" description="Người mới đăng ký có vai trò Người báo sự cố và Kỹ sư thiết bị. Quyền duyệt do bạn cấp." />
+            <Section flush={Boolean(users.data)}>
                 {users.isLoading ? <Loading /> : users.isError ? <ErrorState error={users.error} retry={() => void users.refetch()} /> : (
                     <DataTable
                         caption="Danh sách tài khoản"

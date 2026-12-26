@@ -14,9 +14,6 @@ body,
     outline-offset: 2px;
 }
 
-aside :focus-visible {
-    outline-color: #fff;
-}
 
 [data-slot='tooltip-content'] > svg {
     display: none !important;

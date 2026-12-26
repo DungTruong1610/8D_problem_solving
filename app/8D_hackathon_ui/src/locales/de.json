@@ -4,15 +4,14 @@
         "description": "Untersuchung von Qualitäts- und Gerätevorfällen im Krankenhaus"
     },
     "nav": {
+        "investigations": "8D-Berichte",
+        "masterData": "Stammdaten",
         "dashboard": "Übersicht",
-        "incidents": "Vorfälle",
-        "investigations": "8D-Untersuchungen",
-        "library": "Wissensbasis",
-        "equipment": "Geräte & Wartung",
         "workflow": "KI-Konfiguration",
         "account": "Konto & API-Schlüssel",
         "users": "Benutzer",
         "guide": "Anleitung",
+        "tour": "Rundgang",
         "logOut": "Abmelden"
     }
 }

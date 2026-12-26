@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { Button, cn } from '@cnma/react-ui';
-import { AlertTriangle, CheckCircle2, Circle, Lock, Play, RotateCcw } from 'lucide-react';
+import { Check, CheckCircle2, Loader2, Play, RotateCcw, Sparkles } from 'lucide-react';
 import { normalizeActionStatus } from '../../../../../shared/action-task';
+import { blockedBy, STEP_ORDER, stepProgress, type StepCode } from '../../../../../shared/step-status';
 import { Markdown } from '@/components/markdown';
-import { Modal, Notice, Pill, ReasonModal, type Tone } from '@/components/ui';
+import { Modal, Notice, Pill, ReasonModal, Section } from '@/components/ui';
 import { callAction } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
 import { fmtDateTime, parseJson } from '@/lib/format';
 import { confidenceText, STEP_TITLE } from '@/lib/labels';
 import type { CaseStop, Discipline, Report, TaskEvidence } from '@/lib/types';
-import { Gaps, ProblemBody, RootCauseBody, TeamBody } from './bodies';
+import { Gaps, ProblemBody, RefereeLine, RootCauseBody, TeamBody } from './bodies';
 import { ClosureBody, PreventionBody, VerificationBody } from './closing';
 import {
     approvalBlockers, asStrings, dataOf, getPath, isApproved, isInProgress, lockedBy, TASK_PREFIX, tasksOf, useWrite,
@@ -17,12 +18,11 @@ import {
 import { StopList } from './panels';
 import { TaskList } from './tasks';
 
-function stepState(d: Discipline, all: Discipline[]): [string, Tone, typeof Circle] {
-    if (isApproved(d)) return ['Đã duyệt', 'success', CheckCircle2];
-    if (d.reviewStatus === 'ChangeRequested') return ['Yêu cầu sửa', 'warning', AlertTriangle];
-    if (d.workState === 'InProgress') return ['Đang làm', 'info', Play];
-    if (lockedBy(d.code, all).length) return ['Đang khóa', 'neutral', Lock];
-    return ['Chưa bắt đầu', 'neutral', Circle];
+function stepState(d: Discipline, all: Discipline[]): { text: string; tone: string; badge: string } {
+    if (isApproved(d)) return { text: 'Đã duyệt', tone: 'text-success', badge: 'bg-success text-white' };
+    if (d.reviewStatus === 'ChangeRequested') return { text: 'Yêu cầu sửa', tone: 'text-warning', badge: 'bg-warning text-white' };
+    if (d.workState === 'InProgress') return { text: 'Đang làm', tone: 'font-medium text-primary', badge: 'border border-primary bg-primary/10 text-primary' };
+    return { text: lockedBy(d.code, all).length ? 'Đang khóa' : 'Chưa bắt đầu', tone: 'text-muted-foreground', badge: 'border border-border text-muted-foreground' };
 }
 
 function ReviewBar({ report, discipline, all, stops, evidence }: {
@@ -33,7 +33,7 @@ function ReviewBar({ report, discipline, all, stops, evidence }: {
     const [ask, setAsk] = useState<'reopen' | 'request-change' | 'approve-close' | null>(null);
     const [blocked, setBlocked] = useState<string[] | null>(null);
     const locked = lockedBy(discipline.code, all);
-    const [stateText, tone] = stepState(discipline, all);
+    const state = stepState(discipline, all);
 
     const review = useWrite<{ decision: string; note?: string }>(report.ID, ({ decision, note }) =>
         callAction('reviewDiscipline', { disciplineID: discipline.ID, decision, note: note ?? '' }), 'Đã ghi quyết định duyệt.');
@@ -60,10 +60,11 @@ function ReviewBar({ report, discipline, all, stops, evidence }: {
 
     const busy = review.isPending || start.isPending;
     return (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 p-3">
-            <div className="min-w-0 text-sm">
-                <Pill tone={tone}>{stateText}</Pill>
-                {discipline.reviewedBy && <span className="ml-2 text-muted-foreground">{discipline.reviewedBy} · {fmtDateTime(discipline.reviewedAt)}</span>}
+        <div data-tour="case-review" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 px-4 py-3">
+            <div className="min-w-0 flex-1 basis-60 text-sm">
+                <h2 id="step-title" className="text-base font-semibold">{discipline.code} - {STEP_TITLE[discipline.code]}</h2>
+                <p className={cn('mt-0.5', state.tone)}>{state.text}{isInProgress(discipline) ? ': chỉnh sửa và xác nhận đang mở' : isApproved(discipline) && discipline.reviewedBy ? <> bởi <strong className="font-semibold">{discipline.reviewedBy}</strong></> : null}</p>
+                {discipline.reviewedAt && <p className="text-muted-foreground tabular-nums">{!isApproved(discipline) && discipline.reviewedBy ? `${discipline.reviewedBy} · ` : ''}{fmtDateTime(discipline.reviewedAt)}</p>}
                 {discipline.reviewNote && <p className="mt-1">Ghi chú duyệt: {discipline.reviewNote}</p>}
                 {!isApproved(discipline) && locked.length > 0 && <p className="mt-1 text-muted-foreground">Cần duyệt {locked.join(' và ')} trước.</p>}
             </div>
@@ -129,8 +130,8 @@ function ReviewBar({ report, discipline, all, stops, evidence }: {
     );
 }
 
-function StepPanel({ report, discipline, all, stops, evidence }: {
-    report: Report; discipline: Discipline; all: Discipline[]; stops: CaseStop[]; evidence: TaskEvidence[];
+function StepPanel({ report, discipline, all, stops, evidence, onReferee }: {
+    report: Report; discipline: Discipline; all: Discipline[]; stops: CaseStop[]; evidence: TaskEvidence[]; onReferee: () => void;
 }) {
     const { can } = useAuth();
     const editable = can('work') && isInProgress(discipline) && report.status !== 'Closed';
@@ -141,27 +142,33 @@ function StepPanel({ report, discipline, all, stops, evidence }: {
     const mine = evidence.filter((e) => e.disciplineCode === code);
 
     return (
-        <section aria-labelledby="step-title" className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4">
-            <h2 id="step-title" className="text-lg font-semibold">{code} · {STEP_TITLE[code]}</h2>
+        <section aria-labelledby="step-title" className="min-w-0 space-y-4">
             <ReviewBar report={report} discipline={discipline} all={all} stops={stops} evidence={evidence} />
+            {code === 'D4' && <RefereeLine report={report} onOpen={onReferee} />}
             <StopList reportID={report.ID} stops={stops.filter((s) => s.step === code)} />
             {discipline.dataBacked === false && (
                 <Notice tone="warning">Bước này còn thiếu dữ liệu nguồn hoặc dựa trên dữ liệu chưa được xác nhận. Cần người kiểm chứng trước khi dùng.</Notice>
             )}
             {(discipline.summary || discipline.content) && (
-                <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
-                    <p className="mb-1 flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground uppercase">
-                        Bản nháp của AI
-                        {report.aiProvider === 'mock' && <Pill tone="warning">MOCK</Pill>}
-                        <span className="normal-case">độ tin cậy: {confidenceText(discipline.confidence)}</span>
-                    </p>
-                    {discipline.summary && <p className="font-medium">{discipline.summary}</p>}
-                    {discipline.content && <Markdown>{discipline.content}</Markdown>}
-                </div>
+                <Section
+                    ai
+                    icon={Sparkles}
+                    title="Bản nháp của AI"
+                    actions={
+                        <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                            {report.aiProvider === 'mock' && <Pill tone="warning">MOCK</Pill>} Độ tin cậy: {confidenceText(discipline.confidence)}
+                        </span>
+                    }
+                >
+                    <div className="space-y-2 text-sm leading-relaxed">
+                        {discipline.summary && <p className="font-medium">{discipline.summary}</p>}
+                        {discipline.content && <Markdown>{discipline.content}</Markdown>}
+                    </div>
+                </Section>
             )}
 
             {/* key: local drafts must not leak from one step to another */}
-            <div key={discipline.ID} className="space-y-3">
+            <div key={discipline.ID} className="space-y-4">
                 {code === 'D1' && <TeamBody {...props} />}
                 {code === 'D2' && <ProblemBody {...props} />}
                 {code === 'D3' && (
@@ -187,37 +194,50 @@ function StepPanel({ report, discipline, all, stops, evidence }: {
     );
 }
 
-export function StepsTab({ report, stops, evidence, step, onStep }: {
-    report: Report; stops: CaseStop[]; evidence: TaskEvidence[]; step: string; onStep: (code: string) => void;
+/** Progress of the eight steps and the way between them. While the AI is drafting, missing steps say what they wait for. */
+function Stepper({ all, stops, active, analyzing, onStep }: {
+    all: Discipline[]; stops: CaseStop[]; active: string; analyzing: boolean; onStep: (code: string) => void;
 }) {
-    const all = report.disciplines ?? [];
-    const current = all.find((d) => d.code === step) ?? all.find((d) => !isApproved(d)) ?? all[0];
-    if (!current) return <Notice>Hồ sơ chưa có nội dung D1–D8. Chờ phân tích xong hoặc chạy lại phân tích.</Notice>;
-
+    const done = all.filter(isApproved).length;
+    const drafted = all.map((d) => d.code as StepCode);
     return (
-        <div className="grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div data-tour="case-stepper" className="overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:sticky lg:top-0">
+            <div className="px-3 pt-4 pb-3">
+                <p className="text-base font-semibold">Tiến độ</p>
+                <div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-border">
+                    <div className={cn('h-full rounded-full', done === 8 ? 'bg-success' : 'bg-primary')} style={{ width: `${(done / 8) * 100}%` }} />
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground tabular-nums">Đã duyệt {done}/8 bước</p>
+            </div>
             <nav aria-label="Các bước 8D">
-                <ol className="grid grid-cols-4 gap-1.5 lg:grid-cols-1">
-                    {all.map((d) => {
-                        const [text, , Icon] = stepState(d, all);
-                        const stopped = stops.some((s) => s.step === d.code && s.blocking && s.status === 'open');
+                <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1">
+                    {STEP_ORDER.map((code, index) => {
+                        const d = all.find((x) => x.code === code);
+                        const drafting = !d && stepProgress(code, drafted, analyzing) === 'generating';
+                        const state = d ? stepState(d, all) : {
+                            text: drafting ? 'AI đang soạn…' : analyzing ? `Chờ ${blockedBy(code, drafted).join(', ')}` : 'Chưa có nội dung',
+                            tone: drafting ? 'text-info' : 'text-muted-foreground',
+                            badge: drafting ? 'border border-info bg-info/10 text-info' : 'border border-border text-muted-foreground',
+                        };
+                        const stopped = stops.some((s) => s.step === code && s.blocking && s.status === 'open');
                         return (
-                            <li key={d.ID}>
+                            <li key={code}>
                                 <button
                                     type="button"
-                                    aria-current={d.ID === current.ID ? 'step' : undefined}
-                                    onClick={() => onStep(d.code)}
-                                    aria-label={`${d.code} ${STEP_TITLE[d.code]}, ${stopped ? 'có điểm dừng' : text}`}
+                                    disabled={!d}
+                                    aria-current={code === active ? 'step' : undefined}
+                                    onClick={() => onStep(code)}
                                     className={cn(
-                                        'flex h-full w-full cursor-pointer items-start gap-2 rounded-lg border bg-card p-2 text-left text-sm',
-                                        d.ID === current.ID ? 'border-primary ring-1 ring-primary' : 'border-border',
+                                        'flex h-full w-full items-start gap-2.5 border-l-2 px-3 py-2.5 text-left text-sm transition-colors enabled:cursor-pointer',
+                                        code === active ? 'border-l-primary bg-primary/[0.06]' : 'border-l-transparent enabled:hover:bg-muted/60',
                                     )}
                                 >
-                                    <Icon className={cn('mt-0.5 h-4 w-4 shrink-0', stopped ? 'text-destructive' : isApproved(d) ? 'text-success' : 'text-muted-foreground')} aria-hidden />
+                                    <span aria-hidden className={cn('mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold', state.badge)}>
+                                        {d && isApproved(d) ? <Check className="h-3.5 w-3.5" strokeWidth={2.5} /> : drafting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : index + 1}
+                                    </span>
                                     <span className="min-w-0">
-                                        <span className="block font-semibold">{d.code}</span>
-                                        <span className="hidden leading-snug sm:block">{STEP_TITLE[d.code]}</span>
-                                        <span className={cn('hidden text-xs sm:block', stopped ? 'font-semibold text-destructive' : 'text-muted-foreground')}>{stopped ? 'Có điểm dừng' : text}</span>
+                                        <span className={cn('block leading-snug', code === active ? 'font-semibold' : 'font-medium')}>{code} · {STEP_TITLE[code]}</span>
+                                        <span className={cn('block', stopped ? 'font-semibold text-destructive' : state.tone)}>{stopped ? 'Có điểm dừng' : state.text}</span>
                                     </span>
                                 </button>
                             </li>
@@ -225,7 +245,27 @@ export function StepsTab({ report, stops, evidence, step, onStep }: {
                     })}
                 </ol>
             </nav>
-            <StepPanel report={report} discipline={current} all={all} stops={stops} evidence={evidence} />
+        </div>
+    );
+}
+
+export function StepsTab({ report, stops, evidence, step, onStep, onReferee }: {
+    report: Report; stops: CaseStop[]; evidence: TaskEvidence[]; step: string; onStep: (code: string) => void; onReferee: () => void;
+}) {
+    const all = report.disciplines ?? [];
+    const analyzing = report.status === 'Analyzing';
+    const current = all.find((d) => d.code === step) ?? all.find((d) => !isApproved(d)) ?? all[0];
+    const select = (code: string) => {
+        onStep(code);
+        // Below the desktop layout the step list sits above the content, so bring the content into view.
+        if (window.innerWidth < 1024) setTimeout(() => document.getElementById('step-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+    };
+    return (
+        <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+            <Stepper all={all} stops={stops} active={current?.code ?? ''} analyzing={analyzing} onStep={select} />
+            {current
+                ? <StepPanel report={report} discipline={current} all={all} stops={stops} evidence={evidence} onReferee={onReferee} />
+                : <Notice>{analyzing ? 'AI đang soạn D1 và D2. Nội dung tự hiện khi xong.' : 'Hồ sơ chưa có nội dung D1–D8. Hãy chạy lại phân tích.'}</Notice>}
         </div>
     );
 }

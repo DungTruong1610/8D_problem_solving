@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button, Input } from '@cnma/react-ui';
-import { CalendarClock, FileSpreadsheet, RefreshCw } from 'lucide-react';
+import { Braces, CalendarClock, CheckCircle2, Clock, Database, FileSpreadsheet, FolderSearch, History, Info, Layers, OctagonPause, RefreshCw, Sparkles } from 'lucide-react';
 import { computeTimeline, FIELD_LABEL } from '../../../../../shared/incident-timeline';
 import { Markdown } from '@/components/markdown';
 import {
     ErrorState, Facts, Field, Loading, Modal, Notice, PageHeader, Pill, ReportStatusPill, Section, SeverityPill, Tabs,
 } from '@/components/ui';
-import { callAction, errorMessage } from '@/lib/api';
+import { callAction, EIGHTD, errorMessage, http } from '@/lib/api';
 import { deniedReason, useAuth } from '@/lib/auth';
 import { fmtDate, fmtMinutes, fmtNumber, parseJson } from '@/lib/format';
 import { CLOSURE_NOTICE } from '@/lib/labels';
@@ -68,7 +69,7 @@ function Overview({ report }: { report: Report }) {
     const gaps = openGaps(report, context.gaps ?? []);
     return (
         <div className="space-y-4">
-            <Section title="Tóm tắt hồ sơ">
+            <Section title="Thông tin hồ sơ" icon={Info}>
                 <Facts
                     items={[
                         ['Khoa/phòng', report.departmentName],
@@ -92,15 +93,30 @@ function Overview({ report }: { report: Report }) {
                 </Notice>
             )}
             {report.internalSummary && (
-                <Section title="Tóm tắt do AI soạn" description="Soạn tại thời điểm phân tích; không cập nhật theo các bước duyệt sau đó." actions={report.aiProvider === 'mock' ? <Pill tone="warning">MOCK</Pill> : undefined}>
+                <Section ai icon={Sparkles} title="Tóm tắt do AI soạn" description="Soạn tại thời điểm phân tích; không cập nhật theo các bước duyệt sau đó." actions={report.aiProvider === 'mock' ? <Pill tone="warning">MOCK</Pill> : undefined}>
                     <div className="text-sm"><Markdown>{report.internalSummary}</Markdown></div>
                 </Section>
             )}
-            <Section title="Tiến độ phê duyệt"><GateList all={all} /></Section>
+            <Section title="Tiến độ phê duyệt" icon={CheckCircle2}><GateList all={all} /></Section>
             <Notice>{CLOSURE_NOTICE}</Notice>
         </div>
     );
 }
+
+/** The dataset the analysis read. It is large, so it is fetched only when asked for. */
+function SourceJson({ reportID }: { reportID: string }) {
+    const query = useQuery({
+        queryKey: ['report', reportID, 'payload'],
+        queryFn: async () => (await http.get<{ sourcePayload: string | null }>(`${EIGHTD}/Reports(${encodeURIComponent(reportID)})?$select=ID,sourcePayload`)).data.sourcePayload ?? '',
+    });
+    if (query.isLoading) return <Loading />;
+    if (query.isError) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
+    const data = parseJson<unknown>(query.data, null);
+    return <pre tabIndex={0} aria-label="Dữ liệu gốc" className="max-h-[65vh] overflow-auto rounded-lg bg-muted p-4 font-mono text-xs break-words whitespace-pre-wrap">{data ? JSON.stringify(data, null, 2) : query.data || 'Hồ sơ này không lưu dữ liệu gốc.'}</pre>;
+}
+
+/** Opened over the page. They keep their old `?tab=` links, so a stored link still lands on them. */
+const DIALOGS = ['stops', 'audit', 'referee', 'json'];
 
 export default function EightDDetailPage() {
     const { id = '' } = useParams();
@@ -118,8 +134,14 @@ export default function EightDDetailPage() {
     if (query.isLoading) return <Loading />;
     if (query.isError || !report) return <ErrorState error={query.error} retry={() => void query.refetch()} />;
 
-    const tab = params.get('tab') ?? 'overview';
-    const go = (next: Record<string, string>) => setParams(next, { replace: true });
+    const asked = params.get('tab') ?? 'steps';
+    const linked = DIALOGS.includes(asked);
+    const tab = linked ? 'steps' : asked;
+    const panel = linked ? asked : params.get('open');
+    const step = params.get('step') ?? (asked === 'referee' ? 'D4' : '');
+    const go = (next: Record<string, string>) => setParams(Object.fromEntries(Object.entries(next).filter(([, v]) => v)), { replace: true });
+    const show = (name: string) => go({ tab, step, open: name });
+    const hide = () => go({ tab, step });
     const open = (stops.data ?? []).filter((s) => s.status === 'open');
     const timeline = computeTimeline(contextOf(report).observations);
     const analyzing = report.status === 'Analyzing';
@@ -139,71 +161,83 @@ export default function EightDDetailPage() {
     return (
         <>
             <PageHeader
-                back={{ to: '/8d', label: 'Danh sách 8D' }}
-                title={report.symptomShortText || report.incidentId}
-                description={
+                back={{ to: '/8d', label: 'Báo cáo 8D' }}
+                title={
                     <span className="flex flex-wrap items-center gap-2">
-                        <strong>{report.incidentId}</strong>
-                        <SeverityPill value={report.severity} />
+                        <span className="font-mono">{report.incidentId}</span>
                         <ReportStatusPill value={report.status} />
+                        <SeverityPill value={report.severity} />
                         {report.aiProvider === 'mock' && <Pill tone="warning">MOCK</Pill>}
-                        <span>{[report.equipmentId, report.equipmentName].filter(Boolean).join(' · ')}</span>
                     </span>
                 }
-                actions={
+                description={
                     <>
-                        <Button type="button" variant="outline" size="sm" disabled={exporting || analyzing} onClick={() => void download()}>
+                        <span className="block">{report.symptomShortText}</span>
+                        <span className="mt-1 block">Thiết bị <span className="font-mono text-foreground">{report.equipmentId || '—'}</span>{report.equipmentName && ` · ${report.equipmentName}`}</span>
+                    </>
+                }
+                actions={
+                    <span data-tour="case-actions" className="flex flex-wrap items-center gap-2">
+                        <Button type="button" variant="outline" size="sm" className="border-emerald-500/30 font-semibold text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-700" disabled={exporting || analyzing} onClick={() => void download()}>
                             <FileSpreadsheet className="h-4 w-4" aria-hidden /> {exporting ? 'Đang xuất…' : 'Xuất Excel'}
                         </Button>
+                        <Button type="button" variant="outline" size="sm" onClick={() => show('stops')}>
+                            <OctagonPause className="h-4 w-4" aria-hidden /> Điểm dừng
+                            {open.length > 0 && <span className="rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground tabular-nums">{open.length}</span>}
+                        </Button>
+                        <Button type="button" variant="outline" size="sm" onClick={() => show('audit')}><History className="h-4 w-4" aria-hidden /> Nhật ký</Button>
+                        <Button type="button" variant="outline" size="sm" onClick={() => show('json')}><Braces className="h-4 w-4" aria-hidden /> JSON gốc</Button>
                         <Button type="button" variant="outline" size="sm" disabled={!can('work') || report.status === 'Closed'} title={can('work') ? undefined : deniedReason('work')} onClick={() => setDialog('commit')}>
                             <CalendarClock className="h-4 w-4" aria-hidden /> Hạn & điều phối
                         </Button>
                         <Button type="button" variant="outline" size="sm" disabled={!mayReanalyze} title={can('investigate') ? undefined : deniedReason('investigate')} onClick={() => setDialog('reanalyze')}>
                             <RefreshCw className="h-4 w-4" aria-hidden /> Phân tích lại
                         </Button>
-                    </>
+                    </span>
                 }
             />
 
-            <div className="space-y-3">
-                {analyzing && <Notice><span role="status">Đang phân tích. Trang tự cập nhật; bạn có thể xem dữ kiện và dòng thời gian trong lúc chờ.</span></Notice>}
+            <div className="space-y-4">
+                {analyzing && <Notice tone="info"><span role="status">AI đang soạn các bước. Trang tự cập nhật; bạn có thể xem dữ kiện và dòng thời gian trong lúc chờ.</span></Notice>}
                 {report.status === 'Failed' && <Notice tone="danger">Phân tích lỗi: {report.errorMessage || 'không rõ nguyên nhân'}. Sửa nguyên nhân rồi bấm “Phân tích lại”.</Notice>}
                 {timeline.conflicts.length > 0 && (
                     <Notice tone="danger">
                         Nguồn mâu thuẫn: <strong>{timeline.conflicts.map((f) => FIELD_LABEL[f]).join(', ')}</strong>.{' '}
-                        <button type="button" className="cursor-pointer font-semibold underline" onClick={() => go({ tab: 'timeline' })}>Mở dòng thời gian</button>
+                        <button type="button" className="cursor-pointer font-semibold text-primary underline" onClick={() => go({ tab: 'timeline' })}>Mở dòng thời gian</button>
                     </Notice>
                 )}
 
-                <Tabs
-                    label="Nội dung hồ sơ"
-                    value={tab}
-                    onChange={(next) => go({ tab: next })}
-                    tabs={[
-                        ['overview', 'Tổng quan'],
-                        ['timeline', 'Dòng thời gian'],
-                        ['steps', 'D1–D8'],
-                        ['evidence', 'Bằng chứng'],
-                        ['referee', 'AI Referee'],
-                        ['similar', 'Sự cố tương tự'],
-                        ['stops', `Điểm dừng${open.length ? ` (${open.length})` : ''}`],
-                        ['audit', 'Nhật ký'],
-                    ]}
-                >
-                    {tab === 'timeline' ? <TimelineTab report={report} />
-                        : tab === 'steps' ? <StepsTab report={report} stops={stops.data ?? []} evidence={evidence.data ?? []} step={params.get('step') ?? ''} onStep={(step) => go({ tab: 'steps', step })} />
+                <div data-tour="case-tabs">
+                    <Tabs
+                        label="Nội dung hồ sơ"
+                        className="max-w-4xl"
+                        value={tab}
+                        onChange={(next) => go({ tab: next })}
+                        tabs={[
+                            ['steps', 'Các bước 8D', Layers],
+                            ['timeline', 'Dòng thời gian', Clock],
+                            ['evidence', 'Bằng chứng', Database],
+                            ['similar', 'Sự cố tương tự', FolderSearch],
+                            ['overview', 'Tổng quan', Sparkles],
+                        ]}
+                    >
+                        {tab === 'timeline' ? <TimelineTab report={report} />
                             : tab === 'evidence' ? <EvidenceTab report={report} evidence={evidence.data ?? []} />
-                                : tab === 'referee' ? <RefereeTab report={report} />
-                                    : tab === 'similar' ? <SimilarTab report={report} />
-                                        : tab === 'stops' ? (
-                                            stops.isError ? <ErrorState error={stops.error} retry={() => void stops.refetch()} />
-                                                : stops.data?.length ? <StopList reportID={id} stops={stops.data} />
-                                                    : <Notice>Không có điểm dừng nào cho hồ sơ này.</Notice>
-                                        )
-                                            : tab === 'audit' ? <AuditTab reportID={id} />
-                                                : <Overview report={report} />}
-                </Tabs>
+                                : tab === 'similar' ? <SimilarTab report={report} />
+                                    : tab === 'overview' ? <Overview report={report} />
+                                        : <StepsTab report={report} stops={stops.data ?? []} evidence={evidence.data ?? []} step={step} onStep={(next) => go({ tab: 'steps', step: next })} onReferee={() => show('referee')} />}
+                    </Tabs>
+                </div>
             </div>
+
+            <Modal open={panel === 'stops'} wide onClose={hide} title="Điểm dừng" description="Chỗ AI giao quyết định cho người thay vì đoán. Cách xử lý được ghi vào nhật ký.">
+                {stops.isError ? <ErrorState error={stops.error} retry={() => void stops.refetch()} />
+                    : stops.isLoading ? <Loading />
+                        : stops.data?.length ? <StopList reportID={id} stops={stops.data} /> : <Notice>Không có điểm dừng nào cho hồ sơ này.</Notice>}
+            </Modal>
+            <Modal open={panel === 'audit'} wide onClose={hide} title={`Nhật ký ${report.incidentId}`} description="Mọi quyết định của người: làm gì, khi nào, dựa trên dữ liệu nào và vì sao. Chỉ ghi thêm, không sửa, không xóa."><AuditTab reportID={id} /></Modal>
+            <Modal open={panel === 'referee'} wide onClose={hide} title="AI Referee: kiểm tra độc lập" description="Phân tích lại mà không được xem kết luận đã ghi, để phát hiện kết luận thiếu căn cứ. Đây là ý kiến tham khảo, không phải phê duyệt."><RefereeTab report={report} /></Modal>
+            <Modal open={panel === 'json'} wide onClose={hide} title={`Dữ liệu gốc ${report.incidentId}`} description="Dữ liệu sự cố mà lượt phân tích đã đọc."><SourceJson reportID={id} /></Modal>
 
             {dialog === 'commit' && <CommitmentsDialog report={report} onClose={() => setDialog(null)} />}
             <Modal

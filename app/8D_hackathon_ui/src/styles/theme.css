@@ -1,48 +1,18 @@
-/* Clinical enterprise theme: white / light grey, navy, medical blue, teal. All text colours pass AA. */
+/* The original 8D Copilot look: Proconarum red and white. Tokens not listed here keep the library default. */
 :root {
+    /* The library's stack names 72 fonts it does not ship; the old screens rendered in the system font. */
     --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace;
 
-    --color-brand: #1463b8;
-    --color-brand-hover: #0f5199;
-    --color-link: #0f5199;
+    /* Two status colours are a shade darker than before so small text stays readable (contrast 4.5:1). */
+    --palette-informative: #0064d9;
+    --palette-attention: #a8430f;
 
-    --background: #f4f6f9;
-    --foreground: #16202c;
-    --card: #ffffff;
-    --card-foreground: #16202c;
-    --popover: #ffffff;
-    --popover-foreground: #16202c;
-    --primary: #1463b8;
-    --primary-hover: #0f5199;
-    --primary-foreground: #ffffff;
-    --secondary: #eef1f5;
-    --secondary-foreground: #16202c;
-    --muted: #eef1f5;
-    --muted-foreground: #4f5d6d;
-    --accent: #e6eef7;
-    --accent-foreground: #16202c;
-    --border: #dbe2ea;
-    --input-border: #b9c4d1;
-    --input-border-hover: #1463b8;
-    --ring: #1463b8;
-    --radius: 0.5rem;
-
-    --destructive: #b42318;
-    --destructive-foreground: #ffffff;
-    --success: #146c43;
-    --success-bg: #e8f5ee;
-    --warning: #8a5300;
-    --warning-bg: #fff4dc;
-    --info: #0f5199;
-    --info-bg: #e8f1fb;
-    --error-bg: #fdecea;
-
-    --sidebar: #0f2742;
-    --sidebar-foreground: #f2f6fa;
-    --sidebar-border: #24405f;
-    --sidebar-primary: #1463b8;
-    --sidebar-primary-foreground: #ffffff;
+    --background: #fdfdfd;
+    --sidebar: #f1f1f1;
+    --btn-success: #256f3a;
+    --btn-success-hover: #1e592f;
+    --ring: #b10e10;
 }
 
 @theme inline {
