@@ -11,6 +11,7 @@ module.exports = {
     testEnvironment: 'node',
     roots: ['<rootDir>/srv'],
     testMatch: ['**/__tests__/**/*.test.ts'],
+    setupFiles: ['<rootDir>/scripts/jest-env.js'],
     moduleFileExtensions: ['ts', 'js', 'json'],
     collectCoverageFrom: [
         'srv/src/domain/**/*.ts',

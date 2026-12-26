@@ -65,7 +65,7 @@ const sha256 = (text: string) => crypto.createHash('sha256').update(text).digest
 function isOwnerPassword(password: string): boolean {
     const expected = process.env.ADMIN_PASSWORD ?? '';
     // A short one would be guessable, and an empty one would open the door.
-    return expected.length >= 12 && crypto.timingSafeEqual(sha256(password), sha256(expected));
+    return expected.length >= 8 && crypto.timingSafeEqual(sha256(password), sha256(expected));
 }
 
 // ── What the rest of the app sees ───────────────────────────────────────────

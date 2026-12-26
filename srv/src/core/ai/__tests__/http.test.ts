@@ -50,6 +50,34 @@ describe('postLlm: an overloaded service is waited for', () => {
         expect((await call([gemini, ok])).waits).toEqual([13_000]);
     });
 
+    // Word for word what OpenAI answered on 26/12/2026 (organisation masked). It names the billing page, yet only asks to wait.
+    const perMinute = (wait: string): Reply => ({ status: 429, body: { error: { type: 'tokens', code: 'rate_limit_exceeded', message: `Rate limit reached for gpt-6.1-terra in organization org-x on tokens per min (TPM): Limit 10000, Used 4882, Requested 8777. Please try again in ${wait}. Visit https://platform.openai.com/account/rate-limits to learn more. You can increase your rate limit by adding a payment method to your account at https://platform.openai.com/account/billing.` } } });
+
+    it('a per-minute limit is waited for, although the text mentions billing', async () => {
+        const { data, waits } = await call([perMinute('21.951s'), perMinute('850ms'), ok]);
+        expect(data).toEqual({ ok: true });
+        expect(waits).toEqual([21_951, 850]);
+    });
+
+    it('a small per-minute allowance shared by several steps does not end the report', async () => {
+        const { data, calls } = await call([...Array(7).fill(perMinute('40s')), ok]);
+        expect(data).toEqual({ ok: true });
+        expect(calls).toBe(8);
+    });
+
+    it('gives up after ten minutes of such waits', async () => {
+        const { error, waits } = await call(Array(20).fill(perMinute('59s')));
+        expect(error).toMatchObject({ kind: 'overloaded', status: 429 });
+        expect(waits.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(600_000);
+    });
+
+    it('Gemini: per minute is waited for, per day is not', async () => {
+        const gemini = (quotaId: string): Reply => ({ status: 429, body: { error: { message: 'You exceeded your current quota, please check your plan and billing details.', details: [{ quotaId }, { retryDelay: '13s' }] } } });
+        expect((await call([gemini('GenerateRequestsPerMinutePerProjectPerModel-FreeTier'), ok])).waits).toEqual([13_000]);
+        await server.close();
+        expect((await call([gemini('GenerateRequestsPerDayPerProjectPerModel-FreeTier'), ok])).error!.kind).toBe('quota');
+    });
+
     it('does not hold the user for a wait of more than a minute', async () => {
         const { error, waits, calls } = await call([busy({ 'retry-after': '3600' }), ok]);
         expect(calls).toBe(1);
@@ -71,6 +99,7 @@ describe('postLlm: what waiting cannot fix fails at once', () => {
         ['no permission', { status: 403, body: {} }, 'auth'],
         ['no balance', { status: 402, body: { error: { message: 'Insufficient Balance' } } }, 'quota'],
         ['OpenAI out of credit, sent as 429', { status: 429, body: { error: { code: 'insufficient_quota', message: 'You exceeded your current quota' } } }, 'quota'],
+        ['OpenAI daily allowance used up', { status: 429, body: { error: { type: 'requests', code: 'rate_limit_exceeded', message: 'Rate limit reached for gpt-6.1-terra on requests per day (RPD): Limit 50, Used 50, Requested 1. Please try again in 28m48s.' } } }, 'quota'],
         ['Anthropic out of credit, sent as 400', { status: 400, body: { error: { message: 'Your credit balance is too low' } } }, 'quota'],
         ['a request the model does not accept', { status: 400, body: { error: { message: 'Unknown parameter' } } }, 'rejected'],
         ['an unknown model', { status: 404, body: { error: { message: 'model not found' } } }, 'rejected'],

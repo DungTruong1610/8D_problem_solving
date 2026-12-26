@@ -1,6 +1,8 @@
 services:
   - type: web
-    name: 8d-hackathon-backend
+    # Giao diện trên Vercel chuyển /api/cnma/* tới https://<name>.onrender.com, đổi tên ở đây thì đổi ở đó.
+    name: uit4lovpe-8d-healthcare
+    branch: claude/8d-healthcare-vnpt
     runtime: node
     plan: free
     region: singapore
@@ -24,6 +26,8 @@ services:
     # `../../node_modules/...` vì @sap/cds là dependency thật (devDeps đã bị bỏ).
     startCommand: cd gen/srv && node ../../node_modules/@sap/cds/bin/serve.js --port $PORT
     envVars:
+      - key: NODE_VERSION
+        value: 22.20.0
       - key: NODE_ENV
         value: production
       - key: CDS_CONFIG
@@ -43,33 +47,16 @@ services:
       - key: TRUST_PROXY
         value: "true"
 
-      # ── Chat: DeepSeek chính hãng (Platform API) ──
-      # DEEPSEEK_API_KEY điền tay trong Render Dashboard (sync: false) để bảo mật tuyệt đối, không lộ ra git/frontend.
-      # Cổng mặc định: DeepSeek chính hãng (https://api.deepseek.com) + model deepseek-flash
-      # Nếu muốn đổi sang OpenCode Go: DEEPSEEK_BASE_URL=https://opencode.ai/zen/go/v1 và DEEPSEEK_MODEL=deepseek-v4.1-flash
-      - key: DEEPSEEK_API_KEY
+      # ── AI của máy chủ, chỉ tài khoản quản trị dùng (người khác tự gắn khóa của họ) ──
+      # Đổi nhà cung cấp: xem mục 1 của .env.example. Không đặt AICORE_* khi dùng OpenAI.
+      - key: AI_PROVIDER
+        value: openai
+      - key: OPENAI_MODEL
+        value: gpt-6.1-terra
+      - key: OPENAI_API_KEY
         sync: false
-      - key: DEEPSEEK_BASE_URL
-        value: https://api.deepseek.com
-      - key: DEEPSEEK_MODEL
-        value: deepseek-flash
 
-      # ── Model mặc định cho từng loại bước (đọc trong srv/src/config/ai.ts) ──
-      # DeepSeek chính hãng dùng model deepseek-flash cho các bước D1-D8, fallback dùng deepseek-v4-pro
-      - key: AICORE_DEFAULT_MODEL
-        value: deepseek-flash
-      - key: AICORE_MODEL_PARSE
-        value: deepseek-flash
-      - key: AICORE_MODEL_STRUCTURE
-        value: deepseek-flash
-      - key: AICORE_MODEL_ANALYZE
-        value: deepseek-flash
-      # Lượt leo thang khi bước viết báo cáo trả JSON thiếu trường — model mạnh hơn.
-      - key: AICORE_MODEL_ANALYZE_FALLBACK
-        value: deepseek-v4-pro
-
-      # ── Embedding: DeepSeek không có API embedding ──
-      # Jina AI free tier, endpoint chuẩn OpenAI. Thiếu key này thì tiêu chí
-      # "Similar description" cho 0 điểm cho mọi case (không lỗi, chỉ im lặng).
-      - key: JINA_API_KEY
-        sync: false
+      # ── VNPT: mock cho tới khi điền đủ khóa (mục 4 của .env.example) rồi đổi thành live ──
+      - key: VNPT_MODE
+        value: mock
+      # Không có dịch vụ embedding: tiêu chí "mô tả gần nghĩa" cho 0 điểm, các tiêu chí khác vẫn chấm.

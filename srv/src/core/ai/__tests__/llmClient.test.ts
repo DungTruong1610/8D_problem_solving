@@ -45,7 +45,7 @@ describe('chọn provider chat', () => {
 
     /** A fresh module registry: the provider is chosen once per process. */
     function providerFor(env: Record<string, string>): string {
-        for (const key of KEYS) delete process.env[key];
+        for (const key of KEYS) process.env[key] = '';
         Object.assign(process.env, env);
         let name = '';
         jest.isolateModules(() => { name = require('../access').serverAiAccess().name; });

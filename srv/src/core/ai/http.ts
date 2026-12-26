@@ -47,6 +47,8 @@ const MAX_ATTEMPTS = 4;
 const MAX_TIMEOUT_ATTEMPTS = 2;
 const BASE_WAIT_MS = 2_000;
 const MAX_WAIT_MS = 60_000;
+/** Small accounts get a few thousand tokens a minute, so the steps of one report queue for them. */
+const MAX_QUEUE_MS = 10 * 60_000;
 
 const NETWORK_CODES = new Set([
     'ECONNABORTED', 'ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EPIPE', 'ERR_NETWORK',
@@ -54,7 +56,10 @@ const NETWORK_CODES = new Set([
 const TIMEOUT_CODES = new Set(['ECONNABORTED', 'ETIMEDOUT']);
 
 /** Out of money, or a daily allowance: different from "too many requests this minute". */
-const NO_CREDIT = /insufficient[_ ](quota|balance|credits?)|credit balance is too low|exceeded your current quota, please check your plan|PerDay|spend(ing)? limit|billing/i;
+const NO_CREDIT = /insufficient[_ ](quota|balance|credits?)|credit balance is too low|exceeded your current quota, please check your plan|spend(ing)? limit|billing/i;
+const PER_DAY = /per ?day|\b[RT]PD\b/i;
+/** A per-minute refusal may still name the billing page. */
+const PER_MINUTE = /per ?min(ute)?|\b[RT]PM\b/i;
 
 /** Provider text goes to the user and the log, so anything that looks like a key is masked. */
 export function safeDetail(error: any): string {
@@ -71,7 +76,8 @@ function classify(error: any): { kind: LlmFailure; status?: number; timeout: boo
         return { kind: NETWORK_CODES.has(code) ? 'network' : 'rejected', timeout: TIMEOUT_CODES.has(code) };
     }
     const body = JSON.stringify(error.response.data ?? '');
-    if (status === 402 || ((status === 429 || status === 400 || status === 403) && NO_CREDIT.test(body))) {
+    if (status === 402 || ((status === 429 || status === 400 || status === 403)
+        && (PER_DAY.test(body) || (NO_CREDIT.test(body) && !PER_MINUTE.test(body))))) {
         return { kind: 'quota', status, timeout: false };
     }
     if (status === 401 || status === 403) return { kind: 'auth', status, timeout: false };
@@ -81,8 +87,10 @@ function classify(error: any): { kind: LlmFailure; status?: number; timeout: boo
     return { kind: 'rejected', status, timeout: false };
 }
 
-/** What the provider asked for (`Retry-After`, Gemini `retryDelay`), else exponential with jitter. */
-export function retryDelayMs(error: any, attempt: number, now = Date.now()): number {
+const UNIT_MS: Record<string, number> = { h: 3_600_000, m: 60_000, s: 1_000, ms: 1 };
+
+/** What the provider asked for: `Retry-After`, Gemini `retryDelay`, or "try again in 1m2.5s" in the text. */
+function statedDelayMs(error: any, now = Date.now()): number | undefined {
     const headers = error?.response?.headers ?? {};
     const ms = Number(headers['retry-after-ms']);
     if (ms > 0) return ms;
@@ -92,9 +100,12 @@ export function retryDelayMs(error: any, attempt: number, now = Date.now()): num
         const wait = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(String(after)) - now;
         if (wait > 0) return wait;
     }
-    const gemini = JSON.stringify(error?.response?.data ?? '').match(/"retryDelay":"([\d.]+)s"/);
+    const body = JSON.stringify(error?.response?.data ?? '');
+    const gemini = body.match(/"retryDelay":"([\d.]+)s"/);
     if (gemini) return Number(gemini[1]) * 1000;
-    return BASE_WAIT_MS * 2 ** (attempt - 1) + Math.random() * 1000;
+    const spoken = body.match(/try again in ((?:\d+(?:\.\d+)?(?:ms|h|m|s))+)/i);
+    if (spoken) return Math.ceil([...spoken[1].matchAll(/([\d.]+)(ms|h|m|s)/g)].reduce((sum, [, n, unit]) => sum + Number(n) * UNIT_MS[unit], 0));
+    return undefined;
 }
 
 function describe(label: string, kind: LlmFailure, detail: string, attempts: number, timeout: boolean): string {
@@ -118,21 +129,26 @@ export async function postLlm(
     config: AxiosRequestConfig = {},
     wait: (ms: number) => Promise<void> = sleep,
 ): Promise<any> {
+    let queued = 0;
     for (let attempt = 1; ; attempt++) {
         try {
             return (await http.post(url, payload, config)).data;
         } catch (error) {
             const { kind, status, timeout } = classify(error);
             const detail = safeDetail(error);
-            const delay = retryDelayMs(error, attempt);
-            const worthWaiting = (kind === 'overloaded' || kind === 'network')
-                && attempt < (timeout ? MAX_TIMEOUT_ATTEMPTS : MAX_ATTEMPTS)
-                && delay <= MAX_WAIT_MS;
+            const stated = statedDelayMs(error);
+            const delay = stated ?? BASE_WAIT_MS * 2 ** (attempt - 1) + Math.random() * 1000;
+            // Told when to come back: that is a queue, not a failure, so only the total time counts.
+            const mayContinue = status === 429 && stated !== undefined
+                ? queued + delay <= MAX_QUEUE_MS
+                : attempt < (timeout ? MAX_TIMEOUT_ATTEMPTS : MAX_ATTEMPTS);
+            const worthWaiting = (kind === 'overloaded' || kind === 'network') && mayContinue && delay <= MAX_WAIT_MS;
             if (!worthWaiting) {
                 LOG.warn(`${label}: ${kind}${status ? ` (HTTP ${status})` : ''} sau ${attempt} lần: ${detail}`);
                 throw new LlmHttpError(describe(label, kind, detail, attempt, timeout), kind, status, detail);
             }
             LOG.info(`${label}: ${kind}${status ? ` (HTTP ${status})` : ''}, chờ ${Math.round(delay / 1000)} giây rồi thử lại (lần ${attempt}).`);
+            queued += delay;
             await wait(delay);
         }
     }

@@ -122,10 +122,15 @@ describe('the owner', () => {
     });
 
     it('cannot be opened when the server password is missing or short', async () => {
-        for (const weak of ['', 'ngắn']) {
+        for (const weak of ['', 'ngắn', '1234567']) {
             process.env.ADMIN_PASSWORD = weak;
             await expect(store.login(OWNER, weak)).rejects.toThrow('không đúng');
         }
+    });
+
+    it('opens with a server password of eight characters', async () => {
+        process.env.ADMIN_PASSWORD = 'abcd1234';
+        expect((await signedIn(await store.login(OWNER, 'abcd1234'))).owner).toBe(true);
     });
 
     it('is not whoever registered the address before it was listed', async () => {

@@ -32,7 +32,7 @@ CSDL có từ trước khi có tài khoản: không cần tạo lại, máy ch�
 | Biến | Ý nghĩa |
 |---|---|
 | `ADMIN_EMAILS` | Email quản trị, phân tách bằng dấu phẩy |
-| `ADMIN_PASSWORD` | Mật khẩu quản trị, ít nhất 12 ký tự. Để trống nếu chỉ dùng Google |
+| `ADMIN_PASSWORD` | Mật khẩu quản trị, ít nhất 8 ký tự. Để trống nếu chỉ dùng Google |
 | `APP_ENCRYPTION_KEY` | Ít nhất 32 ký tự. Thiếu thì không ai gắn được khóa API. Đổi thì mọi người phải gắn lại |
 | `GOOGLE_CLIENT_ID` | Bật nút Google. Trống thì nút không hiện |
 

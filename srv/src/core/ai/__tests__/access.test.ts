@@ -11,7 +11,7 @@ const PROVIDER_ENV = /_API_KEY$|^LOCAL_LLM|^AICORE|_BASE_URL$|^EMBEDDING|^MOCK_L
 let server: FakeAiServer | undefined;
 
 beforeEach(() => {
-    for (const key of Object.keys(process.env)) if (PROVIDER_ENV.test(key)) delete process.env[key];
+    for (const key of Object.keys(process.env)) if (PROVIDER_ENV.test(key)) process.env[key] = '';
     process.env.ALLOW_PRIVATE_AI_URLS = 'true';
 });
 afterEach(async () => { process.env = { ...saved }; await server?.close(); server = undefined; });
