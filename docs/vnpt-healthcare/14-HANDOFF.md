@@ -8,9 +8,10 @@
 ## Việc của chủ dự án, theo thứ tự
 
 1. **Hạn vòng 1: 26/12/2026** (trang không ghi giờ). Điền tên đội, thành viên; đăng ký và nộp tại https://hackathon.vnptai.io/.
-2. Xin văn bản cho phép dùng `@cnma/*` (Conarum), hoặc nói rõ trong hồ sơ.
-3. Xin khóa VNPT từ BTC, rồi làm mục "Việc cần làm khi có khóa" ở 05.
-4. Nếu vào Top 20: xem cột "Cách nâng" ở 10; vòng 2 đóng 02/01/2027.
+2. Giữ sẵn bản sao văn bản cho phép dùng `@cnma/*` (chủ dự án cho biết đã có).
+3. Gỡ lỗi 423 của SmartVoice (gói cước hoặc BTC), rồi làm tiếp mục "Việc cần làm khi có khóa" ở 05.
+4. Có số đo tác động: thử với 4–8 người theo 18 (giấy tờ và phiếu đã soạn xong).
+5. Nếu vào Top 20: xem cột "Cách nâng" ở 10; vòng 2 đóng 02/01/2027.
 
 ## Đọc mã từ đâu
 
