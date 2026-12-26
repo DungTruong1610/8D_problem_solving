@@ -8,7 +8,7 @@
 
 ## Việc của chủ dự án, theo thứ tự
 
-1. **Hạn vòng 1: 26/12/2026** (trang không ghi giờ). Điền tên đội, thành viên; đăng ký và nộp tại https://hackathon.vnptai.io/.
+1. **Hạn vòng 1: 26/12/2026** (trang không ghi giờ). Điền thành viên vào `proposal/team.json` (tên đội UIT_4Lovpe đã có); đăng ký và nộp tại https://hackathon.vnptai.io/.
 2. Giữ sẵn bản sao văn bản cho phép dùng `@cnma/*` (chủ dự án cho biết đã có).
 3. Gỡ lỗi 423 của SmartVoice (gói cước hoặc BTC), rồi làm tiếp mục "Việc cần làm khi có khóa" ở 05.
 4. Có số đo tác động: thử với 4–8 người theo 18 (giấy tờ và phiếu đã soạn xong).

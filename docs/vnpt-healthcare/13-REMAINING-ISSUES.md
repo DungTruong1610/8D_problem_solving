@@ -5,7 +5,7 @@
 | # | Vấn đề | Ai xử lý |
 |---|---|---|
 | R-01 | Đã xử lý (26/12): sáu gói `@cnma/*` là mã đóng của Conarum (`UNLICENSED`); chủ dự án cho biết đã có văn bản cho phép, hồ sơ ghi như vậy (mục 6.4). Giữ sẵn văn bản để trình khi BTC hỏi. | Chủ dự án |
-| R-02 | Proposal chưa có tên đội, thành viên. Chưa đăng ký, chưa nộp. | Chủ dự án |
+| R-02 | Tên đội đã điền: UIT_4Lovpe. Proposal chưa có thành viên. Chưa đăng ký, chưa nộp. | Chủ dự án |
 | R-03 | Đã xử lý (26/12): mỗi người một tài khoản, khóa API mã hóa, quản trị theo email. Trước khi đưa lên địa chỉ công khai: đặt `APP_ENCRYPTION_KEY`, `ADMIN_EMAILS`, chạy HTTPS, quyết định có giữ tài khoản dùng thử không. Gói Render miễn phí không có ổ đĩa bền nên **mất tài khoản sau mỗi lần máy ngủ hoặc triển khai lại**. | Trước khi triển khai |
 
 ## Chưa kiểm chứng

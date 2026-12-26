@@ -129,7 +129,7 @@ Số liệu ngành (36,3% sự cố thuộc nhóm thiết bị, 30,5% không đ�
 - **Knowledge Graph, SAP HANA, MES/ERP, camera, cảm biến IoT:** không có trong bản này.
 - **"Dữ liệu không rời bệnh viện":** chỉ đúng khi chạy mô hình tại chỗ, đường đó có mã nhưng chưa thử với Ollama hay vLLM. GPT-6.1 Terra là dịch vụ nước ngoài, chỉ dùng để đo trên dữ liệu giả lập.
 - **Ví dụ "8D giống một ca khám bệnh" (cấp cứu, chẩn đoán, điều trị):** bỏ. Ở bối cảnh bệnh viện nó khiến người xem tưởng AI chẩn đoán người bệnh.
-- **Địa chỉ `8-d-problem-solving.vercel.app`, tên đội UIT_4Lovpe, logo cũ:** thuộc bản nhà máy. Tên đội mới hỏi chủ dự án.
+- **Địa chỉ `8-d-problem-solving.vercel.app`:** thuộc bản nhà máy, không dùng lại. Tên đội UIT_4Lovpe và logo cũ vẫn dùng.
 - Không xóa hoặc che nhãn **MOCK**. Không để lộ `.env`, khóa API, tên hay thông tin người bệnh.
 
 ## 7. Hình thức
@@ -221,4 +221,4 @@ Chạy thử để quay: làm theo `12-SETUP-AND-RUN.md`, mở http://localhost:
 2. Slide VI và EN, cùng số trang, cùng nội dung.
 3. Danh sách mọi con số xuất hiện trong video và slide, mỗi số trỏ về mục 5 hoặc mã nguồn [S..].
 
-Hỏi chủ dự án trước khi làm: tên đội và thành viên, thời lượng video mong muốn, ai đọc lời.
+Tên đội: UIT_4Lovpe. Hỏi chủ dự án trước khi làm: thành viên, thời lượng video mong muốn, ai đọc lời.
