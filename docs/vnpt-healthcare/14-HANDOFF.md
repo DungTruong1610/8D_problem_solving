@@ -4,6 +4,7 @@
 
 - Worktree `E:\8D_problem_solving-healthcare-vnpt`, nhánh `claude/8d-healthcare-vnpt`, tách từ `main` `0b6f66e`. Chưa push, chưa merge.
 - Proposal vòng 1: `docs/vnpt-healthcare/proposal/`.
+- Prompt cho người làm video và slide: `docs/vnpt-healthcare/19-VIDEO-SLIDE-HANDOFF.md`.
 
 ## Việc của chủ dự án, theo thứ tự
 
