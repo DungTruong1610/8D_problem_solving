@@ -3,7 +3,8 @@
 import { auditBlindEvidence, buildBlindEvidence, hasCausalEvidence, MASK, type BlindEvidence } from '../blindEvidence';
 import { mapCase } from '../caseMapper';
 import {
-    buildIndependentPrompt, compareWithRecorded, INDEPENDENT_SYSTEM_PROMPT, insufficientFinding, normalizeFinding,
+    buildIndependentPrompt, compareWithRecorded, factsToWeigh, INDEPENDENT_SCHEMA, INDEPENDENT_SYSTEM_PROMPT, insufficientFinding,
+    missingFromFinding, normalizeFinding,
 } from '../independentAnalysis';
 import { investigatedIncident, openIncident, sparseIncident, conflictIncident } from './healthcareFixtures';
 
@@ -145,5 +146,65 @@ describe('normalizeFinding', () => {
     it('kẹp confidence và chịu được câu trả lời rỗng', () => {
         expect(normalizeFinding({ confidence: 7 }).confidence).toBe(1);
         expect(normalizeFinding(null)).toMatchObject({ rootCauseCategory: null, confidence: 0, derivedFiveWhy: [], evidenceGaps: [] });
+    });
+});
+
+describe('bằng chứng trái chiều', () => {
+    const CATEGORIES = ['Man', 'Machine', 'Method', 'Material', 'Measurement', 'Environment'];
+    const review = (over: Record<string, object> = {}) => CATEGORIES.map((category) => ({ category, verdict: 'untested', fact: '', ...over[category] }));
+    const answer = (over: object = {}) => ({
+        branchReview: review({ Machine: { verdict: 'supported', fact: 'Áp suất 0.8 bar' } }),
+        rootCauseCategory: 'Machine', supportingEvidence: ['Áp suất 0.8 bar'], contradictingEvidence: ['Lần kiểm tra trước đạt'], contradictionCheck: '', ...over,
+    });
+
+    it('hệ thống liệt kê sẵn số đo đạt và mốc giờ mâu thuẫn để mô hình phải cân', () => {
+        const fine = openIncident();
+        fine.checks!.push({ checkItem: 'Nhiệt độ buồng ủ', reading: '37', lowerLimit: 36, upperLimit: 38, uom: '°C', result: 'Pass' });
+        const facts = factsToWeigh(buildBlindEvidence(mapCase(fine)));
+        expect(facts).toEqual([expect.stringContaining('"Nhiệt độ buồng ủ": 37 °C, trong giới hạn')]);
+        expect(buildIndependentPrompt(buildBlindEvidence(mapCase(fine)))).toContain(facts[0]);
+
+        const conflict = factsToWeigh(buildBlindEvidence(mapCase(conflictIncident())));
+        expect(conflict.some((f) => f.includes('mâu thuẫn'))).toBe(true);
+    });
+
+    it('không có gì để cân thì prompt không bịa ra mục đó', () => {
+        const nothing = buildBlindEvidence(mapCase(openIncident()));
+        expect(factsToWeigh(nothing)).toEqual([]);
+        expect(buildIndependentPrompt(nothing)).not.toContain('DỮ KIỆN PHẢI CÂN');
+    });
+
+    it('mô hình xét sáu nhánh trước khi kết luận: thứ tự trường trong schema là thứ tự sinh', () => {
+        expect(Object.keys(INDEPENDENT_SCHEMA.properties)[0]).toBe('branchReview');
+        expect(INDEPENDENT_SCHEMA.required).toEqual(expect.arrayContaining(['branchReview', 'contradictingEvidence', 'contradictionCheck']));
+    });
+
+    it('câu trả lời thiếu phần cân nhắc bị hỏi lại, kèm chỗ thiếu', () => {
+        expect(missingFromFinding(answer())).toBeUndefined();
+        expect(missingFromFinding(answer({ contradictingEvidence: [] }))).toMatch(/contradictingEvidence/);
+        expect(missingFromFinding(answer({ contradictingEvidence: [], contradictionCheck: 'Đã xem số đo và nhật ký, không có dữ kiện trái chiều.' }))).toBeUndefined();
+        expect(missingFromFinding(answer({ branchReview: review().slice(0, 4) }))).toMatch(/Measurement, Environment/);
+        // Repeating the support is not a contradiction.
+        expect(missingFromFinding(answer({ contradictingEvidence: ['áp suất 0.8 bar'] }))).toMatch(/contradictingEvidence/);
+    });
+
+    it('không chọn nhánh nào thì không ép phải có dữ kiện trái chiều', () => {
+        expect(missingFromFinding(answer({ rootCauseCategory: null, contradictingEvidence: [] }))).toBeUndefined();
+    });
+
+    it('nhánh bị dữ kiện bác bỏ thành "đã loại trừ"; nhánh chưa kiểm tra thì không', () => {
+        const finding = normalizeFinding(answer({
+            branchReview: review({
+                Machine: { verdict: 'supported', fact: 'x' },
+                Environment: { verdict: 'opposed', fact: 'Nhiệt độ phòng 22 °C, trong giới hạn' },
+                Material: { verdict: 'opposed', fact: '' },
+            }),
+        }));
+        expect(finding.ruledOut).toEqual([{ category: 'Environment', reason: 'Nhiệt độ phòng 22 °C, trong giới hạn' }]);
+    });
+
+    it('giữ câu đã đối chiếu để người đọc biết vì sao mục trái chiều trống', () => {
+        expect(normalizeFinding(answer({ contradictingEvidence: [], contradictionCheck: ' Đã xem số đo. ' }))).toMatchObject({ contradictingEvidence: [], contradictionCheck: 'Đã xem số đo.' });
+        expect(normalizeFinding(answer({ contradictingEvidence: ['Áp suất 0.8 bar', 'Lần trước đạt'] })).contradictingEvidence).toEqual(['Lần trước đạt']);
     });
 });

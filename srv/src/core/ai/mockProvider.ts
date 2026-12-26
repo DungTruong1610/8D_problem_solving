@@ -8,7 +8,7 @@
  */
 
 import type { LlmProvider } from '@cnma/sap-aicore-integrate/types';
-import type { CaseContext, DisciplineCode } from '../../domain/eightd/types';
+import { ISHIKAWA_CATEGORIES, type CaseContext, type DisciplineCode } from '../../domain/eightd/types';
 import { readJsonBlock, SECTION } from './promptSections';
 
 export const MOCK_PROVIDER_NAME = 'mock';
@@ -308,7 +308,8 @@ function independentAnswer(prompt: string): unknown {
         supportingEvidence: facts,
         contradictingEvidence: [],
         derivedFiveWhy: [],
-        ruledOut: [],
+        branchReview: ISHIKAWA_CATEGORIES.map((category) => ({ category, verdict: 'untested', fact: '' })),
+        contradictionCheck: '',
         runnerUpCategory: null,
         runnerUpReason: null,
         confidence: 0,

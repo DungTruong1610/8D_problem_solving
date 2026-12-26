@@ -56,6 +56,7 @@ import { auditBlindEvidence, buildBlindEvidence } from './blindEvidence';
 import {
     INDEPENDENT_SCHEMA,
     INDEPENDENT_SYSTEM_PROMPT,
+    missingFromFinding,
     buildIndependentPrompt,
     compareWithRecorded,
     insufficientFinding,
@@ -212,7 +213,7 @@ export async function diagnoseIndependently(
         );
         tokens += res.usage?.totalTokens ?? 0;
         return { content: res.content, finishReason: res.finishReason };
-    });
+    }, missingFromFinding);
 
     const finding = guardModelOutput(normalizeFinding(value), context);
     const verdict = compareWithRecorded(finding, context);

@@ -187,6 +187,7 @@ interface Analysis {
         runnerUpReason?: string | null;
         supportingEvidence?: string[];
         contradictingEvidence?: string[];
+        contradictionCheck?: string;
         confidence?: number;
         evidenceGaps?: string[];
     };
@@ -215,11 +216,14 @@ export function RefereeTab({ report }: { report: Report }) {
                 </div>
                 <p><strong>{assessed ? label(ISHIKAWA, finding.rootCauseCategory) : NOT_ASSESSED}:</strong> {finding.rootCauseStatement}</p>
                 <div className="grid gap-3 md:grid-cols-2">
-                    {([['Bằng chứng ủng hộ', finding.supportingEvidence], ['Bằng chứng trái chiều', finding.contradictingEvidence]] as const).map(([title, items]) => (
+                    {([
+                        ['Bằng chứng ủng hộ', finding.supportingEvidence, ''],
+                        ['Bằng chứng trái chiều', finding.contradictingEvidence, finding.contradictionCheck],
+                    ] as const).map(([title, items, checked]) => (
                         <div key={title} className="rounded-md border border-border p-2">
                             <h3 className="font-semibold">{title}</h3>
                             {items?.length ? <ul className="list-disc pl-5">{items.map((item, i) => <li key={i} className="break-words">{item}</li>)}</ul>
-                                : <p className="text-muted-foreground">Chưa ghi nhận.</p>}
+                                : <p className="text-muted-foreground">{checked ? `Không thấy dữ kiện trái chiều. ${checked}` : 'Chưa ghi nhận.'}</p>}
                         </div>
                     ))}
                 </div>
