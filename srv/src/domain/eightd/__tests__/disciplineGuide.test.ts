@@ -57,7 +57,7 @@ describe('phạm vi trích dẫn của bước', () => {
 
     it('nói bằng lời các nhóm nguồn mà luật đã cấu hình cho phép', () => {
         expect(buildSingleStepSystemPrompt('D8', undefined, constraintsOf('D8')))
-            .toContain('chỉ gồm đường dẫn bắt đầu bằng: lessonsLearned, actions, team, gaps, timeline.');
+            .toContain('chỉ gồm đường dẫn bắt đầu bằng: lessonsLearned, actions, team, gaps, timeline. Mỗi mục là đúng một đường dẫn, không kèm lời giải thích.');
         expect(buildSingleStepSystemPrompt('D7', undefined, constraintsOf('D7'))).toContain('bắt đầu bằng: actions.preventive, risk,');
     });
 

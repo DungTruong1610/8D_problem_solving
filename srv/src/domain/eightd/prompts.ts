@@ -245,7 +245,7 @@ function citationScope(constraint?: string): string[] {
     return rules.flatMap((rule) => {
         const groups = rule.type === 'sourcePattern' && rule.enabled !== false && /^\^\(([^()]+)\)$/.exec(rule.pattern ?? '');
         return groups
-            ? [`sources của bước này chỉ gồm đường dẫn bắt đầu bằng: ${groups[1].replace(/\\/g, '').split('|').join(', ')}. Dữ kiện khác vẫn dùng để viết, nhưng không đưa vào sources.`]
+            ? [`sources của bước này chỉ gồm đường dẫn bắt đầu bằng: ${groups[1].replace(/\\/g, '').split('|').join(', ')}. Mỗi mục là đúng một đường dẫn, không kèm lời giải thích. Dữ kiện khác vẫn dùng để viết, nhưng không đưa vào sources.`]
             : [];
     });
 }
